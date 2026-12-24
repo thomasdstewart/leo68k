@@ -1,0 +1,127 @@
+# leo68k
+
+leo68k is a homebrew Motorola 68030 computer for NetBSD. Standard 74-series logic controls the memory bus. A separate microcontroller handles I/O. The board has a serial console and no video hardware.
+
+**First test** — Hold the RP2354B southbridge in reset. The 68030 must still fetch its reset vectors, test all 32 MiB of DRAM and run code from RAM. A local LED shows the result.
+
+**Status** — Design only. The parts list, address map and timing are proposals. See [PLAN.md](PLAN.md) for the build sequence.
+
+## Design choices
+
+- Use the MC68030 for its on-chip MMU. The 68000 and 68EC030 lack an MMU. A 68020 would need a separate 68851.
+- Start with an RC25 at 16 MHz. Aim for 25 MHz. The RC25 covers both speeds. The RC33, RC40 and RC50 have higher minimum clocks. Omit the FPU on the first board.
+- Build the northbridge from standard 74-series parts. No FPGA, CPLD or GAL. Each control signal can be traced on the schematic and probed on the board.
+- Keep the CPU clock, reset circuit, flash and DRAM refresh independent of the southbridge.
+- Aim for a four-layer, 160 × 100 mm board. Use factory assembly for surface-mount parts.
+
+## Architecture
+
+```mermaid
+flowchart TB
+  subgraph core["5 V computer"]
+    osc["Clock and reset"] --> cpu["MC68030RC25"]
+    osc --> nb["74-series northbridge"]
+    cpu <--> bus["68030 bus"]
+    bus <-->|32 bits| ram["32 MiB FPM SIMM"]
+    bus <-->|8 bits| rom["Boot flash"]
+    bus <--> nb
+    ref["Refresh timer"] --> nb
+    nb -->|Address and strobes| ram
+    nb -->|Select| rom
+    nb --> led["Status LED"]
+  end
+  bus <-->|8 bits| io["Bus buffers"]
+  nb <-->|Select and acknowledge| io
+  subgraph devices["3.3 V peripherals"]
+    rp["RP2354B"]
+    rp <-->|USB| usb["Console and management"]
+    rp <--> sd["microSD"]
+    rp <-->|UART| wifi["ESP32-C3 Wi-Fi"]
+    rp <-->|I²C| rtc["DS3231 RTC"]
+  end
+  io <--> rp
+```
+
+## Parts estimate
+
+| Qty | Part | Function |
+| ---: | --- | --- |
+| 1 | [MC68030RC25][cpu] | CPU and MMU |
+| 1 | [Micron MT16D832G-6][simm] or equivalent | 72-pin, 5 V, 8M × 32, 60 ns FPM DRAM |
+| 1 | [SST39SF040][rom] or equivalent | 512 KiB parallel flash, 8-bit port |
+| 1 each | Oscillator and reset supervisor | Clock, power-on reset and halt |
+| 3 + 2 | [74AHCT157][mux] and 74AHCT244 | Row and column selection, address buffers |
+| 8 | 74AHCT138 and gates | Address decode (3) and byte enables (5) |
+| 6 | [74AHCT164][seq], 74AHCT74 and gates | Cycle sequence (3) and DRAM strobes (3) |
+| 1 + 3 | 74HC4040, 74AHCT74 and gates | Refresh request and arbitration |
+| 5 | Gates and latches | Bus response (2), ROM overlay and status (3) |
+| 1 + 3–4 | 74LVC245A and 74LVC244A | Data and control across the voltage boundary |
+| 1 | [RP2354B][rp] | I/O controller with 2 MiB of flash |
+| 1 each | microSD socket, ESP32-C3, [DS3231][rtc] | Disk, Wi-Fi and time of day |
+
+Allow about 28 logic packages for the northbridge. The bus buffers for the southbridge are extra.
+
+## Physical address map
+
+All ranges are hexadecimal and inclusive. The 8-bit ports use D31–D24. Mark I/O as non-cacheable.
+
+| Start | End | Use |
+| --- | --- | --- |
+| `00000000` | `01FFFFFF` | 32 MiB DRAM after reset overlay clears |
+| `02000000` | `03FFFFFF` | Reserved for another 32 MiB |
+| `10000000` | `1FFFFFFF` | Expansion |
+| `D0000000` | `D0000000` | Local latch for overlay and LED |
+| `E0000000` | `EFFFFFFF` | Southbridge window. Use the first 256 bytes |
+| `F0000000` | `FFFFFFFF` | ROM window. Map flash at `F0000000–F007FFFF` |
+
+At reset, flash also appears at `00000000–0007FFFF`. The CPU reads the initial stack pointer at `0` and the program counter at `4`. Start in high ROM. Clear the overlay before using low RAM. Keep the stack idle until DRAM is ready.
+
+The northbridge drives `DSACK1:0` low for 32-bit DRAM. For 8-bit ports, it drives only `DSACK0` low. It ends unmapped or stalled transfers with `BERR`. An absent southbridge must never block the CPU.
+
+### Southbridge register offsets from `E0000000`
+
+| Offset | Function | Offset | Function |
+| --- | --- | --- | --- |
+| `00–0F` | ID and configuration | `50–5F` | RTC |
+| `10–1F` | Console UART | `60–7F` | SD block controller |
+| `20–2F` | Network UART | `80–9F` | GPIO and front panel |
+| `30–3F` | System timer | `A0–BF` | Diagnostics |
+| `40–4F` | Interrupt controller | `C0–FF` | Reserved |
+
+## DRAM timing
+
+Proposed read sequence from cycle acceptance. Times exclude gate and board delays.
+
+| Clock edge | Action | 16 MHz | 25 MHz |
+| ---: | --- | ---: | ---: |
+| 0 | Select row address | 0 ns | 0 ns |
+| 1 | Assert RAS | 62.5 ns | 40 ns |
+| 2 | Select column address | 125 ns | 80 ns |
+| 3 | Assert CAS for active bytes | 187.5 ns | 120 ns |
+| 5 | Assert DSACK | 312.5 ns | 200 ns |
+
+For the reference SIMM, wait at least 100 µs after power-up. Issue eight refresh cycles with WE high before use. Then complete 2,048 refresh cycles per bank in 32 ms. Use CAS-before-RAS refresh. Allow less than 15.625 µs between requests to leave time for arbitration.
+
+## Console, monitor and network
+
+- **USB console** — The ROM monitor runs on the 68030. Use it to test RAM, inspect memory, load an image and start it. NetBSD takes over the same port.
+- **USB management** — A second USB serial port talks to the RP2354B. Use it to check device status and I/O faults. The local LED works with both USB ports offline.
+- **Network** — NetBSD `pppd` uses a separate UART. The RP2354B forwards bytes to the ESP32-C3. The ESP32-C3 terminates PPP and routes IP over Wi-Fi. Test PPP first with a Linux peer over USB.
+
+## NetBSD boot target
+
+Build a new `leo68k` machine port. Reuse [NetBSD/m68k][m68k] for the CPU, MMU and floating-point emulation. Use [virt68k][virt] as a reference. Its device map differs from this board.
+
+1. The ROM monitor reads an ELF kernel from microSD into DRAM.
+2. The kernel starts the console, sets up the MMU and enables timer interrupts.
+3. Boot to a single-user shell on a RAM disk. Then boot with root on microSD and start PPP.
+
+[cpu]: https://ftpmirror.your.org/pub/misc/bitsavers/components/motorola/68000/68030_Data_Sheet_1991.pdf
+[simm]: https://www.pjrc.com/mp3/simm/datasheet.html
+[rom]: https://www.microchip.com/en-us/product/SST39SF040
+[mux]: https://assets.nexperia.com/documents/data-sheet/74AHC_AHCT157.pdf
+[seq]: https://www.ti.com/product/SN74AHCT164
+[rp]: https://www.raspberrypi.com/documentation/microcontrollers/microcontroller-chips.html
+[rtc]: https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf
+[m68k]: https://wwwcdn.netbsd.org/pub/NetBSD/NetBSD-current/src/sys/arch/m68k/
+[virt]: https://wwwcdn.netbsd.org/pub/NetBSD/NetBSD-current/src/sys/arch/virt68k/
