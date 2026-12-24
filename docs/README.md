@@ -1,7 +1,7 @@
 # Design record
 
 Follow [the build plan](../PLAN.md#completing-a-step) one step at a time.
-The next step is **6 · Local bus**. Steps 6–19 are pending.
+The next step is **7 · Timed logic verification**. Steps 7–19 are pending.
 
 ## Design progress
 
@@ -12,6 +12,7 @@ The next step is **6 · Local bus**. Steps 6–19 are pending.
 | 3 · [SIMM](simm.md) | Address and lane mapping, all 16 byte masks and split transfers | [Open](simm.md#bench-checks--open) |
 | 4 · [DRAM controller](dram.md) | Normal-cycle gate and pin assignments, functional simulation and timing budgets | [Open](dram.md#bench-checks--open) |
 | 5 · [Refresh](refresh.md) | Power-up, both-bank CAS-before-RAS cycles, bounded grants and rolling deadline proof | [Open](refresh.md#bench-checks--open) |
+| 6 · [Local bus](local.md) | Power-on reset, vector and prefetch trace, flash, LED, overlay, timeout and response exclusion | [Open](local.md#bench-checks--open) |
 
 Carry the [electrical limits](parts.md#key-findings) into the controller
 design. Verify write buffering, bus turnaround and flash wait states
@@ -19,7 +20,8 @@ before timing sign-off. Socket drawings and sample fit remain open.
 
 The [controller margins](dram.md#data-and-release-checks) depend on
 the selected TI parts and interconnect budgets. Check loaded MA and WE#,
-the 1.4 ns DSACK skew margin and 2.7 ns turnaround margin in Step 7.
+the 1.4 ns DSACK skew margin, 2.7 ns turnaround margin and
+[0.5 ns CIIN# setup margin](local.md#timing-calculations) in Step 7.
 
 ## Reproduce the checks
 
@@ -38,6 +40,7 @@ The test supplies the transactions and stores the patterns. CPU execution,
 full RAM testing and signal timing need later models. Run `make refresh`
 and `python3 -m unittest discover -s tests -p test_refresh.py -v` for
 the separate refresh calculations and integrated control tests.
+Run `make local` for the integrated local bus trace and timing budgets.
 
 ## Evidence template
 

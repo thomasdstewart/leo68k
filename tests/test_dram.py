@@ -6,7 +6,7 @@ import unittest
 from scripts.bus import Bus, TIMEOUT
 from scripts.dram import (Controller, PACKAGES, WIRING, cycle, data_paths, fields,
                           margins, number, release_margins)
-from scripts.refresh import Board
+from scripts.local import LocalBus
 from scripts.simm import transfer
 
 
@@ -17,27 +17,32 @@ class DramTests(unittest.TestCase):
             "00": [3, 6, 8, 11], "04": [2, 4, 6, 8, 10, 12],
             "02": [1, 4, 10, 13], "74": [5, 6, 8, 9], "157": [4, 7, 9, 12],
             "273": [2, 5, 6, 9, 12, 15, 16, 19],
+            "21": [6, 8], "260": [5, 6], "521": [19], "541": [],
+            "10": [6, 8, 12], "27": [6, 8, 12],
             "161": [11, 12, 13, 14, 15], "30": [8],
             "164": [3, 4, 5, 6, 10, 11, 12, 13],
             "244": [3, 5, 7, 9, 12, 14, 16, 18], "245": [],
         }
-        outputs["32"] = outputs["08"] = outputs["00"]
-        drivers = {"VCC", "GND", "REQ", "CLK", "PGOOD", "AS#", "DS#", "ACK8#",
-                   "RW", "CIOUT#", "S0", "S1", *fields("A", 0, 25)}
-        self.assertEqual(len(set(ref for ref, _, _ in Board.packages)), 42)
+        outputs["14"] = outputs["07"] = outputs["04"]
+        outputs["86"] = outputs["32"] = outputs["08"] = outputs["00"]
+        drivers = {"VCC", "GND", "CLK", "SUP_OK", "AS#", "DS#", "IO_ACK",
+                   "D24", "D25", *fields("FC", 0, 3),
+                   "RW", "CIOUT#", "S0", "S1", *fields("A", 0, 32)}
+        self.assertEqual(len(set(ref for ref, _, _ in LocalBus.packages)), 86)
         inputs = set()
-        for ref, part, p in Board.packages:
-            count = {"161": 16, "157": 16, "244": 20, "245": 20, "273": 20}.get(part, 14)
+        for ref, part, p in LocalBus.packages:
+            count = {"161": 16, "157": 16, "244": 20, "245": 20,
+                     "273": 20, "521": 20, "541": 20}.get(part, 14)
             self.assertEqual(len(p), count + 1, ref)
             self.assertEqual((p[count], p[count // 2]), ("VCC", "GND"), ref)
             for i, net in enumerate(p[1:], 1):
-                if part == "30" and i in (9, 10, 13):
+                if (part == "30" and i in (9, 10, 13)) or (part == "21" and i in (3, 11)):
                     self.assertEqual(net, "NC")
                 elif i in outputs[part]:
                     if net != "NC":
                         self.assertNotIn(net, drivers, ref)
                         drivers.add(net)
-                elif part != "245" or i in (1, 19):
+                elif part not in ("245", "541") or i in (1, 19):
                     inputs.add(net)
         self.assertEqual(inputs - drivers, set())
 

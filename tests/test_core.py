@@ -3,26 +3,25 @@ import unittest
 
 from scripts.bus import Bus, Response
 from scripts.simm import transfer
+from scripts.local import IMAGE
 
 
 class CoreTests(unittest.TestCase):
     def test_row_endpoints_across_io_timeout_and_reset(self):
         bus = Bus()
-        # Big-endian SSP, PC and a NOP in a synthetic flash image.
-        flash = bytes.fromhex("02 00 00 00 F0 00 00 08 4E 71")
 
         def fetch(address, size):
             data = bytearray()
             for i in range(size):
                 reply = bus.cycle(address + i, fc=6, size=size - i)
                 self.assertEqual((reply.target, reply.dsack), ("rom", 0b10))
-                data.append(flash[reply.offset])
+                data.append(IMAGE[reply.offset])
             return int.from_bytes(data, "big")
 
         self.assertEqual(fetch(0, 4), 0x02000000)
         pc = fetch(4, 4)
         self.assertEqual(pc, 0xF0000008)
-        self.assertEqual(fetch(pc, 2), 0x4E71)
+        self.assertEqual(fetch(pc, 4), 0x4E714E71)
         self.assertEqual(bus.cycle(0xD0000000, write=1).target, "local")
 
         # Independently enumerate the first and last longwords of every row.
@@ -49,7 +48,7 @@ class CoreTests(unittest.TestCase):
         bus.cycle(0xD0000000, write=2)
         self.assertEqual(bus.latch, 3)
         self.assertEqual(bus.cycle(0).target, "dram")
-        self.assertEqual(fetch(pc, 2), 0x4E71)
+        self.assertEqual(fetch(pc, 4), 0x4E714E71)
         bus.reset()
         self.assertEqual(bus.latch, 0)
         self.assertEqual(fetch(4, 4), pc)

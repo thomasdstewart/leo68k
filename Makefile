@@ -24,7 +24,10 @@ review: setup
 	$(KICAD) sch export bom -o $(OUT)/bom.csv $(SCH)
 	$(KICAD) pcb export pdf --layers F.Cu,In1.Cu,In2.Cu,B.Cu,Edge.Cuts -o $(OUT)/board.pdf $(PCB)
 
-.PHONY: map dram refresh
+.PHONY: map dram refresh local
+local:
+	python3 -m scripts.local
+
 refresh:
 	python3 -m scripts.refresh
 

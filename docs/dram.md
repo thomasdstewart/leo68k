@@ -243,8 +243,9 @@ using the largest listed static ICC tests. Budget switching separately.
 At −8 mA the 245 guarantees ≥3.8 V against the SIMM's 2.4 V threshold.
 At 8 mA it guarantees ≤0.44 V against 0.8 V, leaving 0.36 V low margin.
 Keep each DQ load and CPU data load within the 245 test load or recheck
-the timing. D24–31 already see up to 20 pF CPU plus 12 pF flash,
-leaving 18 pF for I/O, sockets, traces and probes. Each RAS# has its
+the timing. The [Step 6 buffer](local.md#flash-and-local-outputs) isolates the
+12 pF flash pins. Include its disabled outputs, the 20 pF CPU load,
+local latch inputs, I/O, sockets, traces and probes on D24–31. Each RAS# has its
 own gate to avoid combining two 32 pF loads.
 
 ### Data and release checks

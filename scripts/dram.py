@@ -1,4 +1,4 @@
-"""Zero-delay simulation of spec/dram.csv. Pin numbers are one-based."""
+"""Zero-delay simulation of 74-series pin lists. Pin numbers are one-based."""
 import csv
 from pathlib import Path
 
@@ -6,9 +6,12 @@ from pathlib import Path
 # Keep the selected order codes in the wiring source. Pin-compatible families
 # share Boolean functions, but only the listed parts have timing budgets.
 FUNCTION = {f"SN74AHCT{part}PWR": part for part in
-            ("00", "02", "04", "08", "32", "157", "164", "244", "245", "273")}
+            ("00", "02", "04", "08", "14", "32", "157", "164", "244", "245", "273", "541")}
 FUNCTION.update({"SN74F161ADR": "161", "SN74F30DR": "30",
-                 "SN74F74DR": "74", "SN74F08DR": "08", "SN74AS32DR": "32"})
+                 "SN74F74DR": "74", "SN74F08DR": "08", "SN74F521DWR": "521", "SN74LS07DR": "07",
+                 "SN74AS27D": "27", "SN74F260DR": "260", "SN74F21DR": "21",
+                 "SN74F86DR": "86"})
+FUNCTION.update({f"SN74AS{part}DR": part for part in ("00", "02", "08", "10", "32")})
 
 
 def read_packages(filename="dram.csv"):
@@ -42,21 +45,35 @@ def combinational(part, p, nets):
             if value(1 if a < 10 else 19):
                 raise ValueError("Address and WE drivers must be enabled")
             yield p[20-a], value(a)
-    elif part == "04":
+    elif part in ("04", "07", "14"):
         for a, y in ((1, 2), (3, 4), (5, 6), (9, 8), (11, 10), (13, 12)):
-            yield p[y], 1 - value(a)
+            # 07 high means the open collector is released to a pull-up.
+            yield p[y], value(a) if part == "07" else 1 - value(a)
     elif part == "02":
         for a, b, y in ((2, 3, 1), (5, 6, 4), (8, 9, 10), (11, 12, 13)):
             yield p[y], 1 - (value(a) | value(b))
-    elif part in ("00", "08", "32"):
+    elif part in ("00", "08", "32", "86"):
         for a, b, y in QUAD:
             x, z = value(a), value(b)
-            yield p[y], {"00": 1 - (x & z), "08": x & z, "32": x | z}[part]
+            yield p[y], {"00": 1 - (x & z), "08": x & z, "32": x | z, "86": x ^ z}[part]
+    elif part in ("10", "27"):
+        for a, b, c, y in ((1, 2, 13, 12), (3, 4, 5, 6), (9, 10, 11, 8)):
+            x = (value(a), value(b), value(c))
+            yield p[y], int(not (all(x) if part == "10" else any(x)))
+    elif part == "21":
+        for *inputs, y in ((1, 2, 4, 5, 6), (9, 10, 12, 13, 8)):
+            yield p[y], int(all(map(value, inputs)))
+    elif part == "260":
+        for *inputs, y in ((1, 2, 3, 12, 13, 5), (4, 8, 9, 10, 11, 6)):
+            yield p[y], int(not any(map(value, inputs)))
+    elif part == "521":
+        mismatch = any(value(i) != value(i+1) for i in (2, 4, 6, 8, 11, 13, 15, 17))
+        yield p[19], int(value(1) or mismatch)
     elif part == "30":
         yield p[8], int(not all(value(i) for i in (1, 2, 3, 4, 5, 6, 11, 12)))
     elif part == "161":
         yield p[15], int(all(value(i) for i in (10, 11, 12, 13, 14)))
-    elif part not in ("164", "245", "273", "74"):
+    elif part not in ("164", "245", "273", "541", "74"):
         raise ValueError(part)
 
 

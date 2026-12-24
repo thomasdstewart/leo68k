@@ -112,8 +112,8 @@ current request. On timeout, remove the request, isolate the data bus
 and require ACK to return inactive before rearming. A timed-out I/O write
 may already have reached the device. Do not blindly retry it.
 
-**Proposed timeout.** Start a six-bit 74-series synchronous counter at
-edge 0, the first rising edge accepting AS#. A legal response can win
+**Timeout.** The [Step 6 circuit](local.md#timeout-and-response-exclusion)
+starts its six elapsed bits at edge 0, the synchronized acceptance of AS#. A legal response can win
 through edge 63. At edge 64 force BERR# if the cycle still waits, even
 if ACK arrives on that edge. Stop counting on termination. Illegal decodes
 can fail immediately without waiting for the counter. Abort and clear
@@ -131,7 +131,7 @@ propagation and CPU sampling. It does not set memory access times.
 The timeout is a design choice allowing more than the proposed memory
 sequence while bounding an absent device. The [RAM arbiter](refresh.md#cpu-arbitration)
 allows 51 clocks including qualification and termination. Verify
-synchronizer and PIO latency before fixing the local bus gates. Slow
+synchronizer and PIO latency against this window in Steps 7 and 8. Slow
 operations such as SD reads need asynchronous commands and status.
 The timeout alone cannot guarantee the 32 ms refresh deadline.
 

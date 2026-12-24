@@ -125,7 +125,8 @@ WH
 25 DQ3 DQ4 DQ5 DQ6 DQ7 CE# A10 OE#
 ```
 
-Connect A0–A18 directly in bit order and DQ0–DQ7 to CPU D24–D31.
+Connect A0–A18 directly in bit order. Route DQ0–DQ7 to CPU D24–D31
+through the [Step 6 buffer](local.md#flash-and-local-outputs).
 Use CE# for decode, OE# for qualified reads and default WE# high even
 while the bus floats. Provide a way to program the flash before first
 boot without depending on the I/O controller. UM p. 7-7 Table 7-1 gives
@@ -261,7 +262,8 @@ A nominal 25 MHz ±50 ppm part can reach 25.00125 MHz. Select a source
 whose fastest cycle, including tolerance, aging, temperature and jitter,
 is ≥40 ns. For example, 24.9 MHz ±50 ppm leaves about 0.159 ns for
 period shortening before jitter. Verify pulse widths separately. No
-oscillator or supervisor part has been approved.
+oscillator or supervisor part has been approved for production. See the
+[proposed supervisor](local.md#power-and-external-reset) for the startup rail target.
 
 Use an independent supervisor with a **guaranteed minimum** hold of
 100 µs after both CPU and flash supplies are valid, with additional
