@@ -31,7 +31,7 @@ jobs:
           path: build/site
       - name: Collect review files and failure reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: leo68k-review-${{ github.sha }}
           path: build/review/
