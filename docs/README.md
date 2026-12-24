@@ -1,7 +1,7 @@
 # Design record
 
 Follow [the build plan](../PLAN.md#completing-a-step) one step at a time.
-The next step is **5 · Refresh**. Steps 5–19 are pending.
+The next step is **6 · Local bus**. Steps 6–19 are pending.
 
 ## Design progress
 
@@ -11,6 +11,7 @@ The next step is **5 · Refresh**. Steps 5–19 are pending.
 | 2 · [Bus](bus.md) | Address map, generated constants and functional decode tests | [Open](bus.md#bench-checks--open) |
 | 3 · [SIMM](simm.md) | Address and lane mapping, all 16 byte masks and split transfers | [Open](simm.md#bench-checks--open) |
 | 4 · [DRAM controller](dram.md) | Normal-cycle gate and pin assignments, functional simulation and timing budgets | [Open](dram.md#bench-checks--open) |
+| 5 · [Refresh](refresh.md) | Power-up, both-bank CAS-before-RAS cycles, bounded grants and rolling deadline proof | [Open](refresh.md#bench-checks--open) |
 
 Carry the [electrical limits](parts.md#key-findings) into the controller
 design. Verify write buffering, bus turnaround and flash wait states
@@ -34,7 +35,9 @@ then writes distinct patterns to the first and last longword of each of
 for a bus error after 64 clocks, reads back all 8,192 locations and checks
 the LED latch and external reset. This passes at the functional level.
 The test supplies the transactions and stores the patterns. CPU execution,
-full RAM testing, refresh and signal timing need later models.
+full RAM testing and signal timing need later models. Run `make refresh`
+and `python3 -m unittest discover -s tests -p test_refresh.py -v` for
+the separate refresh calculations and integrated control tests.
 
 ## Evidence template
 

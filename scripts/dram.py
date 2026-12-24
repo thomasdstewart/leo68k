@@ -6,12 +6,13 @@ from pathlib import Path
 # Keep the selected order codes in the wiring source. Pin-compatible families
 # share Boolean functions, but only the listed parts have timing budgets.
 FUNCTION = {f"SN74AHCT{part}PWR": part for part in
-            ("00", "02", "04", "32", "157", "244", "245", "273")}
-FUNCTION.update({"SN74F74DR": "74", "SN74F08DR": "08", "SN74AS32DR": "32"})
+            ("00", "02", "04", "08", "32", "157", "164", "244", "245", "273")}
+FUNCTION.update({"SN74F161ADR": "161", "SN74F30DR": "30",
+                 "SN74F74DR": "74", "SN74F08DR": "08", "SN74AS32DR": "32"})
 
 
-def read_packages():
-    with (Path(__file__).resolve().parents[1] / "spec/dram.csv").open() as source:
+def read_packages(filename="dram.csv"):
+    with (Path(__file__).resolve().parents[1] / "spec" / filename).open() as source:
         rows = csv.reader(source)
         next(rows)
         for ref, part, *pins in rows:
@@ -51,7 +52,11 @@ def combinational(part, p, nets):
         for a, b, y in QUAD:
             x, z = value(a), value(b)
             yield p[y], {"00": 1 - (x & z), "08": x & z, "32": x | z}[part]
-    elif part not in ("245", "273", "74"):
+    elif part == "30":
+        yield p[8], int(not all(value(i) for i in (1, 2, 3, 4, 5, 6, 11, 12)))
+    elif part == "161":
+        yield p[15], int(all(value(i) for i in (10, 11, 12, 13, 14)))
+    elif part not in ("164", "245", "273", "74"):
         raise ValueError(part)
 
 
@@ -79,16 +84,20 @@ def number(nets, prefix, width, suffix=""):
 class Controller:
     """Settle between input events. Sample registers simultaneously per edge."""
 
+    packages = PACKAGES
+    reset_net = "RESET#"
+
     def __init__(self):
         # Reset the registers before issuing any cycle.
         self.nets = {"GND": 0, "VCC": 1, "CLK": 0, "RESET#": 0, "GO": 0,
                      "AS#": 1, "DS#": 1, "ACK8#": 1, "CIOUT#": 1, "RW": 1,
                      **fields("A", 0, 25), **fields("S", 0, 2)}
-        for _, _, pins in PACKAGES:
+        self.nets.update({"REF_R#": 1, "REF_C#": 1, self.reset_net: 0})
+        for _, _, pins in self.packages:
             for net in pins[1:]:
                 self.nets.setdefault(net, 0)
         self.update({})
-        self.update({"RESET#": 1})
+        self.update({self.reset_net: 1})
 
     def update(self, inputs):
         n = self.nets
@@ -98,7 +107,7 @@ class Controller:
             # Solve the combinational nets before sampling derived clocks.
             for _ in range(16):
                 changed = False
-                for _, part, p in PACKAGES:
+                for _, part, p in self.packages:
                     for net, value in combinational(part, p, n):
                         if net != "NC" and n.get(net) != value:
                             n[net] = value
@@ -109,13 +118,30 @@ class Controller:
                 raise ValueError("Combinational feedback did not settle")
 
             updates = {}
-            for _, part, p in PACKAGES:
+            for _, part, p in self.packages:
                 if part == "273":
                     reset = not n[p[1]]
                     if reset or (n[p[11]] and not old.get(p[11])):
                         for d, q in D273:
                             if p[q] != "NC":
                                 updates[p[q]] = 0 if reset else n[p[d]]
+                elif part == "161":
+                    if not n[p[1]] or (n[p[2]] and not old.get(p[2])):
+                        value = 0
+                        if n[p[1]]:
+                            if not n[p[9]]:
+                                raise ValueError("161 parallel load must be disabled")
+                            value = sum(n[p[14-i]] << i for i in range(4))
+                            value += n[p[7]] & n[p[10]]
+                        for i in range(4):
+                            updates[p[14-i]] = (value >> i) & 1
+                elif part == "164":
+                    if not n[p[9]] or (n[p[8]] and not old.get(p[8])):
+                        bit = n[p[1]] & n[p[2]]
+                        for i in (3, 4, 5, 6, 10, 11, 12, 13):
+                            if p[i] != "NC":
+                                updates[p[i]] = bit if n[p[9]] else 0
+                                bit = n[p[i]]
                 elif part == "74":
                     for clr, d, clk, pre, qn in ((1, 2, 3, 4, 6), (13, 12, 11, 10, 8)):
                         if not n[p[pre]]:
@@ -172,6 +198,12 @@ def release_margins(*, original=False):
     }
 
 
+# Worst-case clock to normal SIMM strobes (ns), including the U127/128
+# merge gates and the combined routing and skew allowances.
+RAS_DELAY = 11 + 9 + 9 + 9 + 5        # register, OR, NAND, AND
+CAS_DELAY = 11 + 8.5 + 8.5 + 9 + 9 + 5  # register, inverter, NOR, NAND, AND
+
+
 def margins(period):
     """Static allocations in ns, measured relative to local grant E0.
 
@@ -180,10 +212,9 @@ def margins(period):
     """
     t = period
     # Worst polarity at 50 pF except where the transition is known.
-    q, nand, inv, nor, or_gate = 11, 9, 8.5, 8.5, 9
+    q, inv, or_gate = 11, 8.5, 9
     ff_down, and_down, and_up, oe = 9.2, 6.3, 6.6, 5.8
-    ras = q + or_gate + nand + 4
-    cas = q + inv + nor + nand + 4
+    ras, cas = RAS_DELAY, CAS_DELAY
     ma = q + 12 + 25 + 5
     we = q + or_gate + and_up + inv + 30 + 6
     enable = q + ff_down + or_gate + oe + 16 + 5

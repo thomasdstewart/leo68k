@@ -54,13 +54,15 @@ flowchart TB
 | 3 + 1 | 74AHCT273 and 74F74 | DRAM sequencing, captured controls and termination |
 | 4 + 8 | 74AHCT245 and AHCT, F08 and AS32 gates | DRAM data, strobes, direction and handshake |
 | 3 | 74AHCT138 and gates | Address decode |
-| 1 + 3 | 74HC4040, 74AHCT74 and gates | Refresh request and arbitration |
+| 2 + 2 | 74F161A and 74F30 | Refresh divider and slot decode |
+| 3 + 3 | 74AHCT164 and 74AHCT273 | Power-up, refresh sequencing and grants |
+| 2 + 3 + 1 | 74AHCT04, 74AHCT08 and 74AHCT32 | Refresh strobes and arbitration |
 | 5 | Gates and latches | Bus response (2), ROM overlay and status (3) |
 | 1 + 3–4 | 74LVC245A and 74LVC244A | Data and control across the voltage boundary |
 | 1 | [RP2354B][rp] | I/O controller with 2 MiB of flash |
 | 1 each | microSD socket, ESP32-C3, [DS3231][rtc] | Disk, Wi-Fi and time of day |
 
-The [normal DRAM controller](docs/dram.md) accounts for 26 logic packages. The remaining northbridge counts are estimates pending refresh and local bus design.
+The [normal DRAM controller](docs/dram.md) uses 26 logic packages and [refresh and arbitration](docs/refresh.md) add 16. The remaining northbridge counts are estimates pending local bus design.
 
 ## Physical address map
 
@@ -105,7 +107,7 @@ The original Step 1 baseline below excludes gate and board delays. Its single cl
 | 3 | Assert CAS for active bytes | 187.5 ns | 120 ns |
 | 5 | Assert DSACK | 312.5 ns | 200 ns |
 
-For the reference SIMM, wait at least 100 µs after power-up. Issue eight refresh cycles with WE high before use. Then complete 2,048 refresh cycles per bank in 32 ms. Use CAS-before-RAS refresh. Allow less than 15.625 µs between requests to leave time for arbitration.
+For the reference SIMM, wait at least 100 µs after power-up. Issue eight refresh cycles with WE high before use. Then complete 2,048 refresh cycles per bank in 32 ms. The [refresh controller](docs/refresh.md) reserves a CAS-before-RAS cycle on both banks every 128 clocks. Run `make refresh` for the startup trace, arbitration bounds and timing margins.
 
 ## Console, monitor and network
 

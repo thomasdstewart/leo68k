@@ -6,6 +6,7 @@ import unittest
 from scripts.bus import Bus, TIMEOUT
 from scripts.dram import (Controller, PACKAGES, WIRING, cycle, data_paths, fields,
                           margins, number, release_margins)
+from scripts.refresh import Board
 from scripts.simm import transfer
 
 
@@ -16,19 +17,23 @@ class DramTests(unittest.TestCase):
             "00": [3, 6, 8, 11], "04": [2, 4, 6, 8, 10, 12],
             "02": [1, 4, 10, 13], "74": [5, 6, 8, 9], "157": [4, 7, 9, 12],
             "273": [2, 5, 6, 9, 12, 15, 16, 19],
+            "161": [11, 12, 13, 14, 15], "30": [8],
+            "164": [3, 4, 5, 6, 10, 11, 12, 13],
             "244": [3, 5, 7, 9, 12, 14, 16, 18], "245": [],
         }
         outputs["32"] = outputs["08"] = outputs["00"]
-        drivers = {"VCC", "GND", "GO", "CLK", "RESET#", "AS#", "DS#", "ACK8#",
+        drivers = {"VCC", "GND", "REQ", "CLK", "PGOOD", "AS#", "DS#", "ACK8#",
                    "RW", "CIOUT#", "S0", "S1", *fields("A", 0, 25)}
-        self.assertEqual(len(set(ref for ref, _, _ in PACKAGES)), 26)
+        self.assertEqual(len(set(ref for ref, _, _ in Board.packages)), 42)
         inputs = set()
-        for ref, part, p in PACKAGES:
-            count = {"157": 16, "244": 20, "245": 20, "273": 20}.get(part, 14)
+        for ref, part, p in Board.packages:
+            count = {"161": 16, "157": 16, "244": 20, "245": 20, "273": 20}.get(part, 14)
             self.assertEqual(len(p), count + 1, ref)
             self.assertEqual((p[count], p[count // 2]), ("VCC", "GND"), ref)
             for i, net in enumerate(p[1:], 1):
-                if i in outputs[part]:
+                if part == "30" and i in (9, 10, 13):
+                    self.assertEqual(net, "NC")
+                elif i in outputs[part]:
                     if net != "NC":
                         self.assertNotIn(net, drivers, ref)
                         drivers.add(net)
@@ -41,10 +46,11 @@ class DramTests(unittest.TestCase):
         self.assertEqual(parts["U104"], "SN74F74DR")
         self.assertEqual(parts["U109"], "SN74F08DR")
         self.assertEqual(parts["U125"], "SN74AS32DR")
-        self.assertEqual(sum(p.startswith("SN74AHCT") for p in parts.values()), 23)
+        self.assertEqual(sum(p.startswith("SN74AHCT") for p in parts.values()), 25)
         pins = {ref: p for ref, _, p in PACKAGES}
         # TI SCLS229L Fig. 5-1. The Type column in Table 5-1 is inconsistent.
-        for ref, strobe in (("U119", "RAS"), ("U120", "CAS")):
+        for ref, strobe in (("U119", "NRAS"), ("U120", "NCAS"),
+                            ("U127", "RAS"), ("U128", "CAS")):
             self.assertEqual([pins[ref][i] for i in (3, 6, 8, 11)],
                              [f"{strobe}{i}#" for i in range(4)])
         self.assertEqual([pins[f"U{i}"][1] for i in range(114, 117)], ["MUX"]*3)
@@ -161,7 +167,8 @@ class DramTests(unittest.TestCase):
         self.assertEqual(fast["Baseline column setup"], -13)
         self.assertAlmostEqual(fast["Read to CPU write"], 2.7)
         self.assertEqual(fast["Write data setup"], 64)
-        self.assertEqual(fast["Read setup at earliest sample"], 68.5)
+        self.assertEqual(fast["Read data before ACK launch"], 1.5)
+        self.assertEqual(fast["Read setup at earliest sample"], 58.5)
         for key in fast:
             if key != "Baseline column setup":
                 self.assertGreater(min(slow[key], fast[key]), 0, key)

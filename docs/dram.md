@@ -19,10 +19,10 @@ and refresh are local northbridge functions.
   U104, U109 and U125. The calculated read-to-write margin is **2.7 ns**
   and the DSACK skew margin is **1.4 ns**. Both depend on wiring and
   loading, even at 16 MHz.
-- The [pin list][pins] uses **26 packages** for normal cycles alone,
-  including the byte decoder and data buffers. Revise the total after
-  adding refresh and local decode. The original 28-package estimate for
-  the whole northbridge is too low.
+- The [pin list][pins] uses 26 packages for normal cycles and two
+  more to combine the [refresh strobes](refresh.md). These final gates
+  and their routes add 10 ns to the original RAS# and CAS# budgets.
+  At 25 MHz read data now precedes ACK launch by just **1.5 ns**.
 
 ## Grant and recovery
 
@@ -40,10 +40,10 @@ Reserve the response through termination before granting a beat. Allow
 at least 10 clocks left in the [64-clock timeout](bus.md#interrupts-and-faults).
 Never grant if a competing BERR# can still win. Once granted, a write
 can commit at CAS# even if the CPU later resets. A new AS# can arrive
-during the old precharge. Hold a new RAM request until BUSY clears,
-then qualify it anew. Keep other bus drivers off until the previous
-driver has released. Steps 5 and 6 must enforce these conditions and
-account for the entire wait, including arbitration.
+during the old precharge. The [arbiter](refresh.md#cpu-arbitration)
+can queue it while BUSY drains. Step 6 must qualify each request,
+keep other bus drivers off until the previous driver has released
+and count the entire wait, including arbitration.
 
 ## Cycle drawings
 
@@ -85,9 +85,9 @@ captured controls, so a change cannot select another bank or lane.
 CAS# rises at E11. Allow another 15 ns after the pin rises for SIMM
 outputs to float. RAS# rises at E13, WE# returns high at E17 and
 BUSY falls after E21. Earliest next E0 is E22 if grant setup permits.
-The minimum grant spacing is 1.375 µs or 880 ns.
-If BUSY feeds a registered arbiter, add the grant pipeline delay. This trades throughput
-for a simple fixed recovery sequence. Apply it separately to every
+The normal-only minimum spacing is 1.375 µs or 880 ns. Step 5
+spaces grants by 32 clocks and checks the intervening CBR separately.
+Apply arbitration to every
 [split beat](simm.md#split-cycles). No late writes or FPM page hits.
 
 ## Gate and pin assignments
@@ -112,7 +112,7 @@ WW = Q1 | Q7                           U108.6
 BUSY = (Q0 | Q9) | Q11                 U108.8 -> U108.11
 ```
 
-U101 and U102 pin 1 clear the chain on supervisor RESET#. Ten ones
+U101 and U102 pin 1 clear the chain on local RESET# from U135. Ten ones
 enter, followed by zeros. Qi is high from Ei through E(i+9). The
 overlap in ROW, WW and BUSY prevents a handoff between adjacent
 one-clock pulses. Q5 has fallen before Q11 returns low.
@@ -161,8 +161,10 @@ and 17/3. Never parallel driver outputs.
 ### Strobes, data and termination
 
 ```text
-RASi#  = !(ROW & B(i mod 2))           U119.3,6,8,11 for i=0..3
-CASi#  = !(COL & Li)                   U120.3,6,8,11 for i=0..3
+NRASi# = !(ROW & B(i mod 2))           U119.3,6,8,11 for i=0..3
+NCASi# = !(COL & Li)                   U120.3,6,8,11 for i=0..3
+RASi#  = NRASi# & REF_R#               U127.3,6,8,11
+CASi#  = NCASi# & REF_C#               U128.3,6,8,11
 WE#    = !(WW & W)                     U109.6 -> U106.10 -> U118.12
 STOP   = DS# | !RESET#                 U106.12 -> U126.3
 LIVE   = !(AS# | STOP)                 U107.1
@@ -199,8 +201,8 @@ These are **conditional allocations** at 4.75–5.25 V and 0–70 °C.
 | Path | Maximum allocation in ns |
 | --- | --- |
 | Address via select, loaded 244 and routing | 11 + 12 + 25 + 5 = 53 |
-| RAS# via OR and NAND | 11 + 9 + 9 + 4 = 33 |
-| CAS# via inversion, NOR and NAND | 11 + 8.5 + 8.5 + 9 + 4 = 41 |
+| RAS# via OR, NAND and AND | 11 + 9 + 9 + 9 + 5 = 43 |
+| CAS# via inversion, NOR, NAND and AND | 11 + 8.5 + 8.5 + 9 + 9 + 5 = 51 |
 | WE# via OR, AND, inverter and loaded 244 | 11 + 9 + 6.6 + 8.5 + 30 + 6 = 71.1 |
 | Q2 launch to write data via U104 and two ORs | 11 + 9.2 + 9 + 5.8 + 16 + 5 = 56 |
 | Q7 launch to both CPU ACK pins | 11 + 9.2 + 6.3 + 4 = 30.5 |
@@ -252,7 +254,7 @@ own gate to avoid combining two 32 pF loads.
   before 5T. Even with the latest CAS#, data and column hold through
   the earliest strobe release at 8T + 19. Subtract 10 ns hold.
 - Read data reaches the CPU by
-  `max(T+33+60, 3T+53+30, 5T+41+15) + 9.5 + 3` ns. This precedes
+  `max(T+43+60, 3T+53+30, 5T+51+15) + 9.5 + 3` ns. This precedes
   the earliest ACK, meeting EC 31. U109 has 1.7–6.3 ns falling delay.
   Allow 1 ns differential routing skew for 6.3 − 1.7 + 1 = 5.6 ns
   against EC 31A's 7 ns limit. Match both loads. ACK is asynchronous.
@@ -266,7 +268,7 @@ own gate to avoid combining two 32 pF loads.
   on clear. From DS# to CPU high Z allow 9 + 5.8 + 16.5 + 3 = 34.3 ns.
 - From AS# to CPU high Z budget **5.8 + 16.5 + 2 = 24.3 ns** via
   U125 and the 245s. EC 17 and 55 give ≥7 + 20 = 27 ns to a subsequent
-  write drive. The separate SIMM bus may stay driven until 11T + 41 + 15.
+  write drive. The separate SIMM bus may stay driven until 11T + 51 + 15.
   The next normal enable is no earlier than 24T. Keep refresh isolated too.
 
 The original 0.5 ns turnaround estimate used 8 ns for U125. The AHCT32
@@ -285,19 +287,19 @@ Negative values fail. These four limits are independent of clock speed.
 | --- | ---: | ---: |
 | Mask setup | 55.5 | 10.5 |
 | Baseline column setup | 9.5 | -13 |
-| Row hold / tRAD | 77 | 32 |
+| Row hold / tRAD | 67 | 22 |
 | Column setup | 72 | 27 |
 | WE setup | 178.9 | 88.9 |
 | Write data setup | 131.5 | 64 |
-| Write data hold | 155.5 | 88 |
-| Read data before ACK launch | 56.5 | 11.5 |
-| Read setup at earliest sample | 136 | 68.5 |
+| Write data hold | 145.5 | 78 |
+| Read data before ACK launch | 46.5 | 1.5 |
+| Read setup at earliest sample | 126 | 58.5 |
 | ACK assertion skew | 1.4 | 1.4 |
 | ACK release | 5.8 | 5.8 |
 | OFF before new AS | 3.4 | 3.4 |
 | CPU bus release | 15.7 | 15.7 |
 | Read to CPU write | 2.7 | 2.7 |
-| RAS precharge | 552 | 327 |
+| RAS precharge | 542 | 317 |
 | Shift feedback | 30.5 | 8 |
 
 ## Simulation
@@ -312,8 +314,9 @@ address inputs, data paths, back-to-back grants, idle, reset and
 independent strobe release.
 
 The model assumes qualified GO. It does not execute CPU instructions,
-store DRAM data or simulate propagation, transient hazards, metastability
-or refresh. Reset can truncate strobes. Treat RAM as invalid and
+store DRAM data or simulate propagation, transient hazards or
+metastability. The standalone traces hold refresh inactive.
+[Step 5](refresh.md) simulates both pin lists together. Reset can truncate strobes. Treat RAM as invalid and
 repeat initialization. Check brownout, clock integrity and reset
 ordering in the later timed model.
 
@@ -358,6 +361,7 @@ option addenda for the exact order codes. All delays below are in ns.
 | U119–120 | [SN74AHCT00 SCLS229L][00] | 3, 6, 9 | NAND ≤9. |
 | U121–124 | [SN74AHCT245 SCLS233S][245] | 3, 5–6, 9 | Data ≤9.5, enable ≤16, disable ≤16.5. |
 | U125 | [SN74AS32 SDAS113B][as32] | 1, 3–4 | AS version, OR ≤5.8. |
+| U127–128 | [SN74AHCT08 SCLS237P][08] | 3, 5–6 | Final strobe AND, 1–9. |
 
 SCLS229L p. 3 Table 5-1 mislabels the types and descriptions for
 channels 3 and 4. Use the pin names and numbers in Fig. 5-1 and the

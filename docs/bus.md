@@ -53,8 +53,9 @@ The supervisor must satisfy the [clock and power-up limits](parts.md).
 Keep caches disabled and invalidate them before later enabling them.
 Start with the southbridge bus buffers disabled by hardware and IPL2:0
 pulled inactive. Count refresh and DRAM initialization independently
-of instruction execution. Do not rely on the CPU waiting through
-the 100 µs initialization interval in a single DRAM transaction.
+of instruction execution. Wait for [CPU_OK](refresh.md#power-up-and-clock)
+before releasing the CPU. Keep the refresh divider running through
+peripheral reset and HALT.
 
 | Byte at D0000000 | CPU pin | Effect on successful supervisor byte write |
 | --- | --- | --- |
@@ -128,8 +129,9 @@ propagation and CPU sampling. It does not set memory access times.
 | [DRAM grant to DSACK launch](dram.md#grant-and-recovery) at edge 7, excluding prior waits and propagation | 437.5 ns | 280 ns |
 
 The timeout is a design choice allowing more than the proposed memory
-sequence while bounding an absent device. Verify synchronizer, PIO and
-refresh arbitration latency against it before fixing the gates. Slow
+sequence while bounding an absent device. The [RAM arbiter](refresh.md#cpu-arbitration)
+allows 51 clocks including qualification and termination. Verify
+synchronizer and PIO latency before fixing the local bus gates. Slow
 operations such as SD reads need asynchronous commands and status.
 The timeout alone cannot guarantee the 32 ms refresh deadline.
 
