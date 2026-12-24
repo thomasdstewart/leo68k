@@ -63,6 +63,8 @@ Allow about 28 logic packages for the northbridge. The bus buffers for the south
 
 ## Physical address map
 
+See the [bus specification](docs/bus.md) for reset, cache, interrupt and timeout rules. Run `make map` to generate C and assembly constants from `spec/map.json`.
+
 All ranges are hexadecimal and inclusive. The 8-bit ports use D31–D24. Mark I/O as non-cacheable.
 
 | Start | End | Use |

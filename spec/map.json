@@ -1,0 +1,32 @@
+{
+  "address_bits": 32,
+  "unmapped": "berr",
+  "regions": {
+    "dram":       {"base": "0x00000000", "end": "0x01FFFFFF", "access": "rw", "width": 32, "cacheable": true},
+    "ram_reserve":{"base": "0x02000000", "end": "0x03FFFFFF", "access": "none"},
+    "expansion":  {"base": "0x10000000", "end": "0x1FFFFFFF", "access": "none"},
+    "local":      {"base": "0xD0000000", "end": "0xD0000000", "access": "w", "width": 8, "cacheable": false, "supervisor_byte": true},
+    "io":         {"base": "0xE0000000", "end": "0xE00000FF", "access": "rw", "width": 8, "cacheable": false, "supervisor_byte": true},
+    "io_unused":  {"base": "0xE0000100", "end": "0xEFFFFFFF", "access": "none"},
+    "rom":        {"base": "0xF0000000", "end": "0xF007FFFF", "access": "r", "width": 8, "cacheable": false},
+    "rom_unused": {"base": "0xF0080000", "end": "0xFFFFFFFF", "access": "none"}
+  },
+  "io_blocks": {
+    "config":    [0, 15],
+    "console":   [16, 31],
+    "network":   [32, 47],
+    "timer":     [48, 63],
+    "interrupt": [64, 79],
+    "rtc":       [80, 95],
+    "sd":        [96, 127],
+    "gpio":      [128, 159],
+    "diagnostics": [160, 191],
+    "reserved":  [192, 255]
+  },
+  "reset_alias": {"base": "0x00000000", "target": "rom", "shadows": "dram"},
+  "latch": {"reset": 0, "rom_off_mask": 1, "led_mask": 2, "rom_off_sticky": true},
+  "function_codes": {"user_data": 1, "user_program": 2, "supervisor_data": 5, "supervisor_program": 6, "cpu": 7},
+  "iack": {"mask": "0xFFFFFFF1", "match": "0xFFFFFFF1", "level_shift": 1, "vector_base": 24},
+  "dsack": {"8": 2, "32": 0, "inactive": 3},
+  "timeout_clocks": 64
+}

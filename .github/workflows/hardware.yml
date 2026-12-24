@@ -16,7 +16,7 @@ jobs:
       - name: Install KiCad 9 and test dependencies
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends ca-certificates git make python3 hugo pre-commit kicad kicad-symbols kicad-footprints
+          apt-get install -y --no-install-recommends ca-certificates git make gcc-m68k-linux-gnu binutils-m68k-linux-gnu python3 hugo pre-commit kicad kicad-symbols kicad-footprints
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -24,6 +24,8 @@ jobs:
         with:
           node-version: 22
       - run: make -k check site
+        env:
+          CROSS_COMPILE: m68k-linux-gnu-
       - run: pre-commit validate-config
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

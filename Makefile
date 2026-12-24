@@ -24,7 +24,11 @@ review: setup
 	$(KICAD) sch export bom -o $(OUT)/bom.csv $(SCH)
 	$(KICAD) pcb export pdf --layers F.Cu,In1.Cu,In2.Cu,B.Cu,Edge.Cuts -o $(OUT)/board.pdf $(PCB)
 
-test: review
+.PHONY: map
+map:
+	python3 -m scripts.gen_map
+
+test: review map
 	HOME="$(CURDIR)/build/home" /usr/bin/python3 -m unittest discover -s tests -v
 
 .PHONY: site

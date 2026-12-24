@@ -22,7 +22,7 @@ On Debian 13 install the same packages as CI with administrator privileges.
 
 ```sh
 apt-get update
-apt-get install --no-install-recommends make python3 kicad kicad-symbols kicad-footprints
+apt-get install --no-install-recommends make gcc-m68k-linux-gnu binutils-m68k-linux-gnu python3 kicad kicad-symbols kicad-footprints
 ```
 
 From the repository root run `make -k check` to collect all available
@@ -35,7 +35,8 @@ and keeps CLI preferences under build/home.
 | make erc | Electrical rule report |
 | make drc | Board rules, unconnected pads and schematic parity report |
 | make review | Schematic and copper/outline PDFs, XML netlist and CSV BOM |
-| make test | Regenerates review files and tests project metadata, sheet hierarchy, layer count and board envelope |
+| make map | Generates C and GNU assembler constants under build/include/ |
+| make test | Regenerates review files and map, then checks the project, board envelope, parts and [bus](../docs/bus.md) |
 
 Update the tests alongside intentional changes to the proposed envelope or
 sheet names. Keep custom libraries in the project using `${KIPRJMOD}` paths.
