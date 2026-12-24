@@ -2,6 +2,6 @@
   "name": "leo68k",
   "private": true,
   "dependencies": {
-    "mermaid": "^11.12.0"
+    "mermaid": "^13.0.0"
   }
 }
