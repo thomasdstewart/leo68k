@@ -1,0 +1,31 @@
+name: Hardware
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kicad:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    timeout-minutes: 20
+    steps:
+      - name: Install KiCad 9 and test dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git make python3 kicad kicad-symbols kicad-footprints
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: make -k check
+      - name: Collect review files and failure reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: leo68k-review-${{ github.sha }}
+          path: build/review/
+          if-no-files-found: error
+          retention-days: 30

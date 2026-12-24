@@ -1,0 +1,10 @@
+(kicad_sch
+  (version 20250114)
+  (generator "eeschema")
+  (uuid "e3db05c8-94f4-4787-ba11-3f8323d32360")
+  (paper "A4")
+  (title_block (title "leo68k / Power") (rev "DRAFT"))
+  (lib_symbols)
+
+  (embedded_fonts no)
+)

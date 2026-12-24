@@ -1,0 +1,28 @@
+PROJECT := hardware/leo68k
+SCH := $(PROJECT).kicad_sch
+PCB := $(PROJECT).kicad_pcb
+OUT := build/review
+KICAD := HOME="$(CURDIR)/build/home" kicad-cli
+
+.PHONY: check setup erc drc review test
+check: erc drc test
+
+setup:
+	mkdir -p build/home $(OUT)
+	$(KICAD) version > $(OUT)/kicad-version.txt
+	grep '^9\.' $(OUT)/kicad-version.txt
+
+erc: setup
+	$(KICAD) sch erc --exit-code-violations -o $(OUT)/erc.rpt $(SCH)
+
+drc: setup
+	$(KICAD) pcb drc --schematic-parity --exit-code-violations -o $(OUT)/drc.rpt $(PCB)
+
+review: setup
+	$(KICAD) sch export pdf -o $(OUT)/schematic.pdf $(SCH)
+	$(KICAD) sch export netlist --format kicadxml -o $(OUT)/netlist.xml $(SCH)
+	$(KICAD) sch export bom -o $(OUT)/bom.csv $(SCH)
+	$(KICAD) pcb export pdf --layers F.Cu,In1.Cu,In2.Cu,B.Cu,Edge.Cuts -o $(OUT)/board.pdf $(PCB)
+
+test: review
+	HOME="$(CURDIR)/build/home" /usr/bin/python3 -m unittest discover -s tests -v

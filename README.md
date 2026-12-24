@@ -125,3 +125,10 @@ Build a new `leo68k` machine port. Reuse [NetBSD/m68k][m68k] for the CPU, MMU an
 [rtc]: https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf
 [m68k]: https://wwwcdn.netbsd.org/pub/NetBSD/NetBSD-current/src/sys/arch/m68k/
 [virt]: https://wwwcdn.netbsd.org/pub/NetBSD/NetBSD-current/src/sys/arch/virt68k/
+
+## Hardware development
+
+Open [hardware/leo68k.kicad_pro](hardware/leo68k.kicad_pro) in KiCad 9.
+Run `make check` to validate the project and generate review files in
+`build/review/`. See the [hardware workflow](hardware/README.md) for setup,
+CI and the limits of these checks.
