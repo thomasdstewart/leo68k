@@ -2,7 +2,20 @@
 
 Give Codex one numbered prompt at a time. Start each session with this instruction.
 
-> Read [README.md](README.md) and this plan. Do the selected step. Preserve independent 68030 operation. Use standard logic for the northbridge. Record assumptions and cite data sheet pages. Add tests and run them. Report changed files, commands, results and open issues. Separate calculations, simulations and bench results. If a test needs hardware, give the probe points, procedure and pass limits. Leave the test open until measurements exist.
+> Read [README.md](README.md) and this plan. Do the selected step without bench access. Preserve independent 68030 operation. Use standard logic for the northbridge. Record assumptions and cite data sheet pages. Add tests and run them. Report changed files, commands, results and open issues. Separate calculations, simulations and bench results. If a test needs hardware, give the probe points, procedure and pass limits. Leave the test open until measurements exist.
+
+## Completing a step
+
+Finish one step at a time. Mark its design complete in the [design record](docs/README.md)
+when the deliverables exist, reproducible checks pass and the evidence covers
+the requirements for that step. Record what each model omits. A failed check,
+missing model or untested software path stays open for that step.
+
+Track physical validation separately. An open bench procedure does not block
+the next design step. Keep any assumptions that affect later work visible
+until resolved. In particular, check timing at both clock targets and fix
+failing paths before layout. Design completion alone cannot establish
+physical fit, signal quality or operation of an assembled board.
 
 ## Northbridge
 
@@ -30,13 +43,18 @@ Give Codex one numbered prompt at a time. Start each session with this instructi
 
 11. **Lay out the board.** Check the CPU socket, SIMM clearance, connector access and antenna keep-out on a 160 × 100 mm outline. Route four layers with continuous return paths. Recheck timing and run DRC. Export fabrication files, BOM, placement data and an assembly drawing. List unresolved checks before fabrication.
 
-12. **Test the core on the bench.** Write the bring-up sheet in `docs/bringup.md`. Hold the RP2354B in reset. Check power, clock, RESET and HALT. Capture flash reads, RAS, CAS, WE and DSACK at 16 MHz. Verify the RAM test and LED. Repeat at 25 MHz only after the timing checks pass.
+12. **Bring up the core in simulation.** Run the Step 10 ROM on a 68030 emulator connected to the leo68k memory and latch models with the RP2354B held in reset. Trace both vectors, high ROM entry and overlay removal. Require all 32 MiB to pass, execution from DRAM and the success LED code. Inject bank and lane faults and check the failure codes. Separately replay representative bus cycles in the Step 7 timed model at both clocks, including refresh during a stall. Save traces and assertions. Write the open bench procedure in `docs/bringup.md` for power, clock, RESET, HALT, flash reads, RAS, CAS, WE, DSACK, RAM and LED. Start at 16 MHz and allow 25 MHz only after timing checks pass.
 
-13. **Implement I/O.** Use the Pico SDK in `firmware/rp2354b/`. Start with ID and scratch registers. Add USB console and management ports, UART queues, interrupts, timer, RTC and SD block reads. Test queue limits, missing media, timeouts and reset. Repeat the independent boot test.
+13. **Implement I/O.** Use the Pico SDK in `firmware/rp2354b/`. Start with ID and scratch registers. Add USB console and management ports, UART queues, interrupts, timer, RTC and SD block reads. Cross-build the firmware and test its handlers against simulated peripherals and the Step 8 register contract. Test queue limits, missing media, timeouts and reset. Repeat the independent boot test.
 
-14. **Add the ROM monitor.** Implement `help`, `dump`, `write`, `memtest`, `load` and `go`. Protect the active stack and vectors. Define the SD image, entry registers and MMU state. Validate ELF segments, clear BSS and reject invalid ranges. Boot a test payload. Keep the LED test available without USB.
+14. **Add the ROM monitor.** Implement `help`, `dump`, `write`, `memtest`, `load` and `go`. Protect the active stack and vectors. Define the SD image, entry registers and MMU state. Validate ELF segments, clear BSS and reject invalid ranges. Drive the built monitor through a simulated console and boot a test payload from a disk image. Keep the LED test available without USB.
 
 ## NetBSD and networking
+
+Run Steps 15–19 on the emulated leo68k with a 68030 MMU, the project
+address map and modeled peripherals. Extend the emulator as needed.
+Save console logs from the built images. A boot on a reference machine
+alone cannot verify this port.
 
 15. **Start the port.** Pin a NetBSD source revision. Compare `sys/arch/virt68k` with a physical 68030 port. Reuse shared m68k code. Keep patches and cross-build scripts in `netbsd/`. Build a `LEO68K` kernel. Print a message on the polled console before and after enabling the MMU.
 
@@ -44,8 +62,8 @@ Give Codex one numbered prompt at a time. Start each session with this instructi
 
 17. **Boot from SD.** Add block writes and flush support to the RP2354B. Write the NetBSD disk driver. Build a disposable SD image with the kernel and root filesystem. Mount read-only first. Test write, sync, reboot and readback. Check that the monitor remains usable with no card.
 
-18. **Connect the network.** Add the second TTY. Run PPP to a Linux host over USB while the console stays active. Then implement the UART PPP peer and Wi-Fi routing in `firmware/esp32c3/`. Test DNS, packet loss and reconnection. Keep credentials outside the repository.
+18. **Connect the network.** Add the second TTY. Run PPP to a Linux host over a virtual serial link modeling the USB path while the console stays active. Then implement and cross-build the UART PPP peer and Wi-Fi routing in `firmware/esp32c3/`. Exercise the peer with a virtual UART and a simulated uplink. Test DNS, packet loss and reconnection. Leave physical USB and radio tests open. Keep credentials outside the repository.
 
-19. **Verify the build.** Rebuild all images from a clean checkout. Record checksums, board revision, fitted parts and clock. Record the test results in `docs/`. Update the README with measured timings and outstanding faults. Repeat the independent RAM test and the full NetBSD boot.
+19. **Verify the build.** Rebuild all images from a clean checkout. Record checksums, tool versions, board design revision, intended BOM and clock targets. Repeat the independent RAM test and full NetBSD boot from the rebuilt images in emulation. Rerun the timing and KiCad checks. Record the results in `docs/` and link them from the README with outstanding faults. Keep fitted parts, actual clock, measured timings and board boot results open until physical evidence exists.
 
 [bus]: https://www.nxp.com/docs/en/reference-manual/MC68030UM-P1.pdf#page=148

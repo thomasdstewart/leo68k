@@ -1,17 +1,45 @@
 # Design record
 
-Follow [the build plan](../PLAN.md). Use [the parts record](parts.md) for part qualification
-and docs/bringup.md for the bench procedure when those steps begin.
+Follow [the build plan](../PLAN.md#completing-a-step) one step at a time.
+The next step is **4 · DRAM controller**. Steps 4–19 are pending.
+
+## Design progress
+
+| Step | Completed design work | Physical validation |
+| --- | --- | --- |
+| 1 · [Parts](parts.md) | Data sheet review, pin tables and clock, loading and supply calculations | [Open](parts.md#bench-record--all-open) |
+| 2 · [Bus](bus.md) | Address map, generated constants and functional decode tests | [Open](bus.md#bench-checks--open) |
+| 3 · [SIMM](simm.md) | Address and lane mapping, all 16 byte masks and split transfers | [Open](simm.md#bench-checks--open) |
+
+Carry the [electrical limits](parts.md#key-findings) into the controller
+design. Resolve write buffering, bus turnaround and flash wait states
+before timing sign-off. Socket drawings and sample fit remain open.
+
+## Reproduce the checks
+
+Run `CROSS_COMPILE=m68k-linux-gnu- make -k check site` with the
+[development tools](../hardware/README.md#local-checks). This runs the
+design tests, KiCad checks, exports and site checks without a board.
+
+To run just the combined bus and SIMM test with Python 3.10 or later, use
+`python3 -m unittest discover -s tests -p test_core.py -v`.
+It reads synthetic vectors and a high ROM instruction, removes the overlay,
+then writes distinct patterns to the first and last longword of each of
+4,096 rows across two banks. It withholds I/O acknowledgement, checks
+for a bus error after 64 clocks, reads back all 8,192 locations and checks
+the LED latch and external reset. This passes at the functional level.
+The test supplies the transactions and stores the patterns. CPU execution,
+full RAM testing, refresh and signal timing need later models.
 
 ## Evidence template
 
-- Plan step, board revision, fitted part and clock
+- Plan step, design revision, intended parts and clock targets
 - Requirement, source URL, document revision and page
 - Assumptions, tolerances and unresolved inputs
 - Calculation with units and worst-case margin
-- Simulation command, model version, waveform and result
+- Test commands, model version, coverage limits, results and trace references
 - Bench equipment, probe points, procedure and pass limits
-- Measured result and capture reference, or pending
+- Measured result, board revision, fitted parts, actual clock and capture reference, or open
 - Decision and remaining risks
 
 Keep bench checks open until measurements exist. Include both 16 MHz and

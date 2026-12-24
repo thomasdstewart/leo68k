@@ -2,9 +2,10 @@
 
 ## Evidence
 - Sources, revisions and page numbers
-- Calculations and simulation results
-- Local checks and CI reports
-- Bench measurements or pending checks
+- Calculations and worst-case margins
+- Simulation results and model limitations
+- Test commands, local results and CI reports
+- Bench captures or open procedures with probe points and pass limits
 
 ## Hardware review
 - Impact on independent CPU boot and refresh with the southbridge held in reset

@@ -4,7 +4,7 @@ leo68k is a homebrew Motorola 68030 computer for NetBSD. Standard 74-series logi
 
 **First test** — Hold the RP2354B southbridge in reset. The 68030 must still fetch its reset vectors, test all 32 MiB of DRAM and run code from RAM. A local LED shows the result.
 
-**Status** — Design only. See the [core part limits and open checks](docs/parts.md). The parts list, address map and timing are proposals. See [PLAN.md](PLAN.md) for the build sequence.
+**Status** — Design only. The [design record](docs/README.md) tracks completed work and open physical checks for the [build plan](PLAN.md). The parts list, address map and timing are proposals.
 
 ## Design choices
 
