@@ -171,8 +171,8 @@ optional write value and ready edge. The write value is the port payload,
 so a latch write passes the byte on D31–D24. Ready defaults to immediate
 for unit tests. Use `ready=None` for no response. A returned offset is
 relative to the device, including when reading the reset alias.
-The model does not execute instructions or store memory. No timed
-simulation or gate-delay analysis has been performed.
+The model does not execute instructions or store memory. See
+[Step 7](timing.md) for the separate timed gate simulation.
 
 ## Bench checks — open
 

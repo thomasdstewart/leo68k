@@ -99,17 +99,17 @@ def margins(period):
     """RC25 and TI timing allocations in ns, independent of settled simulation."""
     t = period
     # From the CLK edge raising OPEN through U178, U181, flash and U182.
-    select = 11 + 11 + 5.5
+    select = 11 + 7.3 + 5.5
     flash = max(select + 70 + 9.5, select + 35 + 9.5, select + 12) + 6
     return {
         "Cache inhibit setup": t - (20 + 5.5 + 4.5 + 5.5 + 2 + 2),
         "Flash data before ACK launch": 4*t - flash,
         "Flash data setup": 5*t + 19 - flash - 2,
         "Flash buffer release before write": 7 + 20 - (5.8 + 12 + 3),
-        "Flash deselect before next AS": 30 - (5.5 + 12.6 + 5.5 + 4),
-        "Byte ACK release": 40 - (5.5 + 12.6 + 5.5 + 6.6 + 4),
-        "Timeout release from AS": 40 - (4.5 + 13 + 4.5 + 4),
-        "RAM request register": t - (11 + 11 + 5.5 + 5 + 4),
+        "Flash deselect before next AS": 30 - (5.5 + 7.5 + 7.4 + 5.5 + 3),
+        "Byte ACK release": 40 - (5.5 + 7.5 + 7.4 + 5.5 + 6.6 + 4),
+        "Timeout release from AS": 40 - (4.5 + 7.5 + 13 + 4.5 + 4),
+        "RAM request register": t - (11 + 7.3 + 5.5 + 5 + 4),
         "Request to Step 5": t - (11 + 27),
         "Counter stop": t - (11 + 6.5 + 5.5 + 11.5 + 4),
         "Counter cascade": t - (15 + 5.5 + 11.5 + 4),

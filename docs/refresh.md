@@ -265,8 +265,8 @@ for the following checks, also included in `make check`.
 This is settled logic with a qualified CPU interface. The model omits
 analog effects, gate delays, power ramps, CPU execution and DRAM cells.
 The 32 ms result follows from periodicity and Micron's internal address
-counter. Step 6 supplies local bus gates. Step 7 must check skew,
-loads, glitches and reset timing before layout.
+counter. Step 6 supplies local bus gates. See [Step 7](timing.md) for skew,
+loads, pulse checks and reset timing.
 
 ## Bench checks — open
 

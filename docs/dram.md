@@ -215,8 +215,8 @@ For the shift feedback allow 11 + 12 + 5 + 4 = 32 ns per clock.
 
 Use the [TI switching tables](#sources-and-qualification-limits) at
 50 pF with the SN74 limits covering 0–70 °C. For bipolar parts the
-tables specify 500 Ω test loads. Confirm actual loads, threshold
-crossings and slew in Step 7. The 244's 9.5 ns at 50 pF cannot
+tables specify 500 Ω test loads. [Step 7](timing.md#buffer-loading) changes U117–118 to ACT.
+Confirm actual loads, threshold crossings and slew. Even 10 ns at 50 pF cannot
 qualify **95 pF per MA and 127 pF on WE#** before routing. The 25
 and 30 ns values remain design budgets.
 
@@ -318,8 +318,8 @@ The model assumes qualified GO. It does not execute CPU instructions,
 store DRAM data or simulate propagation, transient hazards or
 metastability. The standalone traces hold refresh inactive.
 [Step 5](refresh.md) simulates both pin lists together. Reset can truncate strobes. Treat RAM as invalid and
-repeat initialization. Check brownout, clock integrity and reset
-ordering in the later timed model.
+repeat initialization. See [Step 7](timing.md) for reset ordering. Brownout
+and clock integrity need physical checks.
 
 ## Bench checks — open
 
@@ -358,7 +358,7 @@ option addenda for the exact order codes. All delays below are in ns.
 | U107 | [SN74AHCT02 SCLS262N][02] | 3, 5 | NOR ≤8.5. |
 | U108, U126 | [SN74AHCT32 SCLS248O][32] | 3, 5 | OR ≤9. |
 | U109 | [SN74F08 SDFS038A][f08] | 2–1 to 2–2 | AND 1.7–6.3 falling, 2.2–6.6 rising. |
-| U117–118 | [SN74AHCT244 SCLS228O][244] | 3, 5 | Buffer ≤9.5 at 50 pF only. |
+| U117–118 | [SN74ACT244 SCAS517G][244] | 3–7 | Buffer 1.5–10 at 50 pF only. |
 | U119–120 | [SN74AHCT00 SCLS229L][00] | 3, 6, 9 | NAND ≤9. |
 | U121–124 | [SN74AHCT245 SCLS233S][245] | 3, 5–6, 9 | Data ≤9.5, enable ≤16, disable ≤16.5. |
 | U125 | [SN74AS32 SDAS113B][as32] | 1, 3–4 | AS version, OR ≤5.8. |
@@ -384,7 +384,7 @@ AHCT32 above. Substituting these parts changes the margins.
 [02]: https://www.ti.com/lit/ds/symlink/sn74ahct02.pdf
 [32]: https://www.ti.com/lit/ds/symlink/sn74ahct32.pdf
 [f08]: https://www.ti.com/lit/ds/symlink/sn74f08.pdf
-[244]: https://www.ti.com/lit/ds/symlink/sn74ahct244.pdf
+[244]: https://www.ti.com/lit/ds/symlink/sn74act244.pdf
 [00]: https://www.ti.com/lit/ds/symlink/sn74ahct00.pdf
 [245]: https://www.ti.com/lit/ds/symlink/sn74ahct245.pdf
 [as32]: https://www.ti.com/lit/ds/symlink/sn74as32.pdf

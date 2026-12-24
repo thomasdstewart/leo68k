@@ -13,12 +13,12 @@ numbered column is a package pin. A trailing # indicates active low.
 - The two reset vectors and first instruction prefetch take **12 byte
   cycles**. Even the first 16-bit NOP arrives in a 32-bit prefetch.
 - A separate 541 buffer isolates slow flash outputs. At 25 MHz allow
-  **47 ns** between latest flash data and ACK launch. The tightest new
-  budget is **0.5 ns** on CIIN# setup. Require Step 7 timing checks.
+  **50.7 ns** between latest flash data and ACK launch. The tightest new
+  budget is **0.5 ns** on CIIN# setup. See [timed checks](timing.md).
 - A synchronized I/O response can win through edge 63. Edge 64 always
   faults a still-waiting cycle. Refresh continues in either case.
-- Full decoding and control add 44 standard logic packages, bringing
-  the combined design to **86**, excluding the supervisor, oscillator,
+- Full decoding and control add 45 standard logic packages, bringing
+  the combined design to **87**, excluding the supervisor, oscillator,
   clock distribution and peripheral interface. Recheck area, load and
   supply capacity before layout.
 
@@ -120,8 +120,13 @@ U149.6 drives CPU L1 directly so CIIN# settles before the first
 required rising edge. In a valid memory cycle high means DRAM.
 Changing ROM_OFF during a D-window write cannot change its selection.
 
-U169.1 ASLIVE and U147.8 XFER are active-high releases of asynchronous
-clears. ASLIVE requires ENABLE and AS# low. XFER also requires DS# low.
+U169.1 ASLIVE and U147.8 XFER drive U188.15 and .14.
+ASLIVE requires ENABLE and AS# low. XFER also requires DS# low.
+[Step 7](timing.md#clear-and-release-paths) adds this dual F112.
+With J and preset high and K low, pins 5 and 9 release AS_OK and
+DS_OK on falling CLK. Low inputs clear the respective outputs
+asynchronously. AS_OK clears U171–173 and DS_OK clears U177–179
+when low. U178 and U179 now use ABT273s for faster release.
 U171 shifts AS1, ACCEPT and PERMIT. Define **edge 0** as the rising
 edge setting ACCEPT. U177 independently shifts DS1 and DS2 so writes
 wait for data. Allow the first stage of each chain a settling clock
@@ -131,7 +136,7 @@ even when the pulse lies between rising edges.
 
 U175.6 admits a transfer only with PERMIT, DS2 and count below 16.
 U176.3 and U177.6 hold OPEN until either strobe rises. Its **one rising
-edge** clocks U178. The six target bits remain fixed until XFER clears.
+edge** clocks U178. The six target bits remain fixed until DS_OK clears.
 AS# and DS# must stay asserted until termination, except on external
 reset. On a normal read OPEN rises at edge 2. A write with DS# sampled
 first at edge 1 opens at edge 3. Missing DS# leaves the timeout running.
@@ -179,7 +184,7 @@ grant must run to completion. The timeout covers waiting for the
 grant and does not detect a defective memory device after grant.
 
 U144 samples active-high IO_ACK twice. U183 and U176 admit one request
-after IO_ARM with ACK2 low and TC5 low. ISSUED holds until XFER clears.
+after IO_ARM with ACK2 low and TC5 low. ISSUED holds until DS_OK clears.
 U177.19 registers IO_REQ so clearing the timeout cannot generate a
 second request. IO_READ enables the Step 8 read path only on a read.
 The peer must hold data stable before ACK and through request removal.
@@ -210,8 +215,8 @@ The six captured choices are mutually exclusive. BAD has no ACK source.
 Fixed responses stop their counter before expiry. RAM stops it on
 grant before ACK. AVSEL selects neither ACK nor BERR#. The boundary
 rule above separates I/O success from timeout. Thus no legal settled
-state asserts DSACK and BERR together. Verify transition skew and
-asynchronous clears in Step 7.
+state asserts DSACK and BERR together. See [Step 7](timing.md) for transition skew
+and asynchronous clears.
 
 ## Timing calculations
 
@@ -223,13 +228,13 @@ These are conditional budgets before loading and skew verification.
 | Margin | 16 MHz | 25 MHz |
 | --- | ---: | ---: |
 | Cache inhibit setup | 23 | 0.5 |
-| Flash data before ACK launch | 137 | 47 |
-| Flash data setup | 216.5 | 104 |
+| Flash data before ACK launch | 140.7 | 50.7 |
+| Flash data setup | 220.2 | 107.7 |
 | Flash buffer release before write | 6.2 | 6.2 |
-| Flash deselect before next AS | 2.4 | 2.4 |
-| Byte ACK release | 5.8 | 5.8 |
-| Timeout release from AS | 14 | 14 |
-| RAM request register | 26 | 3.5 |
+| Flash deselect before next AS | 1.1 | 1.1 |
+| Byte ACK release | 3.5 | 3.5 |
+| Timeout release from AS | 6.5 | 6.5 |
+| RAM request register | 29.7 | 7.2 |
 | Request to Step 5 | 24.5 | 2 |
 | Counter stop | 24 | 1.5 |
 | Counter cascade | 26.5 | 4 |
@@ -241,19 +246,19 @@ These are conditional budgets before loading and skew verification.
   U147, U148 and U149. FC and upper address paths are shorter. The CPU
   holds the address through termination. Verify ≥8 ns hold at each
   required rise. Include actual CPU pin and receiver loads.
-- From OPEN's launching clock allow 11 + 11 + 5.5 ns to FLASH#.
+- From OPEN's launching clock allow 11 + 7.3 + 5.5 ns to FLASH#.
   Address is already stable. Allow 70 ns CE# or 35 ns OE# access,
   9.5 ns buffer data delay and 6 ns routing. Buffer enable takes
-  ≤12 ns. Latest valid is 113 ns against 4T to ACK launch. Earliest
+  ≤12 ns. Latest valid is 109.3 ns against 4T to ACK launch. Earliest
   data sample allows 5T + 19 − 2. Buffer release from either strobe
   takes 5.8 + 12 + 3 = 20.8 ns against 27 ns to a CPU write. The
   flash itself can take 25 ns more after deselect on its private bus.
-- Flash deselect takes 5.5 + 12.6 + 5.5 + 4 against 30 ns strobe
-  recovery. Add 6.6 for fixed ACK release against 40 ns. For I/O,
+- Flash deselect takes 5.5 + 7.5 + 7.4 + 5.5 + 3 against 30 ns strobe
+  recovery. Add 6.6 and 1 more for routing to release ACK within 40 ns. For I/O,
   XFER gates IO_VALID directly. Timeout release from AS# takes
-  4.5 + 13 + 4.5 + 4. Use AS# as the reference for a missing DS#.
+  4.5 + 7.5 + 13 + 4.5 + 4. Use AS# as the reference for a missing DS#.
 - Allow 4 ns routing and skew on internal paths. RAMSEL to REQ
-  takes 11 + 11 + 5.5 + 5 + 4 including setup. Allow 11 + 27
+  takes 11 + 7.3 + 5.5 + 5 + 4 including setup. Allow 11 + 27
   through [Step 5 admission](refresh.md#pin-timing-and-load-budgets).
   Counter stop takes 11 + 6.5 + 5.5 + 11.5 + 4, cascade
   15 + 5.5 + 11.5 + 4. Decoding the six registered bits directly
@@ -297,8 +302,8 @@ observed at settled edges. The tests inject reset during transactions.
 
 The model starts at the digital supervisor output. It omits analog
 power and reset, synchronization failures, propagation, short glitches,
-physical data-bus resolution and the Step 8 peer. Step 7 must test
-timing before layout. Step 12 runs the actual ROM in emulation.
+physical data-bus resolution and the Step 8 peer. See [Step 7](timing.md) for
+digital timing. Step 12 runs the actual ROM in emulation.
 
 ## Bench checks — open
 
@@ -327,8 +332,8 @@ parts, temperature, actual clock, rail and probe loading. Start at
   [SN74LS07 SDLS021D][07] pp. 3–5.
 - TI pin and switching tables below use PDF pages, SN74 grades,
   50 pF loads and the AS columns where ALS is also listed. Use the
-  [Step 4](dram.md#ti-pin-and-timing-references) and
-  [Step 5](refresh.md#sources) tables for reused parts.
+  [Step 4](dram.md#ti-pin-and-timing-references), [Step 5](refresh.md#sources)
+  and [Step 7](timing.md#sources) tables for reused and revised parts.
 
 | Device | Revision and pages | Allocation |
 | --- | --- | --- |

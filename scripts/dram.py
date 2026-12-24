@@ -7,7 +7,8 @@ from pathlib import Path
 # share Boolean functions, but only the listed parts have timing budgets.
 FUNCTION = {f"SN74AHCT{part}PWR": part for part in
             ("00", "02", "04", "08", "14", "32", "157", "164", "244", "245", "273", "541")}
-FUNCTION.update({"SN74F161ADR": "161", "SN74F30DR": "30",
+FUNCTION.update({"SN74ACT244PWR": "244", "SN74F112DR": "112", "SN74ABT273PWR": "273",
+                 "SN74F161ADR": "161", "SN74F30DR": "30",
                  "SN74F74DR": "74", "SN74F08DR": "08", "SN74F521DWR": "521", "SN74LS07DR": "07",
                  "SN74AS27D": "27", "SN74F260DR": "260", "SN74F21DR": "21",
                  "SN74F86DR": "86"})
@@ -73,7 +74,7 @@ def combinational(part, p, nets):
         yield p[8], int(not all(value(i) for i in (1, 2, 3, 4, 5, 6, 11, 12)))
     elif part == "161":
         yield p[15], int(all(value(i) for i in (10, 11, 12, 13, 14)))
-    elif part not in ("164", "245", "273", "541", "74"):
+    elif part not in ("164", "245", "273", "541", "74", "112"):
         raise ValueError(part)
 
 
@@ -159,6 +160,12 @@ class Controller:
                             if p[i] != "NC":
                                 updates[p[i]] = bit if n[p[9]] else 0
                                 bit = n[p[i]]
+                elif part == "112":
+                    for clk, k, j, pre, clr, q in ((1, 2, 3, 4, 15, 5), (13, 12, 11, 10, 14, 9)):
+                        if not n[p[pre]] or n[p[k]] or not n[p[j]]:
+                            raise ValueError("F112 must be wired to set on each falling edge")
+                        if not n[p[clr]] or (old[p[clk]] and not n[p[clk]]):
+                            updates[p[q]] = n[p[clr]]
                 elif part == "74":
                     for clr, d, clk, pre, qn in ((1, 2, 3, 4, 6), (13, 12, 11, 10, 8)):
                         if not n[p[pre]]:

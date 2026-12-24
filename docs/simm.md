@@ -22,7 +22,7 @@ cannot select this SIMM while the flash overlay is active.
 For each SIMM address input numbered i = 0…10, connect CPU A(13+i)
 to the row input and A(2+i) to the column input of a 74AHCT157 channel.
 Use three quad muxes, with defined levels on unused inputs. Drive the
-eleven address nets through the proposed 74AHCT244 buffers. SIMM A0–A10
+eleven address nets through the proposed 74ACT244 buffers. SIMM A0–A10
 are contacts 12–18, 28, 31, 32 and 19 in that order. Pin 29 is NC.
 
 | Inclusive range after overlay removal | Normal RAS# pair | Contacts | RAS3#…RAS0# levels |
@@ -96,8 +96,8 @@ E0 = (A1 & A0) | (A1 & T2) | (A0 & T3) | T4
 ```
 
 The [Step 4 muxes](dram.md#byte-selection-and-address) implement this
-table and capture the settled terms before the column strobe. Step 7
-must verify propagation delays and check for glitches.
+table and capture the settled terms before the column strobe. [Step 7](timing.md)
+checks delays and strobe edges for representative transfers.
 
 - **Writes and inhibited reads** use `CASi# = !(column_strobe & Ei)`.
   Assert WE# before CAS# for early writes. Leave WE# high for reads.

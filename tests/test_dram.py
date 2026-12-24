@@ -19,7 +19,7 @@ class DramTests(unittest.TestCase):
             "273": [2, 5, 6, 9, 12, 15, 16, 19],
             "21": [6, 8], "260": [5, 6], "521": [19], "541": [],
             "10": [6, 8, 12], "27": [6, 8, 12],
-            "161": [11, 12, 13, 14, 15], "30": [8],
+            "112": [5, 6, 7, 9], "161": [11, 12, 13, 14, 15], "30": [8],
             "164": [3, 4, 5, 6, 10, 11, 12, 13],
             "244": [3, 5, 7, 9, 12, 14, 16, 18], "245": [],
         }
@@ -28,10 +28,10 @@ class DramTests(unittest.TestCase):
         drivers = {"VCC", "GND", "CLK", "SUP_OK", "AS#", "DS#", "IO_ACK",
                    "D24", "D25", *fields("FC", 0, 3),
                    "RW", "CIOUT#", "S0", "S1", *fields("A", 0, 32)}
-        self.assertEqual(len(set(ref for ref, _, _ in LocalBus.packages)), 86)
+        self.assertEqual(len(set(ref for ref, _, _ in LocalBus.packages)), 87)
         inputs = set()
         for ref, part, p in LocalBus.packages:
-            count = {"161": 16, "157": 16, "244": 20, "245": 20,
+            count = {"112": 16, "161": 16, "157": 16, "244": 20, "245": 20,
                      "273": 20, "521": 20, "541": 20}.get(part, 14)
             self.assertEqual(len(p), count + 1, ref)
             self.assertEqual((p[count], p[count // 2]), ("VCC", "GND"), ref)
@@ -51,7 +51,9 @@ class DramTests(unittest.TestCase):
         self.assertEqual(parts["U104"], "SN74F74DR")
         self.assertEqual(parts["U109"], "SN74F08DR")
         self.assertEqual(parts["U125"], "SN74AS32DR")
-        self.assertEqual(sum(p.startswith("SN74AHCT") for p in parts.values()), 25)
+        for ref in ("U117", "U118"):
+            self.assertEqual(parts[ref], "SN74ACT244PWR")
+        self.assertEqual(sum(p.startswith("SN74AHCT") for p in parts.values()), 23)
         pins = {ref: p for ref, _, p in PACKAGES}
         # TI SCLS229L Fig. 5-1. The Type column in Table 5-1 is inconsistent.
         for ref, strobe in (("U119", "NRAS"), ("U120", "NCAS"),

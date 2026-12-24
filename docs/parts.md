@@ -333,9 +333,9 @@ minimum RAS precharge, leaving no allowance for skew.
 
 ## Simulation
 
-None performed. These are part limits and arithmetic checks. Gate delays,
-fan-out, arbitration, refresh coverage and bus turnaround remain for the
-timed model in step 7.
+Step 1 covers part limits and arithmetic checks. See [Step 5](refresh.md)
+for arbitration and refresh coverage and [Step 7](timing.md) for gate
+delays, fan-out and bus turnaround.
 
 ## Bench record — all open
 
