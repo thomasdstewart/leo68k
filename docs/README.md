@@ -1,7 +1,7 @@
 # Design record
 
 Follow [the build plan](../PLAN.md#completing-a-step) one step at a time.
-The next step is **4 · DRAM controller**. Steps 4–19 are pending.
+The next step is **5 · Refresh**. Steps 5–19 are pending.
 
 ## Design progress
 
@@ -10,10 +10,15 @@ The next step is **4 · DRAM controller**. Steps 4–19 are pending.
 | 1 · [Parts](parts.md) | Data sheet review, pin tables and clock, loading and supply calculations | [Open](parts.md#bench-record--all-open) |
 | 2 · [Bus](bus.md) | Address map, generated constants and functional decode tests | [Open](bus.md#bench-checks--open) |
 | 3 · [SIMM](simm.md) | Address and lane mapping, all 16 byte masks and split transfers | [Open](simm.md#bench-checks--open) |
+| 4 · [DRAM controller](dram.md) | Normal-cycle gate and pin assignments, functional simulation and timing budgets | [Open](dram.md#bench-checks--open) |
 
 Carry the [electrical limits](parts.md#key-findings) into the controller
-design. Resolve write buffering, bus turnaround and flash wait states
+design. Verify write buffering, bus turnaround and flash wait states
 before timing sign-off. Socket drawings and sample fit remain open.
+
+The [controller margins](dram.md#data-and-release-checks) depend on
+the selected TI parts and interconnect budgets. Check loaded MA and WE#,
+the 1.4 ns DSACK skew margin and 2.7 ns turnaround margin in Step 7.
 
 ## Reproduce the checks
 

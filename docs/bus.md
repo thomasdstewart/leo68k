@@ -125,7 +125,7 @@ propagation and CPU sampling. It does not set memory access times.
 | Quantity | 16 MHz | 25 MHz |
 | --- | ---: | ---: |
 | 64 clocks from acceptance to timeout decision | 4 µs | 2.56 µs |
-| Nominal interval from acceptance to proposed DRAM DSACK at edge 5 | 312.5 ns | 200 ns |
+| [DRAM grant to DSACK launch](dram.md#grant-and-recovery) at edge 7, excluding prior waits and propagation | 437.5 ns | 280 ns |
 
 The timeout is a design choice allowing more than the proposed memory
 sequence while bounding an absent device. Verify synchronizer, PIO and

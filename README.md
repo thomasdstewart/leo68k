@@ -50,16 +50,17 @@ flowchart TB
 | 1 | [Micron MT16D832G-6][simm] or equivalent | 72-pin, 5 V, 8M × 32, 60 ns FPM DRAM |
 | 1 | [SST39SF040][rom] or equivalent | 512 KiB parallel flash, 8-bit port |
 | 1 each | Oscillator and reset supervisor | Clock, power-on reset and halt |
-| 3 + 2 | [74AHCT157][mux] and 74AHCT244 | Row and column selection, address buffers |
-| 8 | 74AHCT138 and gates | Address decode (3) and byte enables (5) |
-| 6 | [74AHCT164][seq], 74AHCT74 and gates | Cycle sequence (3) and DRAM strobes (3) |
+| 8 + 2 | [74AHCT157][mux] and 74AHCT244 | Address, byte mask, sequencer feedback and address/WE buffers |
+| 3 + 1 | 74AHCT273 and 74F74 | DRAM sequencing, captured controls and termination |
+| 4 + 8 | 74AHCT245 and AHCT, F08 and AS32 gates | DRAM data, strobes, direction and handshake |
+| 3 | 74AHCT138 and gates | Address decode |
 | 1 + 3 | 74HC4040, 74AHCT74 and gates | Refresh request and arbitration |
 | 5 | Gates and latches | Bus response (2), ROM overlay and status (3) |
 | 1 + 3–4 | 74LVC245A and 74LVC244A | Data and control across the voltage boundary |
 | 1 | [RP2354B][rp] | I/O controller with 2 MiB of flash |
 | 1 each | microSD socket, ESP32-C3, [DS3231][rtc] | Disk, Wi-Fi and time of day |
 
-Allow about 28 logic packages for the northbridge. The bus buffers for the southbridge are extra.
+The [normal DRAM controller](docs/dram.md) accounts for 26 logic packages. The remaining northbridge counts are estimates pending refresh and local bus design.
 
 ## Physical address map
 
@@ -92,7 +93,9 @@ The northbridge drives `DSACK1:0` low for 32-bit DRAM. For 8-bit ports, it drive
 
 ## DRAM timing
 
-See the [SIMM wiring and byte enables](docs/simm.md). The proposed read sequence starts at cycle acceptance. Times exclude gate and board delays.
+The [DRAM controller](docs/dram.md) uses the [SIMM wiring and byte enables](docs/simm.md). From a qualified grant it launches RAS at edge 1, column select at 3, CAS at 5 and DSACK at 7. Run `make dram` for the read and write traces and timing budgets.
+
+The original Step 1 baseline below excludes gate and board delays. Its single clock from column selection to CAS misses the Step 4 address budget at 25 MHz.
 
 | Clock edge | Action | 16 MHz | 25 MHz |
 | ---: | --- | ---: | ---: |
@@ -121,8 +124,7 @@ Build a new `leo68k` machine port. Reuse [NetBSD/m68k][m68k] for the CPU, MMU an
 [cpu]: https://ftpmirror.your.org/pub/misc/bitsavers/components/motorola/68000/68030_Data_Sheet_1991.pdf
 [simm]: https://www.pjrc.com/mp3/simm/datasheet.html
 [rom]: https://www.microchip.com/en-us/product/SST39SF040
-[mux]: https://assets.nexperia.com/documents/data-sheet/74AHC_AHCT157.pdf
-[seq]: https://www.ti.com/product/SN74AHCT164
+[mux]: https://www.ti.com/lit/ds/symlink/sn74ahct157.pdf
 [rp]: https://www.raspberrypi.com/documentation/microcontrollers/microcontroller-chips.html
 [rtc]: https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf
 [m68k]: https://wwwcdn.netbsd.org/pub/NetBSD/NetBSD-current/src/sys/arch/m68k/

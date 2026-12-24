@@ -24,7 +24,10 @@ review: setup
 	$(KICAD) sch export bom -o $(OUT)/bom.csv $(SCH)
 	$(KICAD) pcb export pdf --layers F.Cu,In1.Cu,In2.Cu,B.Cu,Edge.Cuts -o $(OUT)/board.pdf $(PCB)
 
-.PHONY: map
+.PHONY: map dram
+dram:
+	python3 -m scripts.dram
+
 map:
 	python3 -m scripts.gen_map
 

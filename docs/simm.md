@@ -95,10 +95,9 @@ E1 = (A1 & !A0) | (!A1 & (T3 | (A0 & T2)))
 E0 = (A1 & A0) | (A1 & T2) | (A0 & T3) | T4
 ```
 
-These terms can use standard AHCT inverters, AND, OR and XOR gates
-with inversion for equality. Qualify the settled terms with the
-controller's column strobe. The equations specify selection only.
-Step 4 must check the gate count, delays, glitches and pin assignments.
+The [Step 4 muxes](dram.md#byte-selection-and-address) implement this
+table and capture the settled terms before the column strobe. Step 7
+must verify propagation delays and check for glitches.
 
 - **Writes and inhibited reads** use `CASi# = !(column_strobe & Ei)`.
   Assert WE# before CAS# for early writes. Leave WE# high for reads.
