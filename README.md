@@ -4,12 +4,12 @@ leo68k is a homebrew Motorola 68030 computer for NetBSD. Standard 74-series logi
 
 **First test** — Hold the RP2354B southbridge in reset. The 68030 must still fetch its reset vectors, test all 32 MiB of DRAM and run code from RAM. A local LED shows the result.
 
-**Status** — Design only. The parts list, address map and timing are proposals. See [PLAN.md](PLAN.md) for the build sequence.
+**Status** — Design only. See the [core part limits and open checks](docs/parts.md). The parts list, address map and timing are proposals. See [PLAN.md](PLAN.md) for the build sequence.
 
 ## Design choices
 
 - Use the MC68030 for its on-chip MMU. The 68000 and 68EC030 lack an MMU. A 68020 would need a separate 68851.
-- Start with an RC25 at 16 MHz. Aim for 25 MHz. The RC25 covers both speeds. The RC33, RC40 and RC50 have higher minimum clocks. Omit the FPU on the first board.
+- Start with an RC25 at 16 MHz. Aim for 25 MHz. The RC25 covers both nominal speeds. Allow for tolerance and jitter so no cycle is shorter than 40 ns. The RC33, RC40 and RC50 have higher minimum clocks. Omit the FPU on the first board.
 - Build the northbridge from standard 74-series parts. No FPGA, CPLD or GAL. Each control signal can be traced on the schematic and probed on the board.
 - Keep the CPU clock, reset circuit, flash and DRAM refresh independent of the southbridge.
 - Aim for a four-layer, 160 × 100 mm board. Use factory assembly for surface-mount parts.

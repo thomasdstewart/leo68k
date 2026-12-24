@@ -1,6 +1,6 @@
 # Design record
 
-Follow [the build plan](../PLAN.md). Use docs/parts.md for part qualification
+Follow [the build plan](../PLAN.md). Use [the parts record](parts.md) for part qualification
 and docs/bringup.md for the bench procedure when those steps begin.
 
 ## Evidence template
