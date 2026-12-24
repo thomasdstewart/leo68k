@@ -16,11 +16,19 @@ jobs:
       - name: Install KiCad 9 and test dependencies
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends ca-certificates git make python3 kicad kicad-symbols kicad-footprints
+          apt-get install -y --no-install-recommends ca-certificates git make python3 hugo pre-commit kicad kicad-symbols kicad-footprints
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: make -k check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: make -k check site
+      - run: pre-commit validate-config
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: build/site
       - name: Collect review files and failure reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -29,3 +37,21 @@ jobs:
           path: build/review/
           if-no-files-found: error
           retention-days: 30
+
+  deploy:
+    needs: kicad
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

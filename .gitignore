@@ -9,3 +9,6 @@ __pycache__/
 _autosave-*
 fp-info-cache
 .env
+/node_modules/
+/.hugo_build.lock
+/resources/_gen/

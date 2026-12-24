@@ -1,0 +1,7 @@
+{
+  "name": "leo68k",
+  "private": true,
+  "dependencies": {
+    "mermaid": "^11.12.0"
+  }
+}

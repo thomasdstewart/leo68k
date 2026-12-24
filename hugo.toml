@@ -1,0 +1,29 @@
+baseURL = "https://thomasdstewart.github.io/leo68k/"
+title = "leo68k"
+publishDir = "build/site"
+disableKinds = ["taxonomy", "term", "RSS", "sitemap"]
+
+[[module.mounts]]
+source = "README.md"
+target = "content/_index.md"
+
+[[module.mounts]]
+source = "PLAN.md"
+target = "content/plan.md"
+
+[[module.mounts]]
+source = "hardware/README.md"
+target = "content/hardware.md"
+
+[[module.mounts]]
+source = "docs"
+target = "content/docs"
+
+[[module.mounts]]
+source = "build/review"
+target = "static/downloads"
+includeFiles = ["schematic.pdf", "board.pdf", "netlist.xml", "bom.csv"]
+
+[[module.mounts]]
+source = "node_modules/mermaid/dist/mermaid.min.js"
+target = "static/mermaid.min.js"

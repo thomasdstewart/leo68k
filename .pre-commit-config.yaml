@@ -1,0 +1,20 @@
+repos:
+  - repo: local
+    hooks:
+      - id: whitespace
+        name: Check staged whitespace
+        entry: git diff --cached --check
+        language: system
+        pass_filenames: false
+      - id: hardware
+        name: KiCad rules, exports and tests
+        entry: make -k check
+        language: system
+        files: ^(hardware/|tests/|Makefile$)
+        pass_filenames: false
+      - id: site
+        name: Build and check Pages site
+        entry: make site
+        language: system
+        files: '(^layouts/|^hugo\.toml$|^package(-lock)?\.json$|\.md$|^scripts/check_site\.py$)'
+        pass_filenames: false

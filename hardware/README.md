@@ -53,3 +53,32 @@ only column headings. Fabrication and release uploads are intentionally
 absent. At layout review add Gerbers, drills, placement files and assembly
 drawings after checking the manufacturer's requirements and inspecting
 the plotted layers. Track bench results separately.
+
+## Project site and commit checks
+
+Install Hugo (tested with Debian 13's 0.131), Node.js 22 with npm, and
+pre-commit alongside the KiCad tools. Run these commands from the repo root.
+
+```sh
+pre-commit install
+make check site
+hugo server
+```
+
+Open the address printed by Hugo. Run `make site` again after editing
+the design to refresh the downloads. Run `pre-commit run --all-files`
+to check the whole checkout. The hooks check staged whitespace, run KiCad
+checks on hardware changes and rebuild the site on documentation changes.
+
+Edit README.md for the home page, PLAN.md for the build plan and
+hardware/README.md for this guide. Add public design notes under docs/.
+Hugo mounts those sources directly. Keep private notes elsewhere.
+The site uses the Mermaid bundle from the npm lockfile for diagrams.
+
+In GitHub Settings → Pages select **GitHub Actions** as the source.
+The Hardware workflow builds the site on pull requests and deploys only
+successful main builds. The site publishes the schematic and board PDFs,
+XML netlist and CSV BOM from the same run. Keep generated files out of Git.
+
+Dependabot checks GitHub Actions and npm weekly. Review Debian packages
+including KiCad, Hugo and pre-commit when updating the CI image.

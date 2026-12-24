@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ if not .IsHome }}{{ if .IsSection }}Notes{{ else }}{{ .Title | default .File.BaseFileName }}{{ end }} · {{ end }}leo68k</title>
+<style>
+body{margin:auto;padding:0 5vw 4rem;max-width:52rem;font:1.05rem/1.65 system-ui;color:#192f35;background:#fcfcf8}
+nav,aside{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1.3rem;padding:1rem 0;font-size:.95rem}
+nav{border-bottom:2px solid #17675b}nav a:first-child{margin-right:auto;font:bold 1.4rem monospace}
+a{color:#08685d;text-underline-offset:.2em}a:hover{color:#ac421a}
+h1,h2{line-height:1.2;letter-spacing:-.03em;margin-top:1.6em}
+h1{font-size:clamp(2rem,6vw,3.3rem);margin-top:.8em}
+aside,pre,blockquote{background:#eaf3ee;padding:1rem;border-left:3px solid #17675b;margin:1rem 0}
+pre,table{display:block;overflow:auto}table{border-collapse:collapse}
+th,td{padding:.45rem .8rem;text-align:left;border-bottom:1px solid #cadbd7}
+main{overflow-wrap:anywhere}.mermaid{text-align:center}
+</style>
+</head>
+<body>
+<nav>
+<a href="{{ site.Home.RelPermalink }}">leo68k</a>
+<a href="{{ "plan/" | relURL }}">Build plan</a>
+<a href="{{ "hardware/" | relURL }}">Hardware</a>
+<a href="{{ "docs/" | relURL }}">Notes</a>
+<a href="https://github.com/thomasdstewart/leo68k">GitHub ↗</a>
+</nav>
+<aside aria-label="Design downloads">
+<strong>Draft files</strong>
+<a href="{{ "downloads/schematic.pdf" | relURL }}">Schematic PDF</a>
+<a href="{{ "downloads/board.pdf" | relURL }}">PCB PDF</a>
+<a href="{{ "downloads/netlist.xml" | relURL }}">Netlist XML</a>
+<a href="{{ "downloads/bom.csv" | relURL }}">BOM CSV</a>
+</aside>
+<main>{{ block "main" . }}{{ end }}</main>
+</body>
+</html>

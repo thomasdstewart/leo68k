@@ -26,3 +26,12 @@ review: setup
 
 test: review
 	HOME="$(CURDIR)/build/home" /usr/bin/python3 -m unittest discover -s tests -v
+
+.PHONY: site
+node_modules/.install-stamp: package.json package-lock.json
+	npm ci --ignore-scripts --no-audit --no-fund
+	touch $@
+
+site: review node_modules/.install-stamp
+	hugo --cleanDestinationDir
+	python3 scripts/check_site.py

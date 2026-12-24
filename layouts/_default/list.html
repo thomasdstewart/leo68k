@@ -1,0 +1,6 @@
+{{ define "main" }}
+{{ if .IsHome }}{{ .Content }}{{ else }}
+<h1>Design notes</h1>
+{{ range .RegularPages }}<p><a href="{{ .RelPermalink }}">{{ .Title | default (strings.TrimPrefix "# " (index (split .RawContent "\n") 0)) }}</a></p>{{ end }}
+{{ end }}
+{{ end }}
