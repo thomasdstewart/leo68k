@@ -25,7 +25,7 @@ jobs:
           node-version: 22
       - run: make -k check site
       - run: pre-commit validate-config
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: build/site
