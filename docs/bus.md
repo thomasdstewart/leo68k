@@ -45,7 +45,7 @@ The CPU signals bytes remaining with SIZ1:0 (01 byte, 10 word, 11 three,
 aligned longword. For the latch and I/O require 01 at the pins and use
 byte instructions in firmware. This checks individual beats only.
 An unaligned or split operand can have earlier side effects before a
-later beat faults.
+later beat faults. See the [SIMM byte enables](simm.md#deriving-the-enables).
 
 ## Reset and local latch
 
@@ -82,7 +82,7 @@ restarting the CPU, so it must not unexpectedly restore ROM over live RAM.
 ## Cache policy
 
 Only DRAM is eligible for caching. For a cacheable DRAM read, return
-the **entire aligned longword** even on a byte request. The SIMM decoder must
+the **entire aligned longword** even on a byte request. The [SIMM decoder](simm.md) must
 distinguish this case from byte writes. Keep CIIN# low on flash and
 device cycles. Map device pages cache-inhibited in the MMU too. CIIN#
 cannot invalidate a prior cache hit or undo a write. Do not confuse

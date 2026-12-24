@@ -92,7 +92,7 @@ The northbridge drives `DSACK1:0` low for 32-bit DRAM. For 8-bit ports, it drive
 
 ## DRAM timing
 
-Proposed read sequence from cycle acceptance. Times exclude gate and board delays.
+See the [SIMM wiring and byte enables](docs/simm.md). The proposed read sequence starts at cycle acceptance. Times exclude gate and board delays.
 
 | Clock edge | Action | 16 MHz | 25 MHz |
 | ---: | --- | ---: | ---: |

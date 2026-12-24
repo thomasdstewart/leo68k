@@ -182,7 +182,7 @@ SIMM
 - RAS0#/RAS2# select U1–U8 together. RAS1#/RAS3# select U9–U16
   together. Never enable both banks for a read.
 - CAS0#, CAS1#, CAS2# and CAS3# select DQ1–8, 9–16, 17–24 and 25–32
-  respectively in either bank. Step 3 assigns the CPU byte lanes.
+  respectively in either bank. See the [CPU byte lane mapping](simm.md#big-endian-data-wiring).
 
 **Drawing** — RAM, [72-Pin SIMM (32MB)][outline]. Length 107.70–108.20 mm,
 height 25.15–25.65 mm, PCB thickness 1.19–1.37 mm and contact pitch
