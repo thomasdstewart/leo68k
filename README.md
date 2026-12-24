@@ -44,24 +44,24 @@ flowchart TB
 
 ## Parts estimate
 
-| Qty | Part | Function |
-| ---: | --- | --- |
-| 1 | [MC68030RC25][cpu] | CPU and MMU |
-| 1 | [Micron MT16D832G-6][simm] or equivalent | 72-pin, 5 V, 8M × 32, 60 ns FPM DRAM |
-| 1 | [SST39SF040][rom] or equivalent | 512 KiB parallel flash, 8-bit port |
-| 1 each | Oscillator and TPS389001 supervisor | Clock, power-on reset and halt |
-| 8 + 2 | [74AHCT157][mux] and 74AHCT244 | Address, byte mask, sequencer feedback and address/WE buffers |
-| 3 + 1 | 74AHCT273 and 74F74 | DRAM sequencing, captured controls and termination |
-| 4 + 8 | 74AHCT245 and AHCT, F08 and AS32 gates | DRAM data, strobes, direction and handshake |
-| 5 + 2 + 16 | 74F521, 74F161A and F gates | Local address decode and timeout |
-| 6 + 5 | 74AHCT273, AHCT gates and 541 | Local sequencing, latch and flash isolation |
-| 9 + 1 | AS gates and 74LS07 | Local control, open-collector reset and LED |
-| 2 + 2 | 74F161A and 74F30 | Refresh divider and slot decode |
-| 3 + 3 | 74AHCT164 and 74AHCT273 | Power-up, refresh sequencing and grants |
-| 2 + 3 + 1 | 74AHCT04, 74AHCT08 and 74AHCT32 | Refresh strobes and arbitration |
-| 1 + 3–4 | 74LVC245A and 74LVC244A | Data and control across the voltage boundary |
-| 1 | [RP2354B][rp] | I/O controller with 2 MiB of flash |
-| 1 each | microSD socket, ESP32-C3, [DS3231][rtc] | Disk, Wi-Fi and time of day |
+| Qty | Part | Name | Function |
+| ---: | --- | --- | --- |
+| 1 | [MC68030RC25][cpu] | Motorola 68030 32-bit microprocessor with on-chip MMU, 25 MHz | CPU and MMU |
+| 1 | [Micron MT16D832G-6][simm] or equivalent | 72-pin FPM DRAM SIMM module | 72-pin, 5 V, 8M × 32, 60 ns FPM DRAM |
+| 1 | [SST39SF040][rom] or equivalent | 4 Mbit (512 KiB) parallel NOR flash | 512 KiB parallel flash, 8-bit port |
+| 1 each | Oscillator and TPS389001 supervisor | Crystal clock oscillator and voltage supervisor with reset output | Clock, power-on reset and halt |
+| 8 + 2 | [74AHCT157][mux] and 74AHCT244 | Quad 2-input multiplexer; octal buffer/line driver (3-state) | Address, byte mask, sequencer feedback and address/WE buffers |
+| 3 + 1 | 74AHCT273 and 74F74 | High-speed CMOS octal D-type flip-flop with master reset (positive-edge triggered); dual D-type flip-flop with set and reset | DRAM sequencing, captured controls and termination |
+| 4 + 8 | 74AHCT245 and AHCT, F08 and AS32 gates | Octal bus transceiver (3-state); quad 2-input AND and OR gates | DRAM data, strobes, direction and handshake |
+| 5 + 2 + 16 | 74F521, 74F161A and F gates | 8-bit identity comparator; 4-bit synchronous binary counter; fast logic gates | Local address decode and timeout |
+| 6 + 5 | 74AHCT273, AHCT gates and 541 | Octal D-type flip-flop with master reset; AHCT logic gates; octal buffer (3-state) | Local sequencing, latch and flash isolation |
+| 9 + 1 | AS gates and 74LS07 | Advanced Schottky logic gates; hex open-collector buffer | Local control, open-collector reset and LED |
+| 2 + 2 | 74F161A and 74F30 | 4-bit synchronous binary counter; 8-input NAND gate | Refresh divider and slot decode |
+| 3 + 3 | 74AHCT164 and 74AHCT273 | 8-bit serial-in parallel-out shift register; octal D-type flip-flop with master reset | Power-up, refresh sequencing and grants |
+| 2 + 3 + 1 | 74AHCT04, 74AHCT08 and 74AHCT32 | Hex inverter; quad 2-input AND gate; quad 2-input OR gate | Refresh strobes and arbitration |
+| 1 + 3–4 | 74LVC245A and 74LVC244A | Octal bus transceiver (3-state); octal buffer/line driver (3-state) | Data and control across the voltage boundary |
+| 1 | [RP2354B][rp] | Raspberry Pi dual-core microcontroller with stacked flash | I/O controller with 2 MiB of flash |
+| 1 each | microSD socket, ESP32-C3, [DS3231][rtc] | microSD card connector; RISC-V Wi-Fi/Bluetooth LE SoC; temperature-compensated RTC | Disk, Wi-Fi and time of day |
 
 The [normal DRAM controller](docs/dram.md) uses 26 logic packages and [refresh and arbitration](docs/refresh.md) add 16. The [local bus](docs/local.md) adds 44 for a total of 86 before clock distribution and peripheral interfacing.
 
