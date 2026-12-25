@@ -1,5 +1,7 @@
 # Hardware workflow
 
+**Engineering hold.** Run `make jlc-review` for a local engineering package. See the [fabrication checklist](../docs/fabrication.md) before using any plots or parts lists.
+
 The [schematic](../docs/schematic.md) has five populated child sheets.
 The [routed board](../docs/layout.md) uses four layers in a 160 × 100 mm
 outline. Edit placement and tracks directly in `hardware/leo68k.kicad_pcb`.

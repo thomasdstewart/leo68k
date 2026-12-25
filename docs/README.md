@@ -1,5 +1,7 @@
 # Design record
 
+**Do not order this board.** See the [fabrication review](fabrication.md) for the JLCPCB checks, sourcing list and release blockers.
+
 Follow [the build plan](../PLAN.md#completing-a-step) one step at a time.
 [Step 11 · Board layout](layout.md) is routed with strict DRC and
 schematic parity passing. Fabrication qualification remains open.

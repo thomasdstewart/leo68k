@@ -1,0 +1,265 @@
+"""Build a local JLCPCB engineering review pack. No ordering or release mode."""
+from collections import Counter, defaultdict
+import csv
+from hashlib import sha256
+import json
+from math import isfinite
+from pathlib import Path
+import re
+import shutil
+import subprocess
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile, ZIP_DEFLATED
+
+from scripts.local import LocalBus
+from sim.parts import load_table, wire_budget
+
+HW = Path("hardware")
+PCB = HW / "leo68k.kicad_pcb"
+REVIEW = Path("build/review")
+LAYOUT = REVIEW / "layout"
+OUT = Path("build/jlcpcb")
+LAYERS = ("F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,"
+          "F.Silkscreen,B.Silkscreen,Edge.Cuts")
+HOLD = "HOLD - engineering review only. Do not submit for manufacture."
+
+
+def read(path):
+    with path.open(newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def write(path, fields, rows):
+    with path.open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(fields)
+        writer.writerows(rows)
+
+
+def unique(rows, key):
+    index = {}
+    for row in rows:
+        k = key(row)
+        if k in index:
+            raise ValueError(f"Duplicate key {k}")
+        index[k] = row
+    return index
+
+
+def assembly(dest, parts, bom, positions):
+    catalog = unique(parts, lambda p: (p["value"], p["package"]))
+    items = unique(bom, lambda b: b["Refs"])
+    pos = unique(positions, lambda p: p["Ref"])
+    probes = set()
+    for ref, item in items.items():
+        if item["DNP"] or item["Qty"] != "1":
+            raise ValueError(f"Review population change for {ref}")
+        if re.fullmatch("TP[0-9]+", ref) and item["Footprint"].startswith("TestPoint:"):
+            probes.add(ref)
+    if items.keys() - probes != pos.keys():
+        raise ValueError(f"Unreconciled placements {(items.keys() - probes) ^ pos.keys()}")
+    groups = defaultdict(list)
+    usage = Counter()
+    cpl = []
+    for ref, p in pos.items():
+        key = p["Val"], p["Package"]
+        if key != (items[ref]["Value"], items[ref]["Footprint"].split(":")[-1]):
+            raise ValueError(f"Part mismatch {ref}")
+        part = catalog[key]
+        fit, code = part["fit"], part["lcsc"]
+        if fit not in ("hand", "socket", "smt") or not part["mpn"]:
+            raise ValueError(f"Missing sourcing disposition {ref}")
+        if not part["url"].startswith("https://jlcpcb.com/"):
+            raise ValueError(f"Invalid supplier link {ref}")
+        if code and (not re.fullmatch(r"C[0-9]+", code)
+                     or part["url"] != "https://jlcpcb.com/partdetail/" + code):
+            raise ValueError(f"Invalid catalogue entry {ref}")
+        usage[code] += 1
+        groups[key].append(ref)
+        if fit == "smt":
+            layer = {"top": "Top", "bottom": "Bottom"}[p["Side"]]
+            x, y, angle = (float(p[k]) for k in ("PosX", "PosY", "Rot"))
+            if not all(map(isfinite, (x, y, angle))):
+                raise ValueError(f"Invalid placement {ref}")
+            cpl.append([ref, f"{x:.6f}mm", f"{y:.6f}mm", layer, f"{angle % 360:g}"])
+    if groups.keys() != catalog.keys():
+        raise ValueError(f"Stale catalogue rows {catalog.keys() - groups.keys()}")
+    sourcing, hand, smt = [], [], []
+    materials = defaultdict(list)
+    for key, p in catalog.items():
+        refs = ", ".join(sorted(groups[key]))
+        code, fit = p["lcsc"], p["fit"]
+        flag = "unmatched" if not code else (
+            "short" if usage[code] > int(p["snapshot_qty"]) else "candidate")
+        row = [refs, len(groups[key]), flag, *p.values()]
+        sourcing.append(row)
+        if fit == "smt":
+            materials[p["mpn"], p["package"], code].extend(groups[key])
+        else:
+            hand.append(row)
+    for (mpn, package, code), refs in materials.items():
+        refs.sort()
+        for i in range(0, len(refs), 200):
+            smt.append([mpn, ", ".join(refs[i:i+200]), package, code])
+    fields = ["refs", "qty", "status", *parts[0]]
+    write(dest / "sourcing.csv", fields, sourcing)
+    write(dest / "manual.csv", fields, hand)
+    write(dest / "HOLD-BOM.csv", ["Comment", "Designator", "Footprint", "LCSC Part #"], smt)
+    write(dest / "HOLD-CPL.csv", ["Designator", "Mid X", "Mid Y", "Layer", "Rotation"], cpl)
+    return dict(probe_pads=len(probes), manual=len(pos)-len(cpl), smt=len(cpl),
+                sides=dict(Counter(r[3] for r in cpl)), unmatched=usage[""],
+                matched_codes=len({code for code in usage if code}))
+
+
+def plot(dest, tmp):
+    base = ["kicad-cli", "pcb", "export"]
+    args = ["-o", str(tmp) + "/", str(PCB)]
+    subprocess.run(base + ["gerbers", "--subtract-soldermask", "--layers", LAYERS] + args, check=True)
+    subprocess.run(base + ["drill", "--excellon-separate-th", "--excellon-oval-format",
+                           "alternate", "--excellon-units", "mm",
+                           "--excellon-zeros-format", "decimal"] + args, check=True)
+    with ZipFile(dest / "HOLD-Gerbers.zip", "w", ZIP_DEFLATED) as archive:
+        functions = {
+            "gtl": "Copper,L1,Top", "g1": "Copper,L2,Inr", "g2": "Copper,L3,Inr",
+            "gbl": "Copper,L4,Bot", "gts": "Soldermask,Top", "gbs": "Soldermask,Bot",
+            "gtp": "Paste,Top", "gbp": "Paste,Bot", "gto": "Legend,Top",
+            "gbo": "Legend,Bot", "gm1": "Profile,NP",
+        }
+        for suffix, function in functions.items():
+            path, = tmp.glob(f"*.{suffix}")
+            data = path.read_bytes()
+            if (f"TF.FileFunction,{function}".encode() not in data
+                    or b"%MOMM*%" not in data or not data.rstrip().endswith(b"M02*")):
+                raise ValueError(f"Incomplete Gerber {path}")
+            archive.write(path, path.name)
+        for kind in ("PTH", "NPTH"):
+            path = tmp / f"leo68k-{kind}.drl"
+            data = path.read_bytes()
+            if b"METRIC" not in data or not data.rstrip().endswith(b"M30"):
+                raise ValueError(f"Incomplete drill file {path}")
+            archive.write(path, path.name)
+
+
+def screen(dest, tmp):
+    # Check a disposable copy. The project's rules stay intact.
+    for name in [PCB.name, "fp-lib-table"]:
+        shutil.copy(HW / name, tmp)
+    shutil.copytree(HW / "Trial.pretty", tmp / "Trial.pretty")
+    pro = PCB.with_suffix(".kicad_pro")
+    project = json.loads(pro.read_text())
+    rules = project["board"]["design_settings"]["rules"]
+    minima = dict(min_track_width=0.09, min_clearance=0.09, min_hole_clearance=0.20,
+                  solder_mask_to_copper_clearance=0.09, min_silk_clearance=0.15)
+    for key, minimum in minima.items():
+        rules[key] = max(rules[key], minimum)
+    default, = [c for c in project["net_settings"]["classes"] if c["name"] == "Default"]
+    default["clearance"] = max(default["clearance"], 0.09)
+    (tmp / pro.name).write_text(json.dumps(project))
+    report = dest / "screen.json"
+    subprocess.run(["kicad-cli", "pcb", "drc", "--format", "json", "-o", str(report),
+                    str(tmp / PCB.name)], check=True)
+    return dict(Counter(v["type"] for v in json.loads(report.read_text())["violations"]))
+
+
+def geometry(dest):
+    import pcbnew as k
+    board = k.LoadBoard(str(PCB))
+    # Index every grid square touched by the bounding box, including large pads.
+    cells = defaultdict(list)
+    step = k.FromMM(5)
+    for pad in board.GetPads():
+        if pad.GetAttribute() == k.PAD_ATTRIB_SMD:
+            box = pad.GetBoundingBox()
+            for x in range(box.GetLeft() // step, box.GetRight() // step + 1):
+                for y in range(box.GetTop() // step, box.GetBottom() // step + 1):
+                    cells[x, y].append(pad)
+    # Overall footprint bounds can include actuator or card travel. Use this
+    # discrepancy to request a pickup-centre check, never as an automatic offset.
+    offsets = []
+    for fp in board.GetFootprints():
+        if fp.GetAttributes() & k.FP_SMD:
+            dx, dy = k.ToMM(fp.GetCenter() - fp.GetPosition())
+            if abs(dx) >= .05 or abs(dy) >= .05:
+                offsets.append([fp.GetReference(), dx, -dy])
+    write(dest / "origin-review.csv", ["ref", "bounds_minus_origin_x_mm",
+                                       "bounds_minus_origin_y_up_mm"], sorted(offsets))
+    hits, widths = [], Counter()
+    for t in board.GetTracks():
+        if not isinstance(t, k.PCB_VIA):
+            widths[k.ToMM(t.GetWidth())] += 1
+            continue
+        point = t.GetPosition()
+        names = sorted(f"{p.GetParentFootprint().GetReference()}.{p.GetNumber()}"
+                       for p in cells[point.x // step, point.y // step] if p.HitTest(point))
+        if names:
+            hits.append([t.GetNetname(), k.ToMM(point.x), k.ToMM(point.y), " ".join(names)])
+    write(dest / "via-in-pad.csv", ["net", "board_x_mm", "board_y_mm", "pads"], sorted(hits))
+    # Exclude the Edge.Cuts stroke width from the finished board size.
+    outline = k.SHAPE_POLY_SET()
+    if not board.GetBoardPolygonOutlines(outline):
+        raise ValueError("Invalid board outline")
+    box = outline.BBox()
+    return dict(segment_widths_mm=dict(widths), via_centres_in_smd_pads=len(hits),
+                outline_mm=[k.ToMM(n) for n in (box.GetLeft(), box.GetTop(),
+                                                box.GetWidth(), box.GetHeight())])
+
+
+def dashboard(dest, report):
+    data = dict(sources=read(dest / "sourcing.csv"), vias=read(dest / "via-in-pad.csv"),
+                report=report, outline=report["outline_mm"])
+    template = Path(__file__).with_suffix(".html").read_text()
+    safe = json.dumps(data).replace("<", r"\u003c")
+    (dest / "review.html").write_text(template.replace("__REVIEW_DATA__", safe))
+
+
+def routed_loads(dest):
+    traces = unique(read(LAYOUT / "routing.csv"), lambda r: r["net"].split("/")[-1])
+    rows = []
+    for net, _, prior, limit, pins in load_table(LocalBus.packages):
+        trace = traces[net]
+        total = prior - wire_budget(net) + float(trace["trace_pF"])
+        rows.append([net, trace["track_mm"], trace["vias"], round(total, 3), limit,
+                     round(limit - total, 3), pins])
+    write(dest / "loads.csv", ["net", "mm", "vias", "estimated_pF", "limit_pF",
+                               "margin_pF", "modelled_inputs"], rows)
+    return [r[0] for r in rows if r[5] < 0]
+
+
+def bundle(dest, archive):
+    (dest / "SHA256SUMS").write_text("".join(
+        f"{sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in sorted(dest.iterdir())))
+    with ZipFile(archive, "w", ZIP_DEFLATED) as output:
+        for path in sorted(dest.iterdir()):
+            output.write(path, path.name)
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=OUT) as work:
+        tmp = Path(work)
+        dest = tmp / "review"
+        dest.mkdir()
+        report = dict(status=HOLD, board_sha256=sha256(PCB.read_bytes()).hexdigest(),
+                      kicad=(REVIEW / "kicad-version.txt").read_text().strip())
+        report["assembly"] = assembly(dest, read(HW / "jlcpcb.csv"), read(REVIEW / "bom.csv"),
+                                      read(LAYOUT / "positions.csv"))
+        report["over_budget"] = routed_loads(dest)
+        report.update(geometry(dest))
+        report["screen_markers"] = screen(dest, tmp)
+        plot(dest, tmp)
+        dashboard(dest, report)
+        summary = json.dumps(report, indent=2)
+        print(summary)
+        (dest / "HOLD.json").write_text(summary + "\n")
+        for path in [REVIEW / "schematic.pdf", REVIEW / "board.pdf", LAYOUT / "placement.pdf",
+                     REVIEW / "erc.rpt", LAYOUT / "drc.json", HW / "provisional.csv",
+                     Path("docs/fabrication.md")]:
+            shutil.copy(path, dest)
+        archive = tmp / "leo68k-HOLD-review.zip"
+        bundle(dest, archive)
+        for path in [*dest.iterdir(), archive]:
+            path.replace(OUT / path.name)
+
+
+if __name__ == "__main__":
+    main()

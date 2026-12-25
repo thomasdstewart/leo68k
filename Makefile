@@ -123,3 +123,8 @@ node_modules/.install-stamp: package.json package-lock.json
 site: layout node_modules/.install-stamp
 	hugo --cleanDestinationDir
 	python3 scripts/check_site.py
+
+# Engineering hold. Never publish plots or PCBA files to Pages.
+.PHONY: jlc-review
+jlc-review: check-schematic erc drc layout
+	HOME="$(CURDIR)/build/home" /usr/bin/python3 -m scripts.jlcpcb

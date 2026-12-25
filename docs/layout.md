@@ -1,5 +1,7 @@
 # Routed board
 
+**Fabrication on hold.** The [JLCPCB manufacturing screen](fabrication.md) found violations beyond the project rules.
+
 **Step 11 · Routing complete for the provisional footprints.**
 The 160 × 100 mm four-layer board passes KiCad connectivity, DRC and
 schematic parity. **Do not fabricate it or order components yet.**

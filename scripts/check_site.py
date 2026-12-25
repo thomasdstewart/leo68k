@@ -60,3 +60,8 @@ for record in records:
     if sha256((library / name).read_bytes()).hexdigest() != digest:
         raise SystemExit(f"Wrong datasheet revision: {name}")
 print(f"Verified {len(records)} archived reference files")
+
+if (root / "downloads/jlcpcb.csv").read_bytes() != Path("hardware/jlcpcb.csv").read_bytes():
+    raise SystemExit("Stale JLCPCB candidate catalogue")
+if any((root / "downloads").rglob("HOLD-*")) or any(root.rglob("leo68k-HOLD-review.zip")):
+    raise SystemExit("Engineering hold files must stay out of the public site")

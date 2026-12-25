@@ -85,6 +85,11 @@ def loads(packages):
     return caps
 
 
+def wire_budget(net):
+    """Pre-layout allocation in pF for routing and probes."""
+    return 4 if net in ("D24", "D25") else 5
+
+
 def load_table(packages):
     """Allocate separate, matched clock outputs rather than a lumped CLK load."""
     caps = loads(packages)
@@ -95,7 +100,7 @@ def load_table(packages):
         caps[f"CLK.{group}"].append((pin, cap))
     for net, pins in sorted(caps.items()):
         # Leave 4 pF for routes and probes on the two most loaded bits.
-        total = sum(v for _, v in pins) + (4 if net in ("D24", "D25") else 5)
+        total = sum(v for _, v in pins) + wire_budget(net)
         limit = 50
         if net.startswith("MA") and net[2:].isdigit():
             limit = 100
