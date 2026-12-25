@@ -6,7 +6,8 @@ study is ready for review. Routing and release checks remain open.
 [Step 12](bringup.md) passes in simulation independently of routing.
 **[Step 13 · I/O firmware](firmware.md) is in progress.** The Arm build
 and simulated handlers pass. The service cycle bound remains open.
-Steps 14–19 are pending.
+[Step 14 · ROM monitor](monitor.md) passes in simulation, including
+the SD payload handoff. Steps 15–19 are pending.
 
 ## Design progress
 
@@ -25,6 +26,7 @@ Steps 14–19 are pending.
 | 11 · [Layout](layout.md) | Placement study only. Routing and release checks remain open | [Open](layout.md#bench-checks--open) |
 | 12 · [Core bring-up](bringup.md) | Board-model boot, two full RAM passes, ten injected faults and dual-clock bus replay | [Open](bringup.md#bench-checks--open) |
 | 13 · [I/O firmware](firmware.md) | RP2354B cross-build, register and peripheral tests. Worst-case timing open | [Open](firmware.md#bench-checks--open) |
+| 14 · [ROM monitor](monitor.md) | Console commands, protected memory, ELF validation and SD boot in simulation | [Open](monitor.md#bench-checks--open) |
 
 Carry the [electrical limits](parts.md#key-findings) into the controller
 design. Verify write buffering, bus turnaround and flash wait states

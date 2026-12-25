@@ -46,6 +46,8 @@ and keeps CLI preferences under build/home.
 | make rom | Cross-build the 512 KiB [test ROM](../docs/rom.md), ELF, map, disassembly and checksum under rom/ |
 | make rom-test | Build the ROM and run its image, execution and diagnostic tests |
 | make bringup | Run [core bring-up](../docs/bringup.md) and save CPU traces, fault results and timed captures under bringup/ |
+| make monitor | Build the [monitor](../docs/monitor.md), test ELF and raw card image under monitor/ |
+| make monitor-test | Drive the built ROM over a simulated console and save monitor/console.log |
 | make firmware-test | Host C register handlers, simulated devices and handshake tests |
 | make pico-sdk firmware | [Pico SDK setup](../docs/firmware.md#build-and-check), Arm ELF, binary, disassembly and instruction counts under firmware/ |
 | make test | Regenerates review files, ROM and map, then checks the project, board envelope, parts and [bus](../docs/bus.md) |

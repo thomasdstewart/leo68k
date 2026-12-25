@@ -1,0 +1,32 @@
+/* The RP2354B register engine is real. Replace the SPI worker with disk
+   sectors supplied by the emulator, completing each request one poll later. */
+#include <string.h>
+#include "io.h"
+
+static bridge_t bus;
+
+void init_bridge(void) {
+    bridge_reset(&bus);
+    bus.present = true;
+}
+
+void connect_console(void) { bus.serial[CONSOLE].link = true; }
+
+int input_byte(unsigned c) { return serial_receive(&bus.serial[CONSOLE], c); }
+int output_byte(void) {
+    uint8_t c;
+    return serial_transmit(&bus.serial[CONSOLE], &c) ? c : -1;
+}
+
+int access_register(unsigned request) {
+    for (unsigned i = 0; i < 4; ++i) bridge_poll(&bus, i);
+    return bridge_access(&bus, request | (1u << 25), true);
+}
+
+unsigned requested_sector(void) { return bus.sd.argument; }
+
+void complete_sector(const void *data) {
+    if (data) memcpy(bus.block, data, sizeof bus.block);
+    bus.sd.error = data ? SD_OK : SD_ABSENT;
+    bus.sd.state = COMPLETE;
+}

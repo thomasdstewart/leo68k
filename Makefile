@@ -106,7 +106,14 @@ rom-test: rom
 bringup: rom
 	/usr/bin/python3 -m sim.bringup
 
-test: layout rom
+.PHONY: monitor monitor-test
+monitor: map
+	$(MAKE) -C rom monitor
+
+monitor-test: monitor
+	/usr/bin/python3 -m unittest discover -s tests -p test_monitor.py -v
+
+test: layout rom monitor
 	HOME="$(CURDIR)/build/home" /usr/bin/python3 -m unittest discover -s tests -v
 
 .PHONY: site

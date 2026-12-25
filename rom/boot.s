@@ -134,6 +134,34 @@ scratch_read:
         bne.s   ram_failure
         move.b  #lit,(%a6)             /* Only RAM code can signal steady pass. */
 passed:
+        .ifdef MONITOR
+        jmp     monitor_start.l
+        .else
         bra.s   passed
+        .endif
 ram_failure:
         jmp     fail.l
+
+        .ifdef MONITOR
+        .text
+        .global offline, launch
+monitor_start:
+        /* Reset sets VBR=0. Install all handlers before probing I/O. */
+        movea.l #0,%a0
+        move.l  #ram_top,(%a0)+
+        move.l  #reset,(%a0)+
+        move.l  #253,%d0
+1:      move.l  #offline,(%a0)+
+        dbra    %d0,1b
+        jsr     monitor.l
+offline:
+1:      bra.s   1b                     /* RAM passed. Keep the LED on even on BERR. */
+
+launch:
+        movea.l 4(%sp),%a0             /* Sole argument, validated entry PC. */
+        movea.l #LEO_IO_BASE,%a1
+        move.l  #LEO_DRAM_SIZE,%d0
+        movea.l #ram_top,%sp
+        move.w  #0x2700,%sr
+        jmp     (%a0)
+        .endif

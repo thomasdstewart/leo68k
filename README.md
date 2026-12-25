@@ -125,6 +125,10 @@ interface. Run `make firmware-test` for simulated devices and
 `make pico-sdk firmware` for the Arm build and linked handler checks.
 Service timing and physical ports remain open.
 
+Run `make monitor-test` to boot the [ROM monitor](docs/monitor.md) in
+simulation, exercise its commands and start a test ELF from a raw SD
+image. The standalone LED diagnostic remains available with `make rom`.
+
 - **USB console** — The ROM monitor runs on the 68030. Use it to test RAM, inspect memory, load an image and start it. NetBSD takes over the same port.
 - **USB management** — A second USB serial port talks to the RP2354B. Use it to check device status and I/O faults. The local LED works with both USB ports offline.
 - **Network** — NetBSD `pppd` uses a separate UART. The RP2354B forwards bytes to the ESP32-C3. The ESP32-C3 terminates PPP and routes IP over Wi-Fi. Test PPP first with a Linux peer over USB.

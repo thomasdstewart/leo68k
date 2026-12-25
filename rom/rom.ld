@@ -4,7 +4,7 @@ ENTRY(reset)
 SECTIONS
 {
     .vectors rom_base : { KEEP(*(.vectors)) }
-    .text : { *(.text) . = ALIGN(4); }
+    .text : { *(.text .text.*) *(.rodata .rodata.*) . = ALIGN(4); }
 
     /* Execute at a DRAM address, store directly after the high ROM code. */
     .ramtest ram_entry : AT(ADDR(.text) + SIZEOF(.text)) {
