@@ -19,10 +19,9 @@ errors and autovectors. The RP2354B can be absent or held in reset.
 - Use one shared **level 2** interrupt with a local autovector. A
   single active-low wire avoids intermediate encoded levels. Slow
   peripherals run asynchronously behind the byte registers.
-- At 25 MHz the service budget leaves **725.3 ns** before the last
-  safe ACK input deadline. This depends on a proposed 160-cycle
-  firmware service bound. The [Step 13 firmware](firmware.md) includes
-  a cycle counter for qualification. The bound is still open.
+- At 25 MHz the [Step 13 linked service model](firmware.md#linked-service-paths)
+  fits a 280-cycle allocation at 144 MHz. This leaves **82.0 ns**
+  before the last safe ACK input deadline. Pin measurements remain open.
 
 ## Register contract
 
@@ -133,10 +132,10 @@ P_PENDING low before joining. A local RAM test needs no READY.
 [PIO program][pio] uses PIO0 SM0, GPIOBASE 0, eight of 32 instructions,
 both four-word FIFOs unjoined, no DMA, no side-set and no PIO IRQ.
 Leave input synchronizers enabled. Reserve one core polling from
-SRAM at 125 MHz with SM divider 1. Leave three SMs and 24 instructions
+SRAM at 144 MHz with SM divider 1. Leave three SMs and 24 instructions
 in PIO0 and both other PIO blocks free. While USB is active,
 RP2350-E12 requires clk_sys at least 10% faster than the 48 MHz
-clk_usb. The planned 125 MHz exceeds the 52.8 MHz minimum.
+clk_usb. The planned 144 MHz exceeds the 52.8 MHz minimum.
 
 1. Wait for GP26 P_PENDING. Allow seven extra cycles for data.
    Shift 26 inputs left into a cleared ISR and push one word. Bits
@@ -242,23 +241,23 @@ local IO_ACK must meet U144 setup at 61. Edge 64 always faults a
 waiting beat. Use 56 CPU periods less 11 + 9 + 10 + 5.9 for U177,
 U196, U194 and U192, 12.8 for U200, 9 for U196, 5 setup and 12
 wiring. Allocate 20 SM clocks for synchronization, phase, PIO and
-pad latency plus 160 service clocks at 8 ns. The 160 cycles cover
+pad latency plus 280 service clocks at 144 MHz. These cover
 RX polling through TX submission including arbitration.
 
 | Margin in ns | 16 MHz | 25 MHz |
 | --- | ---: | ---: |
-| Normal rearm | 123.7 | 33.7 |
-| IO_ACK setup at edge 61 | 1985.3 | 725.3 |
+| Normal rearm | 127.9 | 37.9 |
+| IO_ACK setup at edge 61 | 1342.0 | 82.0 |
 | Direction before IO_REQ | 162.5 | 95 |
-| Write sampling | 19 | 19 |
-| Reply setup at U190 | 24 | 24 |
+| Write sampling | 11.6 | 11.6 |
+| Reply setup at U190 | 19.8 | 19.8 |
 | Read setup at CPU | 34.5 | 12 |
 | Release before next CPU write | 5.5 | 5.5 |
 
 - Direction has 3T less 11 + 10 + 4. For a write, seven SM delay
-  clocks allow 56 ns from OFFER. Allow 9 + 9 + 4.5 + 8.5 + 6
+  clocks allow 48.6 ns from OFFER. Allow 9 + 9 + 4.5 + 8.5 + 6
   through U196, U198, U195, U189 and routing.
-- Four SM clocks allow 32 ns before RAW_ACK. Subtract 2 setup and
+- Four SM clocks allow 27.8 ns before RAW_ACK. Subtract 2 setup and
   6 skew. Hold data ≥1.5 ns after F_ACK. U190 needs 3.3 ns high
   and low and ≤7 ns clock to Q. Its data settles during ACK sync.
 - From IO_DONE to valid data allow 9 + 4.5 + 8.5 + 4 plus 2 setup.
@@ -268,7 +267,7 @@ RX polling through TX submission including arbitration.
 - Check normal rearm before the next OPEN. Allow 28.6 to drop IO_REQ,
   9 to OFFER, 9 + 9 + 13 to clear PENDING, 5.9 to GP26, 4 SM clocks
   to drop ACK, 12.8 through U200, 9 + 9 for IDLE_IO and 15 wiring
-  plus 5 setup. Total 157.3 ns against ≥30 + (40 − 18) + 19 + 3 × 40
+  plus 5 setup. Total 153.1 ns against ≥30 + (40 − 18) + 19 + 3 × 40
   = 191 ns at 25 MHz. A late drain can block another I/O beat.
   Keep RP_READY stable while issuing requests. Verify U193 setup
   and asynchronous release near reset and retry boundaries.

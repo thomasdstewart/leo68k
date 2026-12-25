@@ -14,3 +14,4 @@ target_link_libraries(leo_io pico_stdlib pico_multicore hardware_pio hardware_ua
                       hardware_i2c hardware_spi tinyusb_device)
 pico_set_binary_type(leo_io copy_to_ram)
 pico_add_extra_outputs(leo_io)
+set_source_files_properties(io.c main.c PROPERTIES COMPILE_OPTIONS "-fno-jump-tables;-fno-tree-switch-conversion")

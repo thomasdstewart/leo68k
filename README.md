@@ -123,7 +123,7 @@ For the reference SIMM, wait at least 100 µs after power-up. Issue eight refres
 The [RP2354B firmware](docs/firmware.md) implements the Step 8 register
 interface. Run `make firmware-test` for simulated devices and
 `make pico-sdk firmware` for the Arm build and linked handler checks.
-Service timing and physical ports remain open.
+The linked service model passes at 144 MHz. Bench checks remain open.
 
 Run `make monitor-test` to boot the [ROM monitor](docs/monitor.md) in
 simulation, exercise its commands and start a test ELF from a raw SD

@@ -51,7 +51,8 @@ void bridge_reset(bridge_t *b) {
 }
 
 static bool serial_irq(const uint8_t *port) {
-    return (port[1] & port[2] & (RX | SPACE)) || ((port[1] & OVERRUN) && (port[2] & RX));
+    // Fold sticky overrun into the RX interrupt source.
+    return (port[1] | ((port[1] & OVERRUN) >> 3)) & port[2] & (RX | SPACE);
 }
 
 static uint8_t pending(const uint8_t *r) {
@@ -101,10 +102,8 @@ void bridge_poll(bridge_t *b, unsigned phase) {
     r[REG(SD_STATUS)] = (r[REG(SD_STATUS)] & ~MEDIA) | (b->present ? MEDIA : 0);
 }
 
-void bridge_ms(bridge_t *b, unsigned pin_levels) {
+void bridge_timer(bridge_t *b) {
     uint8_t *r = b->reg;
-    // J8 shorts the pulled-up switch inputs to ground when pressed.
-    unsigned switches = ~pin_levels & 3;
     if ((r[REG(TIMER_CONTROL)] & RUN) && --b->remaining == 0) {
         ++b->ticks;
         if (r[REG(TIMER_STATUS)] & EXPIRED) r[REG(TIMER_STATUS)] |= MISSED;
@@ -112,6 +111,12 @@ void bridge_ms(bridge_t *b, unsigned pin_levels) {
         if (r[REG(TIMER_CONTROL)] & PERIODIC) b->remaining = b->divisor;
         else r[REG(TIMER_CONTROL)] &= ~RUN;
     }
+}
+
+void bridge_panel(bridge_t *b, unsigned pin_levels) {
+    uint8_t *r = b->reg;
+    // J8 shorts the pulled-up switch inputs to ground when pressed.
+    unsigned switches = ~pin_levels & 3;
     for (unsigned i = 0; i < 2; ++i) {
         unsigned bit = 1u << i;
         b->samples[i] = (uint8_t)((b->samples[i] << 1) | !!(switches & bit));
@@ -123,7 +128,7 @@ void bridge_ms(bridge_t *b, unsigned pin_levels) {
     }
 }
 
-static uint8_t port_access(bridge_t *b, unsigned index, unsigned offset, bool read, uint8_t value) {
+static inline __attribute__((always_inline)) uint8_t port_access(bridge_t *b, unsigned index, unsigned offset, bool read, uint8_t value) {
     serial_t *s = &b->serial[index];
     uint8_t *port = b->reg + (index ? REG(NETWORK_DATA) : REG(CONSOLE_DATA));
     uint8_t result = 0;
@@ -168,6 +173,8 @@ uint8_t bridge_access(bridge_t *b, uint32_t request, bool offered) {
         r[REG(DIAG_FLAGS)] |= CANCELLED;
         return 0;
     }
+    if (read && a == REG(IRQ_PENDING)) return pending(r);
+    if (read && a == REG(IRQ_ACTIVE)) return bridge_irq(b);
     if (a >= sizeof b->reg) return 0; // The northbridge faults these offsets.
     if (a >= REG(CONSOLE_DATA) && a <= REG(CONSOLE_CLEAR))
         return port_access(b, CONSOLE, a - REG(CONSOLE_DATA), read, value);
@@ -183,8 +190,6 @@ uint8_t bridge_access(bridge_t *b, uint32_t request, bool offered) {
     }
     if (read) {
         switch (a) {
-        case REG(IRQ_PENDING): return pending(r);
-        case REG(IRQ_ACTIVE): return bridge_irq(b);
         case REG(TIMER_TICK_3): store_be(r + a, b->ticks); break;
         case REG(SD_DATA):
             if (!(r[REG(SD_STATUS)] & DATA_READY)) {

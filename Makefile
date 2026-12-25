@@ -92,6 +92,7 @@ firmware: map
 	cp build/pico/firmware/leo_io.elf build/pico/firmware/leo_io.bin build/pico/firmware/leo_io.dis $(OUT)/firmware/
 	arm-none-eabi-size $(OUT)/firmware/leo_io.elf
 	/usr/bin/python3 -m scripts.check_firmware
+	/usr/bin/python3 -m scripts.service_time
 
 firmware-test: map
 	/usr/bin/python3 -m unittest discover -s tests -p test_firmware.py -v

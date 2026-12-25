@@ -5,6 +5,7 @@
 #include "hardware/i2c.h"
 #include "hardware/spi.h"
 #include "hardware/structs/systick.h"
+#include "hardware/structs/busctrl.h"
 #include "hardware/sync.h"
 #include "tusb.h"
 #include "devices.h"
@@ -24,7 +25,7 @@ static void output(unsigned pin, bool high) {
 }
 
 // Core 1 owns the register image and both PIO FIFOs. No device waits or IRQs.
-static void bus_core(void) {
+static void __attribute__((optimize("Os"))) bus_core(void) {
     save_and_disable_interrupts();
     unsigned offset = pio_add_program(pio0, &leo_io_program);
     pio_sm_config c = leo_io_program_get_default_config(offset);
@@ -44,25 +45,36 @@ static void bus_core(void) {
     systick_hw->rvr = 0xffffff;
     systick_hw->cvr = 0;
     systick_hw->csr = 5; // Core clock, no exception.
-    uint32_t tick = time_us_32();
+    // SysTick counts down at clk_sys. Keep the shared APB timer out of the loop.
+    uint32_t tick = systick_hw->cvr;
     pio_sm_set_enabled(pio0, 0, true);
     gpio_put(READY, true);
     unsigned phase = 0;
+    bool panel_due = false;
     uint32_t last_poll = systick_hw->cvr;
     for (;;) {
+        __asm volatile (".global bus_poll\nbus_poll:" ::: "memory");
         uint32_t start = systick_hw->cvr;
         if (!pio_sm_is_rx_fifo_empty(pio0, 0)) {
             uint32_t request = pio_sm_get(pio0, 0);
             uint8_t reply = bridge_access(&bridge, request, gpio_get(OFFER));
             pio_sm_put(pio0, 0, reply);
+            __asm volatile (".global bus_tx\nbus_tx:" ::: "memory");
             // Include the full interval since the preceding poll. This
             // overestimates waiting when the word arrived late in the gap.
-            unsigned elapsed = (last_poll - systick_hw->cvr) & 0xffffff;
+            uint32_t submitted = systick_hw->cvr;
+            unsigned elapsed = (last_poll - submitted) & 0xffffff;
             if (elapsed > longest) longest = elapsed;
+            last_poll = submitted;
             gpio_put(IRQ, bridge_irq(&bridge) != 0);
-        } else if (time_us_32() - tick >= 1000) {
-            tick += 1000;
-            bridge_ms(&bridge, gpio_get(SW0) | (gpio_get(SW1) << 1));
+            continue;
+        } else if (panel_due) {
+            bridge_panel(&bridge, gpio_get_all64() >> SW0);
+            panel_due = false;
+        } else if (((tick - start) & 0xffffff) >= (REG(CLOCK_MHZ) * 1000u)) {
+            tick -= (REG(CLOCK_MHZ) * 1000u);
+            bridge_timer(&bridge);
+            panel_due = true;
         } else if (phase == 4) {
             gpio_put(IRQ, bridge_irq(&bridge) != 0);
             phase = 0;
@@ -129,7 +141,9 @@ void pump_serial(void) {
 }
 
 int main(void) {
-    set_sys_clock_khz(125000, true);
+    set_sys_clock_khz((REG(CLOCK_MHZ) * 1000u), true);
+    busctrl_hw->priority = BUSCTRL_BUS_PRIORITY_PROC1_BITS;
+    while (!busctrl_hw->priority_ack) tight_loop_contents();
     output(READY, false);
     output(IRQ, false);
     gpio_init(RESET_N);

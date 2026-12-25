@@ -35,7 +35,7 @@ void poll_bus(void) {
     for (unsigned phase = 0; phase < 4; ++phase) bridge_poll(&bus, phase);
 }
 void devices(void) { devices_poll(&bus, &card); }
-void sample(unsigned inputs) { bridge_ms(&bus, inputs); }
+void sample(unsigned inputs) { bridge_timer(&bus); bridge_panel(&bus, inputs); }
 void set_ticks(unsigned ticks) { bus.ticks = ticks; }
 void link_up(unsigned port) { bus.serial[port].link = 1; }
 unsigned receive_byte(unsigned port, unsigned byte) { return serial_receive(&bus.serial[port], byte); }

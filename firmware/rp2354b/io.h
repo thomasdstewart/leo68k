@@ -47,7 +47,8 @@ typedef struct {
 void bridge_reset(bridge_t *b);
 uint8_t bridge_access(bridge_t *b, uint32_t request, bool offered);
 void bridge_poll(bridge_t *b, unsigned phase);
-void bridge_ms(bridge_t *b, unsigned pin_levels);
+void bridge_timer(bridge_t *b);
+void bridge_panel(bridge_t *b, unsigned pin_levels);
 uint8_t bridge_irq(const bridge_t *b);
 bool serial_receive(serial_t *s, uint8_t byte);
 bool serial_transmit(serial_t *s, uint8_t *byte);
