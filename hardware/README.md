@@ -23,7 +23,7 @@ On Debian 13 install the same packages as CI with administrator privileges.
 
 ```sh
 apt-get update
-apt-get install --no-install-recommends make gcc-m68k-linux-gnu binutils-m68k-linux-gnu python3 poppler-utils kicad kicad-symbols kicad-footprints
+apt-get install --no-install-recommends make gcc-m68k-linux-gnu binutils-m68k-linux-gnu python3 python3-unicorn poppler-utils kicad kicad-symbols kicad-footprints
 ```
 
 From the repository root run `make -k check` to collect all available
@@ -40,7 +40,9 @@ and keeps CLI preferences under build/home.
 | make review | Schematic and copper/outline PDFs, XML netlist and CSV BOM |
 | make snapshot | Refresh the Git copy at `hardware/leo68k.pdf` from the same review export |
 | make map | Generates C and GNU assembler constants under build/include/ |
-| make test | Regenerates review files and map, then checks the project, board envelope, parts and [bus](../docs/bus.md) |
+| make rom | Cross-build the 512 KiB [test ROM](../docs/rom.md), ELF, map, disassembly and checksum under rom/ |
+| make rom-test | Build the ROM and run its image, execution and diagnostic tests |
+| make test | Regenerates review files, ROM and map, then checks the project, board envelope, parts and [bus](../docs/bus.md) |
 
 Update the tests alongside intentional changes to the proposed envelope or
 sheet names. Keep custom libraries in the project using `${KIPRJMOD}` paths.

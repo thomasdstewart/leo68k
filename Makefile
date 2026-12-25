@@ -63,7 +63,14 @@ dram:
 map:
 	python3 -m scripts.gen_map
 
-test: review map
+.PHONY: rom rom-test
+rom: map
+	$(MAKE) -C rom
+
+rom-test: rom
+	/usr/bin/python3 -m unittest discover -s tests -p test_rom.py -v
+
+test: review rom
 	HOME="$(CURDIR)/build/home" /usr/bin/python3 -m unittest discover -s tests -v
 
 .PHONY: site

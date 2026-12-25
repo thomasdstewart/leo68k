@@ -1,7 +1,7 @@
 # Design record
 
 Follow [the build plan](../PLAN.md#completing-a-step) one step at a time.
-The next step is **10 · Test ROM**. Steps 10–19 are pending.
+The next step is **11 · Board layout**. Steps 11–19 are pending.
 
 ## Design progress
 
@@ -16,6 +16,7 @@ The next step is **10 · Test ROM**. Steps 10–19 are pending.
 | 7 · [Timed logic](timing.md) | Gate delays, loads, clock skew, revised clear and buffer paths, waveforms and margins at both clocks | [Open](timing.md#bench-checks--open) |
 | 8 · [Southbridge](southbridge.md) | Byte registers, GPIOs, PIO exchange, interrupt and reset rules, buffer loads and fault recovery | [Open](southbridge.md#bench-checks--open) |
 | 9 · [Schematic](schematic.md) | Five KiCad sheets, service access, bypass, ERC and exported pin comparison | [Open](schematic.md#bench-checks--open) |
+| 10 · [Test ROM](rom.md) | Cross-build, image and disassembly checks, 32 MiB CPU test, DRAM execution and LED fault codes | [Open](rom.md#bench-checks--open) |
 
 Carry the [electrical limits](parts.md#key-findings) into the controller
 design. Verify write buffering, bus turnaround and flash wait states
@@ -43,8 +44,9 @@ then writes distinct patterns to the first and last longword of each of
 4,096 rows across two banks. It withholds I/O acknowledgement, checks
 for a bus error after 64 clocks, reads back all 8,192 locations and checks
 the LED latch and external reset. This passes at the functional level.
-The test supplies the transactions and stores the patterns. CPU execution,
-full RAM testing and physical signal quality remain open. Run `make refresh`
+The test supplies the transactions and stores the patterns. For a separate
+32 MiB execution test with flat memory, run `make rom-test`. Integration
+with the board models is due in Step 12. Signal quality remains open. Run `make refresh`
 and `python3 -m unittest discover -s tests -p test_refresh.py -v` for
 the separate refresh calculations and integrated control tests.
 Run `make local` for the integrated local bus trace and timing budgets.

@@ -16,7 +16,7 @@ jobs:
       - name: Install KiCad 9 and test dependencies
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends ca-certificates git make gcc-m68k-linux-gnu binutils-m68k-linux-gnu python3 poppler-utils hugo pre-commit kicad kicad-symbols kicad-footprints
+          apt-get install -y --no-install-recommends ca-certificates git make gcc-m68k-linux-gnu binutils-m68k-linux-gnu python3 python3-unicorn poppler-utils hugo pre-commit kicad kicad-symbols kicad-footprints
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
