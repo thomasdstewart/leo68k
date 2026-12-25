@@ -2,6 +2,8 @@ PROJECT := hardware/leo68k
 SCH := $(PROJECT).kicad_sch
 PCB := $(PROJECT).kicad_pcb
 OUT := build/review
+LAYOUT := $(OUT)/layout
+STUDY := $(LAYOUT)/study.kicad_pcb
 KICAD := HOME="$(CURDIR)/build/home" kicad-cli
 
 .PHONY: check setup erc drc parity review snapshot test schematic check-schematic
@@ -41,6 +43,17 @@ review: setup
 	$(KICAD) sch export bom -o $(OUT)/bom.csv $(SCH)
 	$(KICAD) pcb export pdf --layers F.Cu,In1.Cu,In2.Cu,B.Cu,Edge.Cuts -o $(OUT)/board.pdf $(PCB)
 
+# Review only. Leave all unconnected items in the report. The layout tests
+# check placement violations separately from the production DRC and parity.
+.PHONY: layout
+layout: review
+	HOME="$(CURDIR)/build/home" /usr/bin/python3 -m scripts.layout
+	$(KICAD) pcb drc --format json -o $(LAYOUT)/drc.json $(STUDY)
+	$(KICAD) pcb export pos --format csv --units mm -o $(LAYOUT)/positions.csv $(STUDY)
+	$(KICAD) pcb export pdf --black-and-white --layers F.Fab,Edge.Cuts -o $(LAYOUT)/front.pdf $(STUDY)
+	$(KICAD) pcb export pdf --black-and-white --mirror --layers B.Fab,Edge.Cuts -o $(LAYOUT)/back.pdf $(STUDY)
+	pdfunite $(LAYOUT)/front.pdf $(LAYOUT)/back.pdf $(LAYOUT)/placement.pdf
+
 snapshot: review
 	cp $(OUT)/schematic.pdf $(PROJECT).pdf
 
@@ -70,7 +83,7 @@ rom: map
 rom-test: rom
 	/usr/bin/python3 -m unittest discover -s tests -p test_rom.py -v
 
-test: review rom
+test: layout rom
 	HOME="$(CURDIR)/build/home" /usr/bin/python3 -m unittest discover -s tests -v
 
 .PHONY: site
@@ -78,6 +91,6 @@ node_modules/.install-stamp: package.json package-lock.json
 	npm ci --ignore-scripts --no-audit --no-fund
 	touch $@
 
-site: review node_modules/.install-stamp
+site: layout node_modules/.install-stamp
 	hugo --cleanDestinationDir
 	python3 scripts/check_site.py

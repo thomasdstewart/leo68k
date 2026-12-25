@@ -22,7 +22,7 @@ target = "content/docs"
 [[module.mounts]]
 source = "build/review"
 target = "static/downloads"
-includeFiles = ["schematic.pdf", "board.pdf", "netlist.xml", "bom.csv"]
+includeFiles = ["schematic.pdf", "board.pdf", "layout/placement.pdf", "netlist.xml", "bom.csv"]
 
 [[module.mounts]]
 source = "docs/leo68k.svg"

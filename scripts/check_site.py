@@ -46,7 +46,8 @@ for page in pages:
     links.feed(page.read_text())
     if not links.has_schematic:
         raise SystemExit(f"{page}: missing schematic download")
-for name in ("board.pdf", "schematic.pdf", "netlist.xml", "bom.csv"):
+downloads = ("board.pdf", "schematic.pdf", "layout/placement.pdf", "netlist.xml", "bom.csv")
+for name in downloads:
     if (root / "downloads" / name).read_bytes() != (Path("build/review") / name).read_bytes():
         raise SystemExit(f"Stale download {name}")
-print(f"Checked {len(pages)} pages and four KiCad exports")
+print(f"Checked {len(pages)} pages and {len(downloads)} KiCad exports")

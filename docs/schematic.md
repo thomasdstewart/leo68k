@@ -20,8 +20,9 @@ wire to find the corresponding column in the gate list.
 - U2's skew specification applies to equal 10 pF loads. Our four branches
   budget 35–45 pF. Receiver skew remains a qualification risk. The
   filtered RP supply also needs headroom at the low rail corner.
-- Layout is pending. The 433 BOM references include 98 probe pads.
-  Fifty references still need land patterns. Do not order from this BOM.
+- The 433 BOM references include 98 probe pads. Fifty references use
+  trial footprints in the [placement study](layout.md) and still need
+  approved land patterns. Do not order from this BOM.
 
 ## Sheet guide
 

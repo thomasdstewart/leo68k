@@ -1,7 +1,9 @@
 # Design record
 
 Follow [the build plan](../PLAN.md#completing-a-step) one step at a time.
-The next step is **11 · Board layout**. Steps 11–19 are pending.
+**[Step 11 · Board layout](layout.md) is in progress.** The placement
+study is ready for review. Routing and release checks remain open.
+Steps 12–19 are pending.
 
 ## Design progress
 
@@ -52,6 +54,7 @@ the separate refresh calculations and integrated control tests.
 Run `make local` for the integrated local bus trace and timing budgets.
 Run `make timing` for the event simulation and per-clock reports.
 Run `make southbridge map` for interface margins and register constants.
+Run `make layout` for the [placement study and open checks](layout.md).
 See [schematic verification](schematic.md#verification) for the KiCad netlist checks.
 
 ## Evidence template

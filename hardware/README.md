@@ -4,6 +4,8 @@ The [schematic](../docs/schematic.md) has five populated child sheets.
 The PCB remains a provisional four-layer
 160 × 100 mm outline. The board thickness and design rules are KiCad defaults.
 Select a fabricator and confirm the stackup and clearances before routing.
+Review [Step 11 placement](../docs/layout.md) on the separate generated
+board. Edit `hardware/placement.csv` to adjust the trial positions.
 
 | Sheet | Contents |
 | --- | --- |
@@ -38,6 +40,7 @@ and keeps CLI preferences under build/home.
 | make parity | Strict schematic parity, including on the empty outline. Missing footprints expected until Step 11 |
 | make check-schematic | Verify the committed sheets and symbol library against the source tables |
 | make review | Schematic and copper/outline PDFs, XML netlist and CSV BOM |
+| make layout | Review exports plus trial board, front and back drawings, positions, estimated spans, bypass distances and study DRC in layout/ |
 | make snapshot | Refresh the Git copy at `hardware/leo68k.pdf` from the same review export |
 | make map | Generates C and GNU assembler constants under build/include/ |
 | make rom | Cross-build the 512 KiB [test ROM](../docs/rom.md), ELF, map, disassembly and checksum under rom/ |
@@ -86,11 +89,12 @@ Download the commit-specific review artifact from the Hardware run within
 30 days. Failed runs may contain partial results. Inspect the reports before
 using the exports. Document any rule exclusion with a reason and evidence.
 
-The BOM includes probe pads and provisional parts. The board PDF
-shows the outline only. Fabrication and release uploads are intentionally
-absent. At layout review add Gerbers, drills, placement files and assembly
-drawings after checking the manufacturer's requirements and inspecting
-the plotted layers. Track bench results separately.
+The BOM includes probe pads and provisional parts. The outline PDF and
+placement study have separate downloads. The placement tests reject DRC
+violations and track the open connections separately. The main board still
+requires strict DRC and parity when populated. Keep Gerbers, drills and
+production assembly files out of releases until the manufacturer's
+requirements and plotted layers have been checked.
 
 ## Project site and commit checks
 
@@ -115,8 +119,9 @@ The site uses the Mermaid bundle from the npm lockfile for diagrams.
 
 In GitHub Settings → Pages select **GitHub Actions** as the source.
 The Hardware workflow builds the site on pull requests and deploys only
-successful main builds. The site publishes the schematic and board PDFs,
-XML netlist and CSV BOM from the same run. Only the schematic PDF is versioned among those four downloads.
+successful main builds. The site publishes the schematic, outline and
+placement PDFs, XML netlist and CSV BOM from the same run. Of these
+downloads, only the schematic PDF is committed to Git.
 
 Dependabot checks GitHub Actions and npm weekly. Review Debian packages
 including KiCad, Hugo and pre-commit when updating the CI image.
