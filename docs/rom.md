@@ -13,8 +13,8 @@ both DRAM banks. Use it only on a cold start with expendable RAM contents.
   every longword twice with complementary patterns. Only the routine
   copied to DRAM can light the steady success LED.
 - The built image passed in Unicorn's M68030 CPU model. All 14 diagnostic
-  codes produced the expected groups of LED writes. Board-level boot
-  simulation and physical operation remain open.
+  codes produced the expected groups of LED writes. [Step 12](bringup.md)
+  also passes with the board models. Physical operation remains open.
 
 ## Build and inspect
 

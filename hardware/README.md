@@ -45,6 +45,7 @@ and keeps CLI preferences under build/home.
 | make map | Generates C and GNU assembler constants under build/include/ |
 | make rom | Cross-build the 512 KiB [test ROM](../docs/rom.md), ELF, map, disassembly and checksum under rom/ |
 | make rom-test | Build the ROM and run its image, execution and diagnostic tests |
+| make bringup | Run [core bring-up](../docs/bringup.md) and save CPU traces, fault results and timed captures under bringup/ |
 | make test | Regenerates review files, ROM and map, then checks the project, board envelope, parts and [bus](../docs/bus.md) |
 
 Update the tests alongside intentional changes to the proposed envelope or

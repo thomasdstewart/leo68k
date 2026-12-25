@@ -21,10 +21,10 @@ def save_csv(path, rows):
         csv.writer(out, lineterminator="\n").writerows(rows)
 
 
-def vcd(path, bench, start, stop):
+def vcd(path, bench, start, stop, extra=()):
     """Emit a standalone capture in picoseconds with a fresh time origin."""
     log = bench.s.log
-    names = SIGNALS + [f"MA{i}" for i in range(11)] + [f"A{i}" for i in range(32)]
+    names = SIGNALS + list(extra) + [f"MA{i}" for i in range(11)] + [f"A{i}" for i in range(32)]
     ids = {k: chr(33+i) for i, k in enumerate(names[:90])}
     ids.update({k: "s"+str(i) for i, k in enumerate(names[90:])})
     with path.open("w") as out:

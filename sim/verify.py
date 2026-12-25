@@ -1,6 +1,7 @@
 """Measure the event histories, including glitches between sample points."""
 from bisect import bisect_right
 
+from scripts.bus import REGIONS, alias_bounds, bounds
 from sim.engine import TimingError, ps
 from sim.run import RAM, BYTE, FAULT, VECTOR, at, edges
 
@@ -28,6 +29,7 @@ def stable(s, keys, t, setup, hold, label):
 def check_bus(b):
     s, t = b.s, b.t
     log = s.log
+    flash_regions = (alias_bounds(), bounds(REGIONS["rom"]))
     # Match every termination edge, not just levels sampled by the bus master.
     outputs = ("DSACK0#", "DSACK1#", "BERR#", "AVEC#")
     pulses = {k: windows(log[k]) for k in outputs}
@@ -75,7 +77,7 @@ def check_bus(b):
         for clk in edges(log["CLK"], 1, a, release):
             stable(s, ["CIIN#"], clk, 2, 8, "CIIN")
             require(at(log["CIIN#"], clk) == (kind == RAM), name + " CIIN")
-        if name in ("flash", "alias", "recover"):
+        if kind == BYTE and write is None and any(lo <= addr <= hi for lo, hi in flash_regions):
             ce, = edges(log["FLASH#"], 0, a, release)
             deselect, = edges(log["FLASH#"], 1, release, release+40)
             s.check("Flash deselect", 30-(deselect-release+s.wire), name)
@@ -149,7 +151,13 @@ def check_simm(b):
         if kind != RAM:
             continue
         bank = addr >> 24 & 1
-        lanes = [0] if name == "byte" else range(4)
+        # Read cycles fetch the full word. Derive expected write lanes from
+        # the sampled size pins and address independently of the gate model.
+        lanes = range(4)
+        if write is not None:
+            remaining = (at(log["S1"], fall) * 2 + at(log["S0"], fall)) or 4
+            first = addr & 3
+            lanes = range(max(0, 4 - first - remaining), 4 - first)
         enables = []
         for i in range(4):
             on, = edges(log[f"EN{i}"], 1, a, release)

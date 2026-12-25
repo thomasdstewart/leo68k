@@ -3,11 +3,12 @@
 Follow [the build plan](../PLAN.md#completing-a-step) one step at a time.
 **[Step 11 · Board layout](layout.md) is in progress.** The placement
 study is ready for review. Routing and release checks remain open.
-Steps 12–19 are pending.
+[Step 12](bringup.md) passes in simulation independently of routing.
+Steps 13–19 are pending.
 
 ## Design progress
 
-| Step | Completed design work | Physical validation |
+| Step | Design work | Physical validation |
 | --- | --- | --- |
 | 1 · [Parts](parts.md) | Data sheet review, pin tables and clock, loading and supply calculations | [Open](parts.md#bench-record--all-open) |
 | 2 · [Bus](bus.md) | Address map, generated constants and functional decode tests | [Open](bus.md#bench-checks--open) |
@@ -19,6 +20,8 @@ Steps 12–19 are pending.
 | 8 · [Southbridge](southbridge.md) | Byte registers, GPIOs, PIO exchange, interrupt and reset rules, buffer loads and fault recovery | [Open](southbridge.md#bench-checks--open) |
 | 9 · [Schematic](schematic.md) | Five KiCad sheets, service access, bypass, ERC and exported pin comparison | [Open](schematic.md#bench-checks--open) |
 | 10 · [Test ROM](rom.md) | Cross-build, image and disassembly checks, 32 MiB CPU test, DRAM execution and LED fault codes | [Open](rom.md#bench-checks--open) |
+| 11 · [Layout](layout.md) | Placement study only. Routing and release checks remain open | [Open](layout.md#bench-checks--open) |
+| 12 · [Core bring-up](bringup.md) | Board-model boot, two full RAM passes, ten injected faults and dual-clock bus replay | [Open](bringup.md#bench-checks--open) |
 
 Carry the [electrical limits](parts.md#key-findings) into the controller
 design. Verify write buffering, bus turnaround and flash wait states
@@ -47,8 +50,9 @@ then writes distinct patterns to the first and last longword of each of
 for a bus error after 64 clocks, reads back all 8,192 locations and checks
 the LED latch and external reset. This passes at the functional level.
 The test supplies the transactions and stores the patterns. For a separate
-32 MiB execution test with flat memory, run `make rom-test`. Integration
-with the board models is due in Step 12. Signal quality remains open. Run `make refresh`
+32 MiB execution test with flat memory, run `make rom-test`. Run `make bringup`
+for the [integrated simulation](bringup.md) and timed replay.
+Signal quality remains open. Run `make refresh`
 and `python3 -m unittest discover -s tests -p test_refresh.py -v` for
 the separate refresh calculations and integrated control tests.
 Run `make local` for the integrated local bus trace and timing budgets.

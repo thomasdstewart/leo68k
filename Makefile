@@ -76,12 +76,15 @@ dram:
 map:
 	python3 -m scripts.gen_map
 
-.PHONY: rom rom-test
+.PHONY: rom rom-test bringup
 rom: map
 	$(MAKE) -C rom
 
 rom-test: rom
 	/usr/bin/python3 -m unittest discover -s tests -p test_rom.py -v
+
+bringup: rom
+	/usr/bin/python3 -m sim.bringup
 
 test: layout rom
 	HOME="$(CURDIR)/build/home" /usr/bin/python3 -m unittest discover -s tests -v
