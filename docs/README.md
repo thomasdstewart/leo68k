@@ -1,7 +1,7 @@
 # Design record
 
 Follow [the build plan](../PLAN.md#completing-a-step) one step at a time.
-The next step is **9 · Schematic**. Steps 9–19 are pending.
+The next step is **10 · Test ROM**. Steps 10–19 are pending.
 
 ## Design progress
 
@@ -15,6 +15,7 @@ The next step is **9 · Schematic**. Steps 9–19 are pending.
 | 6 · [Local bus](local.md) | Power-on reset, vector and prefetch trace, flash, LED, overlay, timeout and response exclusion | [Open](local.md#bench-checks--open) |
 | 7 · [Timed logic](timing.md) | Gate delays, loads, clock skew, revised clear and buffer paths, waveforms and margins at both clocks | [Open](timing.md#bench-checks--open) |
 | 8 · [Southbridge](southbridge.md) | Byte registers, GPIOs, PIO exchange, interrupt and reset rules, buffer loads and fault recovery | [Open](southbridge.md#bench-checks--open) |
+| 9 · [Schematic](schematic.md) | Five KiCad sheets, service access, bypass, ERC and exported pin comparison | [Open](schematic.md#bench-checks--open) |
 
 Carry the [electrical limits](parts.md#key-findings) into the controller
 design. Verify write buffering, bus turnaround and flash wait states
@@ -25,7 +26,9 @@ the selected TI parts and interconnect budgets. Check loaded MA and WE#,
 the 1.4 ns DSACK skew margin, 2.7 ns turnaround margin and
 [0.5 ns CIIN# setup margin](local.md#timing-calculations) against actual loads.
 Carry the [clock limits](timing.md#fan-out-and-clock-skew) and
-[revised interface loads](southbridge.md#electrical-limits) into the schematic.
+[revised interface loads](southbridge.md#electrical-limits) into layout.
+Qualify the [clock buffer, supply sequence and regulator filter](schematic.md#power-and-clock)
+and close the outstanding socket and footprint selections before routing.
 
 ## Reproduce the checks
 
@@ -47,6 +50,7 @@ the separate refresh calculations and integrated control tests.
 Run `make local` for the integrated local bus trace and timing budgets.
 Run `make timing` for the event simulation and per-clock reports.
 Run `make southbridge map` for interface margins and register constants.
+See [schematic verification](schematic.md#verification) for the KiCad netlist checks.
 
 ## Evidence template
 

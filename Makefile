@@ -4,8 +4,14 @@ PCB := $(PROJECT).kicad_pcb
 OUT := build/review
 KICAD := HOME="$(CURDIR)/build/home" kicad-cli
 
-.PHONY: check setup erc drc review test
-check: erc drc test
+.PHONY: check setup erc drc parity review test schematic check-schematic
+check: check-schematic erc drc test
+
+schematic:
+	python3 -m scripts.schematic
+
+check-schematic:
+	python3 -m scripts.schematic --check
 
 setup:
 	mkdir -p build/home $(OUT)
@@ -15,8 +21,18 @@ setup:
 erc: setup
 	$(KICAD) sch erc --exit-code-violations -o $(OUT)/erc.rpt $(SCH)
 
+# Enable parity automatically with the first footprint. The Step 9 board
+# is the bare mechanical envelope. The strict check is always callable.
 drc: setup
-	$(KICAD) pcb drc --schematic-parity --exit-code-violations -o $(OUT)/drc.rpt $(PCB)
+	if grep -Eq '^[[:space:]]*\(footprint[[:space:]]' $(PCB) ; then \
+		$(KICAD) pcb drc --schematic-parity --exit-code-violations -o $(OUT)/drc.rpt $(PCB) ; \
+	else \
+		echo "Outline only. Schematic parity pending layout (make parity)." ; \
+		$(KICAD) pcb drc --exit-code-violations -o $(OUT)/drc.rpt $(PCB) ; \
+	fi
+
+parity: setup
+	$(KICAD) pcb drc --schematic-parity --exit-code-violations -o $(OUT)/parity.rpt $(PCB)
 
 review: setup
 	$(KICAD) sch export pdf -o $(OUT)/schematic.pdf $(SCH)

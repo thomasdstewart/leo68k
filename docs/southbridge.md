@@ -118,8 +118,8 @@ read the boot ROM version byte at 0x00000013 on the RP. It is
 | 68, 69 | USB_OTP_VDD and QSPI_IOVDD at 3.3 V |
 | 70–75 | Internal flash bus. Minimize stubs, reserve BOOTSEL access |
 
-Use the manufacturer's regulator circuit, ADC supply and bypass
-requirements in Step 9. Never tie the RP reset jumper to F12.
+See the [schematic](schematic.md#programming-and-io) for the regulator,
+ADC supply and bypass network. Never tie the RP reset jumper to F12.
 U197.8 senses CPU RESET# in one direction. U192 sends P_RESET# to
 GP27 and RUN. External reset and the CPU RESET instruction both
 restart the peripheral. Only external initialization restores the
@@ -220,8 +220,8 @@ jumper draws ≤3.47 mA from U192 with the nominal 1 kΩ resistor.
 With the jumper open, U192 driving low at 0.55 V and the documented
 approximate 50 kΩ RUN pull-up, estimate 0.55 + (3.465 − 0.55) / 51
 = **0.61 V** at RUN. Verify ≤0.8 V at pin 35 across tolerances.
-Keep 5 V valid while 3.3 V drives AHCT. Check ramp and power-off
-isolation in Step 9.
+Keep 5 V valid while 3.3 V drives AHCT. Follow the [power sequence](schematic.md#power-and-clock)
+and verify ramp and power-off isolation on hardware.
 
 U189 Cio is 5.5 pF typical. Allocate 6 pF. At D24 and D25 allow
 20 CPU + 5 RAM transceiver + 5 disabled flash output + 10 local

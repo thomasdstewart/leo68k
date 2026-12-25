@@ -1,10 +1,11 @@
 # Hardware workflow
 
-The project contains five empty child sheets and a provisional four-layer
+The [schematic](../docs/schematic.md) has five populated child sheets.
+The PCB remains a provisional four-layer
 160 × 100 mm outline. The board thickness and design rules are KiCad defaults.
 Select a fabricator and confirm the stackup and clearances before routing.
 
-| Sheet | Intended scope |
+| Sheet | Contents |
 | --- | --- |
 | Power | Rails, decoupling, power-on reset |
 | CPU | MC68030, clock and processor bus |
@@ -33,14 +34,27 @@ and keeps CLI preferences under build/home.
 | Target | Output in build/review |
 | --- | --- |
 | make erc | Electrical rule report |
-| make drc | Board rules, unconnected pads and schematic parity report |
+| make drc | Board rules and unconnected pads. Enforces schematic parity once footprints appear |
+| make parity | Strict schematic parity, including on the empty outline. Missing footprints expected until Step 11 |
+| make check-schematic | Verify the committed sheets and symbol library against the source tables |
 | make review | Schematic and copper/outline PDFs, XML netlist and CSV BOM |
 | make map | Generates C and GNU assembler constants under build/include/ |
 | make test | Regenerates review files and map, then checks the project, board envelope, parts and [bus](../docs/bus.md) |
 
 Update the tests alongside intentional changes to the proposed envelope or
 sheet names. Keep custom libraries in the project using `${KIPRJMOD}` paths.
-Commit project settings and library tables. Keep generated files under build/.
+Commit project settings and library tables. Keep review exports under build/.
+
+## Editing the schematic
+
+Edit the root sheet in KiCad. The five child sheets and project-local
+symbol library are checked in so KiCad opens them directly. To change
+their wiring, update the pin tables in docs/parts.md and spec/ or the
+support circuits in scripts/schematic.py. The writer is scripts/kicad.py.
+Run `make schematic` to replace the five child sheets and symbol library.
+Move any manual child-sheet edits into the source first. Review the diff
+and run `make check`. Checks never regenerate the committed design.
+The XML tests compare the exported connectivity independently of the writer.
 
 ## GitHub Actions
 
@@ -49,8 +63,8 @@ Download the commit-specific review artifact from the Hardware run within
 30 days. Failed runs may contain partial results. Inspect the reports before
 using the exports. Document any rule exclusion with a reason and evidence.
 
-A passing empty project verifies tooling only. The BOM initially contains
-only column headings. Fabrication and release uploads are intentionally
+The BOM includes probe pads and provisional parts. The board PDF
+shows the outline only. Fabrication and release uploads are intentionally
 absent. At layout review add Gerbers, drills, placement files and assembly
 drawings after checking the manufacturer's requirements and inspecting
 the plotted layers. Track bench results separately.
