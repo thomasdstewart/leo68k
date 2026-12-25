@@ -1,11 +1,10 @@
 # Hardware workflow
 
 The [schematic](../docs/schematic.md) has five populated child sheets.
-The PCB remains a provisional four-layer
-160 × 100 mm outline. The board thickness and design rules are KiCad defaults.
-Select a fabricator and confirm the stackup and clearances before routing.
-Review [Step 11 placement](../docs/layout.md) on the separate generated
-board. Edit `hardware/placement.csv` to adjust the trial positions.
+The [routed board](../docs/layout.md) uses four layers in a 160 × 100 mm
+outline. Edit placement and tracks directly in `hardware/leo68k.kicad_pcb`.
+The socket footprints and advanced process rules are provisional.
+Obtain supplier drawings and confirm the stackup before fabrication.
 
 | Sheet | Contents |
 | --- | --- |
@@ -36,11 +35,12 @@ and keeps CLI preferences under build/home.
 | Target | Output in build/review |
 | --- | --- |
 | make erc | Electrical rule report |
-| make drc | Board rules and unconnected pads. Enforces schematic parity once footprints appear |
-| make parity | Strict schematic parity, including on the empty outline. Missing footprints expected until Step 11 |
+| make drc | Board rules, connectivity and mandatory schematic parity in layout/drc.json |
+| make parity | Same strict checks as make drc |
 | make check-schematic | Verify the committed sheets and symbol library against the source tables |
-| make review | Schematic and copper/outline PDFs, XML netlist and CSV BOM |
-| make layout | Review exports plus trial board, front and back drawings, positions, estimated spans, bypass distances and study DRC in layout/ |
+| make review | Schematic and four-page copper PDFs, XML netlist and CSV BOM |
+| make layout | Review exports plus assembly drawings, positions, routed lengths, spans and bypass distances in layout/ |
+| make plots | Strict DRC then local Gerber and drill review files under build/plots/ |
 | make snapshot | Refresh the Git copy at `hardware/leo68k.pdf` from the same review export |
 | make map | Generates C and GNU assembler constants under build/include/ |
 | make rom | Cross-build the 512 KiB [test ROM](../docs/rom.md), ELF, map, disassembly and checksum under rom/ |
@@ -57,6 +57,11 @@ sheet names. Keep custom libraries in the project using `${KIPRJMOD}` paths.
 Commit project settings and library tables. Keep intermediate exports under build/.
 
 ## Editing the schematic
+
+`hardware/provisional.csv` supplies the 50 footprint choices pending
+qualification. The three local socket patterns are in `hardware/Trial.pretty`.
+When confirming a part, move its approved assignment to the generator,
+remove its provisional row and update the board. Rerun parity.
 
 Edit the root sheet in KiCad. The five child sheets and project-local
 symbol library are checked in so KiCad opens them directly. To change
@@ -94,12 +99,10 @@ Download the commit-specific review artifact from the Hardware run within
 30 days. Failed runs may contain partial results. Inspect the reports before
 using the exports. Document any rule exclusion with a reason and evidence.
 
-The BOM includes probe pads and provisional parts. The outline PDF and
-placement study have separate downloads. The placement tests reject DRC
-violations and track the open connections separately. The main board still
-requires strict DRC and parity when populated. Keep Gerbers, drills and
-production assembly files out of releases until the manufacturer's
-requirements and plotted layers have been checked.
+The BOM includes probe pads and provisional parts. The site has separate
+copper and assembly PDFs. The layout tests require zero unconnected
+items and a clean parity report. Keep manufacturing plots local until
+the fabricator and assembly checks in the design record are complete.
 
 ## Project site and commit checks
 
@@ -124,8 +127,8 @@ The site uses the Mermaid bundle from the npm lockfile for diagrams.
 
 In GitHub Settings → Pages select **GitHub Actions** as the source.
 The Hardware workflow builds the site on pull requests and deploys only
-successful main builds. The site publishes the schematic, outline and
-placement PDFs, XML netlist and CSV BOM from the same run. Of these
+successful main builds. The site publishes the schematic, copper and
+assembly PDFs, XML netlist and CSV BOM from the same run. Of these
 downloads, only the schematic PDF is committed to Git.
 
 The workflow also runs `make pico-sdk firmware`. The Makefile pins the

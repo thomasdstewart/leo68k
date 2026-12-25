@@ -65,6 +65,17 @@ def table(key):
 
 
 class Board(Drawing):
+    # Keep provisional land assignments explicit until supplier qualification.
+    with Path("hardware/provisional.csv").open() as stream:
+        provisional = {r["ref"]: r["footprint"] for r in csv.DictReader(stream)}
+
+    def part(self, ref, *args, **kwargs):
+        if ref in self.provisional:
+            if kwargs.get("footprint"):
+                raise ValueError(f"Remove duplicate provisional footprint for {ref}")
+            kwargs["footprint"] = self.provisional[ref]
+        super().part(ref, *args, **kwargs)
+
     def two(self, ref, value, x, y, a, b):
         symbol = ref.rstrip("0123456789")
         fp = {"C": "Capacitor_SMD:C_0603_1608Metric", "R": "Resistor_SMD:R_0603_1608Metric"}

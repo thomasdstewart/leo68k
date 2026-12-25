@@ -21,7 +21,7 @@ wire to find the corresponding column in the gate list.
   budget 35–45 pF. Receiver skew remains a qualification risk. The
   filtered RP supply also needs headroom at the low rail corner.
 - The 433 BOM references include 98 probe pads. Fifty references use
-  trial footprints in the [placement study](layout.md) and still need
+  trial footprints in the [routed board](layout.md) and still need
   approved land patterns. Do not order from this BOM.
 
 ## Sheet guide
@@ -147,8 +147,8 @@ It checks all 128 PGA positions with pins, 72 SIMM contacts, 32 WH pads,
 external supply and at L1.2 the buck output. The filtered AVREG input
 is passive for ERC and checked by netlist and voltage budget. Bidirectional
 pads, jumpers and header contracts need the explicit tests above.
-The outline has no copper or footprints. Strict `make parity` reports
-missing footprints and stays open for Step 11. No PCB parity pass is claimed.
+The routed board passes strict `make parity` with all 433 footprints.
+The 98 test points remain in the BOM and are excluded from machine placement.
 
 **Simulation.** The full suite replays six timing cases per clock with
 56 margin checks each at 16 and 25 MHz. It also checks boot transactions,

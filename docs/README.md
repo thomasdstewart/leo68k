@@ -1,8 +1,8 @@
 # Design record
 
 Follow [the build plan](../PLAN.md#completing-a-step) one step at a time.
-**[Step 11 · Board layout](layout.md) is in progress.** The placement
-study is ready for review. Routing and release checks remain open.
+[Step 11 · Board layout](layout.md) is routed with strict DRC and
+schematic parity passing. Fabrication qualification remains open.
 [Step 12](bringup.md) passes in simulation independently of routing.
 [Step 13 · I/O firmware](firmware.md) passes the linked service model.
 Confirm the cycle assumptions under load on hardware.
@@ -23,7 +23,7 @@ the SD payload handoff. Steps 15–19 are pending.
 | 8 · [Southbridge](southbridge.md) | Byte registers, GPIOs, PIO exchange, interrupt and reset rules, buffer loads and fault recovery | [Open](southbridge.md#bench-checks--open) |
 | 9 · [Schematic](schematic.md) | Five KiCad sheets, service access, bypass, ERC and exported pin comparison | [Open](schematic.md#bench-checks--open) |
 | 10 · [Test ROM](rom.md) | Cross-build, image and disassembly checks, 32 MiB CPU test, DRAM execution and LED fault codes | [Open](rom.md#bench-checks--open) |
-| 11 · [Layout](layout.md) | Placement study only. Routing and release checks remain open | [Open](layout.md#bench-checks--open) |
+| 11 · [Layout](layout.md) | Four-layer routing, connectivity, parity and trace calculations. Release checks open | [Open](layout.md#bench-checks--open) |
 | 12 · [Core bring-up](bringup.md) | Board-model boot, two full RAM passes, ten injected faults and dual-clock bus replay | [Open](bringup.md#bench-checks--open) |
 | 13 · [I/O firmware](firmware.md) | RP2354B cross-build, register and peripheral tests. Modeled maximum 279 cycles | [Open](firmware.md#bench-checks--open) |
 | 14 · [ROM monitor](monitor.md) | Console commands, protected memory, ELF validation and SD boot in simulation | [Open](monitor.md#bench-checks--open) |
@@ -39,7 +39,7 @@ the 1.4 ns DSACK skew margin, 2.7 ns turnaround margin and
 Carry the [clock limits](timing.md#fan-out-and-clock-skew) and
 [revised interface loads](southbridge.md#electrical-limits) into layout.
 Qualify the [clock buffer, supply sequence and regulator filter](schematic.md#power-and-clock)
-and close the outstanding socket and footprint selections before routing.
+and close the outstanding socket and footprint selections before fabrication.
 
 ## Reproduce the checks
 
@@ -63,7 +63,7 @@ the separate refresh calculations and integrated control tests.
 Run `make local` for the integrated local bus trace and timing budgets.
 Run `make timing` for the event simulation and per-clock reports.
 Run `make southbridge map` for interface margins and register constants.
-Run `make layout` for the [placement study and open checks](layout.md).
+Run `make layout` for the [routed board and open checks](layout.md).
 See [schematic verification](schematic.md#verification) for the KiCad netlist checks.
 
 ## Evidence template

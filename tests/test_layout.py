@@ -1,4 +1,4 @@
-"""Review only. Release DRC and schematic parity still apply to the main board."""
+"""Board connectivity, placement, schematic parity and trace estimates."""
 import csv
 import json
 from pathlib import Path
@@ -7,13 +7,13 @@ import xml.etree.ElementTree as ET
 
 import pcbnew as k
 
-from scripts.layout import OUT, location, tree_length
+from scripts.layout import OUT, PCB, location, tree_length
 
 
 class PlacementTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.board = k.LoadBoard(str(OUT / "study.kicad_pcb"))
+        cls.board = k.LoadBoard(PCB)
         cls.parts = {fp.GetReference(): fp for fp in cls.board.GetFootprints()}
         cls.xml = ET.parse(OUT.parent / "netlist.xml")
 
@@ -29,8 +29,7 @@ class PlacementTests(unittest.TestCase):
             ref = c.get("ref")
             fp = self.parts[ref]
             self.assertEqual(fp.GetValue(), c.findtext("value"))
-            if c.findtext("footprint"):
-                self.assertEqual(fp.GetFPIDAsString(), c.findtext("footprint"))
+            self.assertEqual(fp.GetFPIDAsString(), c.findtext("footprint"))
             for p in fp.Pads():
                 if p.GetNumber():
                     key = ref, p.GetNumber()
@@ -40,13 +39,34 @@ class PlacementTests(unittest.TestCase):
                     self.assertEqual(p.GetNetname(), "")
         self.assertEqual(expected, actual)
 
-    def test_review_drc_and_open_connections(self):
+    def test_routed_board(self):
         report = json.loads((OUT / "drc.json").read_text())
-        self.assertEqual(report["violations"], [])
-        self.assertTrue(report["unconnected_items"])
-        self.assertEqual(self.board.GetConnectivity().GetUnconnectedCount(False), 1984)
+        for section in ("violations", "unconnected_items", "schematic_parity"):
+            self.assertEqual(report[section], [])
+        self.assertEqual(self.board.GetConnectivity().GetUnconnectedCount(False), 0)
         self.assertEqual(self.board.GetCopperLayerCount(), 4)
-        self.assertFalse(list(self.board.GetTracks()))
+        self.assertEqual({(z.GetLayer(), z.GetNetname()) for z in self.board.Zones()},
+                         {(k.In1_Cu, "GND"), (k.In2_Cu, "VCC")})
+        for z in self.board.Zones():
+            self.assertTrue(z.IsFilled())
+            if z.GetNetname() == "GND":
+                self.assertEqual(z.GetFilledPolysList(k.In1_Cu).OutlineCount(), 1)
+        layers = {t.GetLayer() for t in self.board.GetTracks() if not isinstance(t, k.PCB_VIA)}
+        self.assertEqual(layers, {k.F_Cu, k.In2_Cu, k.B_Cu})
+
+    def test_routed_lengths(self):
+        with (OUT / "routing.csv").open() as f:
+            routes = {r["net"]: r for r in csv.DictReader(f)}
+        for name in ("CLK.0", "CLK.1", "CLK.2", "CLK.3", "D24", "D25"):
+            row = routes[name]
+            limit = 4 if name.startswith("D") else 5
+            self.assertGreater(float(row["track_mm"]), 0)
+            self.assertLess(float(row["trace_pF"]), limit, name)
+            if name.startswith("CLK"):
+                self.assertLess(float(row["barrel_and_track_ps"]), 500, name)
+        for i in range(11):
+            self.assertLess(float(routes[f"/DRAM/MA{i}"]["ACT_delay_ns"]), 25)
+        self.assertLess(float(routes["/DRAM/WE#"]["ACT_delay_ns"]), 30)
 
     def test_socket_orientation_and_key(self):
         cpu = self.parts["U1"]

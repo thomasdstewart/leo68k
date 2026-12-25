@@ -3,7 +3,6 @@ SCH := $(PROJECT).kicad_sch
 PCB := $(PROJECT).kicad_pcb
 OUT := build/review
 LAYOUT := $(OUT)/layout
-STUDY := $(LAYOUT)/study.kicad_pcb
 KICAD := HOME="$(CURDIR)/build/home" kicad-cli
 
 .PHONY: check setup erc drc parity review snapshot test schematic check-schematic
@@ -23,35 +22,34 @@ setup:
 erc: setup
 	$(KICAD) sch erc --exit-code-violations -o $(OUT)/erc.rpt $(SCH)
 
-# Enable parity automatically with the first footprint. The Step 9 board
-# is the bare mechanical envelope. The strict check is always callable.
+# Check every physical connection and the complete schematic association.
 drc: setup
-	if grep -Eq '^[[:space:]]*\(footprint[[:space:]]' $(PCB) ; then \
-		$(KICAD) pcb drc --schematic-parity --exit-code-violations -o $(OUT)/drc.rpt $(PCB) ; \
-	else \
-		echo "Outline only. Schematic parity pending layout (make parity)." ; \
-		$(KICAD) pcb drc --exit-code-violations -o $(OUT)/drc.rpt $(PCB) ; \
-	fi
+	mkdir -p $(LAYOUT)
+	$(KICAD) pcb drc --schematic-parity --exit-code-violations --format json -o $(LAYOUT)/drc.json $(PCB)
 
-parity: setup
-	$(KICAD) pcb drc --schematic-parity --exit-code-violations -o $(OUT)/parity.rpt $(PCB)
+parity: drc
 
 review: setup
 	$(KICAD) sch export pdf -o $(OUT)/schematic.pdf $(SCH)
 	python3 scripts/schematic_pdf.py $(OUT)/schematic.pdf
 	$(KICAD) sch export netlist --format kicadxml -o $(OUT)/netlist.xml $(SCH)
 	$(KICAD) sch export bom -o $(OUT)/bom.csv $(SCH)
-	$(KICAD) pcb export pdf --layers F.Cu,In1.Cu,In2.Cu,B.Cu,Edge.Cuts -o $(OUT)/board.pdf $(PCB)
+	$(KICAD) pcb export pdf --mode-separate --layers F.Cu,In1.Cu,In2.Cu,B.Cu --common-layers Edge.Cuts -o $(OUT)/ $(PCB)
+	pdfunite $(foreach layer,F_Cu In1_Cu In2_Cu B_Cu,$(OUT)/leo68k-$(layer).pdf) $(OUT)/board.pdf
 
-# Review only. Leave all unconnected items in the report. The layout tests
-# check placement violations separately from the production DRC and parity.
+# Review plots stay outside the public Pages and CI artifact directories.
+.PHONY: plots
+plots: drc
+	mkdir -p build/plots
+	$(KICAD) pcb export gerbers --no-protel-ext --layers F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,Edge.Cuts -o build/plots/ $(PCB)
+	$(KICAD) pcb export drill --excellon-separate-th --generate-map -o build/plots/ $(PCB)
+
 .PHONY: layout
 layout: review
 	HOME="$(CURDIR)/build/home" /usr/bin/python3 -m scripts.layout
-	$(KICAD) pcb drc --format json -o $(LAYOUT)/drc.json $(STUDY)
-	$(KICAD) pcb export pos --format csv --units mm -o $(LAYOUT)/positions.csv $(STUDY)
-	$(KICAD) pcb export pdf --black-and-white --layers F.Fab,Edge.Cuts -o $(LAYOUT)/front.pdf $(STUDY)
-	$(KICAD) pcb export pdf --black-and-white --mirror --layers B.Fab,Edge.Cuts -o $(LAYOUT)/back.pdf $(STUDY)
+	$(KICAD) pcb export pos --format csv --units mm -o $(LAYOUT)/positions.csv $(PCB)
+	$(KICAD) pcb export pdf --black-and-white --layers F.Fab,Edge.Cuts -o $(LAYOUT)/front.pdf $(PCB)
+	$(KICAD) pcb export pdf --black-and-white --mirror --layers B.Fab,Edge.Cuts -o $(LAYOUT)/back.pdf $(PCB)
 	pdfunite $(LAYOUT)/front.pdf $(LAYOUT)/back.pdf $(LAYOUT)/placement.pdf
 
 snapshot: review
@@ -114,7 +112,7 @@ monitor: map
 monitor-test: monitor
 	/usr/bin/python3 -m unittest discover -s tests -p test_monitor.py -v
 
-test: layout rom monitor
+test: drc layout rom monitor
 	HOME="$(CURDIR)/build/home" /usr/bin/python3 -m unittest discover -s tests -v
 
 .PHONY: site

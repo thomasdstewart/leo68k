@@ -28,9 +28,10 @@ main{overflow-wrap:anywhere}.mermaid{text-align:center}
 <aside aria-label="Design downloads">
 <strong>Draft files</strong>
 <a href="{{ partialCached "schematic-url.html" . }}">Schematic PDF</a>
-<a href="{{ "downloads/board.pdf" | relURL }}">Outline PDF</a>
+{{ $board := sha256 (readFile "build/review/board.pdf") }}
+<a href="{{ "downloads/board.pdf" | relURL }}?v={{ substr $board 0 12 }}">Copper layers PDF</a>
 {{ $placement := sha256 (readFile "build/review/layout/placement.pdf") }}
-<a href="{{ "downloads/layout/placement.pdf" | relURL }}?v={{ substr $placement 0 12 }}">Placement study PDF</a>
+<a href="{{ "downloads/layout/placement.pdf" | relURL }}?v={{ substr $placement 0 12 }}">Assembly PDF</a>
 <a href="{{ "downloads/netlist.xml" | relURL }}">Netlist XML</a>
 <a href="{{ "downloads/bom.csv" | relURL }}">BOM CSV</a>
 </aside>

@@ -1,0 +1,2 @@
+(fp_lib_table (version 7)
+ (lib (name "Trial")(type "KiCad")(uri "${KIPRJMOD}/Trial.pretty")(options "")(descr "Provisional sockets")))

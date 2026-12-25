@@ -154,8 +154,9 @@ Build a new `leo68k` machine port. Reuse [NetBSD/m68k][m68k] for the CPU, MMU an
 
 View the [schematic PDF](hardware/leo68k.pdf) or open [hardware/leo68k.kicad_pro](hardware/leo68k.kicad_pro) in KiCad 9.
 The [five-sheet schematic](docs/schematic.md) includes service access
-and probe points. The [placement study](docs/layout.md) fits the trial
-packages on both faces of the outline. Routing and socket selection are open.
+and probe points. The [four-layer board](docs/layout.md) is routed with zero
+open connections. Socket selection, signal integrity and manufacturing
+qualification remain open.
 Run `make check` to validate the project and generate review files in
 `build/review/`. See the [hardware workflow](hardware/README.md) for setup,
 CI and the limits of these checks.

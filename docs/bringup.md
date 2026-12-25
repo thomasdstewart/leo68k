@@ -1,7 +1,7 @@
 # Core bring-up
 
 **Step 12 · Simulation complete.** The [test ROM](rom.md) boots on the
-MC68030 model with the RP2354B held in reset. [Board routing](layout.md)
+MC68030 model with the RP2354B held in reset. [Board qualification](layout.md)
 and all physical validation remain open.
 
 ## Key findings
