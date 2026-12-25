@@ -25,5 +25,9 @@ target = "static/downloads"
 includeFiles = ["schematic.pdf", "board.pdf", "netlist.xml", "bom.csv"]
 
 [[module.mounts]]
+source = "docs/leo68k.svg"
+target = "static/docs/leo68k.svg"
+
+[[module.mounts]]
 source = "node_modules/mermaid/dist/mermaid.min.js"
 target = "static/mermaid.min.js"

@@ -7,7 +7,7 @@
 <style>
 body{margin:auto;padding:0 5vw 4rem;max-width:52rem;font:1.05rem/1.65 system-ui;color:#192f35;background:#fcfcf8}
 nav,aside{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1.3rem;padding:1rem 0;font-size:.95rem}
-nav{border-bottom:2px solid #17675b}nav a:first-child{margin-right:auto;font:bold 1.4rem monospace}
+nav{border-bottom:2px solid #17675b}nav a:first-child{margin-right:auto;display:flex;align-items:center;gap:.5rem;text-decoration:none;font:bold 1.4rem monospace}
 a{color:#08685d;text-underline-offset:.2em}a:hover{color:#ac421a}
 h1,h2{line-height:1.2;letter-spacing:-.03em;margin-top:1.6em}
 h1{font-size:clamp(2rem,6vw,3.3rem);margin-top:.8em}
@@ -19,7 +19,7 @@ main{overflow-wrap:anywhere}.mermaid{text-align:center}
 </head>
 <body>
 <nav>
-<a href="{{ site.Home.RelPermalink }}">leo68k</a>
+<a href="{{ site.Home.RelPermalink }}"><img src="{{ "docs/leo68k.svg" | relURL }}" alt="" width="36" height="36"> leo68k</a>
 <a href="{{ "plan/" | relURL }}">Build plan</a>
 <a href="{{ "hardware/" | relURL }}">Hardware</a>
 <a href="{{ "docs/" | relURL }}">Notes</a>
