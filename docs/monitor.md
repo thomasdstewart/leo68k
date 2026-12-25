@@ -1,8 +1,9 @@
 # ROM monitor and SD boot
 
 **Step 14 · Design complete in simulation.** The monitor starts after
-the independent 68030 diagnostic. The [Step 13 service time](firmware.md#calculations-and-timing-limits)
-and physical operation are still open.
+the independent 68030 diagnostic. The [Step 13 service model](firmware.md#calculations-and-timing-limits)
+passes. Physical operation remains open. See the proposed
+[monitor heartbeat](board-review.md#monitor-heartbeat).
 
 ## Key findings
 

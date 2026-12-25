@@ -9,6 +9,9 @@ Confirm the cycle assumptions under load on hardware.
 [Step 14 · ROM monitor](monitor.md) passes in simulation, including
 the SD payload handoff. Steps 15–19 are pending.
 
+See the [status LED proposal and gate count](board-review.md) for the
+next board review. The current layout and monitor retain LED1.
+
 ## Design progress
 
 | Step | Design work | Physical validation |

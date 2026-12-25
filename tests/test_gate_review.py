@@ -1,0 +1,23 @@
+import unittest
+
+from scripts.gate_review import pairs, review
+
+
+class GateReviewTests(unittest.TestCase):
+    def test_placement_and_gate_count(self):
+        positions, blocks, groups = review()
+        self.assertEqual(sum(r.startswith("U") for r in positions), 105)
+        self.assertEqual(blocks, dict(dram=28, refresh=14, local=45, interface=12))
+        outputs = [nets for chips in groups.values() for _, _, _, nets in chips.values()]
+        self.assertEqual((len(outputs), sum(map(len, outputs)), sum(n.count("NC") for n in outputs)),
+                         (52, 176, 34))
+        self.assertEqual(groups["SN74LS07DR"]["U145"][3],
+                         ["CPU_RESET#", "LED_K", "NC", "NC", "NC", "NC"])
+
+    def test_consolidation(self):
+        candidates = list(pairs(review()[2]))
+        self.assertEqual(len(candidates), 7)
+        self.assertTrue(all(row[3] != row[4] for row in candidates))
+        self.assertEqual(min(candidates, key=lambda row: row[5])[1:],
+                         ("U142", "U198", "refresh", "interface", 24.08, "top", "bottom"))
+        self.assertFalse(any("08PWR" in part for part, *_ in candidates))
