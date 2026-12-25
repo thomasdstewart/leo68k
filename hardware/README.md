@@ -23,7 +23,7 @@ On Debian 13 install the same packages as CI with administrator privileges.
 
 ```sh
 apt-get update
-apt-get install --no-install-recommends make gcc-m68k-linux-gnu binutils-m68k-linux-gnu python3 kicad kicad-symbols kicad-footprints
+apt-get install --no-install-recommends make gcc-m68k-linux-gnu binutils-m68k-linux-gnu python3 poppler-utils kicad kicad-symbols kicad-footprints
 ```
 
 From the repository root run `make -k check` to collect all available
@@ -38,12 +38,13 @@ and keeps CLI preferences under build/home.
 | make parity | Strict schematic parity, including on the empty outline. Missing footprints expected until Step 11 |
 | make check-schematic | Verify the committed sheets and symbol library against the source tables |
 | make review | Schematic and copper/outline PDFs, XML netlist and CSV BOM |
+| make snapshot | Refresh the Git copy at `hardware/leo68k.pdf` from the same review export |
 | make map | Generates C and GNU assembler constants under build/include/ |
 | make test | Regenerates review files and map, then checks the project, board envelope, parts and [bus](../docs/bus.md) |
 
 Update the tests alongside intentional changes to the proposed envelope or
 sheet names. Keep custom libraries in the project using `${KIPRJMOD}` paths.
-Commit project settings and library tables. Keep review exports under build/.
+Commit project settings and library tables. Keep intermediate exports under build/.
 
 ## Editing the schematic
 
@@ -58,7 +59,27 @@ The XML tests compare the exported connectivity independently of the writer.
 
 ## GitHub Actions
 
-Pushes, pull requests and manual runs execute the same checks in Debian 13.
+Pushes, pull requests and manual runs regenerate the five child sheets
+and local symbol library with `make schematic` before running
+`make -k check site snapshot` in Debian 13. Only the root sheet is
+hand-edited. Update the generator for any child-sheet edits or the next
+build will replace them.
+
+KiCad exports once. The build removes the variable PDF creation time
+and checks for six pages and identifying parts on each child sheet.
+The Git copy, review artifact and Pages download use the same PDF bytes.
+The site appends a short content hash to the link so a changed drawing
+gets a new URL.
+
+Only a successful build of the current `main` can write back. A separate
+job uses the Actions token to commit changed sheets, library and
+`hardware/leo68k.pdf` before deploying Pages. A repeat build with no
+changes skips the commit. Unrelated files stay untouched. Pull requests
+and other branches have read-only access. The bot push does not trigger
+another push workflow. If a branch rule rejects that push, check the
+`sync` job. Run the same commands locally to include the generated files
+in a reviewed change.
+
 Download the commit-specific review artifact from the Hardware run within
 30 days. Failed runs may contain partial results. Inspect the reports before
 using the exports. Document any rule exclusion with a reason and evidence.
@@ -93,7 +114,7 @@ The site uses the Mermaid bundle from the npm lockfile for diagrams.
 In GitHub Settings → Pages select **GitHub Actions** as the source.
 The Hardware workflow builds the site on pull requests and deploys only
 successful main builds. The site publishes the schematic and board PDFs,
-XML netlist and CSV BOM from the same run. Keep generated files out of Git.
+XML netlist and CSV BOM from the same run. Only the schematic PDF is versioned among those four downloads.
 
 Dependabot checks GitHub Actions and npm weekly. Review Debian packages
 including KiCad, Hugo and pre-commit when updating the CI image.

@@ -16,17 +16,35 @@ jobs:
       - name: Install KiCad 9 and test dependencies
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends ca-certificates git make gcc-m68k-linux-gnu binutils-m68k-linux-gnu python3 hugo pre-commit kicad kicad-symbols kicad-footprints
+          apt-get install -y --no-install-recommends ca-certificates git make gcc-m68k-linux-gnu binutils-m68k-linux-gnu python3 poppler-utils hugo pre-commit kicad kicad-symbols kicad-footprints
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: make -k check site
+      - name: Regenerate the child sheets and symbol library
+        run: make schematic
+      - name: Check hardware and build the PDF and site from one export
+        run: make -k check site snapshot
         env:
           CROSS_COMPILE: m68k-linux-gnu-
       - run: pre-commit validate-config
+      - name: Save the checked schematic for Git
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: schematic
+          path: |
+            hardware/Power.kicad_sch
+            hardware/CPU.kicad_sch
+            hardware/DRAM.kicad_sch
+            hardware/Control.kicad_sch
+            hardware/IO.kicad_sch
+            hardware/leo68k.kicad_sym
+            hardware/leo68k.pdf
+          if-no-files-found: error
+          retention-days: 1
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
@@ -40,9 +58,44 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  deploy:
+  sync:
     needs: kicad
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      current: ${{ steps.commit.outputs.current }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: schematic
+          path: ${{ runner.temp }}/schematic
+      - name: Commit changed outputs only if main is still at the tested revision
+        id: commit
+        shell: bash
+        run: |
+          remote=$(git ls-remote --exit-code origin refs/heads/main)
+          if [[ ${remote%%[[:space:]]*} != "$GITHUB_SHA" ]]; then
+            echo "A newer revision of main supersedes this build."
+            exit 0
+          fi
+          for file in {Power,CPU,DRAM,Control,IO}.kicad_sch leo68k.kicad_sym leo68k.pdf; do
+            cp "$RUNNER_TEMP/schematic/$file" "hardware/$file"
+            git add -- "hardware/$file"
+          done
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Refresh schematic and PDF for ${GITHUB_SHA:0:7}"
+            git push origin HEAD:main
+          fi
+          echo "current=true" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: sync
+    if: needs.sync.outputs.current == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write

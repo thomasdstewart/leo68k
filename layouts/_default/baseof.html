@@ -27,7 +27,7 @@ main{overflow-wrap:anywhere}.mermaid{text-align:center}
 </nav>
 <aside aria-label="Design downloads">
 <strong>Draft files</strong>
-<a href="{{ "downloads/schematic.pdf" | relURL }}">Schematic PDF</a>
+<a href="{{ partialCached "schematic-url.html" . }}">Schematic PDF</a>
 <a href="{{ "downloads/board.pdf" | relURL }}">PCB PDF</a>
 <a href="{{ "downloads/netlist.xml" | relURL }}">Netlist XML</a>
 <a href="{{ "downloads/bom.csv" | relURL }}">BOM CSV</a>

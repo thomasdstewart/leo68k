@@ -1,0 +1,2 @@
+{{- $hash := sha256 (readFile "build/review/schematic.pdf") -}}
+{{- printf "%s?v=%s" ("downloads/schematic.pdf" | relURL) (substr $hash 0 12) -}}

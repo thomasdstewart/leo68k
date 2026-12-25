@@ -1,4 +1,5 @@
 """Check the rendered project site and its download links without a web server."""
+from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -8,12 +9,23 @@ root = Path("build/site")
 base = tomllib.loads(Path("hugo.toml").read_text())["baseURL"]
 
 
+pdf = Path("build/review/schematic.pdf")
+version = sha256(pdf.read_bytes()).hexdigest()[:12]
+schematic = urljoin(base, "downloads/schematic.pdf")
+
+
 class Links(HTMLParser):
+    has_schematic = False
+
     def handle_starttag(self, tag, attrs):
         for name, value in attrs:
             if name not in {"href", "src"} or not value:
                 continue
             url = urljoin(page_url, value)
+            if url.split("?")[0] == schematic:
+                if url != f"{schematic}?v={version}":
+                    raise SystemExit(f"{page}: stale schematic URL {url}")
+                self.has_schematic = True
             if urlsplit(url).netloc != urlsplit(base).netloc:
                 continue
             if not url.startswith(base):
@@ -30,7 +42,10 @@ if root / "index.html" not in pages:
     raise SystemExit("Missing home page")
 for page in pages:
     page_url = urljoin(base, page.relative_to(root).as_posix())
-    Links().feed(page.read_text())
+    links = Links()
+    links.feed(page.read_text())
+    if not links.has_schematic:
+        raise SystemExit(f"{page}: missing schematic download")
 for name in ("board.pdf", "schematic.pdf", "netlist.xml", "bom.csv"):
     if (root / "downloads" / name).read_bytes() != (Path("build/review") / name).read_bytes():
         raise SystemExit(f"Stale download {name}")

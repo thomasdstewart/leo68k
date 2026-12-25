@@ -1,6 +1,8 @@
 {{- $url := .Destination -}}
 {{- $link := urls.Parse $url -}}
-{{- if eq $url "hardware/leo68k.kicad_pro" -}}
+{{- if eq $url "hardware/leo68k.pdf" -}}
+  {{- $url = partialCached "schematic-url.html" . -}}
+{{- else if eq $url "hardware/leo68k.kicad_pro" -}}
   {{- $url = "https://github.com/thomasdstewart/leo68k/blob/main/hardware/leo68k.kicad_pro" -}}
 {{- else if and (not $link.IsAbs) (strings.HasSuffix $link.Path ".md") -}}
   {{- $target := path.Join (path.Dir .Page.File.Filename) $link.Path -}}

@@ -4,7 +4,7 @@ PCB := $(PROJECT).kicad_pcb
 OUT := build/review
 KICAD := HOME="$(CURDIR)/build/home" kicad-cli
 
-.PHONY: check setup erc drc parity review test schematic check-schematic
+.PHONY: check setup erc drc parity review snapshot test schematic check-schematic
 check: check-schematic erc drc test
 
 schematic:
@@ -36,9 +36,13 @@ parity: setup
 
 review: setup
 	$(KICAD) sch export pdf -o $(OUT)/schematic.pdf $(SCH)
+	python3 scripts/schematic_pdf.py $(OUT)/schematic.pdf
 	$(KICAD) sch export netlist --format kicadxml -o $(OUT)/netlist.xml $(SCH)
 	$(KICAD) sch export bom -o $(OUT)/bom.csv $(SCH)
 	$(KICAD) pcb export pdf --layers F.Cu,In1.Cu,In2.Cu,B.Cu,Edge.Cuts -o $(OUT)/board.pdf $(PCB)
+
+snapshot: review
+	cp $(OUT)/schematic.pdf $(PROJECT).pdf
 
 .PHONY: map dram refresh local timing southbridge
 southbridge:
