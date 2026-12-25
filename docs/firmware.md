@@ -170,7 +170,9 @@ load, probe skew and captures. No measurements exist.
   1358–1359 and 1366–1367 (errata).
 - [Pico SDK 2.2.0](https://github.com/raspberrypi/pico-sdk/tree/2.2.0)
   and [TinyUSB at the SDK revision](https://github.com/hathach/tinyusb/tree/86ad6e56c1700e85f1c5678607a762cfe3aa2f47).
-- The [DS3231 register tables](https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf)
-  and [SD Physical Layer Simplified Specification](https://www.sdcard.org/downloads/pls/)
-  need page-level verification. The protocol assumptions above remain
-  provisional pending access to both sources.
+- [Maxim DS3231, 19-5170 Rev 10](../datasheets/ds3231.pdf), pp. 11–12
+  (Fig. 1, BCD and timekeeping), 14 (oscillator stop, bit 7 of 0Fh)
+  and 16–17 (seven-bit address 1101000 and register transfers).
+  UTC and the 2000–2099 range are firmware conventions.
+- The [SD Physical Layer Simplified Specification](https://www.sdcard.org/downloads/pls/)
+  needs page-level verification. SD protocol assumptions remain provisional.

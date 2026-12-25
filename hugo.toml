@@ -31,3 +31,12 @@ target = "static/docs/leo68k.svg"
 [[module.mounts]]
 source = "node_modules/mermaid/dist/mermaid.min.js"
 target = "static/mermaid.min.js"
+
+[[module.mounts]]
+source = "datasheets/README.md"
+target = "content/datasheets.md"
+
+[[module.mounts]]
+source = "datasheets"
+target = "static/datasheets"
+includeFiles = ["*.pdf", "simm/*.gif", "simm/*.htm", "SHA256SUMS", "ti.sha256"]

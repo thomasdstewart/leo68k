@@ -184,6 +184,6 @@ at 16 MHz and repeat at the upper target only after timing qualification.
 - TI [CDCV304 SCAS643I](https://www.ti.com/lit/ds/symlink/cdcv304.pdf)
   pp. 3–5, including §5.7 note 2. TI [SN74LVC1G17 SCES351Y](https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf)
   pp. 3–6 and 10.
-- Raspberry Pi [RP2350 Datasheet, Release 9](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf),
+- Raspberry Pi [RP2350 Datasheet, Release 9](../datasheets/rp2350-release-9.pdf),
   printed pp. 336, 400–402, 410–413 (Figures 25–28), 465,
   506–507, 1332–1335, 1340–1341 and 1344 (Table 1693).

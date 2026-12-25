@@ -10,11 +10,11 @@ repos:
         name: KiCad rules, exports and tests
         entry: make -k check
         language: system
-        files: ^(hardware/|firmware/|rom/|sim/|tests/|spec/|docs/parts\.md$|scripts/(gate_review|check_firmware|service_time|kicad|layout|schematic|schematic_pdf|bus|dram|gen_map|local|refresh|simm|southbridge)\.py$|Makefile$)
+        files: ^(hardware/|firmware/|rom/|sim/|tests/|spec/|docs/parts\.md$|scripts/(fetch_ti|gate_review|check_firmware|service_time|kicad|layout|schematic|schematic_pdf|bus|dram|gen_map|local|refresh|simm|southbridge)\.py$|Makefile$)
         pass_filenames: false
       - id: site
         name: Build and check Pages site
         entry: make site
         language: system
-        files: '(^layouts/|^hugo\.toml$|^package(-lock)?\.json$|\.md$|^scripts/check_site\.py$)'
+        files: '(^datasheets/|^layouts/|^hugo\.toml$|^package(-lock)?\.json$|\.md$|^scripts/check_site\.py$)'
         pass_filenames: false

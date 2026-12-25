@@ -354,17 +354,17 @@ Repeat at the upper target only after clock and bus budgets pass.
 | SIMM interface | Probe DQ at the module and CPU, address, WE#, CAS# and RAS# during alternating reads and writes to both banks. Measure at the receiver under worst loading. | SIMM inputs ≤0.8 V low and ≥2.4 V high with positive measured margin. Check every timing limit above, including output release before the next driver enables. |
 | Independent RAM | Probe module supplies 10/30/59 against 1/39/72, RAS 33/34/44/45, CAS 40–43 and WE 47 after pin verification. Capture initialization and rolling refresh during RAM traffic and HALT. Run the ROM test with I/O held reset and observe the local LED and RAM instruction fetch. | ≥8 startup refreshes per bank after ≥100 µs, WE high, then ≥2048 per bank in every 32 ms. Zero mismatches across 32 MiB, pass LED and execution from DRAM. Requires steps 10–12. |
 
-[sig]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030UM_split/07-section-05-signal-description.pdf
-[bus]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030UM_split/09-section-07-bus-operation.pdf
-[ratings]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030UM_split/15-section-13-electrical-characteristics.pdf
-[pkg]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030UM_split/16-section-14-ordering-info-and-mechanical-data.pdf
-[power]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030EC_split/02-power-considerations.pdf
-[clk]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030EC_split/04-dc-electrical-specifications-clock-input.pdf
-[rw]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030EC_split/05-ac-electrical-specifications-read-write.pdf
-[wave]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030EC_split/06-timing-diagrams.pdf
-[sf]: https://github.com/Bobrowicz/Sega-Genesis-Flash-Cart/blob/3598f372e31f9b72d80b61538f7c51d9f6e89b2b/Docs/Flash%20Memory%20SST39SF040.pdf
-[pjrc]: https://www.pjrc.com/mp3/simm/datasheet.html
-[dm53]: https://www.pjrc.com/mp3/simm/dm53.pdf
-[block]: https://www.pjrc.com/mp3/simm/blk_diag_32.gif
-[outline]: https://www.pjrc.com/mp3/simm/mechanical_32.gif
-[cbr]: https://www.pjrc.com/mp3/simm/refresh_cas_before_ras.gif
+[sig]: ../datasheets/mc68030um-07-section-05-signal-description.pdf
+[bus]: ../datasheets/mc68030um-09-section-07-bus-operation.pdf
+[ratings]: ../datasheets/mc68030um-15-section-13-electrical-characteristics.pdf
+[pkg]: ../datasheets/mc68030um-16-section-14-ordering-info-and-mechanical-data.pdf
+[power]: ../datasheets/mc68030ec-02-power-considerations.pdf
+[clk]: ../datasheets/mc68030ec-04-dc-electrical-specifications-clock-input.pdf
+[rw]: ../datasheets/mc68030ec-05-ac-electrical-specifications-read-write.pdf
+[wave]: ../datasheets/mc68030ec-06-timing-diagrams.pdf
+[sf]: ../datasheets/sst39sf040-ds20005022c.pdf
+[pjrc]: ../datasheets/simm/mt16d832.htm
+[dm53]: ../datasheets/micron-dm53.pdf
+[block]: ../datasheets/simm/blk_diag_32.gif
+[outline]: ../datasheets/simm/mechanical_32.gif
+[cbr]: ../datasheets/simm/refresh_cas_before_ras.gif

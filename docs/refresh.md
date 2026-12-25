@@ -303,13 +303,13 @@ Use a scope at the receivers and a logic analyzer for long captures.
 
 [pins]: https://github.com/thomasdstewart/leo68k/blob/main/spec/refresh.csv
 [normal]: https://github.com/thomasdstewart/leo68k/blob/main/spec/dram.csv
-[ram]: https://www.pjrc.com/mp3/simm/datasheet.html
-[block]: https://www.pjrc.com/mp3/simm/blk_diag_32.gif
-[cbr]: https://www.pjrc.com/mp3/simm/refresh_cas_before_ras.gif
+[ram]: ../datasheets/simm/mt16d832.htm
+[block]: ../datasheets/simm/blk_diag_32.gif
+[cbr]: ../datasheets/simm/refresh_cas_before_ras.gif
 [161]: https://www.ti.com/lit/ds/symlink/sn74f161a.pdf
 [30]: https://www.ti.com/lit/ds/symlink/sn74f30.pdf
 [164]: https://www.ti.com/lit/ds/symlink/sn74ahct164.pdf
 [08]: https://www.ti.com/lit/ds/symlink/sn74ahct08.pdf
-[um]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030UM_split/09-section-07-bus-operation.pdf
-[ec]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030EC_split/05-ac-electrical-specifications-read-write.pdf
-[clk]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030EC_split/04-dc-electrical-specifications-clock-input.pdf
+[um]: ../datasheets/mc68030um-09-section-07-bus-operation.pdf
+[ec]: ../datasheets/mc68030ec-05-ac-electrical-specifications-read-write.pdf
+[clk]: ../datasheets/mc68030ec-04-dc-electrical-specifications-clock-input.pdf

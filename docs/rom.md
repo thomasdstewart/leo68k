@@ -140,5 +140,5 @@ at 16 MHz first. Repeat at the upper target only after timing qualification.
   [SIMM mapping](simm.md#big-endian-data-wiring) define the board-specific
   addresses, lane order and polarity.
 
-[reset]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030UM_split/10-section-08-exception-processing.pdf
-[cache]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030UM_split/08-section-06-on-chip-cache-memories.pdf
+[reset]: ../datasheets/mc68030um-10-section-08-exception-processing.pdf
+[cache]: ../datasheets/mc68030um-08-section-06-on-chip-cache-memories.pdf

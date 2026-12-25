@@ -372,11 +372,11 @@ original comparison uses [SN74AHCT74 SCLS263R][74] pp. 3, 5–6
 AHCT32 above. Substituting these parts changes the margins.
 
 [pins]: https://github.com/thomasdstewart/leo68k/blob/main/spec/dram.csv
-[um]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030UM_split/09-section-07-bus-operation.pdf
-[ec]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030EC_split/05-ac-electrical-specifications-read-write.pdf
-[ram]: https://www.pjrc.com/mp3/simm/datasheet.html
-[read]: https://www.pjrc.com/mp3/simm/read_fpm.gif
-[write]: https://www.pjrc.com/mp3/simm/early_write.gif
+[um]: ../datasheets/mc68030um-09-section-07-bus-operation.pdf
+[ec]: ../datasheets/mc68030ec-05-ac-electrical-specifications-read-write.pdf
+[ram]: ../datasheets/simm/mt16d832.htm
+[read]: ../datasheets/simm/read_fpm.gif
+[write]: ../datasheets/simm/early_write.gif
 [273]: https://www.ti.com/lit/ds/symlink/sn74ahct273.pdf
 [f74]: https://www.ti.com/lit/ds/symlink/sn74f74.pdf
 [157]: https://www.ti.com/lit/ds/symlink/sn74ahct157.pdf

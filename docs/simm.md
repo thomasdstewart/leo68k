@@ -167,6 +167,6 @@ Some SIZ=11 and nonzero offset combinations may require a bus fixture.
 Leave those physical cases open unless a capture exists. The functional
 tests cover all 16 pin combinations.
 
-[bus]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030UM_split/09-section-07-bus-operation.pdf
-[pjrc]: https://www.pjrc.com/mp3/simm/datasheet.html
-[block]: https://www.pjrc.com/mp3/simm/blk_diag_32.gif
+[bus]: ../datasheets/mc68030um-09-section-07-bus-operation.pdf
+[pjrc]: ../datasheets/simm/mt16d832.htm
+[block]: ../datasheets/simm/blk_diag_32.gif

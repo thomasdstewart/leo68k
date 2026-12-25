@@ -69,7 +69,7 @@ The following clearances are design reservations. None qualifies a socket.
 | Part | Evidence and trial geometry |
 | --- | --- |
 | U1 | [Motorola UM pp. 14-1, 14-2 and 14-4](parts.md#processor). Mirror the bottom view left to right. A1 is at lower right. A 35.05 mm maximum body sits inside a 38 mm square socket estimate with 42 mm square access. |
-| J2 | [Micron 32 MB drawing](https://www.pjrc.com/mp3/simm/mechanical_32.gif), [dimensions](parts.md#simm). Assume a vertical socket at the north edge. Reserve 128 × 14 mm for a 122 × 12 mm housing and latches. A centred 108.20 × 8.98 mm module leaves 9.90 mm per end and 2.51 mm per side. The 25.65 mm module height excludes the socket. No angled insertion sweep was modelled. |
+| J2 | [Micron 32 MB drawing](../datasheets/simm/mechanical_32.gif), [dimensions](parts.md#simm). Assume a vertical socket at the north edge. Reserve 128 × 14 mm for a 122 × 12 mm housing and latches. A centred 108.20 × 8.98 mm module leaves 9.90 mm per end and 2.51 mm per side. The 25.65 mm module height excludes the socket. No angled insertion sweep was modelled. |
 | U3 | [Microchip DS20005022C](parts.md#evidence) pp. 24, 26 Fig. 21 specifies the WH TSOP. Assume a removable 1-to-1 carrier with a 21 × 43 mm body and two 2.54 mm pitch rows 15.24 mm apart. Reserve 24 × 46 mm for straight lift. Verify adapter and programmer wiring independently. |
 | J1, J3, J6–8, JP1–2 | Vertical 2.54 mm headers with top access. Assume cable connections for RTC, SWD and panel. J6 reserves X 141–160, Y 19.35–45.35 mm on both faces for a custom carrier. The entire antenna and its specified clearance must project east of X 160. Reject a carrier requiring host copper removal until the return paths are checked again. |
 | J4, J5 | Trial Amphenol 10118193-0001LF and Hirose DM3AT-SF-PEJM5 library shapes. J4's edge line is at Y 100 mm. J5 card travel extends beyond the south edge. Check shell, card detect polarity, plug width, ESD parts and enclosure openings against supplier drawings. |
@@ -130,7 +130,7 @@ Field extraction and signal integrity simulation remain open.
 
 1. Qualify every footprint, effective capacitor value and socket. Confirm
    the J6 carrier, supplier antenna rules and mounting hole locations.
-   Check [RP2350 Release 9](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf)
+   Check [RP2350 Release 9](../datasheets/rp2350-release-9.pdf)
    p. 1327 Fig. 150. The stock QFN has 0.20 × 0.80 mm perimeter lands versus
    0.22 × 0.78 mm recommended. Confirm paste and exposed-pad treatment.
    Compare U187 with TI [TPS3890](https://www.ti.com/lit/ds/symlink/tps3890.pdf)

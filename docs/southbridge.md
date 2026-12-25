@@ -312,7 +312,7 @@ Start at 16 MHz and repeat at the qualified upper speed.
 
 ## Sources
 
-- Raspberry Pi [RP2350 Datasheet][rp], [Release 9][release], 19 November
+- Raspberry Pi [RP2350 Datasheet, Release 9][rp], 19 November
   2026, build `f6dffdf503a8`. All references use printed pages.
   QFN-80, RUN pull-up, GPIO functions and stacked flash, pp. 13–19,
   540–541 and 1327–1328. Pin tables 1674–1679, pp. 1332–1335.
@@ -344,8 +344,7 @@ Start at 16 MHz and repeat at the qualified upper speed.
 [gpio]: https://github.com/thomasdstewart/leo68k/blob/main/spec/rp2354b.csv
 [pio]: https://github.com/thomasdstewart/leo68k/blob/main/spec/southbridge.pio
 [pins]: https://github.com/thomasdstewart/leo68k/blob/main/spec/interface.csv
-[rp]: https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf
-[release]: https://pip-assets.raspberrypi.com/categories/1214-rp2350/documents/RP-008373-DS-4-rp2350-datasheet.pdf
+[rp]: ../datasheets/rp2350-release-9.pdf
 [assembler]: https://github.com/raspberrypi/pico-sdk/tree/2.2.0/tools/pioasm
 [245]: https://www.ti.com/lit/ds/symlink/sn74lvc245a.pdf
 [574]: https://www.ti.com/lit/ds/symlink/sn74lvc574a.pdf

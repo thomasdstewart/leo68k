@@ -350,12 +350,12 @@ parts, temperature, actual clock, rail and probe loading. Start at
 | [SN74AS08][08] | SDAS191A pp. 1, 4 | AND 5.5 ns |
 
 [pins]: https://github.com/thomasdstewart/leo68k/blob/main/spec/local.csv
-[exception]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030UM_split/10-section-08-exception-processing.pdf
-[sig]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030UM_split/07-section-05-signal-description.pdf
-[bus]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030UM_split/09-section-07-bus-operation.pdf
-[clk]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030EC_split/04-dc-electrical-specifications-clock-input.pdf
-[rw]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030EC_split/05-ac-electrical-specifications-read-write.pdf
-[sf]: https://github.com/Bobrowicz/Sega-Genesis-Flash-Cart/blob/3598f372e31f9b72d80b61538f7c51d9f6e89b2b/Docs/Flash%20Memory%20SST39SF040.pdf
+[exception]: ../datasheets/mc68030um-10-section-08-exception-processing.pdf
+[sig]: ../datasheets/mc68030um-07-section-05-signal-description.pdf
+[bus]: ../datasheets/mc68030um-09-section-07-bus-operation.pdf
+[clk]: ../datasheets/mc68030ec-04-dc-electrical-specifications-clock-input.pdf
+[rw]: ../datasheets/mc68030ec-05-ac-electrical-specifications-read-write.pdf
+[sf]: ../datasheets/sst39sf040-ds20005022c.pdf
 [sup]: https://www.ti.com/lit/ds/symlink/tps3890.pdf
 [14]: https://www.ti.com/lit/ds/symlink/sn74ahct14.pdf
 [07]: https://www.ti.com/lit/ds/symlink/sn74ls07.pdf

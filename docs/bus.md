@@ -199,7 +199,7 @@ Keep the RP2354B in reset except when injecting I/O responses. Use the
   note 13. See [Step 1](parts.md) for flash and DRAM limits.
 
 [map]: https://github.com/thomasdstewart/leo68k/blob/main/spec/map.json
-[fc]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030UM_split/06-section-04-processing-states.pdf
-[sig]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030UM_split/07-section-05-signal-description.pdf
-[bus]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030UM_split/09-section-07-bus-operation.pdf
-[rw]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030EC_split/05-ac-electrical-specifications-read-write.pdf
+[fc]: ../datasheets/mc68030um-06-section-04-processing-states.pdf
+[sig]: ../datasheets/mc68030um-07-section-05-signal-description.pdf
+[bus]: ../datasheets/mc68030um-09-section-07-bus-operation.pdf
+[rw]: ../datasheets/mc68030ec-05-ac-electrical-specifications-read-write.pdf

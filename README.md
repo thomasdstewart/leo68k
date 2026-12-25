@@ -141,17 +141,18 @@ Build a new `leo68k` machine port. Reuse [NetBSD/m68k][m68k] for the CPU, MMU an
 2. The kernel starts the console, sets up the MMU and enables timer interrupts.
 3. Boot to a single-user shell on a RAM disk. Then boot with root on microSD and start PPP.
 
-[cpu]: https://ftpmirror.your.org/pub/misc/bitsavers/components/motorola/68000/68030_Data_Sheet_1991.pdf
-[simm]: https://www.pjrc.com/mp3/simm/datasheet.html
-[rom]: https://www.microchip.com/en-us/product/SST39SF040
+[cpu]: datasheets/mc68030-1991.pdf
+[simm]: datasheets/simm/mt16d832.htm
+[rom]: datasheets/sst39sf040-ds20005022c.pdf
 [mux]: https://www.ti.com/lit/ds/symlink/sn74ahct157.pdf
-[rp]: https://www.raspberrypi.com/documentation/microcontrollers/microcontroller-chips.html
-[rtc]: https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf
+[rp]: datasheets/rp2350-release-9.pdf
+[rtc]: datasheets/ds3231.pdf
 [m68k]: https://wwwcdn.netbsd.org/pub/NetBSD/NetBSD-current/src/sys/arch/m68k/
 [virt]: https://wwwcdn.netbsd.org/pub/NetBSD/NetBSD-current/src/sys/arch/virt68k/
 
 ## Hardware development
 
+Browse the [datasheet library](datasheets/README.md) for the component references.
 View the [schematic PDF](hardware/leo68k.pdf) or open [hardware/leo68k.kicad_pro](hardware/leo68k.kicad_pro) in KiCad 9.
 The [five-sheet schematic](docs/schematic.md) includes service access
 and probe points. The [four-layer board](docs/layout.md) is routed with zero

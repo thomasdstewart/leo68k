@@ -1,0 +1,3 @@
+datasheets/*.pdf binary
+datasheets/simm/*.gif binary
+datasheets/simm/*.htm text eol=lf

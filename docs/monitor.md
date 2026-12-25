@@ -170,4 +170,4 @@ and both serial logs.
   source checks. [Bus timeout](bus.md) and [interface timing](southbridge.md#time-budgets)
   apply unchanged.
 
-[exceptions]: https://github.com/MelkhiorVintageComputing/MC68030_Doc_More_Readable/blob/21a185570d8b4e251a2aafbfd1c3cf4419bd0701/MC68030UM_split/10-section-08-exception-processing.pdf
+[exceptions]: ../datasheets/mc68030um-10-section-08-exception-processing.pdf

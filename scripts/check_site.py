@@ -51,3 +51,12 @@ for name in downloads:
     if (root / "downloads" / name).read_bytes() != (Path("build/review") / name).read_bytes():
         raise SystemExit(f"Stale download {name}")
 print(f"Checked {len(pages)} pages and {len(downloads)} KiCad exports")
+
+# Verify the exact reference files, including the nested SIMM drawings.
+library = root / "datasheets"
+records = (Path("datasheets") / "SHA256SUMS").read_text().splitlines()
+for record in records:
+    digest, name = record.split()
+    if sha256((library / name).read_bytes()).hexdigest() != digest:
+        raise SystemExit(f"Wrong datasheet revision: {name}")
+print(f"Verified {len(records)} archived reference files")
