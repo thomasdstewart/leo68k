@@ -19,7 +19,8 @@ class Peer:
     A test handler responds after the allocated service time. A stalled
     handler can resume after the processor has abandoned a transfer.
     """
-    def __init__(self):
+    def __init__(self, handler=None):
+        self.handler = handler
         self.regs = Registers()
         self.sync = [0, 0]
         self.pc = self.delay = self.ack = self.reply = self.calls = 0
@@ -44,7 +45,9 @@ class Peer:
                 return
             self.calls += 1
             self.result = 0
-            if self.word & pins & (1 << 25):
+            if self.handler is not None:
+                self.result = self.handler(self.word, bool(pins & (1 << 25)))
+            elif self.word & pins & (1 << 25):
                 value = None if self.word & (1 << 24) else (self.word >> 8) & 255
                 self.result = self.regs.access(self.word & 255, value)
             else:

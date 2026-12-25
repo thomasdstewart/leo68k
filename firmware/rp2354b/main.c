@@ -1,0 +1,167 @@
+#include "serial.h"
+#include "pico/stdlib.h"
+#include "pico/multicore.h"
+#include "hardware/clocks.h"
+#include "hardware/i2c.h"
+#include "hardware/spi.h"
+#include "hardware/structs/systick.h"
+#include "hardware/sync.h"
+#include "tusb.h"
+#include "devices.h"
+#include "southbridge.pio.h"
+
+// GPIOs from spec/rp2354b.csv. RAW_ACK is driven exclusively by SM0.
+enum { OFFER = 25, PENDING = 26, RESET_N, RAW_ACK, READY, IRQ,
+       SD_RX = 32, CS, SD_CLK, SD_TX, ESP_RX, ESP_TX, SDA, SCL,
+       SW0, SW1, LAMP0, LAMP1, CD_N, ESP_EN, RTC_INT_N, VBUS };
+static bridge_t bridge;
+static atomic_uint longest;
+
+static void output(unsigned pin, bool high) {
+    gpio_init(pin);
+    gpio_put(pin, high);
+    gpio_set_dir(pin, GPIO_OUT);
+}
+
+// Core 1 owns the register image and both PIO FIFOs. No device waits or IRQs.
+static void bus_core(void) {
+    save_and_disable_interrupts();
+    unsigned offset = pio_add_program(pio0, &leo_io_program);
+    pio_sm_config c = leo_io_program_get_default_config(offset);
+    sm_config_set_in_pins(&c, 0);
+    sm_config_set_in_pin_count(&c, 26);
+    sm_config_set_out_pins(&c, 16, 8);
+    sm_config_set_set_pins(&c, RAW_ACK, 1);
+    sm_config_set_in_shift(&c, false, false, 32);
+    sm_config_set_out_shift(&c, true, false, 32);
+    pio_sm_init(pio0, 0, offset, &c);
+    pio_sm_set_pins_with_mask(pio0, 0, 0, (1u << RAW_ACK) | (0xffu << 16));
+    for (unsigned pin = 0; pin <= RAW_ACK; ++pin)
+        if (pin != RESET_N) pio_gpio_init(pio0, pin);
+    pio_sm_set_consecutive_pindirs(pio0, 0, 16, 8, true);
+    pio_sm_set_consecutive_pindirs(pio0, 0, RAW_ACK, 1, true);
+    while (gpio_get(PENDING) || gpio_get(RAW_ACK) || !gpio_get(RESET_N)) tight_loop_contents();
+    systick_hw->rvr = 0xffffff;
+    systick_hw->cvr = 0;
+    systick_hw->csr = 5; // Core clock, no exception.
+    uint32_t tick = time_us_32();
+    pio_sm_set_enabled(pio0, 0, true);
+    gpio_put(READY, true);
+    unsigned phase = 0;
+    uint32_t last_poll = systick_hw->cvr;
+    for (;;) {
+        uint32_t start = systick_hw->cvr;
+        if (!pio_sm_is_rx_fifo_empty(pio0, 0)) {
+            uint32_t request = pio_sm_get(pio0, 0);
+            uint8_t reply = bridge_access(&bridge, request, gpio_get(OFFER));
+            pio_sm_put(pio0, 0, reply);
+            // Include the full interval since the preceding poll. This
+            // overestimates waiting when the word arrived late in the gap.
+            unsigned elapsed = (last_poll - systick_hw->cvr) & 0xffffff;
+            if (elapsed > longest) longest = elapsed;
+            gpio_put(IRQ, bridge_irq(&bridge) != 0);
+        } else if (time_us_32() - tick >= 1000) {
+            tick += 1000;
+            bridge_ms(&bridge, gpio_get(SW0) | (gpio_get(SW1) << 1));
+        } else if (phase == 4) {
+            gpio_put(IRQ, bridge_irq(&bridge) != 0);
+            phase = 0;
+        } else {
+            bridge_poll(&bridge, phase++);
+        }
+        last_poll = start;
+    }
+}
+
+uint32_t now_us(void) { return time_us_32(); }
+bool card_present(void) { return !gpio_get(CD_N); }
+void card_select(bool active) { gpio_put(CS, !active); }
+void card_speed(unsigned hz) { spi_set_baudrate(spi0, hz); }
+uint8_t card_byte(uint8_t tx) {
+    uint8_t rx;
+    spi_write_read_blocking(spi0, &tx, &rx, 1);
+    return rx;
+}
+
+bool rtc_read(uint8_t reg, uint8_t *data, unsigned len) {
+    return i2c_write_timeout_us(i2c1, 0x68, &reg, 1, true, 1000) == 1 &&
+           i2c_read_timeout_us(i2c1, 0x68, data, len, false, 1000) == (int)len;
+}
+
+bool rtc_write(uint8_t reg, const uint8_t *data, unsigned len) {
+    uint8_t frame[8] = {reg};
+    if (len > 7) return false;
+    for (unsigned i = 0; i < len; ++i) frame[i+1] = data[i];
+    return i2c_write_timeout_us(i2c1, 0x68, frame, len + 1, false, 1000) == (int)len + 1;
+}
+
+int channel_read(unsigned id) {
+    if (id == NETWORK) return uart_is_readable(uart1) ? uart_getc(uart1) : -1;
+    return tud_cdc_n_read_char(id == MANAGEMENT);
+}
+
+unsigned channel_space(unsigned id) {
+    if (id == NETWORK) return uart_is_writable(uart1);
+    return tud_cdc_n_write_available(id == MANAGEMENT);
+}
+
+void channel_write(unsigned id, uint8_t byte) {
+    if (id == NETWORK) uart_putc_raw(uart1, byte);
+    else tud_cdc_n_write_char(id == MANAGEMENT, byte);
+}
+
+void pump_serial(void) {
+    static serial_clock_t clock;
+    static bool usb;
+    if (gpio_get(VBUS) && !usb) usb = tud_init(0);
+    if (!gpio_get(VBUS) && usb) {
+        tud_disconnect();
+        tud_deinit(0);
+        usb = false;
+    }
+    if (usb) tud_task_ext(0, false);
+    serial_poll(&bridge, &clock, now_us(), usb && tud_cdc_n_connected(0),
+                usb && tud_cdc_n_connected(1), gpio_get(READY), longest);
+    if (usb) {
+        tud_cdc_n_write_flush(0);
+        tud_cdc_n_write_flush(1);
+    }
+}
+
+int main(void) {
+    set_sys_clock_khz(125000, true);
+    output(READY, false);
+    output(IRQ, false);
+    gpio_init(RESET_N);
+    output(LAMP0, false);
+    output(LAMP1, false);
+    gpio_init(SW0);
+    gpio_init(SW1);
+    gpio_init(VBUS);
+    gpio_init(CD_N);
+    // RN17 and RN18 provide the pull-ups on the expansion connectors.
+    const uint8_t pulled_up[] = {SW0, SW1, CD_N, SD_RX, CS, SD_TX, SDA, SCL, ESP_RX, ESP_TX, RTC_INT_N};
+    for (unsigned i = 0; i < sizeof pulled_up; i++) gpio_disable_pulls(pulled_up[i]);
+    output(CS, true);
+    spi_init(spi0, 400000);
+    gpio_set_function(SD_RX, GPIO_FUNC_SPI);
+    gpio_set_function(SD_CLK, GPIO_FUNC_SPI);
+    gpio_set_function(SD_TX, GPIO_FUNC_SPI);
+    i2c_init(i2c1, 400000);
+    gpio_set_function(SDA, GPIO_FUNC_I2C);
+    gpio_set_function(SCL, GPIO_FUNC_I2C);
+    uart_init(uart1, 115200);
+    gpio_set_function(ESP_RX, GPIO_FUNC_UART);
+    gpio_set_function(ESP_TX, GPIO_FUNC_UART);
+    output(ESP_EN, true);
+    bridge_reset(&bridge);
+    multicore_launch_core1(bus_core);
+    card_t card = {0};
+    for (;;) {
+        pump_serial();
+        devices_poll(&bridge, &card);
+        unsigned lamps = bridge.lamps;
+        gpio_put(LAMP0, lamps & 1);
+        gpio_put(LAMP1, lamps & 2);
+    }
+}

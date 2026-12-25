@@ -76,6 +76,26 @@ dram:
 map:
 	python3 -m scripts.gen_map
 
+# SDK checkout stays outside the source tree. Pin TinyUSB via the SDK gitlink.
+PICO_SDK_PATH ?= $(CURDIR)/build/pico/sdk
+PICO_SDK_REV := a1438dff1d38bd9c65dbd693f0e5db4b9ae91779
+.PHONY: pico-sdk firmware firmware-test
+pico-sdk:
+	test -d "$(PICO_SDK_PATH)/.git" || git clone --depth 1 --branch 2.2.0 https://github.com/raspberrypi/pico-sdk.git "$(PICO_SDK_PATH)"
+	test "$$(git -C "$(PICO_SDK_PATH)" rev-parse HEAD)" = "$(PICO_SDK_REV)"
+	git -C "$(PICO_SDK_PATH)" submodule update --init --depth 1 lib/tinyusb
+
+firmware: map
+	PICO_SDK_PATH="$(PICO_SDK_PATH)" cmake -G Ninja -S firmware/rp2354b -B build/pico/firmware -DCMAKE_BUILD_TYPE=Release
+	cmake --build build/pico/firmware --parallel 4
+	mkdir -p $(OUT)/firmware
+	cp build/pico/firmware/leo_io.elf build/pico/firmware/leo_io.bin build/pico/firmware/leo_io.dis $(OUT)/firmware/
+	arm-none-eabi-size $(OUT)/firmware/leo_io.elf
+	/usr/bin/python3 -m scripts.check_firmware
+
+firmware-test: map
+	/usr/bin/python3 -m unittest discover -s tests -p test_firmware.py -v
+
 .PHONY: rom rom-test bringup
 rom: map
 	$(MAKE) -C rom

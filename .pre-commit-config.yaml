@@ -10,7 +10,7 @@ repos:
         name: KiCad rules, exports and tests
         entry: make -k check
         language: system
-        files: ^(hardware/|rom/|sim/|tests/|spec/|docs/parts\.md$|scripts/(kicad|layout|schematic|schematic_pdf|bus|dram|gen_map|local|refresh|simm|southbridge)\.py$|Makefile$)
+        files: ^(hardware/|firmware/|rom/|sim/|tests/|spec/|docs/parts\.md$|scripts/(check_firmware|kicad|layout|schematic|schematic_pdf|bus|dram|gen_map|local|refresh|simm|southbridge)\.py$|Makefile$)
         pass_filenames: false
       - id: site
         name: Build and check Pages site

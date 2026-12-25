@@ -25,7 +25,7 @@ On Debian 13 install the same packages as CI with administrator privileges.
 
 ```sh
 apt-get update
-apt-get install --no-install-recommends make gcc-m68k-linux-gnu binutils-m68k-linux-gnu python3 python3-unicorn poppler-utils kicad kicad-symbols kicad-footprints
+apt-get install --no-install-recommends make gcc libc6-dev gcc-m68k-linux-gnu binutils-m68k-linux-gnu python3 python3-unicorn poppler-utils kicad kicad-symbols kicad-footprints
 ```
 
 From the repository root run `make -k check` to collect all available
@@ -46,6 +46,8 @@ and keeps CLI preferences under build/home.
 | make rom | Cross-build the 512 KiB [test ROM](../docs/rom.md), ELF, map, disassembly and checksum under rom/ |
 | make rom-test | Build the ROM and run its image, execution and diagnostic tests |
 | make bringup | Run [core bring-up](../docs/bringup.md) and save CPU traces, fault results and timed captures under bringup/ |
+| make firmware-test | Host C register handlers, simulated devices and handshake tests |
+| make pico-sdk firmware | [Pico SDK setup](../docs/firmware.md#build-and-check), Arm ELF, binary, disassembly and instruction counts under firmware/ |
 | make test | Regenerates review files, ROM and map, then checks the project, board envelope, parts and [bus](../docs/bus.md) |
 
 Update the tests alongside intentional changes to the proposed envelope or
@@ -124,5 +126,7 @@ successful main builds. The site publishes the schematic, outline and
 placement PDFs, XML netlist and CSV BOM from the same run. Of these
 downloads, only the schematic PDF is committed to Git.
 
+The workflow also runs `make pico-sdk firmware`. The Makefile pins the
+Pico SDK revision and the SDK pins TinyUSB. Review both pins manually.
 Dependabot checks GitHub Actions and npm weekly. Review Debian packages
 including KiCad, Hugo and pre-commit when updating the CI image.

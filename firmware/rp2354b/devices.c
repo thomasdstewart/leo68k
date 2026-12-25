@@ -1,0 +1,160 @@
+#include "devices.h"
+
+// DS3231 register 0 through 6. Year is relative to 2000, with no century bit.
+#define EPOCH_2000 946684800u
+#define EPOCH_2100 4102444800u
+#define OSC_STOP 0x80
+
+static unsigned days(unsigned year, unsigned month) {
+    static const uint8_t length[] = {31,28,31,30,31,30,31,31,30,31,30,31};
+    return length[month-1] + (month == 2 && year % 4 == 0);
+}
+
+static unsigned decimal(uint8_t bcd) {
+    return bcd % 16 > 9 || bcd / 16 > 9 ? 255 : (bcd / 16) * 10 + bcd % 16;
+}
+
+static uint8_t bcd(unsigned n) {
+    return 16 * (n / 10) + n % 10;
+}
+
+static bool clock_job(job_t *job) {
+    uint8_t data[7], status;
+    if (!rtc_read(0x0f, &status, 1)) return false;
+    if (job->command == 1) {
+        if ((status & OSC_STOP) || !rtc_read(0, data, 7)) return false;
+        unsigned sec = decimal(data[0]), min = decimal(data[1]), hour = decimal(data[2]);
+        if (data[2] & 0x40) {
+            hour = decimal(data[2] & 0x1f);
+            if (!hour || hour > 12 || (data[2] & 0x80)) return false;
+            hour = hour % 12 + (data[2] & 0x20 ? 12 : 0);
+        }
+        unsigned day = decimal(data[4]), month = decimal(data[5]), year = decimal(data[6]);
+        if (sec >= 60 || min >= 60 || hour >= 24 || year >= 100 || month < 1 || month > 12 ||
+            !day || day > days(year, month) || data[3] < 1 || data[3] > 7) return false;
+        unsigned total = year * 365 + (year + 3) / 4 + day - 1;
+        for (unsigned m = 1; m < month; ++m) total += days(year, m);
+        job->argument = EPOCH_2000 + total * 86400 + hour * 3600 + min * 60 + sec;
+        return true;
+    }
+    if (job->argument < EPOCH_2000 || job->argument >= EPOCH_2100) return false;
+    uint32_t t = job->argument - EPOCH_2000;
+    data[0] = bcd(t % 60);
+    data[1] = bcd(t / 60 % 60);
+    data[2] = bcd(t / 3600 % 24);
+    unsigned left = t / 86400, year = 0, month = 1;
+    data[3] = (left + 6) % 7 + 1; // Sunday = 1
+    while (left >= 365 + (unsigned)(year % 4 == 0)) {
+        left -= 365 + (year % 4 == 0);
+        ++year;
+    }
+    while (left >= days(year, month)) left -= days(year, month++);
+    data[4] = bcd(left + 1);
+    data[5] = bcd(month);
+    data[6] = bcd(year);
+    status &= ~OSC_STOP;
+    return rtc_write(0, data, 7) && rtc_write(0x0f, &status, 1);
+}
+
+// SPI-mode SDHC/SDXC. Keep CS asserted through each response and data packet.
+static void release_card(void) {
+    card_select(false);
+    card_byte(0xff);
+}
+
+static uint8_t command(unsigned cmd, uint32_t arg) {
+    release_card();
+    card_select(true);
+    card_byte(0x40 | cmd);
+    for (int shift = 24; shift >= 0; shift -= 8) card_byte(arg >> shift);
+    card_byte(cmd == 0 ? 0x95 : cmd == 8 ? 0x87 : 1);
+    for (unsigned i = 0; i < 10; ++i) {
+        uint8_t reply = card_byte(0xff);
+        if (!(reply & 0x80)) return reply;
+    }
+    return 0xff;
+}
+
+static uint32_t response32(void) {
+    uint32_t word = 0;
+    for (int i = 0; i < 4; ++i) word = word << 8 | card_byte(0xff);
+    return word;
+}
+
+static unsigned packet(unsigned cmd, uint32_t arg, uint8_t *dest, unsigned size) {
+    uint8_t response = command(cmd, arg);
+    if (response == 0xff) return SD_TIMEOUT;
+    if (response & 0x20) return SD_RANGE;
+    if (response) return SD_TRANSPORT;
+    uint32_t start = now_us();
+    for (unsigned i = 0;; ++i) {
+        if (!card_present()) return SD_ABSENT;
+        if (now_us() - start >= 100000) return SD_TIMEOUT;
+        uint8_t token = card_byte(0xff);
+        if (token == 0xfe) break;
+        if (token != 0xff) return SD_TRANSPORT;
+        if (i % 64 == 0) pump_serial();
+    }
+    uint16_t crc = 0;
+    for (unsigned i = 0; i < size; ++i) {
+        if (i % 64 == 0) pump_serial();
+        dest[i] = card_byte(0xff);
+        crc ^= (uint16_t)dest[i] << 8;
+        for (int bit = 0; bit < 8; ++bit)
+            crc = (crc << 1) ^ ((crc & 0x8000) ? 0x1021 : 0);
+    }
+    uint16_t expected = (uint16_t)card_byte(0xff) << 8;
+    expected |= card_byte(0xff);
+    return crc == expected ? SD_OK : SD_TRANSPORT;
+}
+
+static unsigned initialize(card_t *card) {
+    card_speed(400000);
+    card_select(false);
+    for (int i = 0; i < 10; ++i) card_byte(0xff);
+    uint8_t r = command(0, 0);
+    if (r != 1) return r == 0xff ? SD_TIMEOUT : SD_TRANSPORT;
+    if (command(8, 0x1aa) != 1 || response32() != 0x1aa) return SD_PROTOCOL;
+    uint32_t start = now_us();
+    do {
+        pump_serial();
+        if (!card_present()) return SD_ABSENT;
+        if (now_us() - start >= 1000000) return SD_TIMEOUT;
+        if (command(55, 0) > 1) return SD_TRANSPORT;
+        r = command(41, 1u << 30);
+    } while (r == 1);
+    if (r || command(58, 0)) return SD_TRANSPORT;
+    if ((response32() >> 30) != 3) return SD_PROTOCOL;
+    release_card();
+    card_speed(10000000);
+    uint8_t csd[16];
+    unsigned err = packet(9, 0, csd, sizeof csd);
+    if (err) return err;
+    if ((csd[0] >> 6) != 1) return SD_PROTOCOL;
+    unsigned csize = ((csd[7] & 63) << 16) | (csd[8] << 8) | csd[9];
+    card->sectors = (uint64_t)(csize + 1) * 1024;
+    return SD_OK;
+}
+
+void devices_poll(bridge_t *b, card_t *card) {
+    b->present = card_present();
+    if (!b->present) card->sectors = 0;
+    if (b->rtc.state == REQUEST) {
+        b->rtc.error = !clock_job(&b->rtc);
+        b->rtc.state = COMPLETE;
+    }
+    if (b->sd.state != REQUEST) return;
+    unsigned err = SD_OK;
+    if (!b->present) err = SD_ABSENT;
+    else if (!card->sectors) err = initialize(card);
+    if (!err) {
+        err = b->sd.argument >= card->sectors ? SD_RANGE :
+            packet(17, b->sd.argument, b->block, REG(BLOCK_BYTES));
+    }
+    release_card();
+    b->present = card_present();
+    if (!b->present) err = SD_ABSENT;
+    if (err) card->sectors = 0;
+    b->sd.error = err;
+    b->sd.state = COMPLETE;
+}

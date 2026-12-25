@@ -21,7 +21,8 @@ errors and autovectors. The RP2354B can be absent or held in reset.
   peripherals run asynchronously behind the byte registers.
 - At 25 MHz the service budget leaves **725.3 ns** before the last
   safe ACK input deadline. This depends on a proposed 160-cycle
-  firmware service bound. Verify that bound in Step 13.
+  firmware service bound. The [Step 13 firmware](firmware.md) includes
+  a cycle counter for qualification. The bound is still open.
 
 ## Register contract
 

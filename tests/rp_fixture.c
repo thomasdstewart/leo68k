@@ -1,0 +1,127 @@
+// Simulated pins and serial peripherals. The register and device code is
+// compiled unchanged for this host fixture and for RP2354B.
+#include <string.h>
+#include "devices.h"
+#include "serial.h"
+
+static serial_clock_t clock_state;
+static unsigned usb_links;
+static int incoming[3];
+static unsigned count[3];
+static uint8_t outgoing[3][64];
+
+static bridge_t bus;
+static card_t card;
+static uint8_t clock_regs[16], sd_input[600];
+static bool clock_online, selected;
+static unsigned mode, pos, cmd_len, sd_len, time_us;
+static uint8_t cmd[6];
+
+void reset_fixture(void) {
+    bridge_reset(&bus);
+    card.sectors = 0;
+    mode = 0;
+    selected = false;
+    time_us = usb_links = clock_state.last_rx = 0;
+    for (unsigned i = 0; i < 3; ++i) {
+        incoming[i] = -1;
+        count[i] = 0;
+    }
+}
+
+unsigned exchange(unsigned word, unsigned offered) { return bridge_access(&bus, word, offered); }
+unsigned irq(void) { return bridge_irq(&bus); }
+void poll_bus(void) {
+    for (unsigned phase = 0; phase < 4; ++phase) bridge_poll(&bus, phase);
+}
+void devices(void) { devices_poll(&bus, &card); }
+void sample(unsigned inputs) { bridge_ms(&bus, inputs); }
+void set_ticks(unsigned ticks) { bus.ticks = ticks; }
+void link_up(unsigned port) { bus.serial[port].link = 1; }
+unsigned receive_byte(unsigned port, unsigned byte) { return serial_receive(&bus.serial[port], byte); }
+int transmit_byte(unsigned port) {
+    uint8_t byte;
+    return serial_transmit(&bus.serial[port], &byte) ? byte : -1;
+}
+
+void rtc_online(unsigned online) { clock_online = online; }
+void rtc_reg(unsigned index, unsigned value) { clock_regs[index] = value; }
+bool rtc_read(uint8_t reg, uint8_t *data, unsigned len) {
+    if (!clock_online || reg + len > sizeof clock_regs) return false;
+    memcpy(data, clock_regs + reg, len);
+    return true;
+}
+bool rtc_write(uint8_t reg, const uint8_t *data, unsigned len) {
+    if (!clock_online || reg + len > sizeof clock_regs) return false;
+    memcpy(clock_regs + reg, data, len);
+    return true;
+}
+
+// Modes 0 absent, 1 normal, 2 stall token, 3 corrupt CRC, 4 stall ACMD41.
+void media(unsigned value) { mode = value; }
+bool card_present(void) { return mode != 0; }
+void card_select(bool active) {
+    selected = active;
+    cmd_len = pos = sd_len = 0;
+}
+void card_speed(unsigned hz) { (void)hz; }
+uint32_t now_us(void) { time_us += 100; return time_us; }
+void usb(unsigned links) { usb_links = links; }
+void inject(unsigned port, unsigned value) { incoming[port] = value; }
+int output_byte(unsigned port, unsigned index) { return index < count[port] ? outgoing[port][index] : -1; }
+void advance(unsigned us) { time_us += us; }
+int channel_read(unsigned id) {
+    int c = incoming[id];
+    incoming[id] = -1;
+    return c;
+}
+unsigned channel_space(unsigned id) { return 64 - count[id]; }
+void channel_write(unsigned id, uint8_t byte) { outgoing[id][count[id]++] = byte; }
+void pump_serial(void) {
+    serial_poll(&bus, &clock_state, time_us, usb_links & 1, usb_links & 2, true, 123);
+}
+
+static void packet(const uint8_t *bytes, unsigned size, uint16_t crc) {
+    sd_input[sd_len++] = 0xfe;
+    memcpy(sd_input + sd_len, bytes, size);
+    sd_len += size;
+    sd_input[sd_len++] = crc >> 8;
+    sd_input[sd_len++] = crc;
+}
+
+uint8_t card_byte(uint8_t tx) {
+    if (!selected) return 255;
+    if (cmd_len == 6) return pos < sd_len ? sd_input[pos++] : 255;
+    cmd[cmd_len++] = tx;
+    if (cmd_len != 6) return 255;
+    sd_input[sd_len++] = 0;
+    switch (cmd[0] & 63) {
+    case 0: sd_input[0] = cmd[5] == 0x95 ? 1 : 8; break;
+    case 8:
+        sd_input[0] = cmd[5] == 0x87 ? 1 : 8;
+        memcpy(sd_input+1, cmd+1, 4);
+        sd_len += 4;
+        break;
+    case 55: sd_input[0] = 1; break;
+    case 41: sd_input[0] = mode == 4 ? 1 : 0; break;
+    case 58:
+        memcpy(sd_input+1, "\xc0\xff\x80\x00", 4);
+        sd_len += 4;
+        break;
+    case 9: {
+        const uint8_t csd[16] = {0x40};
+        packet(csd, sizeof csd, CSD_CRC);
+        break;
+    }
+    case 17: {
+        if (cmd[1] || cmd[2] || cmd[3] != 1 || cmd[4] != 2) sd_input[0] = 0x20;
+        if (mode == 2) break;
+        uint8_t block[512];
+        for (unsigned i = 0; i < 512; ++i) block[i] = i;
+        packet(block, sizeof block, BLOCK_CRC ^ (mode == 3));
+        break;
+    }
+    default: sd_input[0] = 4;
+    }
+    return 255;
+}
