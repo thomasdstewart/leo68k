@@ -2,6 +2,7 @@
 from collections import defaultdict
 from scripts.dram import read_packages
 
+INTERFACE = list(read_packages("interface.csv"))
 PARTS = {r: part for f in ("dram.csv", "refresh.csv", "local.csv")
          for r, part, _ in read_packages(f)}
 
@@ -61,8 +62,6 @@ def loads(packages):
         caps[k].append(("CPU", 20))
     for i in range(32):
         caps[f"D{i}"].append(("CPU", 20))
-        if i >= 24:
-            caps[f"D{i}"].append(("I/O allowance", 5))
         caps[f"DQ{i+1}"].append(("SIMM", 16))
     for i in range(19):
         caps[f"A{i}"].append(("flash", 6))
@@ -73,6 +72,16 @@ def loads(packages):
             caps[f"{k}{i}#"].append(("SIMM", 32))
     caps["WE#"].append(("SIMM", 127))
     caps["FLASH#"].extend([("CE", 6), ("OE", 6)])
+    # Step 8 loads on the existing bus. Only boundary inputs count here.
+    receivers = {
+        "U189": range(2, 10), "U191": (2, 4, 6, 8, 11, 13, 15, 17),
+        "U192": (2,), "U193": (2, 3, 11), "U195": (1, 2, 3, 4),
+        "U196": (4,), "U197": (9,), "U198": (4,),
+    }
+    for ref, part, p in INTERFACE:
+        for i in receivers.get(ref, ()):
+            cap = 6 if ref == "U189" else 10 if "AHCT" in part else 5
+            caps[p[i]].append((f"{ref}.{i}", cap))
     return caps
 
 
@@ -85,7 +94,8 @@ def load_table(packages):
         group, = (i for i, g in enumerate(groups) if pin.split(".")[0] in g)
         caps[f"CLK.{group}"].append((pin, cap))
     for net, pins in sorted(caps.items()):
-        total = sum(v for _, v in pins) + 5  # route and probe allowance
+        # Leave 4 pF for routes and probes on the two most loaded bits.
+        total = sum(v for _, v in pins) + (4 if net in ("D24", "D25") else 5)
         limit = 50
         if net.startswith("MA") and net[2:].isdigit():
             limit = 100

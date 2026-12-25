@@ -77,8 +77,9 @@ probe. These are engineering allowances. Include 20 pF per CPU input,
 6 pF per flash input, 32 pF per module strobe and 16 pF per SIMM DQ.
 Allow 130 pF on CPU address, AS#, DS# and R/W. Screen other paths at
 50 pF except MA and WE# above. **D24 and D25 reach 50 pF** including
-5 pF reserved for the Step 8 interface. Recalculate before adding any
-receiver or increasing trace capacitance.
+the [Step 8 transceiver](southbridge.md#electrical-limits). The original
+5 pF allowance is now 6 pF with wiring and probe limited to 4 pF
+on these two nets. Recalculate before adding any receiver.
 
 Use four matched clock outputs. The undivided input sum is 140 pF
 before wiring. Limit differential skew, including traces, to 0.5 ns

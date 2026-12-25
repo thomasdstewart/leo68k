@@ -1,0 +1,17 @@
+{
+  "base_region": "io",
+  "unlisted": "read-zero-write-ignore",
+  "byte_order": "big",
+  "irq": {"level": 2, "sources": ["console", "network", "timer", "rtc", "sd", "panel", "diag"],
+          "iack": "local-autovector", "clear": "at-source"},
+  "fifo_bytes": 64,
+  "block_bytes": 512,
+  "pio": {"block": 0, "sm": 0, "gpio_base": 0, "in_base": 0, "in_count": 26,
+          "out_base": 16, "out_count": 8, "set_base": 28, "set_count": 1,
+          "input_shift": "left", "output_shift": "right", "sync_bypass": false,
+          "clock_mhz": 125, "service_cycles": 160},
+  "handshake": {"request": "PENDING", "valid": "OFFER", "response": "RAW_ACK",
+                "order": ["PENDING+", "RAW_ACK+", "PENDING-", "RAW_ACK-"],
+                "on_timeout": "drop OFFER and drain outstanding response before rearming",
+                "on_reset": "drop READY and RAW_ACK, discard queues and reset registers"}
+}

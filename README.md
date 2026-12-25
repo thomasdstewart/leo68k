@@ -62,7 +62,8 @@ flowchart TB
 | 2 + 2 | 74F161A and 74F30 | 4-bit synchronous binary counter; 8-input NAND gate | Refresh divider and slot decode |
 | 3 + 3 | 74AHCT164 and 74AHCT273 | 8-bit serial-in parallel-out shift register; octal D-type flip-flop with master reset | Power-up, refresh sequencing and grants |
 | 2 + 3 + 1 | 74AHCT04, 74AHCT08 and 74AHCT32 | Hex inverter; quad 2-input AND gate; quad 2-input OR gate | Refresh strobes and arbitration |
-| 1 + 3–4 | 74LVC245A and 74LVC244A | Octal bus transceiver (3-state); octal buffer/line driver (3-state) | Data and control across the voltage boundary |
+| 1 + 1 + 2 + 1 | 74LVC245A, 74LVC574A, 74LVC244A and 74LVC14A | Octal bus transceiver, octal D-type flip-flop, octal buffer and hex Schmitt-trigger inverter | Data, reply latch and control at 3.3 V |
+| 2 + 4 + 1 | 74AHCT74, AHCT gates and 74AS10 | Dual D-type flip-flop, AHCT logic gates and triple 3-input NAND gate | Direction, request tracking, output enables and interrupt |
 | 1 | [RP2354B][rp] | Raspberry Pi dual-core microcontroller with stacked flash | I/O controller with 2 MiB of flash |
 | 1 each | microSD socket, ESP32-C3, [DS3231][rtc] | microSD card connector; RISC-V Wi-Fi/Bluetooth LE SoC; temperature-compensated RTC | Disk, Wi-Fi and time of day |
 
@@ -70,7 +71,7 @@ The [normal DRAM controller](docs/dram.md) uses 26 logic packages and [refresh a
 
 ## Physical address map
 
-See the [bus specification](docs/bus.md) for reset, cache, interrupt and timeout rules. Run `make map` to generate C and assembly constants from `spec/map.json`.
+See the [bus specification](docs/bus.md) for reset, cache, interrupt and timeout rules. Run `make map` to generate C and assembly constants from `spec/map.json` and the [southbridge specification](docs/southbridge.md).
 
 All ranges are hexadecimal and inclusive. The 8-bit ports use D31–D24. Mark I/O as non-cacheable.
 
@@ -90,6 +91,8 @@ Run `make local` to trace the two reset vectors, the first high ROM prefetch, ov
 The northbridge drives `DSACK1:0` low for 32-bit DRAM. For 8-bit ports, it drives only `DSACK0` low. It ends unmapped or stalled transfers with `BERR`. An absent southbridge must never block the CPU.
 
 ### Southbridge register offsets from `E0000000`
+
+The [southbridge](docs/southbridge.md) adds 12 interface packages. It uses a shared level 2 interrupt and one PIO state machine. Run `make southbridge` for interface timing budgets.
 
 | Offset | Function | Offset | Function |
 | --- | --- | --- | --- |

@@ -24,7 +24,10 @@ review: setup
 	$(KICAD) sch export bom -o $(OUT)/bom.csv $(SCH)
 	$(KICAD) pcb export pdf --layers F.Cu,In1.Cu,In2.Cu,B.Cu,Edge.Cuts -o $(OUT)/board.pdf $(PCB)
 
-.PHONY: map dram refresh local timing
+.PHONY: map dram refresh local timing southbridge
+southbridge:
+	python3 -m scripts.southbridge
+
 timing:
 	python3 -m sim.report
 

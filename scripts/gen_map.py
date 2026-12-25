@@ -1,6 +1,7 @@
-"""Generate matching C and GNU assembler definitions from spec/map.json."""
+"""Generate matching C and GNU assembler definitions from the board and southbridge specifications."""
 from pathlib import Path
 
+from scripts.southbridge import constants as southbridge_constants
 from scripts.bus import FC, IACK, LATCH, MAP, REGIONS, TIMEOUT, alias_bounds, bounds
 
 
@@ -26,13 +27,14 @@ def constants():
         for name, value in fields.items():
             yield f"{prefix}_{name}", int(value, 16) if isinstance(value, str) else value
     yield "timeout_clocks", TIMEOUT
+    yield from southbridge_constants()
 
 
 def generate(directory):
     directory.mkdir(parents=True, exist_ok=True)
-    header = ["/* Generated from spec/map.json */", "#ifndef LEO68K_MAP_H",
+    header = ["/* Generated from the board and southbridge specifications */", "#ifndef LEO68K_MAP_H",
               "#define LEO68K_MAP_H"]
-    assembly = ["/* Generated from spec/map.json */"]
+    assembly = ["/* Generated from the board and southbridge specifications */"]
     for field, value in constants():
         name = "LEO_" + field.upper()
         header.append(f"#define {name} 0x{value:08X}u")

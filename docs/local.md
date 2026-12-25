@@ -186,11 +186,12 @@ grant and does not detect a defective memory device after grant.
 U144 samples active-high IO_ACK twice. U183 and U176 admit one request
 after IO_ARM with ACK2 low and TC5 low. ISSUED holds until DS_OK clears.
 U177.19 registers IO_REQ so clearing the timeout cannot generate a
-second request. IO_READ enables the Step 8 read path only on a read.
-The peer must hold data stable before ACK and through request removal.
-On cancellation it must suppress any new ACK for the old request.
-Require a four-phase handshake and prove the peer's cancellation time
-before enabling I/O. A stale ACK held high prevents reissue. The core
+second request. IO_READ indicates a requested read. The [Step 8 interface](southbridge.md#gate-connections-and-cancellation)
+captures direction at OPEN and waits for IO_DONE before driving the CPU.
+The reply latch holds data through request removal. On cancellation
+OFFER falls, suppressing IO_ACK while a late RAW_ACK drains privately.
+Use the four-phase handshake and keep new requests blocked until
+the previous reply drains. A stale ACK held high prevents reissue. The core
 works with this entire interface held inactive.
 
 ```text

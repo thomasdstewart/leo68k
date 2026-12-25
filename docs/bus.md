@@ -106,7 +106,7 @@ Level zero, malformed IACK, breakpoint and absent coprocessor accesses
 receive BERR#. A fault on a real IACK would produce spurious vector 24.
 
 I/O offsets 00–BF select the proposed blocks. C0–FF and everything else
-in the E window fault locally. Step 8 defines individual register behavior.
+in the E window fault locally. [Step 8](southbridge.md#register-contract) defines individual register behavior.
 Synchronize the external ACK and accept only a fresh response for the
 current request. On timeout, remove the request, isolate the data bus
 and require ACK to return inactive before rearming. A timed-out I/O write
@@ -130,14 +130,14 @@ propagation and CPU sampling. It does not set memory access times.
 
 The timeout is a design choice allowing more than the proposed memory
 sequence while bounding an absent device. The [RAM arbiter](refresh.md#cpu-arbitration)
-allows 51 clocks including qualification and termination. Verify
-synchronizer and PIO latency against this window in Steps 7 and 8. Slow
+allows 51 clocks including qualification and termination. See the
+[PIO service budget](southbridge.md#time-budgets) for the I/O deadline. Slow
 operations such as SD reads need asynchronous commands and status.
 The timeout alone cannot guarantee the 32 ms refresh deadline.
 
 ## Firmware and functional tests
 
-Run `make map` from the repository root. Edit the JSON source and regenerate.
+Run `make map` from the repository root. Edit the map and [register sources](southbridge.md#register-contract) and regenerate.
 The outputs stay under ignored `build/include/`. Use the same names
 in C and GNU assembler. For example, after DRAM initialization in high ROM,
 either write below removes the overlay and leaves the LED off. Use the

@@ -1,0 +1,44 @@
+offset,name,access,reset,write_mask,meaning
+00,id,ro,4C,00,ASCII L
+01,abi,ro,01,00,Register ABI version
+02,features,ro,7F,00,Implemented sources in interrupt bit order
+03,scratch,rw,00,FF,Loopback byte
+10,console_data,fifo,00,FF,Read RX or write TX
+11,console_status,ro,02,00,RX available / TX space / link / overrun
+12,console_control,rw,00,03,RX interrupt enable / TX interrupt enable
+13,console_clear,wo,00,01,Bit 0 clears sticky overrun
+20,network_data,fifo,00,FF,Read RX or write TX
+21,network_status,ro,02,00,RX available / TX space / link / overrun
+22,network_control,rw,00,03,RX interrupt enable / TX interrupt enable
+23,network_clear,wo,00,01,Bit 0 clears sticky overrun
+30,timer_div_hi,rw,00,FF,Milliseconds per tick high shadow
+31,timer_div_lo,rw,00,FF,Commit divisor and reload
+32,timer_control,rw,00,03,Run / periodic
+33,timer_status,w1c,00,03,Expired / missed
+34,timer_tick_3,ro,00,00,Read to snapshot 32-bit expiry count
+35,timer_tick_2,ro,00,00,Snapshot bits 23..16
+36,timer_tick_1,ro,00,00,Snapshot bits 15..8
+37,timer_tick_0,ro,00,00,Snapshot bits 7..0
+40,irq_pending,ro,00,00,Raw source bitmap
+41,irq_mask,rw,00,7F,One enables delivery
+42,irq_active,ro,00,00,Pending AND mask
+50,rtc_command,wo,00,FF,01 fetch or 02 set UTC
+51,rtc_status,w1c,00,06,Busy / done / error. Clear bits 1 and 2 only
+52,rtc_time_3,rw,00,FF,Unix seconds UTC bits 31..24
+53,rtc_time_2,rw,00,FF,Unix seconds UTC bits 23..16
+54,rtc_time_1,rw,00,FF,Unix seconds UTC bits 15..8
+55,rtc_time_0,rw,00,FF,Unix seconds UTC bits 7..0
+60,sd_command,wo,00,FF,01 read or 02 write or 03 flush
+61,sd_status,w1c,00,06,Busy / done / error / media / data ready. Clear bits 1 and 2 only
+62,sd_error,ro,00,00,00 OK / 01 absent / 02 range / 03 transport / 04 timeout / 05 protocol
+63,sd_data,fifo,00,FF,Read or stage sequential bytes of one 512-byte block
+64,sd_lba_3,rw,00,FF,Block number bits 31..24
+65,sd_lba_2,rw,00,FF,Block number bits 23..16
+66,sd_lba_1,rw,00,FF,Block number bits 15..8
+67,sd_lba_0,rw,00,FF,Block number bits 7..0
+68,sd_reset,wo,00,01,Bit 0 discards idle staging and status
+80,panel_in,ro,00,00,Debounced active-high switches in bits 1..0
+81,panel_out,rw,00,03,Indicators in bits 1..0
+82,panel_change,w1c,00,03,Latched input changes in bits 1..0
+A0,diag_flags,w1c,00,0F,Empty read / full write / bad command / cancelled transfer
+A1,diag_scratch,rw,00,FF,Independent test byte
