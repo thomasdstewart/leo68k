@@ -98,6 +98,7 @@ during logic selection. Use the TI timing tables for the specified parts.
 | C2 | [Murata GRM32ER61C476KE15, p. 1](murata-grm32er61c476.pdf) | [C77101](https://datasheet.lcsc.com/datasheet/pdf/d16239f2cae693194fc433424e400214.pdf) |
 | C3, C20, C24, C49–50 | [Samsung CL series, PDF pp. 4–5, 28](samsung-cl.pdf) | [C14860](https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf) |
 | C26–28, C41 | [Yageo MLCC, PDF pp. 3, 6](yageo-mlcc.pdf) | [C354262](https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf) |
+| R33–34 and future indicators | [Uniroyal thick film chip resistors, pp. 2–4](uniroyal-chip.pdf) | [C21190 and C23162](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf) |
 
 The [mechanical review](../docs/mechanical.md) records revisions, differences
 and fit limits. The older AMP instructions describe family practice.

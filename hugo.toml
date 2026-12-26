@@ -52,3 +52,7 @@ target = "static/downloads/sockets.csv"
 [[module.mounts]]
 source = "hardware/footprints.csv"
 target = "static/downloads/footprints.csv"
+
+[[module.mounts]]
+source = "hardware/build-list.csv"
+target = "static/downloads/build-list.csv"

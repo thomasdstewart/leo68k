@@ -29,6 +29,11 @@ and silkscreen identify Revision B dated 2026-12-26. Keep these in sync when
 issuing a revision. The date identifies the design, independent of the plot
 or fabrication date. The front assembly PDF includes the silkscreen.
 
+[Step 14C](../docs/qualification.md) records the sourcing and electrical
+checks. Run `make jlc-review` for the quote subset, component limits and
+indicator forecast. The separate build list covers equipment, harnesses
+and modules. Only the candidate lists and drawings are published on Pages.
+
 ## Local checks
 
 On Debian 13 install the same packages as CI with administrator privileges.

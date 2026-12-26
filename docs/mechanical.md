@@ -14,7 +14,7 @@ removable devices and the SMT BOM. Require physical evidence before release.
   the usable contact depth with Mill-Max before accepting this design.**
 - Order selection for J2 changes from gold to **MT16D832M-6** to match
   the socket plating. The memory organisation, timing grade and electrical
-  connections are unchanged. Verify availability and finish in Step 14C.
+  connections are unchanged. See the [14C sourcing holds](qualification.md#sockets-and-equipment).
 - J1 is unpolarised. **Do not energise an unkeyed harness.** Require the
   mechanical key and electrical interlock before power testing.
 - Dimensions below are mm, component side up. X runs east and Y south from
@@ -150,7 +150,7 @@ courtyards and heights with the supplier.
 - **J6** — Keep X 181–200, Y 19.35–45.35 free on both faces apart
   from J6. Use a supported overhanging carrier. Its antenna **and entire
   vendor keepout** must lie east of X 200, clear of clips, walls and
-  cables. Verify with the selected carrier drawing in 14C.
+  cables. Require a carrier drawing before 14F.
 - **J8** — Require the plug within X 173.25–191.45, Y 9.25–14.75.
   Rise vertically, cross above J7 at Z ≥27 and leave north below Z 40.
   Limit the bend and strain relief to that volume. Disconnect J8 before

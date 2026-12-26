@@ -16,10 +16,12 @@ wire to find the corresponding column in the gate list.
   programs the RP2354B only.
 - ERC found **zero errors and zero warnings**. The exported XML covers
   all **1,580 pins of the 99 logic packages**, including unused pins.
-  Nine schematic tests check the exported circuit and BOM.
+  Ten schematic tests check the exported circuit and BOM.
 - U2's skew specification applies to equal 10 pF loads. Our four branches
   budget 35–45 pF. Receiver skew remains a qualification risk. The
   filtered RP supply also needs headroom at the low rail corner.
+- [Step 14C](qualification.md#supply-components) rejects the C27 candidate
+  at minimum tolerance. Resolve C26, C27 and the divider before release.
 - The 433 BOM references include 98 probe pads. [Step 14B](mechanical.md)
   reviewed 50 assignments and changed U1, J2, RN1–18, U5, U187, X1, Y1
   and LED1 lands. Do not order from this BOM.

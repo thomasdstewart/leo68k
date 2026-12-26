@@ -16,7 +16,9 @@ networking are pending.
 **Next board revision.** [Step 14A](docs/board-review.md) selects 5V,
 RESET and HALT beside LED1 without moving the logic. The buffered design
 passes the load model. [Step 14B](docs/mechanical.md) replaces the trial sockets. Revision B still
-has LED1 only. The new indicators and monitor heartbeat await implementation.
+has LED1 only. The [Step 14C parts review](docs/qualification.md) covers
+sourcing and flags regulator and reset limits. Step 14D addresses power
+and implements the indicators. The monitor heartbeat follows in 14E.
 
 ## Design choices
 

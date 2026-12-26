@@ -51,9 +51,10 @@ class ReviewTests(unittest.TestCase):
         ic = {p["value"]: p for p in rows if p["value"].startswith("SN74")}
         for value, p in ic.items():
             self.assertEqual(p["mpn"], value + ("R" if value.endswith("DBV") else ""))
-        self.assertEqual(ic["SN74AHCT02PWR"]["lcsc"], "")
+        self.assertEqual(ic["SN74AHCT02PWR"]["lcsc"], "C87964")
+        self.assertEqual(ic["SN74AHCT02PWR"]["status"], "unverified")
         self.assertEqual(ic["SN74AHCT273PWR"]["status"], "short")
-        self.assertEqual(sum(int(p["qty"]) for p in rows if not p["lcsc"]), 23)
+        self.assertEqual(sum(int(p["qty"]) for p in rows if not p["lcsc"]), 9)
         for p in rows:
             self.assertTrue(p["url"].startswith("https://jlcpcb.com/"))
 
@@ -93,3 +94,36 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual({row["MHz"] for row in results}, {"16", "25"})
         traces["CIIN#"]["trace_pF"] = "60"
         self.assertTrue(j.sweep(traces, self.dest))
+
+    def test_exact_quote_and_accessories(self):
+        counts = self.export()
+        self.assertEqual(counts["smt_quote"], 30)
+        self.assertEqual(counts["smt_unmatched"], 6)
+        quotes = j.read(self.dest / "HOLD-quote.csv")
+        self.assertEqual({q["mpn"]: q["lcsc"] for q in quotes}, {
+            "SN74AHCT02PWR": "C87964", "SN74AHCT164PWR": "", "SN74AHCT32PWR": "C129435",
+            "SN74AHCT273PWR": "C7625", "SN74AS02DR": "C2878609", "SN74AS10DR": "C2871154",
+            "SN74AS27D": "", "SN74F08DR": "C2878688", "SN74F260DR": "C2869710"})
+        for q in quotes:
+            self.assertTrue(q["quote_url"].endswith("/part-details/" + q["mpn"]))
+            self.assertEqual(int(q["qty"]), len(q["refs"].split(", ")))
+        self.assertCountEqual([ref for q in quotes for ref in q["refs"].split(", ")],
+                              [ref for row in j.read(self.dest / "sourcing.csv")
+                               if row["fit"] == "smt" and row["status"] != "candidate"
+                               for ref in row["refs"].split(", ")])
+        extra = j.read(self.dest / "build-list.csv")
+        self.assertEqual({i for r in extra for i in r["interface"].split()},
+                         {"PCB", "U1", "U3", "JP1", "JP2", "J1", "J3", "J4", "J5", "J6", "J7", "J8"})
+        self.assertTrue(all(int(r["quantity"]) > 0 and r["acceptance"] for r in extra))
+
+    def test_forecast_does_not_change_placement_count(self):
+        self.assertEqual(self.export()["smt"], 307)
+        rows = j.read(self.dest / "14D-indicators.csv")
+        self.assertEqual({r["lcsc"]: (r["extra"], r["future_total"]) for r in rows},
+                         {"C2286": ("3", "4"), "C21190": ("3", "7"), "C23162": ("2", "9")})
+
+    def test_shortage_across_shared_order_code(self):
+        for row in self.catalog:
+            if row["lcsc"] == "C21190":
+                row["snapshot_qty"] = "3"
+        self.assertEqual(self.export()["smt_quote"], 34)

@@ -130,7 +130,9 @@ test conditions below. They exclude switching spikes and board heating.
 - **LEDs.** Assume red Vf 1.7–2.2 V. Each switched branch sinks
   ≤3.586 mA plus 1.129 mA shunt. Off leakage drops ≤1.187 V across
   the shunt. Verify off-state glow on samples. Allow 13.1 mA extra
-  for the three new branches. Include logic consumption separately.
+  for the three new branches as a test target. [Step 14C](qualification.md#pull-networks-and-indicators)
+  reserves 18.2 mA for supply sizing until low-current Vf is measured.
+  Include logic consumption separately.
 - **Heat.** Screen U145 at 45 mA ICC and 0.4 V on all four sinks,
   including LED1. Power is approximately 5.25 × 45 + 0.4 ×
   (7.82 + 3 × 4.715) = 245.0 mW. At 85.2 °C/W that gives 90.9 °C

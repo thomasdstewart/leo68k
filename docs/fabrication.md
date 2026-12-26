@@ -20,7 +20,7 @@ and prompt heartbeat. Rebuild this review after those changes.
 | JLCPCB process | Zero markers in the KiCad rule subset. Minimum track and clearance 0.10 mm. | Obtain approval for the 0.22 mm QFN lands, drill process and stackup. |
 | Assembly | 2,475 vias, zero centres in SMD pads. [Placement comparison](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
 | Electrical | All 384 load estimates meet the model limits. Twelve routed timing cases pass. CIIN# has only 0.091 pF spare. | Extract return paths, timing, power and USB geometry before release. |
-| Sourcing | 307 SMT placements, 28 manual or socketed, 98 test pads. 20 SMT placements lack exact codes. | No approved purchasing BOM. |
+| Sourcing | 307 SMT placements, 28 manual or socketed, 98 test pads. [Six SMT placements lack codes and 30 need quotes](qualification.md#procurement). | No approved purchasing BOM. |
 | Firmware and boot | ROM, monitor, RP firmware and 74-series simulations test separate layers. | No measured board boot or NetBSD kernel yet. |
 
 ## Reproduce the review
@@ -50,6 +50,9 @@ The following files are in `build/jlcpcb/leo68k-HOLD-review.zip`.
 | HOLD-BOM.csv, HOLD-CPL.csv | Matching SMT designators only. Top 144, bottom 163. Blank part codes are unresolved. Absolute mm, Y up, same origin as copper, positive CCW rotation. No supplier rotation offsets applied. |
 | sourcing.csv, manual.csv, sockets.csv, footprints.csv | Per-board quantities, links, unmatched and short items, manual subset, separate socket requirements and 50 reviewed assignments. Keep the manual parts off the SMT line. |
 | U1-spacer.svg, mechanical.md | Top-view spacer template, dimensional limits and open sample checks. |
+| HOLD-quote.csv | Subset of the SMT BOM for separate quotes. Includes unverified inventory and shortages. |
+| build-list.csv, 14D-indicators.csv | Off-board equipment and a separate forecast. Exclude both from Revision B SMT placements. |
+| qualification.md, component-limits.csv | Parts decisions and electrical screening calculations. |
 | schematic.pdf, board.pdf, placement.pdf | Schematic, four copper layers and front/back assembly views. Back view mirrored for visual inspection only. |
 | erc.rpt, drc.json, screen.json | Project checks and separate screening violations with coordinates. |
 | origin-review.csv | Footprint bounds whose centres differ from the CPL origin by at least 0.05 mm along either axis. Check pickup centres against drawings. Bounds include graphics and may include card travel. Do not apply these as offsets. |
@@ -159,16 +162,11 @@ For example [C7625](https://jlcpcb.com/partdetail/C7625) had one in the
 snapshot against ten SN74AHCT273PWR per board. Allow for attrition and
 order quantity even where the snapshot covers one board.
 
-| Exact logic number still needed | Designators |
-| --- | --- |
-| SN74AHCT02PWR | U107 |
-| SN74AHCT164PWR | U131–133 |
-| SN74AHCT32PWR | U108, U126, U142, U167, U198 |
-| SN74AS02DR | U169 |
-| SN74AS10DR | U148, U195 |
-| SN74AS27D | U147, U181, U183 |
-| SN74F08DR | U109 |
-| SN74F260DR | U146, U160, U161, U168 |
+[Step 14C](qualification.md#procurement) found six more exact codes
+covering 14 placements. Blank stock with a code means **unverified**.
+Six placements remain unmatched. The quote subset includes both groups
+and all ten C7625 placements. Keep the [build list](../hardware/build-list.csv)
+separate from SMT and socket procurement.
 
 ## Release checklist in dependency order
 
@@ -188,14 +186,11 @@ Source CPU, memory and flash separately from the sockets.
 
 ### 2 · Qualify every electrical choice
 
-**Step 14C.** Arrange exact procurement or
-consignment for missing logic. Any substitution requires pin, logic
-level, fanout, drive, delay and package rechecks. Validate X1 startup,
-duty, jitter and enable, Y1 load, R1/R2 drift, effective capacitor values
-under DC bias, ESR, L1 saturation and polarity markings. Confirm bussed
-SIP networks with common pin 1. J6–8 codes buy headers only. Add the
-ESP32-C3 assembly, RTC and backup supply, panel, shunts, cables, flash
-programmer adapter and external supply to the separate build list.
+**Step 14C.** The [design review](qualification.md) records the packing
+change, exact quote lines, clocks, silicon acceptance, reset, networks,
+regulator parts and indicators. Resolve the [supply failures](qualification.md#supply-components)
+in 14D. Obtain lot evidence, consignment acceptance and carrier drawings.
+Requalify any substitutions and complete the [open tests](qualification.md#bench-checks--open).
 
 ### 3 · Qualify footprints and power
 

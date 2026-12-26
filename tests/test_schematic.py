@@ -244,3 +244,15 @@ class SchematicTests(unittest.TestCase):
         for ref in ("R49", "R50"):
             self.assertEqual(value(ref), "10k")
             self.assertLess(5.25 / (float(value(ref)[:-1]) * 0.99), 0.54)
+
+    def test_sip_common_and_harness_pin_one(self):
+        for i in range(1, 19):
+            ref = f"RN{i}"
+            self.assertEqual(len(self.pads[ref]), 9)
+            self.assertEqual(self.pads[ref]["1"], "VCC" if i <= 14 else "GND" if i <= 16 else "3V3")
+            expected = "8x47k" if i <= 16 else "8x10k" if i == 17 else "8x4.7k"
+            self.assertEqual(self.parts[ref].findtext("value"), expected)
+        self.check_pins("J3", "3V3 SWCLK GND SWDIO RP_RUN GND")
+        self.check_pins("J6", "3V3 GND ESP_RX ESP_TX ESP_EN GND")
+        self.check_pins("J7", "3V3 GND RTC_SDA RTC_SCL RTC_INT# GND")
+        self.check_pins("J8", "SWITCH0 SWITCH1 GND LAMP0 LAMP1 GND")

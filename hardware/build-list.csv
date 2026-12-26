@@ -1,0 +1,20 @@
+scope,interface,quantity,item,acceptance
+board,U1,1,Insulating spacer,Use U1-spacer.svg after depth approval. 1.65 ±0.05 mm thick. Mark A1
+board,PCB,1,Support and guard set,Insulated edge clips and rear clearance per mechanical review. Keep service paths open
+board,J1,1,Sequenced protected supply,5 V plus separate AUX and 3V3 with open-drain MR#. Qualify load and interlock in 14D
+board,J1,1,Keyed power harness,2x5 PM254 mate with captive guide. Returns on all even pins. Reject reversed or shifted mating
+board,JP1 JP2,2,2.54 mm shunts,Ship JP2 fitted and JP1 open. Store spare off board
+io,J3,1,SWD lead,1x6 female. Sense VTREF only. SWCLK GND SWDIO RUN GND in order
+io,J4,1,Micro-B data lead,Shielded USB data and VBUS sense only. No power injection
+io,J5,1,microSD card,3.3 V SPI capable. Verify the prepared image by readback
+io,J6,1,ESP32-C3 radio carrier,3.3 V UART plus EN and local boot straps. Support off board with complete antenna keepout east of X 200
+io,J6,1,Radio adapter,1x6 female. 3V3 GND RX TX EN GND at ESP end. Verify peak supply current
+io,J7,1,DS3231 RTC carrier,3.3 V I2C and open-drain interrupt. No 5 V pulls or battery charger
+io,J7,1,CR2032 and holder,3 V primary cell on VBAT with correct polarity. No charging path
+io,J7,1,RTC lead,1x6 female. 3V3 GND SDA SCL INT# GND. Include RN18 in pull-up calculation
+io,J8,1,Front panel,Two dry switches to ground and two high impedance 3.3 V indicator inputs with local current limiting
+io,J8,1,Panel lead,1x6 female. SW0 SW1 GND OUT0 OUT1 GND. Exit vertically above J7
+tool,U1,1,Contact installation and extraction fixture,128 positions on 2.54 mm grid. Hold flanges level without the CPU during soldering
+tool,U3,1,Flash programmer,Explicit SST39SF040 support at 5 V. Read chip ID and verify all 524288 bytes
+tool,U3,1,PH socket adapter,32-pin PDIP 15.24 mm rows with pin 1 marked. May be integral to programmer
+tool,J3,1,SWD probe,3.3 V target sense and open-drain RUN. No target supply

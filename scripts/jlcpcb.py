@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from scripts.mechanical import check_drills, spacer_svg
+from scripts.qualification import screen as component_limits, ti_part
 from sim.routed import loads, sweep
 
 HW = Path("hardware")
@@ -84,17 +85,26 @@ def assembly(dest, parts, bom, positions):
             cpl.append([ref, f"{x:.6f}mm", f"{y:.6f}mm", layer, f"{angle % 360:g}"])
     if groups.keys() != catalog.keys():
         raise ValueError(f"Stale catalogue rows {catalog.keys() - groups.keys()}")
-    sourcing, hand, smt = [], [], []
+    sourcing, hand, smt, quote = [], [], [], []
     materials = defaultdict(list)
     for key, p in catalog.items():
         refs = ", ".join(sorted(groups[key]))
         code, fit = p["lcsc"], p["fit"]
-        flag = "unmatched" if not code else (
-            "short" if usage[code] > int(p["snapshot_qty"]) else "candidate")
+        if not code:
+            flag = "unmatched"
+        elif not p["snapshot_qty"]:
+            flag = "unverified"
+        else:
+            flag = "short" if usage[code] > int(p["snapshot_qty"]) else "candidate"
         row = [refs, len(groups[key]), flag, *p.values()]
         sourcing.append(row)
         if fit == "smt":
             materials[p["mpn"], p["package"], code].extend(groups[key])
+            if flag != "candidate":
+                family = ti_part(p)
+                url = (f"https://www.ti.com/product/{family}/part-details/{p['mpn']}"
+                       if family else p["url"])
+                quote.append([refs, len(groups[key]), p["mpn"], p["package"], code, flag, url])
         else:
             hand.append(row)
     for (mpn, package, code), refs in materials.items():
@@ -115,12 +125,25 @@ def assembly(dest, parts, bom, positions):
         if row["lcsc"] and row["url"] != "https://jlcpcb.com/partdetail/" + row["lcsc"]:
             raise ValueError(f"Invalid socket link {ref}")
     shutil.copy(HW / "sockets.csv", dest)
+    shutil.copy(HW / "build-list.csv", dest)
+    write(dest / "HOLD-quote.csv",
+          ["refs", "qty", "mpn", "package", "lcsc", "status", "quote_url"], quote)
+    # Forecast only. The extra indicators have no placements on Revision B.
+    future = []
+    for ref, extra in (("LED1", 3), ("R33", 3), ("R34", 2)):
+        part = catalog[pos[ref]["Val"], pos[ref]["Package"]]
+        code = part["lcsc"]
+        future.append([ref, part["mpn"], code, usage[code], extra, usage[code] + extra, part["url"]])
+    write(dest / "14D-indicators.csv",
+          ["like", "mpn", "lcsc", "current_total", "extra", "future_total", "url"], future)
     fields = ["refs", "qty", "status", *parts[0]]
     write(dest / "sourcing.csv", fields, sourcing)
     write(dest / "manual.csv", fields, hand)
     write(dest / "HOLD-BOM.csv", ["Comment", "Designator", "Footprint", "LCSC Part #"], smt)
     write(dest / "HOLD-CPL.csv", ["Designator", "Mid X", "Mid Y", "Layer", "Rotation"], cpl)
     return dict(probe_pads=len(probes), manual=len(pos)-len(cpl), smt=len(cpl),
+                smt_quote=sum(row[1] for row in quote),
+                smt_unmatched=sum(row[1] for row in quote if not row[4]),
                 sides=dict(Counter(r[3] for r in cpl)), unmatched=usage[""],
                 matched_codes=len({code for code in usage if code}))
 
@@ -263,6 +286,9 @@ def main():
                       kicad=(REVIEW / "kicad-version.txt").read_text().strip())
         report["assembly"] = assembly(dest, read(HW / "jlcpcb.csv"), read(REVIEW / "bom.csv"),
                                       read(LAYOUT / "positions.csv"))
+        write(dest / "component-limits.csv", ["refs", "quantity", "low", "high", "conditions"],
+              ([ref, unit, round(lo, 6), round(hi, 6), condition]
+               for ref, unit, lo, hi, condition in component_limits(routing()["XO"])))
         report["over_budget"] = routed_loads(dest)
         report["timing_failures"] = sweep(routing(), dest)
         report.update(geometry(dest))
@@ -274,7 +300,7 @@ def main():
         (dest / "HOLD.json").write_text(summary + "\n")
         for path in [REVIEW / "schematic.pdf", REVIEW / "board.pdf", LAYOUT / "placement.pdf",
                      REVIEW / "erc.rpt", LAYOUT / "drc.json", HW / "footprints.csv",
-                     Path("docs/fabrication.md"), Path("docs/mechanical.md")]:
+                     Path("docs/fabrication.md"), Path("docs/mechanical.md"), Path("docs/qualification.md")]:
             shutil.copy(path, dest)
         archive = tmp / "leo68k-HOLD-review.zip"
         bundle(dest, archive)

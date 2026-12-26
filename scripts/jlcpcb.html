@@ -5,7 +5,7 @@
 <title>leo68k • Fabrication hold</title>
 <style>
 body{font:16px/1.4 system-ui,sans-serif;margin:2rem auto;padding:0 1rem;max-width:1080px;color:#163342}
-h1{letter-spacing:-.04em;margin:0}strong,.short,.unmatched{color:#ad3216}
+h1{letter-spacing:-.04em;margin:0}strong,.short,.unverified,.unmatched{color:#ad3216}
 input,select{font:inherit;padding:.4rem;border:1px solid #859b9f;border-radius:4px;max-width:90%}
 div{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.9rem;text-align:left}
 td,th{padding:.55rem;border-bottom:1px solid #cbdbdf;vertical-align:top}th{background:#edf4f6}
@@ -17,7 +17,7 @@ circle:hover{fill:white;stroke:white;stroke-width:.5}
 <h1>leo68k <strong>Fabrication hold</strong></h1>
 <p>Engineering review only. Do not order. Select a via for its pad and net, or filter the map and parts list. Use a net name to show its vias. A component filter shows only via centres within its pads.</p>
 <label>Find <input type="search" id="query" placeholder="Reference, net, part or code"></label>
-<label>Supply <select id="status"><option value="">All</option><option>unmatched</option><option>short</option><option>candidate</option></select></label>
+<label>Supply <select id="status"><option value="">All</option><option>unmatched</option><option>unverified</option><option>short</option><option>candidate</option></select></label>
 <section id="grid">
 <svg id="board" role="img" aria-label="Through vias, both sides projected onto the front"></svg>
 <aside><b id="count"></b>
@@ -35,7 +35,7 @@ const byRef = new Map();
 for (const item of sources) for (const ref of item.refs.split(", ")) byRef.set(ref,item);
 el("board").setAttribute("viewBox",outline.join(" "));
 const markers = Object.values(report.screen_markers).reduce((a,b)=>a+b,0);
-el("screen").textContent = markers + " rule markers • " + report.via_centres_in_smd_pads
+el("screen").textContent = report.assembly.smt_quote + " SMT placements need a separate quote • " + markers + " rule markers • " + report.via_centres_in_smd_pads
   + " centres in pads • " + report.over_budget.length + " load overruns • "
   + report.timing_failures.length + " failed timing cases";
 function render() {

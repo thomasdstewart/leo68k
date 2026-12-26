@@ -5,8 +5,11 @@
 replaced both trial socket patterns and reviewed all 50 assignments. No
 sample fit or boot has been measured.
 
-**Next step — 14C.** Qualify the parts list, starting with contact depth
-at U1 and matching tin/lead memory at J2. [Step 14A](docs/board-review.md#indicator-load-check)
+**Next step — 14D.** Revise the circuit and power design. The
+[14C parts review](docs/qualification.md) found that C27 can miss the
+minimum even at initial tolerance. Resolve C26, divider drift and hot
+inductor limits. Keep supplier and measurement checks open.
+[Step 14A](docs/board-review.md#indicator-load-check)
 selected buffered RESET and HALT sensing. Revision B still has LED1 only.
 Steps [14A–14H](#before-fabrication) cover the next board revision through
 first-article release. [Steps 15–19](#netbsd-and-networking) retain their
@@ -94,22 +97,31 @@ or quotes. Never treat missing approval as a pass.
   `make mechanical indicators` tests the [mechanical design](docs/mechanical.md)
   including locator holes, access and the revised viewing budget.
 - [ ] Keep [sample checks](docs/mechanical.md#bench-checks--open) open.
-  14C must confirm U1 engagement and force, M-6 plating, capacitor suffixes,
+  Before 14F confirm U1 engagement and force, M-6 plating, capacitor suffixes,
   harnesses and carrier drawings. 14D must key J1. 14F–H require finished
   hole tolerances, retention, support, height, aperture and cable checks
   before release. Revisit any affected land pattern if the parts change.
 
-### 14C · Qualify the parts list — next
+### 14C · Qualify the parts list — design review complete
 
-- [ ] [Check 2](docs/fabrication.md#2--qualify-every-electrical-choice).
-  Resolve [20 unmatched SMT placements](docs/fabrication.md#sourcing),
-  shortages, sockets, plug-in parts, modules, cables and the programmer.
-  Check every substitution electrically and mechanically. Confirm RP2354B
-  A3 or later, oscillator and crystal specifications, resistor drift,
-  capacitor derating, inductor current and all new indicator parts.
+- [x] [Check 2](docs/fabrication.md#2--qualify-every-electrical-choice).
+  [Screened all 307 SMT placements](docs/qualification.md), matched 301
+  to JLCPCB and checked all 37 TI order codes against package addenda.
+  Added the [separate build list](hardware/build-list.csv), a 30-placement
+  quote list and a forecast for the indicator parts. U2 changes packing only.
+- [ ] Before 14F obtain controlled socket, capacitor and carrier drawings.
+  Before 14H obtain approved supply for the nine flagged logic lines,
+  including six placements without codes. Require matched socket samples,
+  A3 or later RP2354B lot evidence, clock, bias and thermal qualification.
+  Record [physical results](docs/qualification.md#bench-checks--open)
+  on the first article. Keep fabrication on hold.
 
-### 14D · Revise the circuit and power design — open
+### 14D · Revise the circuit and power design — next
 
+- [ ] [Resolve the 14C limits](docs/qualification.md#supply-components).
+  Qualify C27 at ≥4.7 µF effective, C26 at 3.76–5.64 µF, L1 hot saturation
+  and R1/R2 at ≤0.1% total. Reserve 18.2 mA for the extra LED branches
+  plus logic. Verify duty at the upper speed and startup before 4.75 V.
 - [ ] [Check 3](docs/fabrication.md#3--qualify-footprints-and-power).
   Obtain U4 land approval, check U187 and the L1 switching loop, add USB
   ESD protection and specify the sequenced supply, interlock, inrush,

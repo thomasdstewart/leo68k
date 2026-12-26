@@ -40,7 +40,7 @@ All [bench checks](#bench-record--all-open) remain open.
 | Boot | Microchip SST39SF040-70-4C-PHE | Removable commercial PDIP. Confirm socket and flash availability separately. |
 
 The [bus decoder](local.md) and [DRAM controller](dram.md) use these inputs.
-[Steps 14B–14D](../PLAN.md#before-fabrication) track component qualification.
+See the [Step 14C parts review](qualification.md) for procurement and qualification.
 Keep clock, reset supervision, flash selection, reset overlay,
 refresh, timeout and LED on the 5 V side. Use ordinary 74-series counters,
 flip-flops, muxes, buffers and gates. Keep the I/O transceivers disabled by
