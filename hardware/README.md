@@ -135,8 +135,8 @@ the fabricator and assembly checks in the design record are complete.
 
 ## Project site and commit checks
 
-Install Hugo (tested with Debian 13's 0.131), Node.js 22 with npm, and
-pre-commit alongside the KiCad tools. Run these commands from the repo root.
+Install Hugo extended 0.160 or newer (Debian 13's package is too old), Go,
+Node.js 22 with npm, and pre-commit alongside the KiCad tools. Run these commands from the repo root.
 
 ```sh
 pre-commit install
@@ -152,6 +152,11 @@ checks on hardware changes and rebuild the site on documentation changes.
 Edit README.md for the home page, PLAN.md for the build plan and
 hardware/README.md for this guide. Add public design notes under docs/.
 Hugo mounts those sources directly. Keep private notes elsewhere.
+The site uses the Ananke theme as a Hugo module (see go.mod), so the first
+build needs network access to fetch it. The green palette is in
+assets/ananke/css/custom.css and the download links in
+layouts/_partials/hooks/header-after.html. Update the theme with
+`hugo mod get -u`.
 The site uses the Mermaid bundle from the npm lockfile for diagrams.
 
 In GitHub Settings → Pages select **GitHub Actions** as the source.
@@ -162,5 +167,5 @@ exports stay out of Git.
 
 The workflow also runs `make pico-sdk firmware`. The Makefile pins the
 Pico SDK revision and the SDK pins TinyUSB. Review both pins manually.
-Dependabot checks GitHub Actions and npm weekly. Review Debian packages
+Dependabot checks GitHub Actions, Go modules and npm weekly. Review Debian packages
 including KiCad, Hugo and pre-commit when updating the CI image.

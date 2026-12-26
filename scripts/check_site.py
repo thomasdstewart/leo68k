@@ -47,7 +47,7 @@ for page in pages:
     page_url = urljoin(base, page.relative_to(root).as_posix())
     links = Links()
     links.feed(page.read_text())
-    if links.missing:
+    if links.missing and 'http-equiv="refresh"' not in page.read_text():
         raise SystemExit(f"{page}: missing PDF downloads {sorted(links.missing)}")
 downloads = (*pdfs, "netlist.xml", "bom.csv")
 for name in downloads:

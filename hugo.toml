@@ -3,6 +3,35 @@ title = "leo68k"
 publishDir = "build/site"
 disableKinds = ["taxonomy", "term", "RSS", "sitemap"]
 
+[params.ananke]
+custom_css = ["custom.css"]
+show_recent_posts = false
+
+[[menu.main]]
+name = "Build plan"
+pageRef = "plan"
+weight = 1
+
+[[menu.main]]
+name = "Hardware"
+pageRef = "hardware"
+weight = 2
+
+[[menu.main]]
+name = "Notes"
+pageRef = "docs"
+weight = 3
+
+[[menu.main]]
+name = "Datasheets"
+pageRef = "datasheets"
+weight = 4
+
+[[menu.main]]
+name = "GitHub ↗"
+url = "https://github.com/thomasdstewart/leo68k"
+weight = 5
+
 [[module.mounts]]
 source = "README.md"
 target = "content/_index.md"
@@ -22,7 +51,7 @@ target = "content/docs"
 [[module.mounts]]
 source = "build/review"
 target = "static/downloads"
-includeFiles = ["schematic.pdf", "board.pdf", "layout/placement.pdf", "netlist.xml", "bom.csv"]
+files = ["schematic.pdf", "board.pdf", "layout/placement.pdf", "netlist.xml", "bom.csv"]
 
 [[module.mounts]]
 source = "docs/leo68k.svg"
@@ -39,7 +68,7 @@ target = "content/datasheets.md"
 [[module.mounts]]
 source = "datasheets"
 target = "static/datasheets"
-includeFiles = ["*.pdf", "simm/*.gif", "simm/*.htm", "SHA256SUMS", "ti.sha256"]
+files = ["*.pdf", "simm/*.gif", "simm/*.htm", "SHA256SUMS", "ti.sha256"]
 
 [[module.mounts]]
 source = "hardware/jlcpcb.csv"
@@ -56,3 +85,6 @@ target = "static/downloads/footprints.csv"
 [[module.mounts]]
 source = "hardware/build-list.csv"
 target = "static/downloads/build-list.csv"
+
+[[module.imports]]
+path = "github.com/gohugo-ananke/ananke/v2"

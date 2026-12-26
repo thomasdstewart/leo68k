@@ -12,7 +12,7 @@
   {{- $url = relURL (strings.TrimPrefix "../" $url) -}}
 {{- else if and (not $link.IsAbs) (strings.HasSuffix $link.Path ".md") -}}
   {{- $target := path.Join (path.Dir .Page.File.Filename) $link.Path -}}
-  {{- range site.AllPages -}}
+  {{- range site.Pages -}}
     {{- if and .File (eq .File.Filename $target) -}}
       {{- $url = .RelPermalink -}}
       {{- with $link.Fragment }}{{ $url = printf "%s#%s" $url . }}{{ end -}}
