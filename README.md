@@ -13,10 +13,10 @@ the actions each step left open. The [design record](docs/README.md) links
 the calculations, simulations and unmeasured bench checks. NetBSD and
 networking are pending.
 
-**Next board revision.** Keep LED1 for CPU status and the existing logic
-placement. [Check RESET and HALT loading](docs/board-review.md#indicator-load-check)
-before adding 5V, RESET and HALT beside LED1. The monitor heartbeat is
-planned. Revision B and both ROM images still use the original steady pass.
+**Next board revision.** [Step 14A](docs/board-review.md) selects 5V,
+RESET and HALT beside LED1 without moving the logic. The buffered design
+passes the load model. Step 14B covers mechanical fit. Revision B still
+has LED1 only. The new indicators and monitor heartbeat await implementation.
 
 ## Design choices
 

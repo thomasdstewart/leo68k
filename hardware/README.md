@@ -7,8 +7,9 @@ The [routed board](../docs/layout.md) uses four layers in a 200 × 135 mm
 outline. Edit placement and tracks directly in `hardware/leo68k.kicad_pcb`.
 The socket footprints and advanced process rules are provisional.
 Follow [Steps 14A–14H](../PLAN.md#before-fabrication) before fabrication.
-Revision B has LED1 only. Check the [proposed indicator loads](../docs/board-review.md#indicator-load-check)
-before changing the pin tables, schematic or routing.
+Revision B has LED1 only. [Step 14A](../docs/board-review.md#four-indicators)
+specifies the new wiring. Its model keeps the Revision B pin tables,
+schematic and routes unchanged.
 
 | Sheet | Contents |
 | --- | --- |
@@ -45,6 +46,7 @@ and keeps CLI preferences under build/home.
 | make review | Schematic and four-page copper PDFs, XML netlist and CSV BOM |
 | make layout | Review exports plus assembly drawings, positions, routed lengths, spans and bypass distances in layout/ |
 | make jlc-review | Local engineering archive under `build/jlcpcb/`, including load and routed timing reports. Never submit the HOLD archive. |
+| make indicators | Print Step 14A load and timing estimates and test the proposed pin changes and viewing window against the current layout |
 | make plots | Strict DRC then local Gerber and drill review files under build/plots/ |
 | make snapshot | Refresh all three PDFs in `hardware/` from the same layout export |
 | make map | Generates C and GNU assembler constants under build/include/ |

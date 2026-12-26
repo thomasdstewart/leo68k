@@ -206,7 +206,7 @@ return and feedback per [RP2350 release 9](../datasheets/rp2350-release-9.pdf)
 pp. 410–413, Figs. 25–28 and p. 1327 Fig. 150. Check U187 against
 [TPS3890](https://www.ti.com/lit/ds/symlink/tps3890.pdf) DSE drawing
 p. 25. Add USB ESD protection and review hot-plug paths.
-Include the [qualified indicator circuit](board-review.md#four-indicators)
+Include the [selected indicator circuit](board-review.md#four-indicators)
 in the revised schematic, power budget, BOM and reset checks. Specify the
 [external sequencer](schematic.md#power-and-clock), current limiting,
 inrush and thermal budget including all logic, modules and cables.

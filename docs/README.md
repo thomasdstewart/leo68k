@@ -10,9 +10,9 @@ or simulation evidence. All physical checks below remain open. The
 and supplier review. [Steps 15–19](../PLAN.md#netbsd-and-networking) cover
 the pending NetBSD port, storage, networking and reproducible boot.
 
-Start with [the indicator load check](board-review.md#indicator-load-check).
-Keep the logic placement. Revision B has only LED1. The three extra
-indicators and prompt heartbeat are planned changes.
+[Step 14A](board-review.md#indicator-load-check) passes in the design
+model. Next, check mechanical interfaces in Step 14B. Revision B has only
+LED1. The three extra indicators and prompt heartbeat are planned changes.
 The [datasheet library](../datasheets/README.md) collects the references.
 
 ## Design progress
@@ -33,6 +33,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 12 · [Core bring-up](bringup.md) | Board-model boot, two full RAM passes, ten injected faults and dual-clock bus replay | [Open](bringup.md#bench-checks--open) |
 | 13 · [I/O firmware](firmware.md) | RP2354B cross-build, register and peripheral tests. Modeled maximum 279 cycles | [Open](firmware.md#bench-checks--open) |
 | 14 · [ROM monitor](monitor.md) | Console commands, protected memory, ELF validation and SD boot in simulation | [Open](monitor.md#bench-checks--open) |
+| 14A · [Indicators](board-review.md) | Buffered sensing, load, release and placement checks with `make indicators` | [Open](board-review.md#verification) |
 
 ## Board review and first article
 

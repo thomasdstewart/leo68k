@@ -176,9 +176,10 @@ cancels the pending write. A completed write of 01 removes the alias,
 02 then lights the LED and 00 extinguishes it with RAM still visible.
 
 Revision B grounds U145.5 and U145.9 and leaves their outputs open.
-The [next indicator circuit](board-review.md#indicator-load-check) must
-preserve the reset budget. A direct LS07 input on the existing F12 net
-would exceed the estimated 50 pF limit.
+The [14A model](board-review.md#indicator-load-check) uses U197.8 for
+RESET and a spare OR gate at U185.9/.10 → .8 for HALT. This leaves F12
+unchanged and keeps the long HALT indicator run off H2. Do not connect
+a new LS07 input directly to F12.
 
 ## Timeout and response exclusion
 

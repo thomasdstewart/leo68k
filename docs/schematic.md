@@ -23,8 +23,8 @@ wire to find the corresponding column in the gate list.
 - The 433 BOM references include 98 probe pads. Fifty references use
   trial footprints in the [routed board](layout.md) and still need
   approved land patterns. Do not order from this BOM.
-- Revision B has only LED1. [Steps 14A and 14D](../PLAN.md#before-fabrication)
-  cover qualification and schematic changes for the three new indicators.
+- Revision B has only LED1. In Step 14D implement the [14A circuit](board-review.md#four-indicators).
+  Bring PERIPH_OK from IO to Control through a sheet connection.
   Keep the control pin list, generated sheets and PCB in sync.
 
 ## Sheet guide

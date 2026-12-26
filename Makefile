@@ -59,6 +59,11 @@ snapshot: layout
 	cp $(OUT)/board.pdf $(PROJECT)-board.pdf
 	cp $(LAYOUT)/placement.pdf $(PROJECT)-assembly.pdf
 
+.PHONY: indicators
+indicators: layout
+	python3 -m sim.indicators
+	HOME="$(CURDIR)/build/home" /usr/bin/python3 -m unittest discover -s tests -p test_indicators.py -v
+
 .PHONY: map dram refresh local timing southbridge
 southbridge:
 	python3 -m scripts.southbridge

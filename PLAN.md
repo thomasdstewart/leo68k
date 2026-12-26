@@ -4,8 +4,10 @@
 200 × 135 mm four-layer board has no open connections. It still uses
 trial footprints for the CPU and SIMM sockets. There is no assembled board or measured boot.
 
-**Next step — 14A.** Resolve the [RESET and HALT loads](docs/board-review.md#indicator-load-check)
-before adding three indicators beside LED1. Keep the current logic placement.
+**Next step — 14B.** Obtain socket drawings and freeze the mechanical
+interfaces. [Step 14A](docs/board-review.md#indicator-load-check) selected
+buffered RESET and HALT sensing with no new logic packages. Revision B
+still has LED1 only.
 Steps [14A–14H](#before-fabrication) cover the next board revision through
 first-article release. [Steps 15–19](#netbsd-and-networking) retain their
 original numbers and can proceed in emulation without waiting for hardware.
@@ -39,7 +41,7 @@ and software milestones that follow.
 | 3 · [SIMM](docs/simm.md) | Both banks, all 16 byte masks, split and unaligned transfers | 14B, 14G · Check contact numbering and geometry against J2. Recheck lane order and guarded writes across bank and RAM boundaries. |
 | 4 · [DRAM](docs/dram.md) | Buffered writes, revised strobes, gate assignments and pin simulation | 14F–G · Recheck loaded MA and WE#, data before ACK and precharge. Verify the 1.4 ns DSACK skew and 2.7 ns turnaround margins. |
 | 5 · [Refresh](docs/refresh.md) | Eight startup cycles, arbitration and rolling deadline proof under stalls and HALT | 14G · Recheck pending-register timing and both banks at clock extremes, including reset and continuous traffic. |
-| 6 · [Local bus](docs/local.md) | Reset sequencing, vectors, flash waits, sticky overlay, LED1 and response exclusion | 14A, 14D · Resolve indicator loading and supervisor drift. Recheck peripheral RESET, HALT release and flash isolation. |
+| 6 · [Local bus](docs/local.md) | Reset sequencing, vectors, flash waits, sticky overlay, LED1 and response exclusion | 14D · Implement the buffered indicators and resolve supervisor drift. Recheck peripheral RESET, HALT release and flash isolation. |
 | 7 · [Timing](docs/timing.md) | Revised buffers and clears, gate traces and six corners at each clock | 14F–G · Extract interconnect. Check ≤0.5 ns clock skew, hold and the 0.5 ns CIIN# setup margin at 25 MHz. Allow a later BERR# sample. |
 | 8 · [Southbridge](docs/southbridge.md) | Register contract, pinout, PIO, interrupt and stale-reply protection | 14C–G · Confirm RP stepping, D24/D25 loading, reset isolation, rearm and ACK deadlines with the actual interface. |
 | 9 · [Schematic](docs/schematic.md) | Five child sheets, service pads, ERC and netlist comparison | 14B–D · Check drawings independently, close provisional footprints and qualify power, bypass and protection. |
@@ -72,23 +74,26 @@ revision. Keep unresolved checks open if supplier evidence is unavailable.
 Continue independent analysis and simulation while waiting for drawings
 or quotes. Never treat missing approval as a pass.
 
-### 14A · Check indicator loads — next
+### 14A · Check indicator loads — design complete
 
-- [ ] Keep LED1 as STATUS. Plan 5V, RESET and HALT along the same visible
-  edge. Check the enclosure drawing and J8 cable envelope for visibility.
-- [ ] Compare the [proposed U145 taps](docs/board-review.md#indicator-load-check)
-  with sensing the buffered RESET signal at U197.8. A direct extra input on CPU_RESET#
-  exceeds 50 pF in the current model. Select a circuit only after checking
-  both nets, leakage, sink current, dissipation and release timing. Preserve
-  detection of a CPU RESET instruction. Record the chosen pinout and budget.
+- [x] Keep LED1 as STATUS and reserve [three positions and a top window](docs/board-review.md#visibility-and-placement)
+  at the south edge. The proposed aperture and northbound J8 cable clear
+  the footprint bounds. Final enclosure and cable fit remain open in 14B.
+- [x] Reject the direct taps. [Use U197.8 and U185.8](docs/board-review.md#four-indicators)
+  to feed U145. The candidate budgets 47.943 pF on CPU_RESET# and
+  48.969 pF on HALT# including a 2 pF reserve each. `make indicators`
+  checks loads, drive, heat, timing and reset behaviour. The proposed
+  wiring exists in the model only. Recheck after layout.
 
-### 14B · Freeze mechanical interfaces — open
+### 14B · Freeze mechanical interfaces — next
 
 - [ ] [Check 1](docs/fabrication.md#1--freeze-parts-and-mechanical-interfaces).
   Obtain U1 and J2 drawings and replace trial patterns. Verify U3 plated
   holes and lift, connector keying and travel, J6 antenna clearance,
   mounting, service access and component heights. Resolve the 50 provisional
   references against drawings and record separate sample-fit checks.
+  Confirm the actual LED heights, cover aperture and J8 cable travel
+  against the Step 14A envelope.
 
 ### 14C · Qualify the parts list — open
 
@@ -105,10 +110,12 @@ or quotes. Never treat missing approval as a pass.
   Obtain U4 land approval, check U187 and the L1 switching loop, add USB
   ESD protection and specify the sequenced supply, interlock, inrush,
   voltage drop and thermal limits. Include all indicators at maximum load.
-- [ ] Implement the qualified [four indicators](docs/board-review.md#four-indicators)
+- [ ] Implement the selected [four indicators](docs/board-review.md#four-indicators)
   in the pin tables and schematic generator. Regenerate sheets, update the
   BOM and tests, and check ERC, polarity, unused gates and reset isolation.
-  Leave the independent diagnostic and the logic placement intact.
+  Move the 14A simulation to the updated pin tables and remove the
+  temporary wiring override. Leave the independent diagnostic and logic
+  placement intact.
 
 ### 14E · Add the monitor heartbeat — open
 
@@ -122,8 +129,10 @@ or quotes. Never treat missing approval as a pass.
 
 - [ ] [Check 4](docs/fabrication.md#4--qualify-the-new-routing).
   Agree the four-layer stackup, copper, finish, drills and mask rules with
-  JLCPCB. Route the revised nets. Resolve In2 return breaks, stitching,
-  supply necks, bypass loops, USB pair geometry and via edges near paste.
+  JLCPCB. Route the revised nets within the [Step 14A branch budgets](docs/board-review.md#indicator-load-check).
+  Replace the branch allowances in the model with actual route measurements.
+  Resolve In2 return breaks, stitching, supply necks, bypass loops, USB
+  pair geometry and via edges near paste.
   Check legends, polarity, test access and component clearance on both sides.
 
 ### 14G · Verify the release candidate — open

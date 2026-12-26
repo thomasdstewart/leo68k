@@ -121,8 +121,9 @@ read the boot ROM version byte at 0x00000013 on the RP. It is
 See the [schematic](schematic.md#programming-and-io) for the regulator,
 ADC supply and bypass network. Never tie the RP reset jumper to F12.
 U197.9 senses CPU RESET# and U197.8 drives PERIPH_OK. The [indicator
-review](board-review.md#indicator-load-check) considers sensing this
-buffered output. Recheck both U192 and U196 paths before adding a load.
+review](board-review.md#indicator-load-check) selects this buffered
+output to feed U145.5. The 33.844 pF candidate estimate includes U192
+and U196. Recheck both paths with the actual routing in Step 14G.
 U192 sends P_RESET# to
 GP27 and RUN. External reset and the CPU RESET instruction both
 restart the peripheral. Only external initialization restores the

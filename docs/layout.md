@@ -7,8 +7,9 @@ remaining mechanical, sourcing, process and electrical checks.
 
 The [next board revision](../PLAN.md#before-fabrication) keeps the existing
 logic placement. LED1 is on the front, 4 mm from the south edge at its
-centre. Check visibility and routing for [5V, RESET and HALT](board-review.md)
-beside it. All counts and lengths below describe Revision B only.
+centre. Reserve the [Step 14A viewing window](board-review.md#visibility-and-placement)
+and observe the [branch limits](board-review.md#indicator-load-check) when
+routing the indicators. All counts and lengths below describe Revision B only.
 
 ## Key findings
 

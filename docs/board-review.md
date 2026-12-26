@@ -1,36 +1,64 @@
 # Status LEDs and logic count
 
-**Recommendation for the next board revision.** Keep LED1 for CPU status
-and add three indicators along the visible edge near it. Keep the current
-logic placement. This review leaves the routed board, monitor and test ROM
-unchanged.
+**Step 14A · Indicator design complete in the model.** Keep LED1 for CPU
+status. Add 5V, RESET and HALT along the same visible edge using the
+existing logic placement. Take RESET from **U197.8** and buffer HALT
+through **U185.8**. Both CPU pins stay within their estimated load limits.
 
-**Revision B status.** The gate and placement review is complete. LED1
-is the only indicator on the schematic. The [build plan](../PLAN.md#before-fabrication)
-tracks load qualification in 14A, circuit changes in 14D and the monitor
-change in 14E. The original direct RESET tap exceeds the load budget.
+Revision B still has LED1 only. [Steps 14D–14G](../PLAN.md#before-fabrication)
+cover schematic implementation, the monitor heartbeat, routing and
+verification. The circuit below is the input to those steps.
 
 ## Four indicators
 
-| Legend | Proposed source | What it tells you |
+| Legend | Selected circuit | Meaning |
 | --- | --- | --- |
-| 5V | VCC through its own resistor and LED to ground | The CPU rail is present. Use TP2 to check voltage. This light alone cannot establish power good. |
-| RESET | Sense CPU_RESET# via a qualified buffer into spare U145.5 → .6 | Active low at F12, including a processor RESET instruction. RESET_ALLOW alone would miss that case. |
-| HALT | HALT# at U144.2, sensed through spare U145.9 → .8 | Active low at H2. On this board HALT is an input driven by the startup sequencer. It cannot diagnose a software hang. |
-| STATUS | Existing LED1, U180.5 → U170.6 → U145.4 | An independent 68030 indication, available even with JP2 fitted and no console. |
+| 5V | VCC → 1 kΩ → LED → GND | Rail present. Check voltage at TP2. |
+| RESET | U197.8 PERIPH_OK → U145.5, sink U145.6 | F12 low, including a processor RESET instruction. |
+| HALT | U144.2 HALT# → U185.9, U185.10 grounded, U185.8 HALT_LED# → U145.9, sink U145.8 | H2 low. The sequencer drives this input. It cannot diagnose a software hang. |
+| STATUS | Existing LED1, U180.5 → U170.6 → U145.4 | Independent 68030 diagnostic with JP2 fitted and no console. |
 
-After qualification, use two non-inverting open-collector channels as sinks. Disconnect
-the existing ground ties on their inputs and give each output its own
-LED, series resistor and leakage shunt as on [LED1](local.md#flash-and-local-outputs).
-Keep LED current off the CPU pins. U145 is on the back, about 57 mm
-from LED1. Route HALT past the CPU only after checking its added load.
-Keep clear of J8 and confirm line of sight with the panel cable fitted.
+In 14D remove the ground ties at U145.5, U145.9 and U185.9. Keep
+U185.10 low so the OR gate passes HALT# without inversion. Connect each
+new LS07 sink to its own red LED cathode. Feed each anode from VCC
+through 1 kΩ and shunt each cathode to VCC with 4.7 kΩ as on
+[LED1](local.md#flash-and-local-outputs). Use ±1% resistors. This uses
+three spare outputs, leaving 31 of 176 independent channels free.
+Keep U145.1–4 and all existing loads connected.
 
-RESET and HALT should both light while external reset is held. Four
-clocks separate their releases, only 250 ns at 16 MHz or 160 ns at
-25 MHz. The 512-clock peripheral reset is also too short to see reliably.
-Use TP10 and TP11 to resolve these events. Add pulse stretching only
-on isolated indicator outputs if transient capture becomes a requirement.
+U197.9 already senses CPU_RESET# and U197.10 is tied high. Its 5 V
+output follows F12 even with U4 in reset or absent. RESET_ALLOW alone
+would miss CPU-generated reset. Retain the [rail sequence](schematic.md#power-and-clock)
+and fit the interface logic even when omitting U4. U192 receives
+PERIPH_OK across the 3V3 boundary. No LED current flows through a CPU
+pin or RP GPIO. Interpret indications only with valid rails.
+
+### Visibility and placement
+
+**Proposed enclosure drawing, top view.** Dimensions in mm from the
+northwest board corner, Y increasing south. Keep the existing LED1 centre.
+Use the same front 0603 footprint for all four. Reserve the following
+clear top window and keep the new resistors outside it or on the back.
+
+```text
+        X=43                                 X=65
+Y=129     +------------------------------------+
+Y=131     |  5V        RESET     HALT    STATUS|
+          |  45          51       57       63  |
+Y=133     +------------------------------------+
+Y=135   ---------------- south edge ---------------
+```
+
+With a 1.6 × 0.8 mm body and the outer aperture ≤2 mm above the
+emitter, ±25° viewing needs 0.8 + 2 tan(25°) = 1.733 mm horizontal
+clearance from the centre and 1.333 mm vertically. The minimum is
+2 mm on either axis. Allow at most 0.26 mm combined horizontal
+misalignment. The J8 header reservation is X 173.25–191.45,
+Y 9.25–14.75. Take the cable north within that width. The window
+clears all other front footprint bounds in the PCB model. This checks
+geometry only. No final enclosure, light pipe or cable drawing exists.
+Step 14B must confirm tolerances, lens heights and actual cable travel.
+Step 14F must check copper, vias, legends and resistor placement.
 
 ### Monitor heartbeat
 
@@ -47,56 +75,108 @@ long commands or handoff. Do not wait on the RP timer for startup.
 A stopped heartbeat indicates that the prompt loop is no longer
 advancing. It cannot distinguish a busy command from a crash.
 
-### Electrical estimates
-
-- For the same red LEDs as LED1, assume 1.7–2.2 V forward drop,
-  4.75–5.25 V supply and 1 kΩ ±1% series resistance. The power LED
-  takes roughly 2.5–3.6 mA. The two switched branches each take up to
-  3.6 mA plus 1.13 mA shunt current. Allow 13.1 mA extra with all lit.
-  Recalculate for different colours.
-- [SN74LS07 SDLS021D](https://www.ti.com/lit/ds/symlink/sn74ls07.pdf)
-  pp. 3–5 give pinout, 0.4 V at 16 mA, 0.2 mA low input current
-  magnitude and 20 µA high input current. The original direct tap
-  would add 0.20 mA to the reset pull-up's 7.80 mA bound, giving
-  8.00 mA before other loads.
-  The [reset budget](local.md#reset-calculations) allows 10.7 mA at
-  the CPU. Recheck total leakage, the 50 pF allowance, release time
-  and simultaneous sink dissipation.
-
 ### Indicator load check
 
-**Calculation for Step 14A.** Run `make jlc-review` on Revision B and
-read `build/jlcpcb/loads.csv`. The [routed calculation](fabrication.md#electrical-calculations)
-counts 0.12 pF/mm and 0.30 pF per via. Add the [5 pF bipolar input
-allowance](timing.md#fan-out-and-clock-skew) for one spare LS07 input
-on each net. These are engineering estimates, before any new wiring.
+Run `make indicators` to export the current layout, calculate the proposed
+loads with `python3 -m sim.indicators` and run the focused tests. The model
+applies a private copy of the proposed gate wiring. The [Revision B review](fabrication.md#electrical-calculations)
+continues to describe the actual PCB.
 
-| Net | Track, vias | Existing pF | With input pF | Spare to 50 pF |
-| --- | --- | ---: | ---: | ---: |
-| CPU_RESET# | 105.357 mm, 11 | 45.943 | 50.943 | −0.943 |
-| HALT# | 50.242 mm, 5 | 37.529 | 42.529 | 7.471 |
+**Rejected direct connections.** The current F12 estimate is 45.943 pF.
+An extra 5 pF LS07 input would already reach **50.943 pF** before wiring.
+H2 starts at 37.529 pF. A direct branch from U144.2 to U145.9 spans
+54.25 mm between opposite faces. With one via, 5 pF input and 2 pF
+reserve it would reach 51.34 pF even on a straight path from that pad.
 
-Do not connect U145.2 directly to U145.5 on the current route. Evaluate
-U197.8 (PERIPH_OK) first. U197.9 already senses F12 and U197.10 is tied
-high, so its output follows external and CPU-generated reset. This 5 V
-gate operates with U4 held in reset. Check its fan-out to U192 and U196,
-added delay, power sequencing and isolation before selecting it. The
-boundary load report omits PERIPH_OK. Include it in the revised checks.
+**Selected circuit.** Use the [receiver allowances](timing.md#fan-out-and-clock-skew),
+0.12 pF/mm and 0.30 pF per through via on all existing and added track.
+Include 2 pF per net for pads, coupling and probing. Each row uses the
+entire additional routing allowance. The last column is spare to 50 pF.
 
-For this alternative, the existing `/IO/PERIPH_OK` row in
-`build/review/layout/routing.csv` gives 56.198 mm and five vias. Using
-the [interface allowances](southbridge.md#electrical-limits), estimate
-5 pF at U192.8, 10 pF at U196.1 and 5 pF at the proposed U145.5.
-That gives 20 + 56.198 × 0.12 + 5 × 0.30 ≈ **28.244 pF** before the new
-branch. This leaves 21.756 pF for routing, pads, coupling and probes
-without another input on F12.
+| Net | Receiver pF | Existing mm / vias | Added mm / vias | Total pF | Spare pF |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CPU_RESET# | 30 | 105.357 / 11 | 0 / 0 | 47.943 | 2.057 |
+| PERIPH_OK | 20 | 56.198 / 5 | 25 / 2 | 33.844 | 16.156 |
+| HALT# | 35 | 50.242 / 5 | 32 / 2 | 48.969 | 1.031 |
+| HALT_LED# | 5 | 0 / 0 | 60 / 4 | 15.400 | 34.600 |
 
-For HALT#, 7.471 pF allows at most 62.26 mm of additional track with no
-vias or other parasitics. A new via consumes the equivalent of 2.5 mm.
-Measure the actual branch from the existing net, including pads, coupling
-and probe allowance. Recheck U144.4 feedback and the CPU input at H2.
-Keep both nets within budget and verify the [reset limits](local.md#reset-calculations)
-before accepting a route. No new tap or buffer has been qualified.
+F12 gains no new pin or stub. PERIPH_OK includes U192.8 (5 pF),
+U196.1 (10 pF) and U145.5 (5 pF). HALT# includes the CPU (20 pF),
+U144.4 (10 pF) and U185.9 (5 pF). Only U145.9 loads the buffered
+HALT_LED# output. The pin-to-pin rectilinear spans for the three new
+branches are 12.44, 22.80 and 41.65 mm respectively. They exclude
+obstructions. Keep HALT# short. Ten extra mm beyond its allocation
+would exceed the limit. Recalculate with actual routes, socket parasitics
+and probe capacitance before release.
+
+### Electrical estimates
+
+Use 4.75–5.25 V and 0–70 °C. These are calculations using the component
+test conditions below. They exclude switching spikes and board heating.
+
+- **Drive.** U144.2 sinks up to 0.521 mA for H2, its feedback and the AS32
+  input. U197.8 sinks 0.211 mA including the U192 power-off allowance.
+  Both have 8 mA drive. U185.8 sinks 0.2 mA against 20 mA. At TTL test
+  levels each bipolar input draws ≤20 µA high. Even allowing 1 mA per
+  LS07 input and 0.1 mA for the AS32 at the higher voltage test points
+  leaves positive drive margin. AHCT outputs guarantee ≥3.8 V and
+  ≤0.44 V. AS32 guarantees ≥2.75 V at 4.75 V and ≤0.5 V. Both meet
+  2.0/0.8 V inputs.
+- **Leakage.** Allow 250 µA from the open collector, 20 µA from F12
+  and 1 µA at U197.9. The 271 µA total fits the [300 µA allocation](local.md#reset-calculations).
+  The 680 Ω pull-up at −1% gives 7.80 mA maximum. U145.2 sinks
+  ≤7.82 mA against 16 mA. For CPU-generated reset allow 8.10 mA
+  including the full leakage budget against 10.7 mA.
+- **LEDs.** Assume red Vf 1.7–2.2 V. Each switched branch sinks
+  ≤3.586 mA plus 1.129 mA shunt. Off leakage drops ≤1.187 V across
+  the shunt. Verify off-state glow on samples. Allow 13.1 mA extra
+  for the three new branches. Include logic consumption separately.
+- **Heat.** Screen U145 at 45 mA ICC and 0.4 V on all four sinks,
+  including LED1. Power is approximately 5.25 × 45 + 0.4 ×
+  (7.82 + 3 × 4.715) = 245.0 mW. At 85.2 °C/W that gives 90.9 °C
+  junction at 70 °C ambient against the 150 °C absolute maximum.
+  Verify mixed-output current and actual thermal resistance. U185
+  already exists. Include its full 26.6 mA ICCL in the supply budget.
+
+### Release timing
+
+Allow 1 ns per logic net for flight. U144.2 feeds U144.4 in the same
+package. With 1–11 ns clock-to-Q, 5 ns setup and zero required hold,
+setup spare is T − 17 ns and hold spare is ≥1 ns. HALT# reaches H2
+at least 4T − 12 ns before the RESET_ALLOW launch. U185 adds ≤5.8 ns
+on the indicator branch only. U197 retains its 9 ns allowance to
+PERIPH_OK, including the existing [interface receivers](southbridge.md#electrical-limits)
+within the 50 pF test load. Neither gate delays the CPU reset driver.
+
+| Conditional margin, ns | 16 MHz | 25 MHz |
+| --- | ---: | ---: |
+| U144 feedback setup | 45.5 | 23.0 |
+| H2 lead before RESET_ALLOW launch | 238 | 148 |
+| U145.9 lead before RESET_ALLOW launch | 231.2 | 141.2 |
+| F12 release against 1.5T | 62.83 | 29.08 |
+
+At 686.8 Ω, 50 pF and 300 µA leakage, the final high is ≥4.544 V.
+The ideal rise to 2 V takes 19.92 ns with slope 13.50 ns/V there
+against U197's 20 ns/V limit. Add 1 ns flight and 10 ns LS07 turn-off
+for the release estimate. **The LS07 delay is specified at 5 V, 25 °C,
+15 pF and 110 Ω.** Verify actual transitions over temperature and load.
+Use TP10/11 to resolve the four-clock separation and a 512-clock CPU
+RESET pulse. Human vision cannot reliably detect either.
+
+### Data sheet references
+
+- [MC68030EC/D p. 5](../datasheets/mc68030ec-04-dc-electrical-specifications-clock-input.pdf)
+  for input leakage and reset drive, [p. 7 spec 32](../datasheets/mc68030ec-05-ac-electrical-specifications-read-write.pdf)
+  for RESET transition time.
+- [SN74LS07 SDLS021D](https://www.ti.com/lit/ds/symlink/sn74ls07.pdf)
+  pp. 3–5 for pinout, limits, thermal resistance, leakage and delays.
+- [SN74AS32 SDAS113B](https://www.ti.com/lit/ds/symlink/sn74as32.pdf)
+  pp. 1 and 3 for the OR gate pinout and AS family limits.
+- [SN74AHCT273 SCLS375G](https://www.ti.com/lit/ds/symlink/sn74ahct273.pdf)
+  pp. 3–6 and [SN74AHCT08 SCLS237P](https://www.ti.com/lit/ds/symlink/sn74ahct08.pdf)
+  pp. 3–6 for drive, input capacitance, timing and transition rates.
+- [SN74LVC244A SCAS414AG](https://www.ti.com/lit/ds/symlink/sn74lvc244a.pdf)
+  pp. 6–7 for 5 V inputs, leakage and 4 pF typical input capacitance.
 
 ## Logic count
 
@@ -149,11 +229,14 @@ checks, strict DRC and independent boot replay.
 
 ## Verification
 
-**Calculation only.** Counts, positions and loads use Revision B. No
-revised circuit or heartbeat has been simulated.
+**Step 14A simulation.** The settled gate model lights RESET and HALT
+through edge 3977. HALT goes dark on 3978, RESET on 3982. A simulated
+CPU pull-down of F12 lights only RESET alongside a lit STATUS with
+ROM_OFF set, with RP ready or offline. External reset clears the latch
+and restores the overlay. The tests omit analog edges, optical behaviour
+and the heartbeat. The 5V indication assumes a valid supply.
 
-**Required simulation.** Test external reset and the CPU RESET instruction
-separately. Only external reset may restore the overlay. Repeat `make check`,
+**After implementation.** Repeat `make check`,
 `make timing bringup` and `make jlc-review` with revised pin and load models.
 Check the new gate count, spare outputs and placement. Exercise the
 monitor with a controllable time source across rollover, delayed console
@@ -164,6 +247,9 @@ handoff. Check the latch trace and preserve all standalone ROM codes.
 
 | Procedure | Pass limits for a revised board |
 | --- | --- |
-| Fit JP2, hold SW1 and ramp the rails per the [power procedure](schematic.md#bench-checks--open). Probe TP2 against TP1, TP10 at F12, TP11 at H2 and the two sink outputs. Release SW1 at 16 MHz. Repeat at the upper target only after qualification. | 5V visible at 4.75–5.25 V. RESET and HALT lit while asserted, sink lows ≤0.4 V, both off after release. HALT rises first. RESET transitions ≤1.5 periods. Meet all [startup limits](local.md#bench-checks--open). |
+| With the panel and J8 cable installed, power from the sequenced supply and view each lit LED through the cover. | Each legend and light visible from normal incidence through ±25° in both axes. No cable shadow or visible glow when off. |
+| With JP2 fitted and 5 V valid, compare TP10 to U197.8, U192.8 and U196.1, and TP11 to U185.9/.8, U144.4 and U145.9. Account for probe capacitance. Check each release at 16 MHz, then at the qualified upper rate. | Total ≤50 pF per net from extraction and measured loading. Logic low ≤0.8 V and high ≥2 V, no double crossings. U144.4 setup ≥5 ns and hold ≥0 ns. U197.9 transition ≤20 ns/V. No change to peripheral reset or independent boot. |
+| Measure branch currents and shunt drops over 4.75–5.25 V while holding reset and after release. Check U145 supply current at pin 14, return at pin 7 and case temperature after stabilisation. | Added LED branches ≤13.1 mA total, shunt drop ≤1.19 V when off. Check steady package dissipation against the 245.1 mW allocation and thermal model. Requalify if exceeded. |
+| Fit JP2, hold SW1 and ramp the rails per the [power procedure](schematic.md#bench-checks--open). Probe TP2 against TP1, TP10 at F12, TP11 at H2 and U185.8 and U145.6/.8. Release SW1 at 16 MHz. Repeat at the upper target only after qualification. | 5V visible at 4.75–5.25 V. RESET and HALT lit while asserted, sink lows ≤0.4 V, both off after release. HALT rises first. RESET transitions ≤1.5 periods. Meet all [startup limits](local.md#bench-checks--open). |
 | With the alias removed, issue a supervisor RESET instruction from high ROM. Capture TP10, TP11, TP92, U197.8 and the RESET sink. | F12 and the RESET sink go low during peripheral reset. HALT# stays high, the alias stays off and RAM remains accessible. Use the capture to check the brief pulse. |
 | Probe TP91 and TP95 with JP2 fitted. Power off, remove JP2 and repeat with the monitor online and idle for ten seconds. Run a command and hand off a valid image. | Steady diagnostic success and offline indication, no extra I/O dependency. Proposed online dark pulses 80–120 ms every 0.9–1.1 s. No alias restoration, lost input or extra writes after handoff. |
