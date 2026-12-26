@@ -1,6 +1,6 @@
 {{- $url := .Destination -}}
 {{- $link := urls.Parse $url -}}
-{{- $pdfs := dict "leo68k.pdf" "schematic.pdf" "leo68k-board.pdf" "board.pdf" "leo68k-assembly.pdf" "layout/placement.pdf" -}}
+{{- $pdfs := dict "leo68k.pdf" "schematic.pdf" "leo68k-board.pdf" "board.pdf" "leo68k-assembly.pdf" "layout/placement.pdf" "leo68k-3d.png" "board-3d.png" -}}
 {{- $pdf := index $pdfs (strings.TrimPrefix "hardware/" $url) -}}
 {{- if $pdf -}}
   {{- $url = partialCached "review-url.html" $pdf $pdf -}}

@@ -49,7 +49,7 @@ for page in pages:
     links.feed(page.read_text())
     if links.missing and 'http-equiv="refresh"' not in page.read_text():
         raise SystemExit(f"{page}: missing PDF downloads {sorted(links.missing)}")
-downloads = (*pdfs, "netlist.xml", "bom.csv")
+downloads = (*pdfs, "board-3d.png", "netlist.xml", "bom.csv")
 for name in downloads:
     if (root / "downloads" / name).read_bytes() != (Path("build/review") / name).read_bytes():
         raise SystemExit(f"Stale download {name}")

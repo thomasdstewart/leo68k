@@ -5,7 +5,7 @@ OUT := build/review
 LAYOUT := $(OUT)/layout
 KICAD := HOME="$(CURDIR)/build/home" kicad-cli
 
-.PHONY: check setup erc drc parity review snapshot test schematic check-schematic
+.PHONY: check setup erc drc parity review snapshot test schematic check-schematic render
 check: check-schematic erc drc test
 
 schematic:
@@ -54,7 +54,18 @@ layout: review
 	pdfunite $(LAYOUT)/front.pdf $(LAYOUT)/back.pdf $(LAYOUT)/placement.pdf
 	python3 scripts/pcb_pdf.py $(LAYOUT)/placement.pdf
 
-snapshot: layout
+# The ray-traced image differs on every run, so render only when the board
+# changes. The committed PNG records the SHA-256 of the board it shows.
+render: setup
+	mkdir -p $(OUT)
+	hash=$$(sha256sum $(PCB) | cut -d' ' -f1); \
+	if [ "$$(cat $(PROJECT)-3d.sha256 2>/dev/null)" != "$$hash" ] || [ ! -s $(PROJECT)-3d.png ]; then \
+		$(KICAD) pcb render --side top --quality high --width 2400 --height 1700 -o $(PROJECT)-3d.png $(PCB) && \
+		echo "$$hash" > $(PROJECT)-3d.sha256; \
+	fi
+	cp $(PROJECT)-3d.png $(OUT)/board-3d.png
+
+snapshot: layout render
 	cp $(OUT)/schematic.pdf $(PROJECT).pdf
 	cp $(OUT)/board.pdf $(PROJECT)-board.pdf
 	cp $(LAYOUT)/placement.pdf $(PROJECT)-assembly.pdf
@@ -133,7 +144,7 @@ node_modules/.install-stamp: package.json package-lock.json
 	npm ci --ignore-scripts --no-audit --no-fund
 	touch $@
 
-site: layout node_modules/.install-stamp
+site: layout render node_modules/.install-stamp
 	hugo --cleanDestinationDir
 	python3 scripts/check_site.py
 
