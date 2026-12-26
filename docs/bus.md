@@ -1,6 +1,6 @@
 # Physical bus and reset
 
-**Step 2 · Proposed board contract.** The 68030 must boot with the RP2354B
+**Step 2 · Bus contract and decode tests complete.** The 68030 must boot with the RP2354B
 held in reset. A 5 V, standard 74-series northbridge owns address decoding,
 the overlay and LED, memory sequencing, refresh and all CPU responses.
 Only an access to the I/O block may wait for the southbridge.
@@ -65,9 +65,8 @@ peripheral reset and HALT.
 
 Reset value is 00. The latch is write-only. Clock it once on a successful
 transfer, after sampling valid data. Apply the new selection to the **next**
-cycle. A pair of resettable 74-series flip-flops and an OR feedback path
-can implement the sticky bit. Use a separate supervisor reset signal for
-this state. A CPU-issued RESET instruction resets peripherals without
+cycle. [U180 and U167](local.md#flash-and-local-outputs) implement the
+sticky bit. The local startup sequence clears this state. A CPU-issued RESET instruction resets peripherals without
 restarting the CPU, so it must not unexpectedly restore ROM over live RAM.
 
 1. Read the initial stack pointer at 0–3 and PC at 4–7 in supervisor
@@ -79,6 +78,10 @@ restarting the CPU, so it must not unexpectedly restore ROM over live RAM.
    access to zero selects DRAM. High ROM stays readable. Writes of 02 and
    00 can now blink the LED without restoring the overlay. External reset
    always returns to step 1.
+
+The [planned monitor heartbeat](board-review.md#monitor-heartbeat) uses
+01 and 03 with ROM_OFF set. The other three proposed indicators use
+hardware signals and require no new latch bits or I/O registers.
 
 ## Cache policy
 
@@ -105,7 +108,7 @@ The same physical addresses with normal FC codes are unused ROM space.
 Level zero, malformed IACK, breakpoint and absent coprocessor accesses
 receive BERR#. A fault on a real IACK would produce spurious vector 24.
 
-I/O offsets 00–BF select the proposed blocks. C0–FF and everything else
+I/O offsets 00–BF select the implemented blocks. C0–FF and everything else
 in the E window fault locally. [Step 8](southbridge.md#register-contract) defines individual register behavior.
 Synchronize the external ACK and accept only a fresh response for the
 current request. On timeout, remove the request, isolate the data bus
@@ -128,7 +131,7 @@ propagation and CPU sampling. It does not set memory access times.
 | 64 clocks from acceptance to timeout decision | 4 µs | 2.56 µs |
 | [DRAM grant to DSACK launch](dram.md#grant-and-recovery) at edge 7, excluding prior waits and propagation | 437.5 ns | 280 ns |
 
-The timeout is a design choice allowing more than the proposed memory
+The timeout is a design choice allowing more than the normal memory
 sequence while bounding an absent device. The [RAM arbiter](refresh.md#cpu-arbitration)
 allows 51 clocks including qualification and termination. See the
 [PIO service budget](southbridge.md#time-budgets) for the I/O deadline. Slow

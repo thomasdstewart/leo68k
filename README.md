@@ -8,7 +8,15 @@ leo68k is a homebrew Motorola 68030 computer for NetBSD. Standard 74-series logi
 
 **Fabrication on hold.** Read the [JLCPCB review and release checklist](docs/fabrication.md) before ordering. The socket, power, signal integrity and sourcing reviews remain open.
 
-The [design record](docs/README.md) tracks completed work and open physical checks for the [build plan](PLAN.md). The parts list, address map and timing are proposals.
+The [build plan](PLAN.md) records completed design work for Steps 1–14 and
+the actions each step left open. The [design record](docs/README.md) links
+the calculations, simulations and unmeasured bench checks. NetBSD and
+networking are pending.
+
+**Next board revision.** Keep LED1 for CPU status and the existing logic
+placement. [Check RESET and HALT loading](docs/board-review.md#indicator-load-check)
+before adding 5V, RESET and HALT beside LED1. The monitor heartbeat is
+planned. Revision B and both ROM images still use the original steady pass.
 
 ## Design choices
 
@@ -16,7 +24,7 @@ The [design record](docs/README.md) tracks completed work and open physical chec
 - Start with an RC25 at 16 MHz. Aim for 25 MHz. The RC25 covers both nominal speeds. Allow for tolerance and jitter so no cycle is shorter than 40 ns. The RC33, RC40 and RC50 have higher minimum clocks. Omit the FPU on the first board.
 - Build the northbridge from standard 74-series parts. No FPGA, CPLD or GAL. Each control signal can be traced on the schematic and probed on the board.
 - Keep the CPU clock, reset circuit, flash and DRAM refresh independent of the southbridge.
-- Aim for a four-layer, 200 × 135 mm board. Use factory assembly for surface-mount parts.
+- Revision B uses four layers on a 200 × 135 mm board. Plan for double-sided SMT assembly.
 
 ## Architecture
 
@@ -131,9 +139,9 @@ Run `make monitor-test` to boot the [ROM monitor](docs/monitor.md) in
 simulation, exercise its commands and start a test ELF from a raw SD
 image. The standalone LED diagnostic remains available with `make rom`.
 
-- **USB console** — The ROM monitor runs on the 68030. Use it to test RAM, inspect memory, load an image and start it. NetBSD takes over the same port.
+- **USB console** — The ROM monitor runs on the 68030. Use it to test RAM, inspect memory, load an image and start it. The planned NetBSD port will use the same console.
 - **USB management** — A second USB serial port talks to the RP2354B. Use it to check device status and I/O faults. The local LED works with both USB ports offline.
-- **Network** — NetBSD `pppd` uses a separate UART. The RP2354B forwards bytes to the ESP32-C3. The ESP32-C3 terminates PPP and routes IP over Wi-Fi. Test PPP first with a Linux peer over USB.
+- **Planned network** — NetBSD `pppd` will use a separate UART. The RP2354B provides the UART. Step 18 adds the ESP32-C3 PPP peer and Wi-Fi routing. Test PPP first with a Linux peer over USB.
 
 ## NetBSD boot target
 

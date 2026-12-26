@@ -83,7 +83,8 @@ on these two nets. Recalculate before adding any receiver.
 
 Use four matched clock outputs. The undivided input sum is 140 pF
 before wiring. Limit differential skew, including traces, to 0.5 ns
-at the receivers. Select and qualify the clock driver before layout.
+at the receivers. [U2](schematic.md#power-and-clock) drives these four
+branches. Its equal-load specification does not qualify the actual loads.
 
 | Output | Loads | Total with wiring |
 | --- | --- | ---: |
@@ -186,6 +187,11 @@ peer, arbitrary phase and part-delay combinations, analog hazards,
 metastability, power ramps and extracted board parasitics. A short
 pulse can be filtered by the model. Recheck measured loads and
 propagation before relying on these margins.
+
+The [separate Revision B sweep](fabrication.md#simulation-and-software-review)
+uses estimated routed loads. All twelve cases pass for the existing board.
+Repeat both sweeps with the [revised indicator loads](board-review.md#indicator-load-check)
+in Step 14G. Preserve the 50 pF limit on F12 and H2.
 
 ## Bench checks — open
 

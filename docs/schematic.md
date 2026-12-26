@@ -23,6 +23,9 @@ wire to find the corresponding column in the gate list.
 - The 433 BOM references include 98 probe pads. Fifty references use
   trial footprints in the [routed board](layout.md) and still need
   approved land patterns. Do not order from this BOM.
+- Revision B has only LED1. [Steps 14A and 14D](../PLAN.md#before-fabrication)
+  cover qualification and schematic changes for the three new indicators.
+  Keep the control pin list, generated sheets and PCB in sync.
 
 ## Sheet guide
 
@@ -41,7 +44,7 @@ pack ends, CPU outputs, unneeded SIMM presence contacts and stacked
 flash pins 70–74 are intentionally open. Never connect together pads
 marked NC. Treat resistors as ±1% and packs as ±5% unless specified
 more tightly. Capacitor values are effective values under bias.
-Confirm package, voltage rating, ESR and derating before layout.
+Confirm package, voltage rating, ESR and derating before release.
 
 ## Power and clock
 
@@ -167,7 +170,7 @@ at 16 MHz and repeat at the upper target only after timing qualification.
 | With power disconnected check U1, J2, U3 and U4 orientation and continuity against the XML. Lift U3 and verify programmer access. | All intended contacts continuous, all documented opens isolated. Full image byte comparison identical. U3.31 high when installed and powered. |
 | With JP2 fitted, capture TP2/3/4, U4.61, TP104 and J1.9 through slow and fast power cycles with USB present and absent. Monitor supply currents and U189.19, U190.1. | Sequence above, VCC 4.75–5.25 V in operation, AUX 3.135–3.465 V, 3V3 3.25–3.465 V, AVREG 3.135–3.63 V and DVDD 1.05–1.16 V. No back-power, spurious ACK or bus enable during reset. |
 | Deskew active probes at TP21–24 and receivers U1.E1, U188.1/.13, U129.2, U134.11 and U179.11. Trigger on supply rise. Check TP8, TP10, TP11 and TP106. | Clock stable by 4.75 V, 40–80 ns period, 19–61 ns phases, ≤4 ns edges and ≤0.5 ns receiver skew. Reset held ≥520 valid clocks and ≥100 µs, HALT# released first, RUN ≤0.8 V. |
-| Capture TP93/94, TP30–35, TP40–48 and TP92 during independent boot. Repeat with U4 absent and a stalled I/O read. Then short JP1 for ≥100 µs. | Correct vectors, eight initial refreshes per bank then ≥2048 per bank per 32 ms, 64-clock stall decision, no simultaneous DSACK and BERR, reset restores alias. Require the [independent RAM test](parts.md#bench-record--all-open) once the ROM exists. |
+| Capture TP93/94, TP30–35, TP40–48 and TP92 during independent boot. Repeat with U4 absent and a stalled I/O read. Then short JP1 for ≥100 µs. | Correct vectors, eight initial refreshes per bank then ≥2048 per bank per 32 ms, 64-clock stall decision, no simultaneous DSACK and BERR, reset restores alias. Run the [independent RAM test](bringup.md#bench-checks--open) with the Step 10 image. |
 | Remove JP2 and attach 3.3 V SWD at J3. Read the device ID twice. Capture GP47 with J4 unplugged and plugged. Pulse RUN during traffic and repeat the [interface checks](southbridge.md#bench-checks--open). | Both ID reads identify the target, GP47 ≤0.8 V absent and ≥2.0 V present, never above 3V3. RUN alone never asserts TP10 or changes TP92. No stale ACK or contention. |
 
 ## Sources

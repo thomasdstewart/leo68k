@@ -2,22 +2,22 @@
 
 **Do not order this board.** See the [fabrication review](fabrication.md) for the JLCPCB checks, sourcing list and release blockers.
 
-Follow [the build plan](../PLAN.md#completing-a-step) one step at a time.
-[Step 11 · Board layout](layout.md) is routed with strict DRC and
-schematic parity passing. Fabrication qualification remains open.
-[Step 12](bringup.md) passes in simulation independently of routing.
-[Step 13 · I/O firmware](firmware.md) passes the linked service model.
-Confirm the cycle assumptions under load on hardware.
-[Step 14 · ROM monitor](monitor.md) passes in simulation, including
-the SD payload handoff. Steps 15–19 are pending.
+The [build plan](../PLAN.md#completed-design-work-and-outstanding-actions)
+tracks what each step delivered and what remains. Steps 1–14 have design
+or simulation evidence. All physical checks below remain open. The
+[four-layer Revision B layout](layout.md) passes project DRC and parity.
+[Steps 14A–14H](../PLAN.md#before-fabrication) cover the next board revision
+and supplier review. [Steps 15–19](../PLAN.md#netbsd-and-networking) cover
+the pending NetBSD port, storage, networking and reproducible boot.
 
-The [datasheet library](../datasheets/README.md) collects the source documents.
-See the [status LED proposal and gate count](board-review.md) for the
-next board review. The current layout and monitor retain LED1.
+Start with [the indicator load check](board-review.md#indicator-load-check).
+Keep the logic placement. Revision B has only LED1. The three extra
+indicators and prompt heartbeat are planned changes.
+The [datasheet library](../datasheets/README.md) collects the references.
 
 ## Design progress
 
-| Step | Design work | Physical validation |
+| Step | Design evidence | Physical validation |
 | --- | --- | --- |
 | 1 · [Parts](parts.md) | Data sheet review, pin tables and clock, loading and supply calculations | [Open](parts.md#bench-record--all-open) |
 | 2 · [Bus](bus.md) | Address map, generated constants and functional decode tests | [Open](bus.md#bench-checks--open) |
@@ -34,18 +34,13 @@ next board review. The current layout and monitor retain LED1.
 | 13 · [I/O firmware](firmware.md) | RP2354B cross-build, register and peripheral tests. Modeled maximum 279 cycles | [Open](firmware.md#bench-checks--open) |
 | 14 · [ROM monitor](monitor.md) | Console commands, protected memory, ELF validation and SD boot in simulation | [Open](monitor.md#bench-checks--open) |
 
-Carry the [electrical limits](parts.md#key-findings) into the controller
-design. Verify write buffering, bus turnaround and flash wait states
-on hardware before timing sign-off. Socket drawings and sample fit remain open.
+## Board review and first article
 
-The [controller margins](dram.md#data-and-release-checks) depend on
-the selected TI parts and interconnect budgets. Check loaded MA and WE#,
-the 1.4 ns DSACK skew margin, 2.7 ns turnaround margin and
-[0.5 ns CIIN# setup margin](local.md#timing-calculations) against actual loads.
-Carry the [clock limits](timing.md#fan-out-and-clock-skew) and
-[revised interface loads](southbridge.md#electrical-limits) into layout.
-Qualify the [clock buffer, supply sequence and regulator filter](schematic.md#power-and-clock)
-and close the outstanding socket and footprint selections before fabrication.
+- [The board review](board-review.md) records the placement decision,
+  circuit estimates and [indicator bench procedure](board-review.md#verification).
+- [Fabrication review](fabrication.md) separates the routed load screen and
+  timing model from supplier approval. Follow the [first-article checks](fabrication.md#bench-results--open)
+  after assembly. Start at 16 MHz with the RP2354B held in reset.
 
 ## Reproduce the checks
 
@@ -70,6 +65,8 @@ Run `make local` for the integrated local bus trace and timing budgets.
 Run `make timing` for the event simulation and per-clock reports.
 Run `make southbridge map` for interface margins and register constants.
 Run `make layout` for the [routed board and open checks](layout.md).
+Run `make pico-sdk firmware` for the linked service bound and `make jlc-review`
+for the separate [routed checks](fabrication.md#reproduce-the-review).
 See [schematic verification](schematic.md#verification) for the KiCad netlist checks.
 
 ## Evidence template

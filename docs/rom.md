@@ -68,6 +68,10 @@ the electrical timing of a real SIMM.
 
 ## LED1 diagnostics
 
+The [planned heartbeat](board-review.md#monitor-heartbeat) applies only to
+the online monitor prompt. Keep this standalone image independent of USB,
+the RP timer and all new indicators.
+
 Count flashes between long dark gaps. A pulse has one unit on and one
 off. Each group adds five dark units. One unit is 65,536 iterations
 of a decrement and branch. The count is independent of CPU speed.

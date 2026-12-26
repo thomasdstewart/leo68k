@@ -19,8 +19,8 @@ numbered column is a package pin. A trailing # indicates active low.
   faults a still-waiting cycle. Refresh continues in either case.
 - Full decoding and control add 45 standard logic packages, bringing
   the combined design to **87**, excluding the supervisor, oscillator,
-  clock distribution and peripheral interface. Recheck area, load and
-  supply capacity before layout.
+  clock distribution and peripheral interface. The [routed board](layout.md) retains all 87.
+  Check extracted loads and supply capacity before fabrication.
 
 ## Power and external reset
 
@@ -72,7 +72,9 @@ bound falling trip by the low extreme of
 extreme multiply the high reference by 1.00825 and add the bias term.
 The calculated falling trip is at least **4.8166 V**
 and rising release at most **4.9763 V**. Target 5.00–5.25 V at startup.
-Include distribution losses and ripple. A falling rail must stay valid
+These bounds assume ±0.1% total. The [candidate R1/R2 drift](fabrication.md#electrical-calculations)
+widens the range to 4.8084–4.9848 V in the example. Resolve the grade
+and include distribution losses and ripple. A falling rail must stay valid
 through supervisor and logic propagation. The data sheet's 5% overdrive
 test does not cover arbitrary ramps or fast dips.
 
@@ -172,6 +174,11 @@ VOL ≤0.4 V allow about 2.1–3.6 mA LED current plus ≤1.13 mA shunt.
 Confirm brightness with the fitted LED. A reset before LOCAL_ACK
 cancels the pending write. A completed write of 01 removes the alias,
 02 then lights the LED and 00 extinguishes it with RAM still visible.
+
+Revision B grounds U145.5 and U145.9 and leaves their outputs open.
+The [next indicator circuit](board-review.md#indicator-load-check) must
+preserve the reset budget. A direct LS07 input on the existing F12 net
+would exceed the estimated 50 pF limit.
 
 ## Timeout and response exclusion
 
@@ -316,7 +323,7 @@ parts, temperature, actual clock, rail and probe loading. Start at
 | Probe points and procedure | Pass limits |
 | --- | --- |
 | Ramp the rail and operate MR#. Capture CPU C6/C5, CLK E1, U187.1/.6, CPU_OK, HALT# H2 and RESET# F12. Repeat with peripheral RESET. | CLK stable by 4.75 V and within [Step 1 limits](parts.md#calculations). SUP_OK delay ≥7.74 ms from qualification with CT discharged. ≥520 valid clocks, ≥100 µs and eight CBR cycles before release. HALT# high before RESET# rises. RESET# transitions ≤1.5T. Peripheral reset leaves ROM_OFF unchanged. |
-| With known image, capture AS# J2, DS# K2, FC, SIZ, address, flash 30/32/7, U182.1/.19, D31–24, CIIN# L1 and both DSACK pins. Follow reads with writes. | Match the trace and image. No write enable. CIIN# setup/hold ≥2/8 ns. Read data setup ≥2 ns. ACK and data release ≤40 ns with no driver overlap. Buffer high Z before the next write. |
+| With known image, capture AS# J2, DS# K2, FC, SIZ, address, [U3 PH PDIP](parts.md#flash) CE# 22, OE# 24 and WE# 31, U182.1/.19, D31–24, CIIN# L1 and both DSACK pins. Follow reads with writes. | Match the trace and image. No write enable. CIIN# setup/hold ≥2/8 ns. Read data setup ≥2 ns. ACK and data release ≤40 ns with no driver overlap. Buffer high Z before the next write. |
 | From high ROM write 01, 02, 00 to D0000000. Probe D24/D25, U179.19, U180.2/.5, LED_K and flash CE#. Read address zero and high ROM after each, then reset. | One latch edge per valid write. Low reads give DSACK 00 after 01, high reads 10. LED off/on/off. External reset restores low flash and LED off. No latch change on illegal access. |
 | Probe IO_REQ, IO_ACK, ACK2, TC6, BERR# H1, DSACK G2/F1 and AVEC# E2. Withhold ACK, then use a fixture for synchronized decisions at edges 63 and 64. Try unmapped accesses and IACK. | Edge 63 gives 10 only. Absent or edge 64 ACK gives BERR# only at 64. Unmapped access faults, valid IACK asserts AVEC# alone. No overlapping responses or extra request pulse. Next legal read succeeds. Refresh meets [Step 5 limits](refresh.md#bench-checks--open). |
 

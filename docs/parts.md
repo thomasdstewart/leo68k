@@ -1,6 +1,6 @@
 # Core parts and clock limits
 
-**Step 1 · Design review.** Start at 16 MHz. The parts below have been
+**Step 1 · Data sheet review complete.** Start at 16 MHz. The parts below have been
 checked against manufacturer specifications. Physical samples, socket
 drawings and electrical measurements remain open.
 
@@ -20,12 +20,13 @@ drawings and electrical measurements remain open.
 - **Reset.** Hold reset for at least 100 µs after valid power to cover
   flash startup. Initialize DRAM separately before the first RAM access.
 - **Boot flash.** Two periods from the CPU clock edge leave a 12 ns
-  deficit at 25 MHz before decode or routing delays. Budget extra wait
-  time in the 74-series controller before acknowledging a read.
+  deficit at 25 MHz before decode or routing delays. The
+  [local controller](local.md#timing-calculations) now waits four clocks
+  from FSEL to ROM_ACK. Verify the loaded path at U3 and U182.
 - **DRAM.** The CPU guarantees a high of 2.4 V and the SIMM requires
   2.4 V. Direct writes have **zero guaranteed high-level noise margin**.
-  Evaluate 5 V TTL-input buffers with adequate output swing and include
-  their propagation and turnaround delays before committing to a bus design.
+  The [buffered design](dram.md#key-findings) restores 1.4 V of static
+  high margin. Verify loaded slew and turnaround on the chosen SIMM.
 
 The [calculations](#calculations) give the assumptions behind these limits.
 All [bench checks](#bench-record--all-open) remain open.
@@ -38,8 +39,9 @@ All [bench checks](#bench-record--all-open) remain open.
 | RAM | Micron MT16D832G-6, 72-contact 5 V FPM | Gold contacts, no X suffix. Obtain a matching sample and socket drawing. |
 | Boot | Microchip SST39SF040-70-4C-PHE | Removable commercial PDIP. Confirm socket and flash availability separately. |
 
-The [build plan](../PLAN.md) assigns bus decoding and DRAM sequencing to
-later steps. Keep clock, reset supervision, flash selection, reset overlay,
+The [bus decoder](local.md) and [DRAM controller](dram.md) use these inputs.
+[Steps 14B–14D](../PLAN.md#before-fabrication) track component qualification.
+Keep clock, reset supervision, flash selection, reset overlay,
 refresh, timeout and LED on the 5 V side. Use ordinary 74-series counters,
 flip-flops, muxes, buffers and gates. Keep the I/O transceivers disabled by
 hardware at reset. Neither a GPIO level nor a reply from the RP2354B may be
@@ -349,11 +351,11 @@ Repeat at the upper target only after clock and bus budgets pass.
 | Open check | Probe points and procedure | Pass limits |
 | --- | --- | --- |
 | Fit and continuity | Unpowered, compare pin 1/A1, socket key, all supply and signal contacts to signed drawings. Dry-fit the CPU and SIMM and sweep the latches. | All contacts match, NC pads isolated, no interference and all measured dimensions inside drawing tolerances. Blocked on drawings and samples. |
-| Power and clock | Cold start with RP2354B held reset. Capture CPU VCC C6 relative to C5, flash 8 relative to 24, CLK E1, RESET F12 and HALT H2. Repeat on slow and fast supply ramps, then under continuous reads. | CLK stable by 4.75 V and continuous, period 40–80 ns, high and low 19–61 ns, edges ≤4 ns. Both rails stay 4.75–5.25 V in operation. RESET low for ≥520 valid clocks and ≥100 µs after valid rails, transitions ≤1.5 T. HALT high at release. |
+| Power and clock | Cold start with RP2354B held reset. Capture CPU VCC C6 relative to C5, U3 VDD 32 relative to VSS 16, CLK E1, RESET F12 and HALT H2. Repeat on slow and fast supply ramps, then under continuous reads. | CLK stable by 4.75 V and continuous, period 40–80 ns, high and low 19–61 ns, edges ≤4 ns. Both rails stay 4.75–5.25 V in operation. RESET low for ≥520 valid clocks and ≥100 µs after valid rails, transitions ≤1.5 T. HALT high at release. |
 | Flash and overlay | Probe PDIP 22, 24, 31, A0–A18, D31–D24, CPU AS J2, DS K2, DSACK1 G2 and DSACK0 F1. Trigger on reset release with known vectors and capture the first fetch in high ROM. | No reads before 100 µs. WE# high, DSACK1:0 = 10 in physical levels. Bytes 0–7 equal the programmed vectors in order. First instruction address matches the high-ROM PC. Meet the read, setup and release limits above with no overlap. |
 | Current | Measure individual CPU, flash and SIMM rail shunts at idle, repeated reads and refresh. For data-sheet comparison reproduce the specified temperature, frequency and loading in a fixture. | Under SF Table 7 conditions read ≤25 mA, program/erase ≤35 mA. EC p. 5 CPU dissipation ≤2.6 W at 0 °C under specified conditions. SIMM ≤1048 mA average at ICC4 or ICC8 conditions. Total supply limit open. No acceptance from estimated current alone. |
 | SIMM interface | Probe DQ at the module and CPU, address, WE#, CAS# and RAS# during alternating reads and writes to both banks. Measure at the receiver under worst loading. | SIMM inputs ≤0.8 V low and ≥2.4 V high with positive measured margin. Check every timing limit above, including output release before the next driver enables. |
-| Independent RAM | Probe module supplies 10/30/59 against 1/39/72, RAS 33/34/44/45, CAS 40–43 and WE 47 after pin verification. Capture initialization and rolling refresh during RAM traffic and HALT. Run the ROM test with I/O held reset and observe the local LED and RAM instruction fetch. | ≥8 startup refreshes per bank after ≥100 µs, WE high, then ≥2048 per bank in every 32 ms. Zero mismatches across 32 MiB, pass LED and execution from DRAM. Requires steps 10–12. |
+| Independent RAM | Probe module supplies 10/30/59 against 1/39/72, RAS 33/34/44/45, CAS 40–43 and WE 47 after pin verification. Capture initialization and rolling refresh during RAM traffic and HALT. Run the ROM test with I/O held reset and observe the local LED and RAM instruction fetch. | ≥8 startup refreshes per bank after ≥100 µs, WE high, then ≥2048 per bank in every 32 ms. Zero mismatches across 32 MiB, pass LED and execution from DRAM. Use the [Step 12 procedure](bringup.md#bench-checks--open). |
 
 [sig]: ../datasheets/mc68030um-07-section-05-signal-description.pdf
 [bus]: ../datasheets/mc68030um-09-section-07-bus-operation.pdf

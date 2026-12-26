@@ -1,6 +1,6 @@
 # DRAM controller
 
-**Step 4 · Normal random cycles.** This 5 V 74-series controller serves one
+**Step 4 · Normal-cycle design and simulation complete.** This 5 V 74-series controller serves one
 [decoded CPU beat](bus.md) at a time. Both clocks use the same circuit.
 No signal comes from the RP2354B. Reset, grant arbitration, initialization
 and refresh are local northbridge functions.
@@ -41,9 +41,9 @@ at least 10 clocks left in the [64-clock timeout](bus.md#interrupts-and-faults).
 Never grant if a competing BERR# can still win. Once granted, a write
 can commit at CAS# even if the CPU later resets. A new AS# can arrive
 during the old precharge. The [arbiter](refresh.md#cpu-arbitration)
-can queue it while BUSY drains. Step 6 must qualify each request,
-keep other bus drivers off until the previous driver has released
-and count the entire wait, including arbitration.
+can queue it while BUSY drains. The [local controller](local.md)
+qualifies each request, keeps competing drivers off and counts the
+wait through arbitration. Verify physical driver release on the first article.
 
 ## Cycle drawings
 
@@ -93,7 +93,7 @@ Apply arbitration to every
 ## Gate and pin assignments
 
 [spec/dram.csv][pins] is the wiring source for both the simulator and
-the later schematic. Each numbered column is the physical pin for a
+the [schematic](schematic.md). Each numbered column is the physical pin for a
 conventional 14-, 16- or 20-lead package. Use the TI order codes in the
 part column. PWR denotes TSSOP and DR denotes SOIC here. NC is an individually open output.
 Ground unused inputs. VCC is the local 5 V supply. Use a bypass capacitor
@@ -217,8 +217,9 @@ Use the [TI switching tables](#sources-and-qualification-limits) at
 50 pF with the SN74 limits covering 0–70 °C. For bipolar parts the
 tables specify 500 Ω test loads. [Step 7](timing.md#buffer-loading) changes U117–118 to ACT.
 Confirm actual loads, threshold crossings and slew. Even 10 ns at 50 pF cannot
-qualify **95 pF per MA and 127 pF on WE#** before routing. The 25
-and 30 ns values remain design budgets.
+qualify **95 pF per MA and 127 pF on WE#** before adding wiring.
+The [Revision B estimates](layout.md#calculations) pass the 25 and 30 ns
+budgets. Verify extracted delays and actual receiver transitions.
 
 The 273 needs ≥6.5 ns high and low pulses, ≥6 ns clear, 2.5 ns
 clear recovery, 5 ns data setup and 0 ns hold. The shift chain has

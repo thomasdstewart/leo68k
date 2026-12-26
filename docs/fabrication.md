@@ -7,7 +7,9 @@ socket patterns. A fabrication order could produce unusable boards.
 Match the full board SHA-256 in
 `HOLD.json` before comparing results. The checklist is for a **16 MHz first
 article**. Keep the standard-logic northbridge and the independent CPU boot
-path. The [LED proposal](board-review.md) is outside this revision.
+path. These results apply to Revision B with LED1 only. The [build plan](../PLAN.md#before-fabrication)
+tracks the next revision, including the [indicator load check](board-review.md#indicator-load-check)
+and prompt heartbeat. Rebuild this review after those changes.
 
 ## Key findings
 
@@ -168,65 +170,90 @@ order quantity even where the snapshot covers one board.
 
 ## Release checklist in dependency order
 
-1. **Freeze parts and mechanical interfaces.** Obtain part numbers and
-   drawings for the U1 RC128 socket, J2 vertical 72-contact SIMM socket.
-   Confirm the U3 socket tolerance and lift clearance. Source the actual MC68030RC25,
-   MT16D832G-6 and SST39SF040-70-4C-PHE separately. Check top vs solder
-   view, all contacts, pin 1, locators, finished holes, retention, height,
-   insertion travel, programming access and module clearance. Replace
-   Trial footprints. Verify J1 current rating, keying and mating harness,
-   J4/J5 edge and shell positions, SD detect polarity, J6 antenna clearance,
-   panel access, supports and enclosure. Close every provisional reference.
-2. **Qualify every electrical choice.** Arrange exact procurement or
-   consignment for missing logic. Any substitution requires pin, logic
-   level, fanout, drive, delay and package rechecks. Validate X1 startup,
-   duty, jitter and enable, Y1 load, R1/R2 drift, effective capacitor values
-   under DC bias, ESR, L1 saturation and polarity markings. Confirm bussed
-   SIP networks with common pin 1. J6–8 codes buy headers only. Add the
-   ESP32-C3 assembly, RTC and backup supply, panel, shunts, cables, flash
-   programmer adapter and external supply to the separate build list.
-3. **Qualify footprints and power.** U4 uses the recommended 0.22 × 0.78 mm
-   lands below JLCPCB’s general 0.25 mm minimum pad dimension. Obtain
-   explicit fine-pitch acceptance. Verify the revised L1 lands, cutout,
-   return and feedback per [RP2350 release 9](../datasheets/rp2350-release-9.pdf)
-   pp. 410–413, Figs. 25–28 and p. 1327 Fig. 150. Check U187 against
-   [TPS3890](https://www.ti.com/lit/ds/symlink/tps3890.pdf) DSE drawing
-   p. 25. Add USB ESD protection and review hot-plug paths. Specify the
-   [external sequencer](schematic.md#power-and-clock), current limiting,
-   inrush and thermal budget including all logic, modules and cables.
-4. **Qualify the new routing.** Agree 200 × 135 mm, FR-4, four
-   layers, proposed 1.6 mm thickness and 1 oz outer copper. Confirm inner
-   copper, dielectrics, finish, mask, impedance and drill options with
-   JLCPCB. Use continuous references, low-impedance supply pours and
-   short bypass loops. Resolve In2 return discontinuities. Apply production
-   rules including 0.10 mm ordinary pad-to-trace, 0.15 mm different-net
-   SMD spacing, 0.28 mm PTH-to-track, 0.30 mm inner hole clearance,
-   mask webs and drill tolerances. Confirm 0.30/0.15 mm vias and any
-   surcharge. Tenting alone cannot seal vias in paste areas.
-5. **Close design verification.** Rerun all checks above, require zero
-   opens, parity errors and production DRC violations, vendor DFM approval,
-   acceptable voltage drop and temperature, and positive worst-case margins
-   with extracted loads. Check 90 Ω differential USB geometry with the
-   stackup provider. Rework over-budget nets and verify both clock targets
-   separately. Check every BOM reference, CPL centre, bottom orientation,
-   pin 1 and LED cathode in a placement preview, especially J4/J5, U4,
-   U187 and X1. Add readable legends, polarity, revision and fixture access.
-6. **Issue a new reviewed package.** Use [Standard double-sided PCBA](https://jlcpcb.com/capabilities/pcb-assembly-capabilities).
-   Agree rails, fiducials, stencil windows and X-ray inspection of hidden
-   joints. If panelising, reconcile origins with both assembly files.
-   Inspect [Gerbers and drills](https://jlcpcb.com/help/article/how-to-generate-gerber-and-drill-files-in-kicad-9)
-   together in an independent viewer. Compare the [BOM and CPL](https://jlcpcb.com/help/article/advice-for-bom-and-cpl-files-preparation)
-   and [rotations](https://jlcpcb.com/help/article/pick-place-file-for-pcb-assembly)
-   with the approved catalogue. Resolve every empty code or explicitly
-   move it to manual assembly in both lists. Freeze a new revision and
-   checksums. Only the approved Gerber ZIP, BOM and CPL belong in the
-   respective order fields. Never upload this review archive.
+**All six checks remain open.** Use the [plan](../PLAN.md#before-fabrication)
+to track completion. Steps 14A and 14E cover indicator feasibility and
+monitor behaviour alongside these supplier and hardware checks.
+
+### 1 · Freeze parts and mechanical interfaces
+
+**Step 14B.** Obtain part numbers and
+drawings for the U1 RC128 socket and J2 vertical 72-contact SIMM socket.
+Confirm the U3 socket tolerance and lift clearance. Source the actual MC68030RC25,
+MT16D832G-6 and SST39SF040-70-4C-PHE separately. Check top vs solder
+view, all contacts, pin 1, locators, finished holes, retention, height,
+insertion travel, programming access and module clearance. Replace
+Trial footprints. Verify J1 current rating, keying and mating harness,
+J4/J5 edge and shell positions, SD detect polarity, J6 antenna clearance,
+panel access, supports and enclosure. Close every provisional reference.
+
+### 2 · Qualify every electrical choice
+
+**Step 14C.** Arrange exact procurement or
+consignment for missing logic. Any substitution requires pin, logic
+level, fanout, drive, delay and package rechecks. Validate X1 startup,
+duty, jitter and enable, Y1 load, R1/R2 drift, effective capacitor values
+under DC bias, ESR, L1 saturation and polarity markings. Confirm bussed
+SIP networks with common pin 1. J6–8 codes buy headers only. Add the
+ESP32-C3 assembly, RTC and backup supply, panel, shunts, cables, flash
+programmer adapter and external supply to the separate build list.
+
+### 3 · Qualify footprints and power
+
+**Step 14D.** U4 uses the recommended 0.22 × 0.78 mm
+lands below JLCPCB’s general 0.25 mm minimum pad dimension. Obtain
+explicit fine-pitch acceptance. Verify the revised L1 lands, cutout,
+return and feedback per [RP2350 release 9](../datasheets/rp2350-release-9.pdf)
+pp. 410–413, Figs. 25–28 and p. 1327 Fig. 150. Check U187 against
+[TPS3890](https://www.ti.com/lit/ds/symlink/tps3890.pdf) DSE drawing
+p. 25. Add USB ESD protection and review hot-plug paths.
+Include the [qualified indicator circuit](board-review.md#four-indicators)
+in the revised schematic, power budget, BOM and reset checks. Specify the
+[external sequencer](schematic.md#power-and-clock), current limiting,
+inrush and thermal budget including all logic, modules and cables.
+
+### 4 · Qualify the new routing
+
+**Step 14F.** Agree 200 × 135 mm, FR-4, four
+layers, proposed 1.6 mm thickness and 1 oz outer copper. Confirm inner
+copper, dielectrics, finish, mask, impedance and drill options with
+JLCPCB. Use continuous references, low-impedance supply pours and
+short bypass loops. Resolve In2 return discontinuities. Apply production
+rules including 0.10 mm ordinary pad-to-trace, 0.15 mm different-net
+SMD spacing, 0.28 mm PTH-to-track, 0.30 mm inner hole clearance,
+mask webs and drill tolerances. Confirm 0.30/0.15 mm vias and any
+surcharge. Tenting alone cannot seal vias in paste areas.
+
+### 5 · Close design verification
+
+**Step 14G.** Rerun all checks above, require zero
+opens, parity errors and production DRC violations, vendor DFM approval,
+acceptable voltage drop and temperature, and positive worst-case margins
+with extracted loads. Check 90 Ω differential USB geometry with the
+stackup provider. Rework over-budget nets and verify both clock targets
+separately. Check every BOM reference, CPL centre, bottom orientation,
+pin 1 and LED cathode in a placement preview, especially J4/J5, U4,
+U187 and X1. Add readable legends, polarity, revision and fixture access.
+
+### 6 · Issue a new reviewed package
+
+**Step 14H.** Use [Standard double-sided PCBA](https://jlcpcb.com/capabilities/pcb-assembly-capabilities).
+Agree rails, fiducials, stencil windows and X-ray inspection of hidden
+joints. If panelising, reconcile origins with both assembly files.
+Inspect [Gerbers and drills](https://jlcpcb.com/help/article/how-to-generate-gerber-and-drill-files-in-kicad-9)
+together in an independent viewer. Compare the [BOM and CPL](https://jlcpcb.com/help/article/advice-for-bom-and-cpl-files-preparation)
+and [rotations](https://jlcpcb.com/help/article/pick-place-file-for-pcb-assembly)
+with the approved catalogue. Resolve every empty code or explicitly
+move it to manual assembly in both lists. Freeze a new revision and
+checksums. Only the approved Gerber ZIP, BOM and CPL belong in the
+respective order fields. Never upload this review archive.
 
 ## Bench results — open
 
 No measurements exist. Commission the following first-article tests
-before authorising a production run. Record component lots, rail and
-clock extrema, temperature, probe loading, captures and software hashes.
+before authorising a production run. For a revised board, include the
+[indicator and heartbeat checks](board-review.md#verification).
+Record component lots, rail and clock extrema, temperature, probe loading,
+captures and software hashes.
 
 | Procedure and probes | Required result |
 | --- | --- |

@@ -2,8 +2,10 @@
 
 **Step 14 · Design complete in simulation.** The monitor starts after
 the independent 68030 diagnostic. The [Step 13 service model](firmware.md#calculations-and-timing-limits)
-passes. Physical operation remains open. See the proposed
-[monitor heartbeat](board-review.md#monitor-heartbeat).
+passes. Physical operation remains open. The current monitor leaves LED1
+steady at the prompt. [Step 14E](../PLAN.md#before-fabrication) adds the
+[heartbeat](board-review.md#monitor-heartbeat) after console readiness.
+No heartbeat timing has been tested.
 
 ## Key findings
 

@@ -5,6 +5,11 @@ passes KiCad connectivity, DRC and schematic parity on four copper layers.
 **Do not fabricate.** See the [release checklist](fabrication.md) for
 remaining mechanical, sourcing, process and electrical checks.
 
+The [next board revision](../PLAN.md#before-fabrication) keeps the existing
+logic placement. LED1 is on the front, 4 mm from the south edge at its
+centre. Check visibility and routing for [5V, RESET and HALT](board-review.md)
+beside it. All counts and lengths below describe Revision B only.
+
 ## Key findings
 
 | KiCad board measurement | Original at 97c35b0 | Revision B |
@@ -61,7 +66,8 @@ and current density through the 3V3 branch.
 ## Review files
 
 Run `make check site` using the [hardware tools](../hardware/README.md#local-checks).
-Under `build/review/`, `board.pdf` has one page per copper layer.
+The [Git copies](../hardware/README.md#github-actions) include all three
+review PDFs. Under `build/review/`, `board.pdf` has one page per copper layer.
 The BOM and XML netlist come from the schematic. Under `layout/`,
 `placement.pdf` shows front and back assembly views with references.
 `positions.csv` contains 335 components in absolute KiCad coordinates
@@ -148,8 +154,8 @@ Field extraction and signal integrity simulation remain open.
    C27 and C26 sit between the QFN and inductor. Check the actual return
    and feedback paths against the reference before release.
 2. Agree a stackup and rules with the fabricator. Check both outer
-   signal layers against their references. Size power distribution for the
-   measured loads. Keep fast returns continuous and stitch at layer
+   signal layers against their references. Size power distribution for worst-case
+   loads and confirm the estimates on the first article. Keep fast returns continuous and stitch at layer
    changes. Follow RP2350 pp. 410–413 Figs. 25–28 for the switching loop,
    plane cutout and feedback. Keep unrelated traces away from the cutout.
 3. Extract and recheck all [timing budgets](timing.md), especially

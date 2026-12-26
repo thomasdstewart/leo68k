@@ -14,7 +14,7 @@ is needed.
 - Finish eight CBR cycles before permitting CPU startup. From the first
   valid clock after power good, the model raises CPU_OK on edge **3977**.
 - A qualified RAM beat waits **2–33 clocks** for a grant. Including the
-  proposed local decode and termination budgets leaves **13 clocks**
+  local decode and termination budgets leaves **13 clocks**
   before timeout. Fixed slots limit throughput to one beat per 32 clocks.
 - Add 16 standard logic packages. The two final AND packages leave
   [1.5 ns before ACK launch at 25 MHz](dram.md#data-and-release-checks).
@@ -26,9 +26,10 @@ Use the [RC25 clock limits](parts.md#calculations) at both speeds.
 PGOOD is a **local** active-high supervisor output. Keep it low until
 5 V and CLK are valid. Assert it low again on cold reset or brownout.
 Require at least one full valid clock period of clear before release.
-Keep memory selects inactive during the rail ramp. Step 6 must provide
-that interface and hold CPU RESET# and HALT# for the required startup
-sequence, including ≥520 valid clocks and ≥100 µs, until CPU_OK.
+Keep memory selects inactive during the rail ramp. The [startup circuit](local.md#power-and-external-reset)
+holds CPU RESET# and HALT# through CPU_OK, including ≥520 valid clocks
+and ≥100 µs. Qualify the [external sequencer](schematic.md#power-and-clock)
+and repeat the release checks with the proposed indicator loads.
 The RESET# net in the DRAM pin list clears the normal sequencer only.
 Do not feed the bidirectional CPU reset pin, a peripheral RESET
 instruction, HALT or I/O wait back into PGOOD.
@@ -142,8 +143,9 @@ by the interface. Complete any active beat on HALT. With no further
 CPU requests the divider continues unchanged.
 
 Allow 8 + 33 + 10 = **51 clocks** through the later termination,
-below the 64-clock timeout. Step 6 must enforce the eight-clock input
-budget and exclude BERR# once a grant is committed.
+below the 64-clock timeout. The [local decode](local.md#decode-and-one-shot-selection)
+budgets eight clocks to request admission and excludes BERR# once a
+grant is committed. Check that bound again after routing changes.
 
 ## Calculations
 

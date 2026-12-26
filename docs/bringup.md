@@ -94,7 +94,10 @@ relative to model startup and do not predict boot duration.
 
 Keep the tighter [six-corner margins](timing.md#results) for design
 decisions. In particular, CIIN# setup has just 0.5 ns spare at 25 MHz.
-Post-route extraction and signal quality remain open.
+Post-route extraction and signal quality remain open. Repeat this replay
+for Step 14G. The [new indicators](board-review.md#verification) have their
+own checks. The independent pass still requires the DRAM fetch, scratch
+readback and steady LED1 with no peripheral access.
 
 ## Bench checks — open
 

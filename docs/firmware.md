@@ -17,6 +17,8 @@ The physical timing and peripheral checks remain open.
   block never waits for an external device.
 - The [independent boot](bringup.md) still runs with JP2 fitted.
   No firmware signal controls the 68030 clock, reset, overlay or refresh.
+  The [planned heartbeat](board-review.md#monitor-heartbeat) belongs to the
+  68030 monitor. Keep the local LED and startup independent of RP service.
 - The card driver reads SDHC and SDXC blocks in SPI mode. Standard
   capacity byte addressing is unsupported. Writes and flush return
   protocol error until Step 17.
@@ -175,4 +177,7 @@ load, probe skew and captures. No measurements exist.
   and 16–17 (seven-bit address 1101000 and register transfers).
   UTC and the 2000–2099 range are firmware conventions.
 - The [SD Physical Layer Simplified Specification](https://www.sdcard.org/downloads/pls/)
-  needs page-level verification. SD protocol assumptions remain provisional.
+  needs page-level verification in [Step 14G](../PLAN.md#before-fabrication).
+  Verify SPI initialization, addressing, CRC and timeouts for the read path.
+  Step 17 must also cover write completion and flush. Keep SD protocol
+  assumptions provisional until checked.

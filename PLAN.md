@@ -1,69 +1,177 @@
 # leo68k build plan
 
-Give Codex one numbered prompt at a time. Start each session with this instruction.
+**Revision B is routed. Fabrication and assembly are on hold.** The
+200 × 135 mm four-layer board has no open connections. It still uses
+trial footprints for the CPU and SIMM sockets. There is no assembled board or measured boot.
 
-> Read [README.md](README.md) and this plan. Do the selected step without bench access. Preserve independent 68030 operation. Use standard logic for the northbridge. Record assumptions and cite data sheet pages. Add tests and run them. Report changed files, commands, results and open issues. Separate calculations, simulations and bench results. If a test needs hardware, give the probe points, procedure and pass limits. Leave the test open until measurements exist.
+**Next step — 14A.** Resolve the [RESET and HALT loads](docs/board-review.md#indicator-load-check)
+before adding three indicators beside LED1. Keep the current logic placement.
+Steps [14A–14H](#before-fabrication) cover the next board revision through
+first-article release. [Steps 15–19](#netbsd-and-networking) retain their
+original numbers and can proceed in emulation without waiting for hardware.
 
 ## Completing a step
 
-Finish one step at a time. Mark its design complete in the [design record](docs/README.md)
-when the deliverables exist, reproducible checks pass and the evidence covers
-the requirements for that step. Record what each model omits. A failed check,
-missing model or untested software path stays open for that step.
+Work one step at a time. Read [README.md](README.md), the selected step and
+its linked evidence. Preserve independent 68030 boot with JP2 fitted and
+JP1 open. Keep the northbridge in standard 74-series logic. Start at 16 MHz.
+Check the 25 MHz timing limit separately. No cycle may be shorter than
+40 ns including tolerance and jitter.
 
-Track physical validation separately. An open bench procedure does not block
-the next design step. Keep any assumptions that affect later work visible
-until resolved. In particular, check timing at both clock targets and fix
-failing paths before layout. Design completion alone cannot establish
-physical fit, signal quality or operation of an assembled board.
+Update this plan and the [design record](docs/README.md) together. Cite
+data sheet pages, state assumptions, add tests and report changed files,
+commands, results and model limits. Mark only the demonstrated work complete.
+Carry failures, missing evidence and unresolved choices into an identified
+follow-up. Keep calculations, simulations and bench results separate.
+A bench check stays open with probes, procedure and pass limits until
+measurements exist. It need not block further design or emulation.
 
-## Northbridge
+## Completed design work and outstanding actions
 
-1. **Fix the design inputs.** Check the RC25, SIMM and flash against their data sheets. Record pinouts, speed limits, loading, supply current and package drawings in `docs/parts.md`. Check the 16 MHz and 25 MHz clocks. Identify parts that still need a sample or a drawing.
+The [bench index](docs/README.md#design-progress) links each step to its
+physical checks. The outstanding actions below refer to the revision steps
+and software milestones that follow.
 
-2. **Define the bus.** Put the physical map in `spec/map.json`. Define the reset alias, local latch bits, port widths, cache inhibit, interrupt acknowledge and timeout. Generate C and assembly constants. Test both ends of each region, unassigned addresses and reset.
+| Step | Completed work | Outstanding action |
+| --- | --- | --- |
+| 1 · [Parts](docs/parts.md) | RC25, FPM SIMM and flash pin tables, clock and loading calculations | 14B–D · Obtain matched parts and socket drawings. Qualify clock startup and total rail demand beyond the 1.621 A core estimate. |
+| 2 · [Bus](docs/bus.md) | Physical map, C and assembly constants, alias, cache policy, IACK and timeout tests | 14G · Replay ACK at clocks 63 and 64 and check recovery. Steps 15–16 must preserve uncached I/O and handle fault frames. |
+| 3 · [SIMM](docs/simm.md) | Both banks, all 16 byte masks, split and unaligned transfers | 14B, 14G · Check contact numbering and geometry against J2. Recheck lane order and guarded writes across bank and RAM boundaries. |
+| 4 · [DRAM](docs/dram.md) | Buffered writes, revised strobes, gate assignments and pin simulation | 14F–G · Recheck loaded MA and WE#, data before ACK and precharge. Verify the 1.4 ns DSACK skew and 2.7 ns turnaround margins. |
+| 5 · [Refresh](docs/refresh.md) | Eight startup cycles, arbitration and rolling deadline proof under stalls and HALT | 14G · Recheck pending-register timing and both banks at clock extremes, including reset and continuous traffic. |
+| 6 · [Local bus](docs/local.md) | Reset sequencing, vectors, flash waits, sticky overlay, LED1 and response exclusion | 14A, 14D · Resolve indicator loading and supervisor drift. Recheck peripheral RESET, HALT release and flash isolation. |
+| 7 · [Timing](docs/timing.md) | Revised buffers and clears, gate traces and six corners at each clock | 14F–G · Extract interconnect. Check ≤0.5 ns clock skew, hold and the 0.5 ns CIIN# setup margin at 25 MHz. Allow a later BERR# sample. |
+| 8 · [Southbridge](docs/southbridge.md) | Register contract, pinout, PIO, interrupt and stale-reply protection | 14C–G · Confirm RP stepping, D24/D25 loading, reset isolation, rearm and ACK deadlines with the actual interface. |
+| 9 · [Schematic](docs/schematic.md) | Five child sheets, service pads, ERC and netlist comparison | 14B–D · Check drawings independently, close provisional footprints and qualify power, bypass and protection. |
+| 10 · [Test ROM](docs/rom.md) | 512 KiB image, vectors, disassembly, DRAM execution and all 14 LED fault codes | 14E, 14G · Preserve the standalone image and steady pass. Verify programmed flash and fault codes on the first article. |
+| 11 · [Layout](docs/layout.md) | Revision B routed, strict DRC and parity passed, review plots and assembly exports generated | 14B–H · Socket fit, return paths, stackup, supplier rules and manufacturing release remain open. |
+| 12 · [Core bring-up](docs/bringup.md) | Emulated independent boot, two 32 MiB sweeps, ten injected faults and timed replay at both clocks | 14G · Repeat after design changes. On the first article check retention, bus timing and boot with U4 held in reset, then absent. |
+| 13 · [I/O firmware](docs/firmware.md) | Arm build, simulated devices and linked service bound of 279 of 280 cycles at 144 MHz | 14G · Check contention and SD specification pages. Test physical USB, RTC and media on the first article. Writes and flush belong to Step 17. |
+| 14 · [Monitor](docs/monitor.md) | Six commands, protected memory, ELF checks and test payload handoff in simulation | 14E · Add the prompt heartbeat. Simulate offline faults and SD removal. Verify physical fault dispatch on the first article. Step 15 supplies the kernel. |
 
-3. **Map the SIMM.** Assign CPU address bits to bank, row and column. Map each data byte to its CAS line. Derive byte enables from A1–A0 and SIZ1–SIZ0. Test all 16 combinations against the [MC68030 bus manual][bus]. Include split and unaligned transfers.
+### Board review completed after Step 14
 
-4. **Design the DRAM controller.** Draw read, write, idle and precharge cycles. Derive equations for the multiplexers, RAS, CAS, WE and DSACK. Assign each equation to a gate and pin. Start with the README timing. Check data setup before a write and bus release after a read.
+- [Placement and logic](docs/board-review.md#placement-and-consolidation).
+  All seven possible gate pairs cross functional blocks. Keep the 87
+  northbridge and 12 interface packages in place. Revision B has only LED1.
+- [Routing and screening](docs/layout.md#key-findings). Via count fell from
+  4,543 to 2,469 with no via centres in SMD pads. All 384 estimated loads
+  and 12 routed timing cases passed. CIIN# has just 0.091 pF spare in
+  that model. These results apply to the existing circuit.
+- [Review package](docs/fabrication.md#reproduce-the-review). The local
+  HOLD archive contains provisional sourcing, Gerbers, drills, BOM, CPL and
+  check reports. Never submit it. The [review PDFs](hardware/README.md#github-actions)
+  are available in Git and on Pages.
 
-5. **Add refresh.** Design power-up, CAS-before-RAS refresh and arbitration for both clocks. Include divider tolerance, synchronisation and maximum wait. Test each bank during continuous transfers, CPU halt and a stalled I/O cycle. Prove the refresh deadline. Reject any design that can lose a request.
+## Before fabrication
 
-6. **Complete the local bus.** Design power-on RESET and HALT, flash selection, the overlay latch, LED and bus timeout. Trace both vector reads and the first high ROM fetch. Show that reset restores the alias. Check that DSACK and BERR cannot assert together.
+Work through the following steps in order. The numbered links refer to
+the six supplier and engineering checks in the [fabrication review](docs/fabrication.md#release-checklist-in-dependency-order).
+Record drawings, supplier decisions and report paths against the candidate
+revision. Keep unresolved checks open if supplier evidence is unavailable.
+Continue independent analysis and simulation while waiting for drawings
+or quotes. Never treat missing approval as a pass.
 
-7. **Verify the logic.** Build a timed model in `sim/` from the gate list. Include minimum and maximum delays, fan-out and clock skew. Test reads, writes, refresh collisions, reset and bus faults. Save waveforms and a timing margin table for each clock. Revise any failing path before layout.
+### 14A · Check indicator loads — next
 
-## Board and firmware
+- [ ] Keep LED1 as STATUS. Plan 5V, RESET and HALT along the same visible
+  edge. Check the enclosure drawing and J8 cable envelope for visibility.
+- [ ] Compare the [proposed U145 taps](docs/board-review.md#indicator-load-check)
+  with sensing the buffered RESET signal at U197.8. A direct extra input on CPU_RESET#
+  exceeds 50 pF in the current model. Select a circuit only after checking
+  both nets, leakage, sink current, dissipation and release timing. Preserve
+  detection of a CPU RESET instruction. Record the chosen pinout and budget.
 
-8. **Specify the southbridge.** Define byte registers, reset values, PIO handshake, interrupt levels and acknowledge rules in `spec/`. Allocate RP2354B pins and PIO resources. Check voltage limits, buffer direction and output enables. Test reset during a transfer. The CPU must recover when the RP2354B is absent.
+### 14B · Freeze mechanical interfaces — open
 
-9. **Draw the schematic.** Create a KiCad project in `hardware/`. Split power, CPU, DRAM, control and I/O into sheets. Add decoupling, flash programming access, SWD, reset jumpers and test points. Compare the netlist with the gate list and pin tables. Run ERC and document exceptions.
+- [ ] [Check 1](docs/fabrication.md#1--freeze-parts-and-mechanical-interfaces).
+  Obtain U1 and J2 drawings and replace trial patterns. Verify U3 plated
+  holes and lift, connector keying and travel, J6 antenna clearance,
+  mounting, service access and component heights. Resolve the 50 provisional
+  references against drawings and record separate sample-fit checks.
 
-10. **Build the test ROM.** Add a cross-build in `rom/`. Emit a 512 KiB image with big-endian vectors. Start without stack access. Clear the overlay, test every RAM bank and byte lane with caches off, then copy and run a test from DRAM. Give each failure a distinct LED code. Verify the image and disassembly.
+### 14C · Qualify the parts list — open
 
-11. **Lay out the board.** Check the CPU socket, SIMM clearance, connector access and antenna keep-out on a 200 × 135 mm outline. Route four layers with continuous return paths. Recheck timing and run DRC. Export fabrication files, BOM, placement data and an assembly drawing. List unresolved checks before fabrication.
+- [ ] [Check 2](docs/fabrication.md#2--qualify-every-electrical-choice).
+  Resolve [20 unmatched SMT placements](docs/fabrication.md#sourcing),
+  shortages, sockets, plug-in parts, modules, cables and the programmer.
+  Check every substitution electrically and mechanically. Confirm RP2354B
+  A3 or later, oscillator and crystal specifications, resistor drift,
+  capacitor derating, inductor current and all new indicator parts.
 
-12. **Bring up the core in simulation.** Run the Step 10 ROM on a 68030 emulator connected to the leo68k memory and latch models with the RP2354B held in reset. Trace both vectors, high ROM entry and overlay removal. Require all 32 MiB to pass, execution from DRAM and the success LED code. Inject bank and lane faults and check the failure codes. Separately replay representative bus cycles in the Step 7 timed model at both clocks, including refresh during a stall. Save traces and assertions. Write the open bench procedure in `docs/bringup.md` for power, clock, RESET, HALT, flash reads, RAS, CAS, WE, DSACK, RAM and LED. Start at 16 MHz and allow 25 MHz only after timing checks pass.
+### 14D · Revise the circuit and power design — open
 
-13. **Implement I/O.** Use the Pico SDK in `firmware/rp2354b/`. Start with ID and scratch registers. Add USB console and management ports, UART queues, interrupts, timer, RTC and SD block reads. Cross-build the firmware and test its handlers against simulated peripherals and the Step 8 register contract. Test queue limits, missing media, timeouts and reset. Repeat the independent boot test.
+- [ ] [Check 3](docs/fabrication.md#3--qualify-footprints-and-power).
+  Obtain U4 land approval, check U187 and the L1 switching loop, add USB
+  ESD protection and specify the sequenced supply, interlock, inrush,
+  voltage drop and thermal limits. Include all indicators at maximum load.
+- [ ] Implement the qualified [four indicators](docs/board-review.md#four-indicators)
+  in the pin tables and schematic generator. Regenerate sheets, update the
+  BOM and tests, and check ERC, polarity, unused gates and reset isolation.
+  Leave the independent diagnostic and the logic placement intact.
 
-14. **Add the ROM monitor.** Implement `help`, `dump`, `write`, `memtest`, `load` and `go`. Protect the active stack and vectors. Define the SD image, entry registers and MMU state. Validate ELF segments, clear BSS and reject invalid ranges. Drive the built monitor through a simulated console and boot a test payload from a disk image. Keep the LED test available without USB.
+### 14E · Add the monitor heartbeat — open
+
+- [ ] Implement the [nonblocking prompt indication](docs/board-review.md#monitor-heartbeat)
+  only after console readiness. Keep steady light before I/O, offline,
+  during long commands and at handoff. Test transition-only latch writes,
+  timer rollover, idle cadence, input during pulses, offline faults and
+  no monitor writes after handoff. Repeat the standalone ROM and monitor tests.
+
+### 14F · Route and inspect the revised board — open
+
+- [ ] [Check 4](docs/fabrication.md#4--qualify-the-new-routing).
+  Agree the four-layer stackup, copper, finish, drills and mask rules with
+  JLCPCB. Route the revised nets. Resolve In2 return breaks, stitching,
+  supply necks, bypass loops, USB pair geometry and via edges near paste.
+  Check legends, polarity, test access and component clearance on both sides.
+
+### 14G · Verify the release candidate — open
+
+- [ ] [Check 5](docs/fabrication.md#5--close-design-verification).
+  Require zero opens, parity errors and production rule violations.
+  Obtain vendor DFM acceptance. Check 90 Ω USB, power and thermal limits,
+  extracted loads, ringing, slew and timing at both targets. Resolve
+  failing paths before release. Check every pickup centre and rotation.
+- [ ] Run the [review commands](docs/fabrication.md#reproduce-the-review).
+  Save traces, margins and checksums from one revision. Repeat the
+  independent ROM, fault injections, refresh under stall, service timing
+  and monitor handoff. Stress RP service under concurrent peripheral load.
+  Verify the 280-cycle allocation, ACK setup and SD protocol sources. Keep unmeasured latency and physical checks open.
+
+### 14H · Review and freeze first-article files — open
+
+- [ ] [Check 6](docs/fabrication.md#6--issue-a-new-reviewed-package).
+  Agree panel rails, fiducials, stencil and inspection. Independently
+  inspect copper, mask, paste, slots and drills. Reconcile both sides of
+  the BOM and CPL with the approved sourcing and manual lists. Freeze a
+  new revision, checksums and approval record. Only a separately reviewed
+  Gerber/drill ZIP, BOM and CPL can go to the respective order fields.
+
+## First article — open
+
+No measurements exist. After release and assembly, follow the
+[first-article procedure](docs/fabrication.md#bench-results--open).
+Check fit and power first. Start at 16 MHz with JP2 fitted. Capture reset,
+HALT, flash, refresh, RAM and LED1 before enabling I/O. Then check the
+[new indicators and heartbeat](docs/board-review.md#verification),
+service latency and SD boot. Qualify the upper clock separately after
+the lower-speed checks pass. Record actual parts, probes, captures and
+image hashes before any production decision.
 
 ## NetBSD and networking
 
-Run Steps 15–19 on the emulated leo68k with a 68030 MMU, the project
+**Steps 15–19 are pending.** Run them on the emulated leo68k with a 68030 MMU, the project
 address map and modeled peripherals. Extend the emulator as needed.
 Save console logs from the built images. A boot on a reference machine
 alone cannot verify this port.
 
-15. **Start the port.** Pin a NetBSD source revision. Compare `sys/arch/virt68k` with a physical 68030 port. Reuse shared m68k code. Keep patches and cross-build scripts in `netbsd/`. Build a `LEO68K` kernel. Print a message on the polled console before and after enabling the MMU.
+15. **Start the port.** Pin a NetBSD source revision. Extend the emulator for the MMU, exception frames and the Step 8 devices. Compare `sys/arch/virt68k` with a physical 68030 port. Reuse shared m68k code. Keep patches and cross-build scripts in `netbsd/`. Build a `LEO68K` kernel. Check the ELF layout against the Step 14 loader and handoff limits. Print a message on the polled console before and after enabling the MMU.
 
 16. **Reach a shell.** Add exception handling, interrupt dispatch, the system clock and console TTY. Enable software FPU emulation. Build a small RAM disk. Check the memory budget against 32 MiB. Boot single-user and test the clock, process creation and floating-point arithmetic.
 
-17. **Boot from SD.** Add block writes and flush support to the RP2354B. Write the NetBSD disk driver. Build a disposable SD image with the kernel and root filesystem. Mount read-only first. Test write, sync, reboot and readback. Check that the monitor remains usable with no card.
+17. **Boot from SD.** Add block writes and flush support to the RP2354B. Write the NetBSD disk driver. Define the root partition location without overwriting the monitor header or ELF. Build a disposable SD image with the kernel and root filesystem. Mount read-only first. Test write, sync, reboot and readback. Check that the monitor remains usable with no card.
 
 18. **Connect the network.** Add the second TTY. Run PPP to a Linux host over a virtual serial link modeling the USB path while the console stays active. Then implement and cross-build the UART PPP peer and Wi-Fi routing in `firmware/esp32c3/`. Exercise the peer with a virtual UART and a simulated uplink. Test DNS, packet loss and reconnection. Leave physical USB and radio tests open. Keep credentials outside the repository.
 
 19. **Verify the build.** Rebuild all images from a clean checkout. Record checksums, tool versions, board design revision, intended BOM and clock targets. Repeat the independent RAM test and full NetBSD boot from the rebuilt images in emulation. Rerun the timing and KiCad checks. Record the results in `docs/` and link them from the README with outstanding faults. Keep fitted parts, actual clock, measured timings and board boot results open until physical evidence exists.
-
-[bus]: https://www.nxp.com/docs/en/reference-manual/MC68030UM-P1.pdf#page=148

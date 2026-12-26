@@ -6,7 +6,9 @@ The [schematic](../docs/schematic.md) has five populated child sheets.
 The [routed board](../docs/layout.md) uses four layers in a 200 × 135 mm
 outline. Edit placement and tracks directly in `hardware/leo68k.kicad_pcb`.
 The socket footprints and advanced process rules are provisional.
-Obtain supplier drawings and confirm the stackup before fabrication.
+Follow [Steps 14A–14H](../PLAN.md#before-fabrication) before fabrication.
+Revision B has LED1 only. Check the [proposed indicator loads](../docs/board-review.md#indicator-load-check)
+before changing the pin tables, schematic or routing.
 
 | Sheet | Contents |
 | --- | --- |
@@ -42,6 +44,7 @@ and keeps CLI preferences under build/home.
 | make check-schematic | Verify the committed sheets and symbol library against the source tables |
 | make review | Schematic and four-page copper PDFs, XML netlist and CSV BOM |
 | make layout | Review exports plus assembly drawings, positions, routed lengths, spans and bypass distances in layout/ |
+| make jlc-review | Local engineering archive under `build/jlcpcb/`, including load and routed timing reports. Never submit the HOLD archive. |
 | make plots | Strict DRC then local Gerber and drill review files under build/plots/ |
 | make snapshot | Refresh all three PDFs in `hardware/` from the same layout export |
 | make map | Generates C and GNU assembler constants under build/include/ |
@@ -54,7 +57,8 @@ and keeps CLI preferences under build/home.
 | make pico-sdk firmware | [Pico SDK setup](../docs/firmware.md#build-and-check), Arm ELF, binary, disassembly and instruction counts under firmware/ |
 | make test | Regenerates review files, ROM and map, then checks the project, board envelope, parts and [bus](../docs/bus.md) |
 
-Update the tests alongside intentional changes to the proposed envelope or
+Run `python3 -m scripts.gate_review` after `make layout` to compare spare gates with placement.
+Update the tests alongside intentional changes to the board envelope or
 sheet names. Keep custom libraries in the project using `${KIPRJMOD}` paths.
 Commit project settings and library tables. Keep intermediate exports under build/.
 

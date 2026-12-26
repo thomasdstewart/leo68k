@@ -5,19 +5,24 @@ and add three indicators along the visible edge near it. Keep the current
 logic placement. This review leaves the routed board, monitor and test ROM
 unchanged.
 
+**Revision B status.** The gate and placement review is complete. LED1
+is the only indicator on the schematic. The [build plan](../PLAN.md#before-fabrication)
+tracks load qualification in 14A, circuit changes in 14D and the monitor
+change in 14E. The original direct RESET tap exceeds the load budget.
+
 ## Four indicators
 
 | Legend | Proposed source | What it tells you |
 | --- | --- | --- |
 | 5V | VCC through its own resistor and LED to ground | The CPU rail is present. Use TP2 to check voltage. This light alone cannot establish power good. |
-| RESET | CPU_RESET# at U145.2, sensed through spare U145.5 → .6 | Active low at F12, including a processor RESET instruction. RESET_ALLOW alone would miss that case. |
+| RESET | Sense CPU_RESET# via a qualified buffer into spare U145.5 → .6 | Active low at F12, including a processor RESET instruction. RESET_ALLOW alone would miss that case. |
 | HALT | HALT# at U144.2, sensed through spare U145.9 → .8 | Active low at H2. On this board HALT is an input driven by the startup sequencer. It cannot diagnose a software hang. |
 | STATUS | Existing LED1, U180.5 → U170.6 → U145.4 | An independent 68030 indication, available even with JP2 fitted and no console. |
 
-Use the two non-inverting open-collector channels as sinks. Disconnect
+After qualification, use two non-inverting open-collector channels as sinks. Disconnect
 the existing ground ties on their inputs and give each output its own
 LED, series resistor and leakage shunt as on [LED1](local.md#flash-and-local-outputs).
-Keep the loads off the CPU pins. U145 is on the back, about 57 mm
+Keep LED current off the CPU pins. U145 is on the back, about 57 mm
 from LED1. Route HALT past the CPU only after checking its added load.
 Keep clear of J8 and confirm line of sight with the panel cable fitted.
 
@@ -51,12 +56,47 @@ advancing. It cannot distinguish a busy command from a crash.
   Recalculate for different colours.
 - [SN74LS07 SDLS021D](https://www.ti.com/lit/ds/symlink/sn74ls07.pdf)
   pp. 3–5 give pinout, 0.4 V at 16 mA, 0.2 mA low input current
-  magnitude and 20 µA high input current. Adding one sense input to
-  the reset pull-up's 7.80 mA bound gives 8.00 mA before other loads.
+  magnitude and 20 µA high input current. The original direct tap
+  would add 0.20 mA to the reset pull-up's 7.80 mA bound, giving
+  8.00 mA before other loads.
   The [reset budget](local.md#reset-calculations) allows 10.7 mA at
   the CPU. Recheck total leakage, the 50 pF allowance, release time
-  and simultaneous sink dissipation. CPU_RESET# already has 105.36 mm
-  of track, so keep the new tap local to U145.
+  and simultaneous sink dissipation.
+
+### Indicator load check
+
+**Calculation for Step 14A.** Run `make jlc-review` on Revision B and
+read `build/jlcpcb/loads.csv`. The [routed calculation](fabrication.md#electrical-calculations)
+counts 0.12 pF/mm and 0.30 pF per via. Add the [5 pF bipolar input
+allowance](timing.md#fan-out-and-clock-skew) for one spare LS07 input
+on each net. These are engineering estimates, before any new wiring.
+
+| Net | Track, vias | Existing pF | With input pF | Spare to 50 pF |
+| --- | --- | ---: | ---: | ---: |
+| CPU_RESET# | 105.357 mm, 11 | 45.943 | 50.943 | −0.943 |
+| HALT# | 50.242 mm, 5 | 37.529 | 42.529 | 7.471 |
+
+Do not connect U145.2 directly to U145.5 on the current route. Evaluate
+U197.8 (PERIPH_OK) first. U197.9 already senses F12 and U197.10 is tied
+high, so its output follows external and CPU-generated reset. This 5 V
+gate operates with U4 held in reset. Check its fan-out to U192 and U196,
+added delay, power sequencing and isolation before selecting it. The
+boundary load report omits PERIPH_OK. Include it in the revised checks.
+
+For this alternative, the existing `/IO/PERIPH_OK` row in
+`build/review/layout/routing.csv` gives 56.198 mm and five vias. Using
+the [interface allowances](southbridge.md#electrical-limits), estimate
+5 pF at U192.8, 10 pF at U196.1 and 5 pF at the proposed U145.5.
+That gives 20 + 56.198 × 0.12 + 5 × 0.30 ≈ **28.244 pF** before the new
+branch. This leaves 21.756 pF for routing, pads, coupling and probes
+without another input on F12.
+
+For HALT#, 7.471 pF allows at most 62.26 mm of additional track with no
+vias or other parasitics. A new via consumes the equivalent of 2.5 mm.
+Measure the actual branch from the existing net, including pads, coupling
+and probe allowance. Recheck U144.4 feedback and the CPU input at H2.
+Keep both nets within budget and verify the [reset limits](local.md#reset-calculations)
+before accepting a route. No new tap or buffer has been qualified.
 
 ## Logic count
 
@@ -109,14 +149,21 @@ checks, strict DRC and independent boot replay.
 
 ## Verification
 
-**Calculation only.** The count and placement screen above uses the
-routed design. No revised circuit or heartbeat has been simulated.
-For a future change, repeat `make check` and add monitor tests for
-the offline loop, idle cadence, command handling and jump to the payload.
+**Calculation only.** Counts, positions and loads use Revision B. No
+revised circuit or heartbeat has been simulated.
+
+**Required simulation.** Test external reset and the CPU RESET instruction
+separately. Only external reset may restore the overlay. Repeat `make check`,
+`make timing bringup` and `make jlc-review` with revised pin and load models.
+Check the new gate count, spare outputs and placement. Exercise the
+monitor with a controllable time source across rollover, delayed console
+attachment, offline faults, commands during a dark pulse and payload
+handoff. Check the latch trace and preserve all standalone ROM codes.
 
 **Bench checks remain open.** No readings exist.
 
 | Procedure | Pass limits for a revised board |
 | --- | --- |
-| Fit JP2, hold SW1 and ramp the rails per the [power procedure](schematic.md#bench-checks--open). Probe TP2 against TP1, TP10 at F12, TP11 at H2 and the two sink outputs. Release SW1 at both clocks. | 5V visible at 4.75–5.25 V. RESET and HALT lit while asserted, sink lows ≤0.4 V, both off after release. HALT rises first. RESET transitions ≤1.5 periods. Meet all [startup limits](local.md#bench-checks--open). |
-| Probe TP91 and TP95 with JP2 fitted. Repeat with the monitor online and idle for ten seconds. Run a command and hand off a valid image. | Steady diagnostic success and offline indication, no extra I/O dependency. Proposed online dark pulses 80–120 ms every 0.9–1.1 s. No alias restoration, lost input or extra writes after handoff. |
+| Fit JP2, hold SW1 and ramp the rails per the [power procedure](schematic.md#bench-checks--open). Probe TP2 against TP1, TP10 at F12, TP11 at H2 and the two sink outputs. Release SW1 at 16 MHz. Repeat at the upper target only after qualification. | 5V visible at 4.75–5.25 V. RESET and HALT lit while asserted, sink lows ≤0.4 V, both off after release. HALT rises first. RESET transitions ≤1.5 periods. Meet all [startup limits](local.md#bench-checks--open). |
+| With the alias removed, issue a supervisor RESET instruction from high ROM. Capture TP10, TP11, TP92, U197.8 and the RESET sink. | F12 and the RESET sink go low during peripheral reset. HALT# stays high, the alias stays off and RAM remains accessible. Use the capture to check the brief pulse. |
+| Probe TP91 and TP95 with JP2 fitted. Power off, remove JP2 and repeat with the monitor online and idle for ten seconds. Run a command and hand off a valid image. | Steady diagnostic success and offline indication, no extra I/O dependency. Proposed online dark pulses 80–120 ms every 0.9–1.1 s. No alias restoration, lost input or extra writes after handoff. |

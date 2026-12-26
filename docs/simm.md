@@ -1,6 +1,6 @@
 # SIMM address and byte mapping
 
-**Step 3 · Proposed wiring.** Use the [MT16D832G-6](parts.md#simm) as a
+**Step 3 · Mapping and functional tests complete.** Use the [MT16D832G-6](parts.md#simm) as a
 32-bit port with two 16 MiB banks. Keep the CPU clock, DRAM selection,
 refresh and response logic local to the 74-series northbridge. The
 RP2354B can remain in reset throughout these transfers.
@@ -22,7 +22,7 @@ cannot select this SIMM while the flash overlay is active.
 For each SIMM address input numbered i = 0…10, connect CPU A(13+i)
 to the row input and A(2+i) to the column input of a 74AHCT157 channel.
 Use three quad muxes, with defined levels on unused inputs. Drive the
-eleven address nets through the proposed 74ACT244 buffers. SIMM A0–A10
+eleven address nets through U117–118 (74ACT244). SIMM A0–A10
 are contacts 12–18, 28, 31, 32 and 19 in that order. Pin 29 is NC.
 
 | Inclusive range after overlay removal | Normal RAS# pair | Contacts | RAS3#…RAS0# levels |
@@ -143,9 +143,11 @@ The model assumes completed, sequential accesses with a stable cache
 policy. The tests use independent Motorola table entries, exercise both
 banks, and compare writes and reads against a byte array with guard bytes.
 
-No gate timing or signal integrity simulation has been run. In particular,
-the [zero guaranteed write-high margin](parts.md#key-findings), address
-loading, data buffer direction and precharge between beats remain open.
+The mapping model omits timing. The [buffered controller](dram.md)
+addresses the original write-high margin, direction and precharge.
+[Gate simulation](timing.md) and the [Revision B routed sweep](fabrication.md#simulation-and-software-review)
+cover representative transfers. Socket fit, extracted loading and
+signal quality remain open.
 
 ## Bench checks — open
 
