@@ -1,0 +1,35 @@
+/* leo68k green palette applied on top of Ananke */
+:root {
+  --ink: #192f35;
+  --paper: #fcfcf8;
+  --green: #17675b;
+  --link: #08685d;
+  --accent: #ac421a;
+  --tint: #eaf3ee;
+  --rule: #cadbd7;
+}
+
+body { background: var(--paper); color: var(--ink); }
+.bg-black { background-color: var(--green); }
+.bg-near-white { background-color: var(--paper); }
+.mid-gray, .light-silver { color: var(--ink); }
+.bg-black a, .bg-black .light-silver { color: #fff; }
+
+main a, footer a { color: var(--link); text-underline-offset: .2em; }
+main a:hover, footer a:hover { color: var(--accent); }
+.bg-black a:hover { color: var(--tint); }
+
+main h1, main h2 { line-height: 1.2; letter-spacing: -.03em; }
+main pre, main blockquote, .downloads {
+  background: var(--tint);
+  border-left: 3px solid var(--green);
+  padding: 1rem;
+  margin: 1rem 0;
+  overflow: auto;
+}
+main table { display: block; overflow: auto; border-collapse: collapse; }
+main th, main td { padding: .45rem .8rem; text-align: left; border-bottom: 1px solid var(--rule); }
+.mermaid { text-align: center; background: none; border: 0; }
+.prose { overflow-wrap: anywhere; }
+.downloads { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; align-items: center; }
+h1:empty { display: none; }

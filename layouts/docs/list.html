@@ -1,0 +1,6 @@
+{{ define "main" }}
+<article class="mw8 center ph3 pv3 lh-copy f4">
+  <h1>Design notes</h1>
+  {{ range .RegularPages }}<p><a href="{{ .RelPermalink }}">{{ strings.TrimPrefix "# " (index (split .RawContent "\n") 0) }}</a></p>{{ end }}
+</article>
+{{ end }}
