@@ -2,8 +2,8 @@
 {{- $link := urls.Parse $url -}}
 {{- if eq $url "hardware/leo68k.pdf" -}}
   {{- $url = partialCached "schematic-url.html" . -}}
-{{- else if eq $url "../hardware/jlcpcb.csv" -}}
-  {{- $url = relURL "downloads/jlcpcb.csv" -}}
+{{- else if in (slice "../hardware/jlcpcb.csv" "../hardware/sockets.csv") $url -}}
+  {{- $url = relURL (path.Join "downloads" (path.Base $url)) -}}
 {{- else if eq $url "hardware/leo68k.kicad_pro" -}}
   {{- $url = "https://github.com/thomasdstewart/leo68k/blob/main/hardware/leo68k.kicad_pro" -}}
 {{- else if and (not $link.IsAbs) (not (strings.HasSuffix $link.Path ".md")) (or (hasPrefix $url "../datasheets/") (hasPrefix $url "datasheets/")) -}}

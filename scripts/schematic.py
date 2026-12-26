@@ -348,9 +348,9 @@ class Board(Drawing):
         self.note(
             17,
             350,
-            "U3   /   Lift WH carrier to program    /    CE# and OE# common in host    /    WE# strapped high",
+            "U3   /   Lift PH DIP to program    /    CE# and OE# common in host    /    WE# strapped high",
         )
-        names = [s for _, s in table("WH")]
+        names = [s for _, s in table("PH")]
 
         def flash_net(s):
             return {"VSS": "GND", "VDD": "VCC", "CE#": "FLASH#", "OE#": "FLASH#", "WE#": "VCC"}.get(
@@ -359,7 +359,7 @@ class Board(Drawing):
 
         self.part(
             "U3",
-            "SST39SF040-70-4C-WHE",
+            "SST39SF040-70-4C-PHE",
             46,
             365,
             names,

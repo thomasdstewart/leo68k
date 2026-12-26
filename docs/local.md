@@ -155,8 +155,8 @@ For normal CPU timing require OPEN by edge 6 to meet Step 5's budget.
 
 ### Flash and local outputs
 
-Connect WH TSOP A0–A18 in order. Connect CE# 30 and OE# 32 to
-FLASH#, strap WE# 7 high and program off-board. The flash DQ0–7
+Connect PH PDIP A0–A18 in order. Connect CE# 22 and OE# 24 to
+FLASH#, strap WE# 31 high and program off-board. The flash DQ0–7
 pins drive **FD0–7 only**. Use individual 47 kΩ pull-ups on FD
 to avoid floating AHCT inputs. U182.2–9 take FD0–7, pins 18–11
 drive CPU D24–31. Both enables must be low. Pin 19 takes FLASH#,

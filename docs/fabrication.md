@@ -1,11 +1,10 @@
 # Fabrication review
 
-**HOLD both bare boards and assembly.** The four-layer trial layout connects
-the schematic, but the copper geometry exceeds JLCPCB's published process
-limits. U1, J2 and U3 still have trial hole patterns. A bare board could
-be unusable even if a fabricator accepted the copper.
+**HOLD both bare boards and assembly.** Revision B retains four layers
+and expands the board to 200 × 135 mm. U1 and J2 still use assumed
+socket patterns. A fabrication order could produce unusable boards.
 
-This review covers the board at `97c35b0`. Match the full board SHA-256 in
+Match the full board SHA-256 in
 `HOLD.json` before comparing results. The checklist is for a **16 MHz first
 article**. Keep the standard-logic northbridge and the independent CPU boot
 path. The [LED proposal](board-review.md) is outside this revision.
@@ -15,9 +14,9 @@ path. The [LED proposal](board-review.md) is outside this revision.
 | Check | Evidence | Decision |
 | --- | --- | --- |
 | Generated sheets, netlist, board | KiCad 9 project ERC, DRC, connectivity and schematic parity pass. 433 references, 98 probe pads. | Logical agreement only. Review manufacturer pin drawings independently. |
-| JLCPCB process | All 31,393 routed segments are 0.075 mm wide. Separate DRC runs returned 494–495 markers. | Reroute. This applies even without assembly. |
-| Assembly | 907 of 4,543 via centres intersect SMD pads, including 15 at U4. Of these 907, 880 reach component pads and 27 reach probe pads only. | Move vias or qualify filled and copper-capped processing. |
-| Electrical | 13 routed nets exceed earlier model load limits. The rail drop, startup, return paths and USB impedance are unqualified. | Redesign power distribution and close timing on the new routes. |
+| JLCPCB process | Zero markers in the KiCad rule subset. Minimum track and clearance 0.10 mm. | Obtain approval for the 0.22 mm QFN lands, drill process and stackup. |
+| Assembly | 2,469 vias, zero centres in SMD pads. [Placement comparison](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
+| Electrical | All 384 load estimates meet the model limits. Twelve routed timing cases pass. CIIN# has only 0.091 pF spare. | Extract return paths, timing, power and USB geometry before release. |
 | Sourcing | 307 SMT placements, 28 manual or socketed, 98 test pads. 20 SMT placements lack exact codes. | No approved purchasing BOM. |
 | Firmware and boot | ROM, monitor, RP firmware and 74-series simulations test separate layers. | No measured board boot or NetBSD kernel yet. |
 
@@ -45,65 +44,79 @@ The following files are in `build/jlcpcb/leo68k-HOLD-review.zip`.
 | review.html | Offline map of via centres and searchable sourcing table. Filter by net, reference, part number or supply status. Links open JLCPCB online. |
 | HOLD.json, SHA256SUMS, fabrication.md | Board identity, counts, integrity and this assessment. Follow documentation links in the source checkout. |
 | HOLD-Gerbers.zip | 11 Gerber X2 layers and two separate metric Excellon files at ZIP root. Inspect the PTH file including the two J4 G85 slots. The NPTH file currently contains no hits. |
-| HOLD-BOM.csv, HOLD-CPL.csv | Matching SMT designators only. Top 136, bottom 171. Blank part codes are unresolved. Absolute mm, Y up, same origin as copper, positive CCW rotation. No supplier rotation offsets applied. |
-| sourcing.csv, manual.csv, provisional.csv | Per-board quantities, links, unmatched and short items, manual subset and 50 provisional references. Keep the manual parts off the SMT line. |
+| HOLD-BOM.csv, HOLD-CPL.csv | Matching SMT designators only. Top 144, bottom 163. Blank part codes are unresolved. Absolute mm, Y up, same origin as copper, positive CCW rotation. No supplier rotation offsets applied. |
+| sourcing.csv, manual.csv, sockets.csv, provisional.csv | Per-board quantities, links, unmatched and short items, manual subset, separate socket requirements and 50 provisional references. Keep the manual parts off the SMT line. |
 | schematic.pdf, board.pdf, placement.pdf | Schematic, four copper layers and front/back assembly views. Back view mirrored for visual inspection only. |
 | erc.rpt, drc.json, screen.json | Project checks and separate screening violations with coordinates. |
 | origin-review.csv | Footprint bounds whose centres differ from the CPL origin by at least 0.05 mm along either axis. Check pickup centres against drawings. Bounds include graphics and may include card travel. Do not apply these as offsets. |
-| via-in-pad.csv, loads.csv | Via centres in PCB editor coordinates (Y down) and routed estimates for the nets in the timing load table. |
+| vias.csv, via-in-pad.csv | All through vias and the subset centred in SMD pads. KiCad coordinates in mm, Y down. |
+| loads.csv, routed-timing.csv | Load screen per modelled net and timing results by frequency and corner. |
 
 ### Manufacturing calculations
 
 Use the [JLCPCB PCB limits](https://jlcpcb.com/capabilities/pcb-capabilities)
 for ordinary 1 oz multilayer routing. The minimum track and space are
 0.09/0.09 mm. The local 3 mil BGA escape exception cannot cover this board.
-The [trial rules](layout.md) permit 0.075 mm and the plane clearances are
-0.08 mm. Widening in place could short neighbours.
+The [revision B rules](layout.md) set a 0.10 mm floor with 0.12 mm
+plane clearances. The old 0.075 mm routes and the 907 via centres
+in SMD pads at `97c35b0` have been replaced.
 
-The checker copies the project and runs KiCad with 0.09 mm minimum width,
-clearance and mask-to-adjacent-copper clearance, 0.20 mm minimum hole
-clearance and 0.15 mm silk clearance. Runs reported 199 width, 199–200 hole,
-45 clearance and 51 mask markers. KiCad limits reports per category.
-Counts vary at the reporting cap. Use the exact totals in `HOLD.json`
-for each run. The width check alone applies to
-31,393 segments. The pad test uses via centres and misses partial
-overlaps. Neither screen covers all supplier rules.
+The separate KiCad run retains stricter project settings. It checks
+0.09 mm solder mask opening clearance to neighbouring traces,
+0.20 mm minimum hole clearance and 0.15 mm silk clearance. The project
+rules also check 0.15 mm different-net SMD spacing and PTH hole to track
+clearances of 0.28 mm externally and 0.30 mm internally. The via map
+tests centres only. Check mask webs and drill edges separately. The
+results do not cover every supplier rule.
 
 ### Electrical calculations
 
-- At 35 µm copper and 1.72 × 10⁻⁸ Ω m resistivity, 0.075 mm trace
-  resistance is 6.55 mΩ/mm. An illustrative 50 mm run at 0.5 A drops
-  164 mV. Nominal 3.30 V has only 50 mV to the 3.25 V lower limit at
-  R35. The 3V3 network totals 413.779 mm and 61 vias across branches.
-  Determine actual paths, currents, hot copper, contacts and return loss.
+- At 35 µm copper and 1.72 × 10⁻⁸ Ω m resistivity, a 0.10 mm trace
+  has 4.91 mΩ/mm resistance. An illustrative 50 mm run at 0.5 A drops
+  123 mV. Nominal 3.30 V has only 50 mV to the lower limit at R35.
+  The 3V3 tracks total 35.84 mm across branches plus its pour and 43 vias.
+  AUX has 48.03 mm of 0.10 mm track and 1V1 has 25.28 mm of that width.
+  These sums do not give point-to-point resistance. Check current sharing,
+  hot copper, contacts and ground return under peak load.
 - The R1/R2 candidates specify ±0.1% initial and ±25 ppm/°C. At 45°C
   from nominal, allow ±0.2125% before ageing. The [supervisor
   equations](local.md) give 4.8084 V falling minimum and 4.9848 V
   rising maximum instead of 4.8166 and 4.9763 V. Requalify or select
   tighter grades. Startup has only 15.2 mV to spare at 5.00 V in this example.
-- Replace the early 4 pF (D24–25) or 5 pF wiring allocation in
-  `sim/parts.py` with total track mm × 0.12 pF/mm from [layout](layout.md).
-  The estimates below exclude via, socket, pad and probe additions.
-  The model counts selected receivers, including boundary inputs at
-  the I/O interface. It does not extract all board parasitics.
+- For each modelled net subtract the original 4 pF or 5 pF allowance,
+  then add 0.12 pF/mm of track and a provisional 0.30 pF per through via.
+  [Geometry and assumptions](layout.md#calculations) cover whole nets
+  including branches. The 384 rows include boundary inputs and exclude
+  internal RP logic. These are engineering budgets.
 
-| Nets | Estimated pF | Model limit pF |
-| --- | ---: | ---: |
-| CIIN# | 55.54 | 50 |
-| IO_DONE | 51.60 | 50 |
-| OPEN | 57.06 | 50 |
-| Q0 | 55.04 | 50 |
-| S1 | 57.43 | 50 |
-| MA0–6, MA10 | 100.34–102.64 | 100 |
+| Net | Track mm | Vias | Estimated pF | Budget pF |
+| --- | ---: | ---: | ---: | ---: |
+| CIIN# | 65.077 | 7 | 49.909 | 50 |
+| D25 | 26.402 | 1 | 49.468 | 50 |
+| IO_DONE | 134.683 | 11 | 49.462 | 50 |
+| D24 | 26.144 | 1 | 49.437 | 50 |
+| MA0 | 29.295 | 3 | 99.415 | 100 |
+| Q0 | 76.024 | 0 | 49.123 | 50 |
+| WE# | 33.764 | 0 | 131.052 | 132 |
+| OPEN | 73.297 | 0 | 48.796 | 50 |
+| S1 | 80.150 | 1 | 44.918 | 50 |
 
-CIIN# has 129.48 mm of track and 18 vias. D25 has just 0.39 pF left for
-three vias and everything else. The model limits are engineering budgets.
-Exceeding them invalidates relying on those assumptions for release.
-Check driver-specific limits, topology, crosstalk and reflection at each
-receiver before claiming a timing failure or pass.
+An extra 0.014 pF per via would consume the CIIN# allowance. Do not
+attach a probe without including its capacitance. Extract pads, sockets,
+vias, coupling and receiver paths. Check slew, ringing and setup/hold.
 
 ### Simulation and software review
 
+- The separate routed sweep in `sim/routed.py` passes six cases at each
+  of 16 and 25 MHz. It supplies routed loads to the ACT model and adds
+  flight time beyond the assumed slow wire delay. The fast paths retain
+  their minimum-delay assumptions. Above 50 pF, CIIN# uses a 1.2 V band
+  and 1/20 mA source/sink from [SN74F21](https://www.ti.com/lit/ds/symlink/sn74f21.pdf)
+  p. 2. Q0, OPEN and IO_DONE use 4.45 V and 8 mA from the
+  [AHCT273](https://www.ti.com/lit/ds/symlink/sn74ahct273.pdf) p. 4.
+  This sensitivity approximation is ΔC × ΔV / I. It is inactive below
+  the test load. Other outputs retain their device delays. This sweep
+  cannot establish physical skew or timing closure.
 - The [bus](bus.md), [DRAM](dram.md), [refresh](refresh.md) and
   [local control](local.md) models cover decode, lanes, sizing, arbitration,
   refresh, timeout and overlay. [Timing replay](timing.md) uses the
@@ -125,6 +138,12 @@ receiver before claiming a timing failure or pass.
   here demonstrates an entire physical machine running NetBSD.
 
 ## Sourcing
+
+[Socket requirements](../hardware/sockets.csv) are separate from the
+plug-in components. [C72122](https://jlcpcb.com/partdetail/C72122) buys
+the CONNFLY DS1009-32AT1WX-0A2 socket only. Its [Rev E drawing](../datasheets/connfly-ds1009.pdf)
+specifies 0.85 ±0.05 mm holes. Confirm finished size after plating.
+The SST39SF040-70-4C-PHE flash must be sourced and programmed separately.
 
 The [candidate catalogue](../hardware/jlcpcb.csv) maps schematic value
 and KiCad package to a manufacturer number and JLCPCB link. An unmatched
@@ -150,9 +169,9 @@ order quantity even where the snapshot covers one board.
 ## Release checklist in dependency order
 
 1. **Freeze parts and mechanical interfaces.** Obtain part numbers and
-   drawings for the U1 RC128 socket, J2 vertical 72-contact SIMM socket
-   and U3 removable WH TSOP32 1:1 carrier. Source the actual MC68030RC25,
-   MT16D832G-6 and SST39SF040-70-4C-WHE separately. Check top vs solder
+   drawings for the U1 RC128 socket, J2 vertical 72-contact SIMM socket.
+   Confirm the U3 socket tolerance and lift clearance. Source the actual MC68030RC25,
+   MT16D832G-6 and SST39SF040-70-4C-PHE separately. Check top vs solder
    view, all contacts, pin 1, locators, finished holes, retention, height,
    insertion travel, programming access and module clearance. Replace
    Trial footprints. Verify J1 current rating, keying and mating harness,
@@ -166,16 +185,16 @@ order quantity even where the snapshot covers one board.
    SIP networks with common pin 1. J6–8 codes buy headers only. Add the
    ESP32-C3 assembly, RTC and backup supply, panel, shunts, cables, flash
    programmer adapter and external supply to the separate build list.
-3. **Correct footprints and power.** Resolve U4's 0.20 × 0.80 mm lands
-   against recommended 0.22 × 0.78 mm and JLCPCB's general 0.25 mm minimum
-   pad dimension. Obtain explicit fine-pitch acceptance. Implement the L1
-   keepout, regulator return and sense layout per [RP2350 release 9](../datasheets/rp2350-release-9.pdf)
+3. **Qualify footprints and power.** U4 uses the recommended 0.22 × 0.78 mm
+   lands below JLCPCB’s general 0.25 mm minimum pad dimension. Obtain
+   explicit fine-pitch acceptance. Verify the revised L1 lands, cutout,
+   return and feedback per [RP2350 release 9](../datasheets/rp2350-release-9.pdf)
    pp. 410–413, Figs. 25–28 and p. 1327 Fig. 150. Check U187 against
    [TPS3890](https://www.ti.com/lit/ds/symlink/tps3890.pdf) DSE drawing
    p. 25. Add USB ESD protection and review hot-plug paths. Specify the
    [external sequencer](schematic.md#power-and-clock), current limiting,
    inrush and thermal budget including all logic, modules and cables.
-4. **Reroute with the chosen stackup.** Agree 160 × 100 mm, FR-4, four
+4. **Qualify the new routing.** Agree 200 × 135 mm, FR-4, four
    layers, proposed 1.6 mm thickness and 1 oz outer copper. Confirm inner
    copper, dielectrics, finish, mask, impedance and drill options with
    JLCPCB. Use continuous references, low-impedance supply pours and

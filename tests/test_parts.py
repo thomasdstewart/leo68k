@@ -51,17 +51,17 @@ class PartInputs(unittest.TestCase):
             self.assertCountEqual([s for s in pins.values() if re.fullmatch(bus + r"\d+", s)],
                                   [f"{bus}{i}" for i in range(32)])
 
-    def test_flash_tsop_and_windows(self):
-        pins = numbered_pins("WH", 8)
+    def test_flash_pdip_and_windows(self):
+        pins = numbered_pins("PH", 8)
         self.assertEqual(len(pins), 32)
-        # SF Fig. 3, inverted to look up each address and data bit in order.
+        # SF Fig. 4, inverted to look up each address and data bit in order.
         for prefix, numbers in {
-            "A": [20, 19, 18, 17, 16, 15, 14, 13, 3, 2, 31, 1, 12, 4, 5, 11, 10, 6, 9],
-            "DQ": [21, 22, 23, 25, 26, 27, 28, 29],
+            "A": [12, 11, 10, 9, 8, 7, 6, 5, 27, 26, 23, 25, 4, 28, 29, 3, 2, 30, 1],
+            "DQ": [13, 14, 15, 17, 18, 19, 20, 21],
         }.items():
             self.assertEqual([pins[i] for i in numbers],
                              [f"{prefix}{i}" for i in range(len(numbers))])
-        self.assertEqual([pins[i] for i in (7, 8, 24, 30, 32)],
+        self.assertEqual([pins[i] for i in (31, 32, 16, 22, 24)],
                          ["WE#", "VDD", "VSS", "CE#", "OE#"])
         size = 1 << sum(s.startswith("A") for s in pins.values())
         for start in (0, 0xF0000000):

@@ -15,13 +15,13 @@ circle:hover{fill:white;stroke:white;stroke-width:.5}
 @media(max-width:740px){#grid{display:block}}
 </style>
 <h1>leo68k <strong>Fabrication hold</strong></h1>
-<p>Engineering review only. Do not order. Select a via for its pad and net, or filter the map and parts list. Use an exact reference such as U4 for a single component.</p>
+<p>Engineering review only. Do not order. Select a via for its pad and net, or filter the map and parts list. Use a net name to show its vias. A component filter shows only via centres within its pads.</p>
 <label>Find <input type="search" id="query" placeholder="Reference, net, part or code"></label>
 <label>Supply <select id="status"><option value="">All</option><option>unmatched</option><option>short</option><option>candidate</option></select></label>
 <section id="grid">
-<svg id="board" role="img" aria-label="Via centres within SMD pads, both sides projected onto the front"></svg>
+<svg id="board" role="img" aria-label="Through vias, both sides projected onto the front"></svg>
 <aside><b id="count"></b>
-<p>Both sides viewed from above. Coordinates in mm from KiCad's page origin, Y down. Orange marks component pads. Blue marks probe pads only.</p>
+<p>Both sides viewed from above. Coordinates in mm from KiCad's page origin, Y down. Blue marks through vias. Orange marks centres inside SMD pads.</p>
 <p id="detail" aria-live="polite"></p>
 <p>Supply flags use a catalogue snapshot for one board. Confirm every match, quantity, footprint and rotation before release.</p>
 <p id="screen"></p></aside>
@@ -29,33 +29,36 @@ circle:hover{fill:white;stroke:white;stroke-width:.5}
 <div><table><thead><tr><th>Supply</th><th>Part and value</th><th>JLCPCB</th><th>Fit</th><th>Qty</th><th>References</th></tr></thead>
 <tbody id="parts"></tbody></table></div>
 <script>
-const {sources,vias,outline,report} = __REVIEW_DATA__;
+const {sources,vias,outline,report,sockets} = __REVIEW_DATA__;
 const el = id => document.getElementById(id);
 const byRef = new Map();
 for (const item of sources) for (const ref of item.refs.split(", ")) byRef.set(ref,item);
 el("board").setAttribute("viewBox",outline.join(" "));
-el("screen").textContent = Object.values(report.screen_markers).reduce((a,b)=>a+b,0)
-  + " manufacturing markers. Over budget on " + report.over_budget.join(", ") + ".";
+const markers = Object.values(report.screen_markers).reduce((a,b)=>a+b,0);
+el("screen").textContent = markers + " rule markers • " + report.via_centres_in_smd_pads
+  + " centres in pads • " + report.over_budget.length + " load overruns • "
+  + report.timing_failures.length + " failed timing cases";
 function render() {
   const q = el("query").value.trim().toUpperCase(), state = el("status").value;
   const matches = text => text.toUpperCase().includes(q);
   const selected = item => !state || item?.status === state;
-  const rows = new Set(sources.filter(item => selected(item) &&
-    (byRef.has(q) ? byRef.get(q) === item : [item.refs,item.value,item.mpn,item.lcsc].some(matches))));
+  const socket = q && sockets.find(s => s.lcsc === q || s.socket_mpn === q);
+  const rows = new Set(sources.filter(item => selected(item) && (socket?.ref === item.refs ||
+    (byRef.has(q) ? byRef.get(q) === item : [item.refs,item.value,item.mpn,item.lcsc].some(matches)))));
   el("board").replaceChildren();
   el("detail").textContent = "";
   for (const v of vias) {
     const refs = v.pads.split(" ").map(pad => pad.split(".")[0]);
-    const hit = refs.some(ref => selected(byRef.get(ref)) &&
+    const hit = (!v.pads && !state && matches(v.net)) || refs.some(ref => selected(byRef.get(ref)) &&
       (byRef.has(q) ? q === ref : matches(v.net) || matches(ref) || rows.has(byRef.get(ref))));
     if (!hit) continue;
     const marker = document.createElementNS("http://www.w3.org/2000/svg","circle");
     marker.setAttribute("cx",v.board_x_mm);
     marker.setAttribute("cy",v.board_y_mm);
     marker.setAttribute("r",.43);
-    marker.setAttribute("fill",refs.some(ref=>byRef.has(ref)) ? "#ffb257" : "#69dcff");
+    marker.setAttribute("fill",v.pads ? "#ffb257" : "#69dcff");
     marker.onmouseenter = marker.onclick = () => {
-      el("detail").textContent = v.pads + " • " + v.net + " • X " + v.board_x_mm + " Y " + v.board_y_mm;
+      el("detail").textContent = (v.pads || "Via") + " • " + v.net + " • X " + v.board_x_mm + " Y " + v.board_y_mm;
     };
     el("board").append(marker);
   }
@@ -76,6 +79,13 @@ function render() {
     link.href = item.url;
     link.textContent = item.lcsc || "Search";
     row.insertCell().append(link);
+    const socket = sockets.find(s => s.ref === item.refs);
+    if (socket?.url) {
+      const accessory = document.createElement("a");
+      accessory.href = socket.url;
+      accessory.textContent = "Socket " + socket.lcsc;
+      row.cells[2].append(" • ", accessory);
+    }
     for (const key of ["fit","qty","refs"]) row.insertCell().textContent = item[key];
   }
   el("count").textContent = el("board").childElementCount + " via centres • " + rows.size + " sourcing rows";

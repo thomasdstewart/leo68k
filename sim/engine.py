@@ -22,6 +22,7 @@ class Engine:
         self.slow = slow
         self.fast_pins = fast_pins
         self.wire = 0.5 if slow else 0.1
+        self.extra_ns = {}  # Optional routed slow-corner increments, keyed by net and level.
         self.time = 0
         self.queue = []
         self.pending = {}
@@ -89,7 +90,8 @@ class Engine:
             if net in self.fast_pins:
                 due = self.time + ps(delay[0] + 0.1)
             else:
-                due = self.time + ps(delay[self.slow] + self.wire)
+                extra = self.extra_ns.get((net, value), 0) if self.slow else 0
+                due = self.time + ps(delay[self.slow] + self.wire + extra)
             self.pending[net] = due
             heappush(self.queue, (due, net, value, True))
 

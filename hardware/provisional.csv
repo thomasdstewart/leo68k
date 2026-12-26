@@ -26,7 +26,7 @@ RN12,Resistor_THT:R_Array_SIP9
 RN13,Resistor_THT:R_Array_SIP9
 LED1,LED_SMD:LED_0603_1608Metric
 RN14,Resistor_THT:R_Array_SIP9
-U3,Trial:Carrier32
+U3,Leo:DS1009-32AT1WX-0A2
 C26,Capacitor_SMD:C_0805_2012Metric
 C27,Capacitor_SMD:C_0805_2012Metric
 C28,Capacitor_SMD:C_0805_2012Metric
@@ -40,12 +40,12 @@ J6,Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical
 J7,Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical
 J8,Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical
 JP2,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical
-L1,Inductor_SMD:L_Murata_DFE201610P
+L1,Leo:AOTA-B201610S3R3-101-T
 RN15,Resistor_THT:R_Array_SIP9
 RN16,Resistor_THT:R_Array_SIP9
 RN17,Resistor_THT:R_Array_SIP9
 RN18,Resistor_THT:R_Array_SIP9
 SW2,Button_Switch_SMD:SW_SPST_PTS810
-U4,Package_DFN_QFN:QFN-80-1EP_10x10mm_P0.4mm_EP3.4x3.4mm
+U4,Leo:RP2354B_QFN80
 U5,Package_TO_SOT_SMD:SOT-23-5
 Y1,Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm

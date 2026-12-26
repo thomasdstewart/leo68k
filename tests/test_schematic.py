@@ -120,8 +120,8 @@ class SchematicTests(unittest.TestCase):
         ):
             self.check_pins(f"R{i}", ["VCC", net])
 
-    def test_module_and_carrier(self):
-        for ref, label, width in [("J2", "SIMM", 12), ("U3", "WH", 8)]:
+    def test_module_and_socket(self):
+        for ref, label, width in [("J2", "SIMM", 12), ("U3", "PH", 8)]:
             table = numbered_pins(label, width)
             self.assertEqual(self.names[ref], {str(k): v for k, v in table.items()})
             mapping = {"VSS": "GND", "VDD": "VCC"}
@@ -135,7 +135,7 @@ class SchematicTests(unittest.TestCase):
         for i in range(8):
             self.assertEqual(
                 self.members[f"FD{i}"],
-                {("U3", str(21 + i + (i >= 3))), ("U182", str(i + 2)), ("RN14", str(i + 2))}
+                {("U3", str(13 + i + (i >= 3))), ("U182", str(i + 2)), ("RN14", str(i + 2))}
                 | ({("TP94", "1")} if i == 0 else set()),
             )
 

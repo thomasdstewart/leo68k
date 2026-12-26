@@ -61,7 +61,8 @@ for record in records:
         raise SystemExit(f"Wrong datasheet revision: {name}")
 print(f"Verified {len(records)} archived reference files")
 
-if (root / "downloads/jlcpcb.csv").read_bytes() != Path("hardware/jlcpcb.csv").read_bytes():
-    raise SystemExit("Stale JLCPCB candidate catalogue")
+for name in ("jlcpcb.csv", "sockets.csv"):
+    if (root / "downloads" / name).read_bytes() != (Path("hardware") / name).read_bytes():
+        raise SystemExit(f"Stale sourcing file {name}")
 if any((root / "downloads").rglob("HOLD-*")) or any(root.rglob("leo68k-HOLD-review.zip")):
     raise SystemExit("Engineering hold files must stay out of the public site")

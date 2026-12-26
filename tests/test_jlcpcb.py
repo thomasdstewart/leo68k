@@ -21,11 +21,15 @@ class ReviewTests(unittest.TestCase):
     def test_population(self):
         counts = self.export()
         self.assertEqual(counts["probe_pads"], 98)
-        self.assertEqual(counts["sides"], {"Top": 136, "Bottom": 171})
+        self.assertEqual(counts["sides"], {"Top": 144, "Bottom": 163})
         manual = j.read(self.dest / "manual.csv")
         hand = [ref for row in manual for ref in row["refs"].split(", ")]
         self.assertEqual(len(hand), 28)
         self.assertTrue({"J2", "U1", "U3", "RN18", "J8"} <= set(hand))
+        sockets = {r["ref"]: r for r in j.read(self.dest / "sockets.csv")}
+        self.assertEqual(set(sockets), {"U1", "J2", "U3"})
+        self.assertEqual(sockets["U3"]["lcsc"], "C72122")
+        self.assertFalse(next(r for r in manual if r["refs"] == "U3")["lcsc"])
         bom = j.read(self.dest / "HOLD-BOM.csv")
         self.assertEqual(len(bom), len({row["Comment"] for row in bom}))
         self.assertTrue(all(len(row["Designator"].split(", ")) <= 200 for row in bom))
@@ -67,7 +71,25 @@ class ReviewTests(unittest.TestCase):
     def test_routed_load_replaces_early_allowance(self):
         excess = j.routed_loads(self.dest)
         rows = {r["net"]: r for r in j.read(self.dest / "loads.csv")}
-        self.assertEqual(len(excess), 13)
-        self.assertIn("CIIN#", excess)
-        self.assertAlmostEqual(float(rows["CIIN#"]["estimated_pF"]), 40 + 129.48 * .12, places=3)
-        self.assertAlmostEqual(float(rows["D25"]["margin_pF"]), .39)
+        self.assertEqual(excess, [])
+        for net, pin_pf in (("CIIN#", 40), ("D25", 46), ("WE#", 127)):
+            row = rows[net]
+            estimate = pin_pf + float(row["mm"]) * .12 + .30 * int(row["vias"])
+            self.assertAlmostEqual(float(row["estimated_pF"]), estimate, delta=.0006)
+            self.assertGreater(float(row["margin_pF"]), 0)
+
+    def test_sensitivity(self):
+        from sim.routed import delay_increment
+        self.assertEqual(delay_increment("CIIN#", 50, True), 0)
+        self.assertAlmostEqual(delay_increment("CIIN#", 52, True), 2.4)
+        self.assertAlmostEqual(delay_increment("CIIN#", 52, False), .12)
+        self.assertAlmostEqual(delay_increment("Q0", 58, True), 4.45)
+        # ACT244 has its own load-dependent gate model.
+        self.assertEqual(delay_increment("WE#", 132, True), 0)
+        traces = j.routing()
+        self.assertEqual(j.sweep(traces, self.dest), [])
+        results = j.read(self.dest / "routed-timing.csv")
+        self.assertEqual(len(results), 12)
+        self.assertEqual({row["MHz"] for row in results}, {"16", "25"})
+        traces["CIIN#"]["trace_pF"] = "60"
+        self.assertTrue(j.sweep(traces, self.dest))

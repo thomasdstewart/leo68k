@@ -44,3 +44,7 @@ includeFiles = ["*.pdf", "simm/*.gif", "simm/*.htm", "SHA256SUMS", "ti.sha256"]
 [[module.mounts]]
 source = "hardware/jlcpcb.csv"
 target = "static/downloads/jlcpcb.csv"
+
+[[module.mounts]]
+source = "hardware/sockets.csv"
+target = "static/downloads/sockets.csv"

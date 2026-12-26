@@ -11,8 +11,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 
-from scripts.local import LocalBus
-from sim.parts import load_table, wire_budget
+from sim.routed import loads, sweep
 
 HW = Path("hardware")
 PCB = HW / "leo68k.kicad_pcb"
@@ -101,6 +100,18 @@ def assembly(dest, parts, bom, positions):
         refs.sort()
         for i in range(0, len(refs), 200):
             smt.append([mpn, ", ".join(refs[i:i+200]), package, code])
+    # A socket and its removable device have separate order codes and one
+    # position. Never count the socket as the flash, CPU or memory module.
+    sockets = unique(read(HW / "sockets.csv"), lambda row: row["ref"])
+    if sockets.keys() != {ref for key, refs in groups.items()
+                         if catalog[key]["fit"] == "socket" for ref in refs}:
+        raise ValueError("Unreconciled socket list")
+    for ref, row in sockets.items():
+        if row["package"] != pos[ref]["Package"]:
+            raise ValueError(f"Socket footprint mismatch {ref}")
+        if row["lcsc"] and row["url"] != "https://jlcpcb.com/partdetail/" + row["lcsc"]:
+            raise ValueError(f"Invalid socket link {ref}")
+    shutil.copy(HW / "sockets.csv", dest)
     fields = ["refs", "qty", "status", *parts[0]]
     write(dest / "sourcing.csv", fields, sourcing)
     write(dest / "manual.csv", fields, hand)
@@ -142,9 +153,10 @@ def plot(dest, tmp):
 
 def screen(dest, tmp):
     # Check a disposable copy. The project's rules stay intact.
-    for name in [PCB.name, "fp-lib-table"]:
+    for name in [PCB.name, "fp-lib-table", PCB.with_suffix(".kicad_dru").name]:
         shutil.copy(HW / name, tmp)
     shutil.copytree(HW / "Trial.pretty", tmp / "Trial.pretty")
+    shutil.copytree(HW / "Leo.pretty", tmp / "Leo.pretty")
     pro = PCB.with_suffix(".kicad_pro")
     project = json.loads(pro.read_text())
     rules = project["board"]["design_settings"]["rules"]
@@ -183,7 +195,7 @@ def geometry(dest):
                 offsets.append([fp.GetReference(), dx, -dy])
     write(dest / "origin-review.csv", ["ref", "bounds_minus_origin_x_mm",
                                        "bounds_minus_origin_y_up_mm"], sorted(offsets))
-    hits, widths = [], Counter()
+    hits, widths, vias = [], Counter(), []
     for t in board.GetTracks():
         if not isinstance(t, k.PCB_VIA):
             widths[k.ToMM(t.GetWidth())] += 1
@@ -191,35 +203,39 @@ def geometry(dest):
         point = t.GetPosition()
         names = sorted(f"{p.GetParentFootprint().GetReference()}.{p.GetNumber()}"
                        for p in cells[point.x // step, point.y // step] if p.HitTest(point))
+        vias.append([t.GetNetname(), k.ToMM(point.x), k.ToMM(point.y), " ".join(names)])
         if names:
             hits.append([t.GetNetname(), k.ToMM(point.x), k.ToMM(point.y), " ".join(names)])
-    write(dest / "via-in-pad.csv", ["net", "board_x_mm", "board_y_mm", "pads"], sorted(hits))
+    fields = ["net", "board_x_mm", "board_y_mm", "pads"]
+    write(dest / "vias.csv", fields, sorted(vias))
+    write(dest / "via-in-pad.csv", fields, sorted(hits))
     # Exclude the Edge.Cuts stroke width from the finished board size.
     outline = k.SHAPE_POLY_SET()
     if not board.GetBoardPolygonOutlines(outline):
         raise ValueError("Invalid board outline")
     box = outline.BBox()
-    return dict(segment_widths_mm=dict(widths), via_centres_in_smd_pads=len(hits),
+    rails = {"GND", "VCC", "3V3", "AUX", "/IO/1V1"}
+    counts = Counter(net if net in rails else "other" for net, *_ in vias)
+    return dict(vias=dict(sorted(counts.items())), segment_widths_mm=dict(widths), via_centres_in_smd_pads=len(hits),
                 outline_mm=[k.ToMM(n) for n in (box.GetLeft(), box.GetTop(),
                                                 box.GetWidth(), box.GetHeight())])
 
 
 def dashboard(dest, report):
-    data = dict(sources=read(dest / "sourcing.csv"), vias=read(dest / "via-in-pad.csv"),
+    data = dict(sources=read(dest / "sourcing.csv"), vias=read(dest / "vias.csv"),
+                sockets=read(dest / "sockets.csv"),
                 report=report, outline=report["outline_mm"])
     template = Path(__file__).with_suffix(".html").read_text()
     safe = json.dumps(data).replace("<", r"\u003c")
     (dest / "review.html").write_text(template.replace("__REVIEW_DATA__", safe))
 
 
+def routing():
+    return unique(read(LAYOUT / "routing.csv"), lambda r: r["net"].split("/")[-1])
+
+
 def routed_loads(dest):
-    traces = unique(read(LAYOUT / "routing.csv"), lambda r: r["net"].split("/")[-1])
-    rows = []
-    for net, _, prior, limit, pins in load_table(LocalBus.packages):
-        trace = traces[net]
-        total = prior - wire_budget(net) + float(trace["trace_pF"])
-        rows.append([net, trace["track_mm"], trace["vias"], round(total, 3), limit,
-                     round(limit - total, 3), pins])
+    rows = list(loads(routing()))
     write(dest / "loads.csv", ["net", "mm", "vias", "estimated_pF", "limit_pF",
                                "margin_pF", "modelled_inputs"], rows)
     return [r[0] for r in rows if r[5] < 0]
@@ -244,6 +260,7 @@ def main():
         report["assembly"] = assembly(dest, read(HW / "jlcpcb.csv"), read(REVIEW / "bom.csv"),
                                       read(LAYOUT / "positions.csv"))
         report["over_budget"] = routed_loads(dest)
+        report["timing_failures"] = sweep(routing(), dest)
         report.update(geometry(dest))
         report["screen_markers"] = screen(dest, tmp)
         plot(dest, tmp)

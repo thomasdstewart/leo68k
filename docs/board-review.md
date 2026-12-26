@@ -17,7 +17,7 @@ unchanged.
 Use the two non-inverting open-collector channels as sinks. Disconnect
 the existing ground ties on their inputs and give each output its own
 LED, series resistor and leakage shunt as on [LED1](local.md#flash-and-local-outputs).
-Keep the loads off the CPU pins. U145 is on the front, about 12 mm
+Keep the loads off the CPU pins. U145 is on the back, about 57 mm
 from LED1. Route HALT past the CPU only after checking its added load.
 Keep clear of J8 and confirm line of sight with the panel cable fitted.
 
@@ -55,7 +55,7 @@ advancing. It cannot distinguish a busy command from a crash.
   the reset pull-up's 7.80 mA bound gives 8.00 mA before other loads.
   The [reset budget](local.md#reset-calculations) allows 10.7 mA at
   the CPU. Recheck total leakage, the 50 pF allowance, release time
-  and simultaneous sink dissipation. CPU_RESET# already has 162.97 mm
+  and simultaneous sink dissipation. CPU_RESET# already has 105.36 mm
   of track, so keep the new tap local to U145.
 
 ## Logic count
@@ -89,13 +89,13 @@ via barrels, obstructions and branches. No alternative has been routed.
 
 | Part and candidate | Used outputs | Separation | Decision |
 | --- | --- | ---: | --- |
-| AHCT32 U142 + U198 | 1 + 2 of 4 | 24.08 mm | Opposite faces. Keep refresh PEND_D away from the optional I/O handshake. |
-| AHCT32 U126 + U167 | 2 + 2 of 4 | 29.91 mm | Opposite faces. Keep DRAM STOP and OFF local to bus control, separate from flash decode and overlay feedback. |
-| AHCT32 U126 + U142 | 2 + 1 of 4 | 33.38 mm | Opposite faces. First pair to study if respinning. Both serve memory, but moving PEND_D changes routes from U141 to U135. Check setup and hold before accepting. |
-| AHCT32 U126 + U198 | 2 + 2 of 4 | 55.15 mm | DRAM and optional I/O. Keep separate. |
-| AHCT32 U142 + U167 | 1 + 2 of 4 | 62.78 mm | Refresh and flash feedback. Keep separate. |
-| AHCT04 U140 + U170 | 2 + 4 of 6 | 66.84 mm | Keep refresh strobes local. U170 serves decode, LED and AVEC#. |
-| AHCT32 U167 + U198 | 2 + 2 of 4 | 85.06 mm | Flash and I/O on opposite faces. Keep separate. |
+| AHCT32 U142 + U198 | 1 + 2 of 4 | 36.50 mm | Both on the back. Keep refresh PEND_D away from the optional I/O handshake. |
+| AHCT32 U126 + U167 | 2 + 2 of 4 | 93.56 mm | Both on the front. Keep DRAM STOP and OFF local to bus control, separate from flash decode and overlay feedback. |
+| AHCT32 U126 + U142 | 2 + 1 of 4 | 108.26 mm | Opposite faces. Both serve memory, but moving PEND_D changes routes from U141 to U135. Check setup and hold before accepting. |
+| AHCT32 U126 + U198 | 2 + 2 of 4 | 112.87 mm | DRAM and optional I/O. Keep separate. |
+| AHCT32 U142 + U167 | 1 + 2 of 4 | 75.85 mm | Refresh and flash feedback. Keep separate. |
+| AHCT04 U140 + U170 | 2 + 4 of 6 | 43.00 mm | Keep refresh strobes local. U170 serves decode, LED and AVEC#. |
+| AHCT32 U167 + U198 | 2 + 2 of 4 | 107.97 mm | Flash and I/O on opposite faces. Keep separate. |
 
 The six AHCT08 quad AND packages use 21 of 24 gates. U141, U166 and
 U197 each have one spare. Five packages would hold only 20 gates.

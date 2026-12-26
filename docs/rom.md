@@ -31,7 +31,7 @@ sha256sum -c leo68k.bin.sha256
 is `m68k-linux-gnu-`. Override it with `CROSS_COMPILE` if needed.
 The Hardware workflow includes the same files in its review artifact.
 Program **leo68k.bin** starting at flash offset zero, in file order.
-Use the [off-board WH adapter procedure](schematic.md#programming-and-io).
+Use the [off-board DIP programming procedure](schematic.md#programming-and-io).
 Keep `leo68k.elf` for symbols, `leo68k.map` for section locations and
 `leo68k.lst` for the vectors and disassembly. Leave build outputs under
 `build/`.

@@ -36,7 +36,7 @@ All [bench checks](#bench-record--all-open) remain open.
 | --- | --- | --- |
 | CPU | Motorola MC68030RC25, ceramic PGA | Both nominal frequencies fit. Obtain a genuine full-MMU sample and the mating socket drawing. |
 | RAM | Micron MT16D832G-6, 72-contact 5 V FPM | Gold contacts, no X suffix. Obtain a matching sample and socket drawing. |
-| Boot | Microchip SST39SF040-70-4C-WHE | Proposed commercial TSOP for surface assembly. Confirm supply and the programming fixture before ordering. |
+| Boot | Microchip SST39SF040-70-4C-PHE | Removable commercial PDIP. Confirm socket and flash availability separately. |
 
 The [build plan](../PLAN.md) assigns bus decoding and DRAM sequencing to
 later steps. Keep clock, reset supervision, flash selection, reset overlay,
@@ -113,16 +113,16 @@ for a provisional current allowance.
 
 ## Flash
 
-SF p. 5 Fig. 3 and p. 6 Table 1. **WH TSOP top view**, pin numbers
-increase within each row below. The PLCC and DIP diagrams use different
+SF p. 5 Fig. 4 and p. 6 Table 1. **PH PDIP top view**, pin numbers
+increase within each row below. The PLCC and TSOP diagrams use different
 numbering. A trailing # means active low.
 
 ```text
-WH
- 1 A11 A9  A8  A13 A14 A17 WE# VDD
- 9 A18 A16 A15 A12 A7  A6  A5  A4
-17 A3  A2  A1  A0  DQ0 DQ1 DQ2 VSS
-25 DQ3 DQ4 DQ5 DQ6 DQ7 CE# A10 OE#
+PH
+ 1 A18 A16 A15 A12 A7  A6  A5  A4
+ 9 A3  A2  A1  A0  DQ0 DQ1 DQ2 VSS
+17 DQ3 DQ4 DQ5 DQ6 DQ7 CE# A10 OE#
+25 A11 A9  A8  A13 A14 A17 WE# VDD
 ```
 
 Connect A0–A18 directly in bit order. Route DQ0–DQ7 to CPU D24–D31
@@ -132,9 +132,10 @@ while the bus floats. Provide a way to program the flash before first
 boot without depending on the I/O controller. UM p. 7-7 Table 7-1 gives
 DSACK1 high, DSACK0 low for each byte. A longword takes four byte reads.
 
-**Drawing** — SF p. 26 Fig. 21, WH, JEDEC MO-142 BA. Body
-7.90–8.10 × 12.30–12.50 mm, lead span 13.80–14.20 mm, pitch 0.50 mm,
-height ≤1.20 mm. Confirm pin 1 and the assembler's land pattern.
+**Drawing** — SF p. 24 lists the −70 commercial PH ordering code.
+SF p. 27 Fig. 22 specifies JEDEC MO-015 AP, pitch 0.100 inch
+(2.54 mm), rows 0.600 inch (15.24 mm) apart. Verify the socket
+tail dimensions separately from the flash lead dimensions.
 
 **Electrical** — SF pp. 11–12 Tables 5–9. Commercial 0–70 °C, 4.5–5.5 V.
 Inputs use 0.8/2.0 V limits. Outputs guarantee ≤0.4 V at 2.1 mA and
@@ -349,7 +350,7 @@ Repeat at the upper target only after clock and bus budgets pass.
 | --- | --- | --- |
 | Fit and continuity | Unpowered, compare pin 1/A1, socket key, all supply and signal contacts to signed drawings. Dry-fit the CPU and SIMM and sweep the latches. | All contacts match, NC pads isolated, no interference and all measured dimensions inside drawing tolerances. Blocked on drawings and samples. |
 | Power and clock | Cold start with RP2354B held reset. Capture CPU VCC C6 relative to C5, flash 8 relative to 24, CLK E1, RESET F12 and HALT H2. Repeat on slow and fast supply ramps, then under continuous reads. | CLK stable by 4.75 V and continuous, period 40–80 ns, high and low 19–61 ns, edges ≤4 ns. Both rails stay 4.75–5.25 V in operation. RESET low for ≥520 valid clocks and ≥100 µs after valid rails, transitions ≤1.5 T. HALT high at release. |
-| Flash and overlay | Probe TSOP 30, 32, 7, A0–A18, D31–D24, CPU AS J2, DS K2, DSACK1 G2 and DSACK0 F1. Trigger on reset release with known vectors and capture the first fetch in high ROM. | No reads before 100 µs. WE# high, DSACK1:0 = 10 in physical levels. Bytes 0–7 equal the programmed vectors in order. First instruction address matches the high-ROM PC. Meet the read, setup and release limits above with no overlap. |
+| Flash and overlay | Probe PDIP 22, 24, 31, A0–A18, D31–D24, CPU AS J2, DS K2, DSACK1 G2 and DSACK0 F1. Trigger on reset release with known vectors and capture the first fetch in high ROM. | No reads before 100 µs. WE# high, DSACK1:0 = 10 in physical levels. Bytes 0–7 equal the programmed vectors in order. First instruction address matches the high-ROM PC. Meet the read, setup and release limits above with no overlap. |
 | Current | Measure individual CPU, flash and SIMM rail shunts at idle, repeated reads and refresh. For data-sheet comparison reproduce the specified temperature, frequency and loading in a fixture. | Under SF Table 7 conditions read ≤25 mA, program/erase ≤35 mA. EC p. 5 CPU dissipation ≤2.6 W at 0 °C under specified conditions. SIMM ≤1048 mA average at ICC4 or ICC8 conditions. Total supply limit open. No acceptance from estimated current alone. |
 | SIMM interface | Probe DQ at the module and CPU, address, WE#, CAS# and RAS# during alternating reads and writes to both banks. Measure at the receiver under worst loading. | SIMM inputs ≤0.8 V low and ≥2.4 V high with positive measured margin. Check every timing limit above, including output release before the next driver enables. |
 | Independent RAM | Probe module supplies 10/30/59 against 1/39/72, RAS 33/34/44/45, CAS 40–43 and WE 47 after pin verification. Capture initialization and rolling refresh during RAM traffic and HALT. Run the ROM test with I/O held reset and observe the local LED and RAM instruction fetch. | ≥8 startup refreshes per bank after ≥100 µs, WE high, then ≥2048 per bank in every 32 ms. Zero mismatches across 32 MiB, pass LED and execution from DRAM. Requires steps 10–12. |

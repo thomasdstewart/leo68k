@@ -19,5 +19,5 @@ class GateReviewTests(unittest.TestCase):
         self.assertEqual(len(candidates), 7)
         self.assertTrue(all(row[3] != row[4] for row in candidates))
         self.assertEqual(min(candidates, key=lambda row: row[5])[1:],
-                         ("U142", "U198", "refresh", "interface", 24.08, "top", "bottom"))
+                         ("U142", "U198", "refresh", "interface", 36.5, "bottom", "bottom"))
         self.assertFalse(any("08PWR" in part for part, *_ in candidates))

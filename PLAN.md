@@ -41,7 +41,7 @@ physical fit, signal quality or operation of an assembled board.
 
 10. **Build the test ROM.** Add a cross-build in `rom/`. Emit a 512 KiB image with big-endian vectors. Start without stack access. Clear the overlay, test every RAM bank and byte lane with caches off, then copy and run a test from DRAM. Give each failure a distinct LED code. Verify the image and disassembly.
 
-11. **Lay out the board.** Check the CPU socket, SIMM clearance, connector access and antenna keep-out on a 160 × 100 mm outline. Route four layers with continuous return paths. Recheck timing and run DRC. Export fabrication files, BOM, placement data and an assembly drawing. List unresolved checks before fabrication.
+11. **Lay out the board.** Check the CPU socket, SIMM clearance, connector access and antenna keep-out on a 200 × 135 mm outline. Route four layers with continuous return paths. Recheck timing and run DRC. Export fabrication files, BOM, placement data and an assembly drawing. List unresolved checks before fabrication.
 
 12. **Bring up the core in simulation.** Run the Step 10 ROM on a 68030 emulator connected to the leo68k memory and latch models with the RP2354B held in reset. Trace both vectors, high ROM entry and overlay removal. Require all 32 MiB to pass, execution from DRAM and the success LED code. Inject bank and lane faults and check the failure codes. Separately replay representative bus cycles in the Step 7 timed model at both clocks, including refresh during a stall. Save traces and assertions. Write the open bench procedure in `docs/bringup.md` for power, clock, RESET, HALT, flash reads, RAS, CAS, WE, DSACK, RAM and LED. Start at 16 MHz and allow 25 MHz only after timing checks pass.
 

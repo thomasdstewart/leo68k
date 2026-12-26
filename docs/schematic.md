@@ -96,14 +96,13 @@ do not establish transient performance.
 
 ## Programming and I/O
 
-- **68030 flash.** U3 represents a removable WH TSOP-32 in a one-to-one
-  socket or carrier. Provide independent contacts for all 32 pins on
+- **68030 flash.** U3 represents a removable PH PDIP-32 in a socket. Provide independent contacts for all 32 pins on
   removal. With power off, lift it, use a 5 V SST39SF040-compatible
-  programmer and WH adapter, erase, blank-check, program and compare
+  programmer with a 600 mil DIP socket, erase, blank-check, program and compare
   all 524,288 bytes. Refit with correct pin 1 orientation. Only the host
-  straps pin 7 high and joins 30 and 32. The programmer must control
+  straps pin 31 high and joins 22 and 24. The programmer must control
   those three pins separately. Never drive the installed memory bus
-  with a programmer. Confirm socket drawing and added load in Step 11.
+  with a programmer. See the [socket drawing and outstanding checks](layout.md#mechanical-assumptions).
 - **RP supply.** Use shielded, marked L1 AOTA-B201610S3R3-101-T
   (3.3 µH ±20%, DCR ≤250 mΩ, saturation ≥1.5 A). C27 ≥4.7 µF,
   ESR ≤50 mΩ. C26 is 4.7 µF ±20%, ESR ≤250 mΩ and ESL ≤6 nH.
@@ -140,7 +139,7 @@ entries, 510 named nets and 153 isolated contacts. The XML comparison
 checks every numbered column in `dram.csv`, `refresh.csv`, `local.csv`
 and `interface.csv` against its actual U reference. CLK is the only
 split signal and the four physical loads are checked separately.
-It checks all 128 PGA positions with pins, 72 SIMM contacts, 32 WH pads,
+It checks all 128 PGA positions with pins, 72 SIMM contacts, 32 PH pads,
 48 GPIOs and 33 dedicated RP pads including the exposed ground.
 
 **ERC exceptions.** None suppressed. Power outputs at J1 model the
@@ -165,7 +164,7 @@ at 16 MHz and repeat at the upper target only after timing qualification.
 
 | Open procedure and probes | Pass limits |
 | --- | --- |
-| With power disconnected check U1, J2, U3 and U4 orientation and continuity against the XML. Lift U3 and verify programmer access. | All intended contacts continuous, all documented opens isolated. Full image byte comparison identical. U3.7 high when installed and powered. |
+| With power disconnected check U1, J2, U3 and U4 orientation and continuity against the XML. Lift U3 and verify programmer access. | All intended contacts continuous, all documented opens isolated. Full image byte comparison identical. U3.31 high when installed and powered. |
 | With JP2 fitted, capture TP2/3/4, U4.61, TP104 and J1.9 through slow and fast power cycles with USB present and absent. Monitor supply currents and U189.19, U190.1. | Sequence above, VCC 4.75–5.25 V in operation, AUX 3.135–3.465 V, 3V3 3.25–3.465 V, AVREG 3.135–3.63 V and DVDD 1.05–1.16 V. No back-power, spurious ACK or bus enable during reset. |
 | Deskew active probes at TP21–24 and receivers U1.E1, U188.1/.13, U129.2, U134.11 and U179.11. Trigger on supply rise. Check TP8, TP10, TP11 and TP106. | Clock stable by 4.75 V, 40–80 ns period, 19–61 ns phases, ≤4 ns edges and ≤0.5 ns receiver skew. Reset held ≥520 valid clocks and ≥100 µs, HALT# released first, RUN ≤0.8 V. |
 | Capture TP93/94, TP30–35, TP40–48 and TP92 during independent boot. Repeat with U4 absent and a stalled I/O read. Then short JP1 for ≥100 µs. | Correct vectors, eight initial refreshes per bank then ≥2048 per bank per 32 ms, 64-clock stall decision, no simultaneous DSACK and BERR, reset restores alias. Require the [independent RAM test](parts.md#bench-record--all-open) once the ROM exists. |

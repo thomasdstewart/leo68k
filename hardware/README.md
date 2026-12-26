@@ -3,7 +3,7 @@
 **Engineering hold.** Run `make jlc-review` for a local engineering package. See the [fabrication checklist](../docs/fabrication.md) before using any plots or parts lists.
 
 The [schematic](../docs/schematic.md) has five populated child sheets.
-The [routed board](../docs/layout.md) uses four layers in a 160 × 100 mm
+The [routed board](../docs/layout.md) uses four layers in a 200 × 135 mm
 outline. Edit placement and tracks directly in `hardware/leo68k.kicad_pcb`.
 The socket footprints and advanced process rules are provisional.
 Obtain supplier drawings and confirm the stackup before fabrication.
@@ -61,7 +61,9 @@ Commit project settings and library tables. Keep intermediate exports under buil
 ## Editing the schematic
 
 `hardware/provisional.csv` supplies the 50 footprint choices pending
-qualification. The three local socket patterns are in `hardware/Trial.pretty`.
+qualification. U1 and J2 use trial patterns in `hardware/Trial.pretty`. The revised
+U3 socket, L1 and U4 patterns are in `hardware/Leo.pretty`. Check
+`hardware/sockets.csv` separately from the removable parts.
 When confirming a part, move its approved assignment to the generator,
 remove its provisional row and update the board. Rerun parity.
 

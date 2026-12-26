@@ -3,7 +3,7 @@
 Use the printed page numbers in the [design record](../docs/README.md).
 The Motorola files are individual manual sections. The 32 MiB SIMM
 uses a separate HTML sheet. Third-party documents retain their original
-notices and licences. [SHA-256 checksums](SHA256SUMS) cover the 24 PDFs,
+notices and licences. [SHA-256 checksums](SHA256SUMS) cover the 28 PDFs,
 the SIMM sheet and its 19 figures.
 
 ## Processor
@@ -72,3 +72,12 @@ has a different organisation. None qualifies J2. The Nexperia
 [74AHC/AHCT138](nexperia-74ahc-ahct138.pdf) and
 [74AHC/AHCT157](nexperia-74ahc-ahct157.pdf) were alternatives considered
 during logic selection. Use the TI timing tables for the specified parts.
+
+## Revision B mechanical drawings
+
+| Reference | Drawing and pages | Source |
+| --- | --- | --- |
+| U3 socket | [Connfly DS1009 Rev E, sheet 1](connfly-ds1009.pdf) | [C72122](https://datasheet.lcsc.com/datasheet/pdf/cb94649168049d5a90f7149b00f487b4.pdf) |
+| L1 | [Abracon Rev A, pp. 1, 4](abracon-aota-b201610s3r3.pdf) | [C42411119](https://datasheet.lcsc.com/datasheet/pdf/0ca6a1bbc70fd13a89f7695ff7dd8558.pdf) |
+| J4 | [Amphenol 10118193 Rev D, sheet 1](amphenol-10118193.pdf) | [C132562](https://datasheet.lcsc.com/datasheet/pdf/e66f53a99cd8329977b73e801769fa25.pdf) |
+| J5 | [Hirose DM3AT, pp. 2–4](hirose-dm3.pdf) | [C114218](https://datasheet.lcsc.com/datasheet/pdf/ed7c38214cbd45158a701879217600e9.pdf) |

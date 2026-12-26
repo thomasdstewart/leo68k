@@ -45,14 +45,24 @@ class PlacementTests(unittest.TestCase):
             self.assertEqual(report[section], [])
         self.assertEqual(self.board.GetConnectivity().GetUnconnectedCount(False), 0)
         self.assertEqual(self.board.GetCopperLayerCount(), 4)
-        self.assertEqual({(z.GetLayer(), z.GetNetname()) for z in self.board.Zones()},
-                         {(k.In1_Cu, "GND"), (k.In2_Cu, "VCC")})
+        self.assertEqual({(z.GetLayer(), z.GetNetname()) for z in self.board.Zones() if not z.GetIsRuleArea()},
+                         {(k.In1_Cu, "GND"), (k.In2_Cu, "VCC"), (k.In2_Cu, "3V3")})
         for z in self.board.Zones():
+            if z.GetIsRuleArea():
+                continue
             self.assertTrue(z.IsFilled())
-            if z.GetNetname() == "GND":
-                self.assertEqual(z.GetFilledPolysList(k.In1_Cu).OutlineCount(), 1)
+            self.assertEqual(z.GetFilledPolysList(z.GetLayer()).OutlineCount(), 1)
         layers = {t.GetLayer() for t in self.board.GetTracks() if not isinstance(t, k.PCB_VIA)}
         self.assertEqual(layers, {k.F_Cu, k.In2_Cu, k.B_Cu})
+
+    def test_via_placement(self):
+        from scripts.jlcpcb import geometry
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as dest:
+            report = geometry(Path(dest))
+        self.assertEqual(report["via_centres_in_smd_pads"], 0)
+        self.assertLess(sum(report["vias"].values()), 3000)
+        self.assertGreaterEqual(min(report["segment_widths_mm"]), .1)
 
     def test_routed_lengths(self):
         with (OUT / "routing.csv").open() as f:
@@ -75,11 +85,32 @@ class PlacementTests(unittest.TestCase):
         for pin in cpu.Pads():
             x, y = location(pin)
             row, col = pin.GetNumber()[0], int(pin.GetNumber()[1:])
-            self.assertAlmostEqual(x, 120 + 2.54 * (7 - col))
-            self.assertAlmostEqual(y, 100 + 2.54 * ("NMLKJHGFEDCBA".index(row) - 6))
+            self.assertAlmostEqual(x, 136 + 2.54 * (7 - col))
+            self.assertAlmostEqual(y, 107 + 2.54 * ("NMLKJHGFEDCBA".index(row) - 6))
         self.assertIsNone(cpu.FindPadByNumber("K9"))
         self.assertIn("unconnected", cpu.FindPadByNumber("K5").GetNetname())
         self.assertEqual(cpu.FindPadByNumber("E1").GetNetname(), "CLK.0")
+
+    def test_supplier_lands(self):
+        socket = self.parts["U3"]
+        for pad in socket.Pads():
+            i = int(pad.GetNumber())
+            self.assertAlmostEqual(k.ToMM(pad.GetDrillSize().x), .85)
+            x, y = location(pad)
+            self.assertAlmostEqual(x, 72 if i <= 16 else 87.24, places=5)
+            self.assertAlmostEqual(y, 98 + 2.54 * min(i - 1, 32 - i), places=5)
+        for pin, x in [("1", 229), ("2", 231)]:
+            pad = self.parts["L1"].FindPadByNumber(pin)
+            self.assertEqual(k.ToMM(pad.GetSize()), (1, 1.6))
+            self.assertAlmostEqual(location(pad)[0], x, places=5)
+        rp = self.parts["U4"]
+        for pad in rp.Pads():
+            if pad.GetNumber() == "81":
+                self.assertEqual(k.ToMM(pad.GetSize()), (3.4, 3.4))
+            elif pad.GetNumber():
+                self.assertEqual(sorted(k.ToMM(pad.GetSize())), [.22, .78])
+                x, y = location(pad)
+                self.assertAlmostEqual(max(abs(x - 233), abs(y - 163)), 4.8965, places=5)
 
     def test_access(self):
         # Dimensions in mm from upper left. Reserve the socket, straight lift,
@@ -87,24 +118,25 @@ class PlacementTests(unittest.TestCase):
         outline = k.SHAPE_POLY_SET()
         self.assertTrue(self.board.GetBoardPolygonOutlines(outline))
         box = outline.BBox()
-        self.assertEqual((k.ToMM(box.GetWidth()), k.ToMM(box.GetHeight())), (160, 100))
+        self.assertEqual((k.ToMM(box.GetWidth()), k.ToMM(box.GetHeight())), (200, 135))
         for ref, x, y in [
-            ("U1", 60, 50), ("U3", 14, 58), ("J2", 68, 8), ("J6", 154, 26),
-            ("J4", 132, 98.55), ("J5", 150, 90.5), ("J1", 145, 3),
-            ("J3", 156, 58), ("J7", 96, 96), ("J8", 59, 96),
-            ("JP1", 156, 5), ("JP2", 153, 77),
+            ("U1", 76, 57), ("U3", 12, 48), ("J2", 69, 9), ("J6", 194, 26),
+            ("J4", 172, 133.55), ("J5", 190, 125.5), ("J1", 150, 3),
+            ("J3", 196, 93), ("J7", 171, 4), ("J8", 176, 12),
+            ("JP1", 161, 5), ("JP2", 193, 112),
         ]:
             fp = self.parts[ref]
             self.assertFalse(fp.IsFlipped())
-            self.assertEqual(location(fp), (60 + x, 50 + y))
+            for actual, target in zip(location(fp), (60 + x, 50 + y)):
+                self.assertAlmostEqual(actual, target, places=5)
             self.assertEqual(fp.GetOrientationDegrees(), 90 if ref in ("JP2", "J7", "J8") else 0)
         for owner, left, top, right, bottom in [
-            ("J2", 4, 1, 132, 15), ("U1", 39, 29, 81, 71), ("U3", 2, 35, 26, 81),
-            ("J6", 141, 19.35, 160, 45.35), ("J4", 126, 95, 138, 100),
-            ("J5", 142, 82, 158, 100), ("J1", 142.25, 0.25, 150.3, 15.9),
-            ("J3", 153.25, 55.25, 158.75, 73.45), ("J7", 93.25, 93.25, 111.45, 98.75),
-            ("J8", 56.25, 93.25, 74.45, 98.75), ("JP1", 153.25, 2.25, 158.75, 10.29),
-            ("JP2", 150.25, 74.25, 158.29, 79.75),
+            ("J2", 5, 2, 133, 16), ("U1", 55, 36, 97, 78), ("U3", 7.62, 44.05, 31.62, 90.05),
+            ("J6", 181, 19.35, 200, 45.35), ("J4", 166, 130, 178, 135),
+            ("J5", 182, 117, 198, 135), ("J1", 147.25, 0.25, 155.3, 15.9),
+            ("J3", 193.25, 90.25, 198.75, 108.45), ("J7", 168.25, 1.25, 186.45, 6.75),
+            ("J8", 173.25, 9.25, 191.45, 14.75), ("JP1", 158.25, 2.25, 163.75, 10.29),
+            ("JP2", 190.25, 109.25, 198.29, 114.75),
         ]:
             for ref, fp in self.parts.items():
                 if ref == owner or (fp.IsFlipped() and owner != "J6"):
