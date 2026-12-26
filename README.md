@@ -180,9 +180,14 @@ CI and the limits of these checks.
 
 ## Licence
 
-Leo68k is open source hardware. The schematics, PCB layout, firmware, simulation,
-software and documentation are licensed under the
-[GNU General Public License v3.0 or later](LICENSE) (`GPL-3.0-or-later`).
-The design source files in [hardware/](hardware/) are provided so anyone can
-study, modify, build and sell the hardware under the same terms. Third-party
-datasheets in [datasheets/](datasheets/README.md) keep their own licences.
+Leo68k is open source hardware.
+
+- The hardware design in [hardware/](hardware/) (KiCad schematics, PCB layout,
+  symbols, footprints, rules, board and assembly outputs) is licensed under the
+  [CERN Open Hardware Licence v2, Strongly Reciprocal](hardware/LICENSE)
+  (`CERN-OHL-S-2.0`).
+- Firmware, simulation, scripts, tests, other software and documentation are
+  licensed under the [GNU General Public License v3.0 or later](LICENSE)
+  (`GPL-3.0-or-later`).
+- Third-party datasheets in [datasheets/](datasheets/README.md) keep their own
+  licences.
