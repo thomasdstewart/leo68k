@@ -23,6 +23,12 @@ Keep the core boot path independent of IO. Review the reset and refresh
 paths with the RP2354B held in reset. Record data sheet pages and assumptions
 in the [design record](../docs/README.md).
 
+The [leo68k artwork](../docs/leo68k.svg) is embedded in the root schematic
+and drawn as a single colour on the front silkscreen. The board title block
+and silkscreen identify Revision B dated 2026-12-26. Keep these in sync when
+issuing a revision. The date identifies the design, independent of the plot
+or fabrication date. The front assembly PDF includes the silkscreen.
+
 ## Local checks
 
 On Debian 13 install the same packages as CI with administrator privileges.

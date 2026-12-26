@@ -38,3 +38,13 @@ class BoardPDFTests(unittest.TestCase):
         self.assertIn("FRONT", front)
         self.assertIn("BACK", back)
         self.assertIn("U117", front + back)
+        # One revision in the assembly header and one on the silkscreen.
+        self.assertEqual(front.count("REV B"), 2)
+        self.assertIn("2026-12-26", front)
+        self.assertNotIn("2026-12-26", back)
+
+    def test_schematic_logo_on_root_sheet(self):
+        images = subprocess.check_output(
+            ["pdfimages", "-f", "1", "-l", "1", "-list", "build/review/schematic.pdf"],
+            encoding="utf-8")
+        self.assertRegex(images, r"\bimage\s+1588\s+1588\s+rgb\b")

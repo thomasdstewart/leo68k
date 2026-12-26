@@ -49,7 +49,7 @@ plots: drc
 layout: review
 	HOME="$(CURDIR)/build/home" /usr/bin/python3 -m scripts.layout
 	$(KICAD) pcb export pos --format csv --units mm -o $(LAYOUT)/positions.csv $(PCB)
-	$(KICAD) pcb export pdf --black-and-white --layers F.Fab,Edge.Cuts -o $(LAYOUT)/front.pdf $(PCB)
+	$(KICAD) pcb export pdf --black-and-white --layers F.Fab,F.Silkscreen,Edge.Cuts -o $(LAYOUT)/front.pdf $(PCB)
 	$(KICAD) pcb export pdf --black-and-white --mirror --layers B.Fab,Edge.Cuts -o $(LAYOUT)/back.pdf $(PCB)
 	pdfunite $(LAYOUT)/front.pdf $(LAYOUT)/back.pdf $(LAYOUT)/placement.pdf
 	python3 scripts/pcb_pdf.py $(LAYOUT)/placement.pdf
