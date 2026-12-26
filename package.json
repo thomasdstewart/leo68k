@@ -1,6 +1,7 @@
 {
   "name": "leo68k",
   "private": true,
+  "license": "GPL-3.0-or-later",
   "dependencies": {
     "mermaid": "^13.0.0"
   }

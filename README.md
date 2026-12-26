@@ -177,3 +177,12 @@ qualification remain open.
 Run `make check` to validate the project and generate review files in
 `build/review/`. See the [hardware workflow](hardware/README.md) for setup,
 CI and the limits of these checks.
+
+## Licence
+
+Leo68k is open source hardware. The schematics, PCB layout, firmware, simulation,
+software and documentation are licensed under the
+[GNU General Public License v3.0 or later](LICENSE) (`GPL-3.0-or-later`).
+The design source files in [hardware/](hardware/) are provided so anyone can
+study, modify, build and sell the hardware under the same terms. Third-party
+datasheets in [datasheets/](datasheets/README.md) keep their own licences.
