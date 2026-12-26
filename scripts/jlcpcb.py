@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from scripts.mechanical import check_drills, spacer_svg
+from scripts.power import budget
 from scripts.qualification import screen as component_limits, ti_part
 from sim.routed import loads, sweep
 
@@ -128,14 +129,6 @@ def assembly(dest, parts, bom, positions):
     shutil.copy(HW / "build-list.csv", dest)
     write(dest / "HOLD-quote.csv",
           ["refs", "qty", "mpn", "package", "lcsc", "status", "quote_url"], quote)
-    # Forecast only. The extra indicators have no placements on Revision B.
-    future = []
-    for ref, extra in (("LED1", 3), ("R33", 3), ("R34", 2)):
-        part = catalog[pos[ref]["Val"], pos[ref]["Package"]]
-        code = part["lcsc"]
-        future.append([ref, part["mpn"], code, usage[code], extra, usage[code] + extra, part["url"]])
-    write(dest / "14D-indicators.csv",
-          ["like", "mpn", "lcsc", "current_total", "extra", "future_total", "url"], future)
     fields = ["refs", "qty", "status", *parts[0]]
     write(dest / "sourcing.csv", fields, sourcing)
     write(dest / "manual.csv", fields, hand)
@@ -290,6 +283,9 @@ def main():
               ([ref, unit, round(lo, 6), round(hi, 6), condition]
                for ref, unit, lo, hi, condition in component_limits(routing()["XO"])))
         report["over_budget"] = routed_loads(dest)
+        write(dest / "power-budget.csv",
+              ["MHz", "rail", "local_uF", "run_mA", "startup_extra_mA", "limit_mA", "spare_mA"],
+              ([mhz, *row] for mhz in (16, 25) for row in budget(REVIEW / "netlist.xml", routing(), mhz)))
         report["timing_failures"] = sweep(routing(), dest)
         report.update(geometry(dest))
         report["screen_markers"] = screen(dest, tmp)
@@ -300,6 +296,7 @@ def main():
         (dest / "HOLD.json").write_text(summary + "\n")
         for path in [REVIEW / "schematic.pdf", REVIEW / "board.pdf", LAYOUT / "placement.pdf",
                      REVIEW / "erc.rpt", LAYOUT / "drc.json", HW / "footprints.csv",
+                     HW / "J1-guide.scad", Path("docs/power.md"),
                      Path("docs/fabrication.md"), Path("docs/mechanical.md"), Path("docs/qualification.md")]:
             shutil.copy(path, dest)
         archive = tmp / "leo68k-HOLD-review.zip"

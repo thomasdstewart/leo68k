@@ -22,7 +22,7 @@ class QualificationTests(unittest.TestCase):
         for old, new in (("PWR", "PWRG4"), ("Active", "Obsolete"), ("(PW)", "(D)"), ("8", "14")):
             with self.subTest(new=new), self.assertRaises(ValueError):
                 ti_order(part, [entry.replace(old, new)])
-        self.assertEqual(sum(bool(ti_part(p)) for p in self.catalog.values()), 37)
+        self.assertEqual(sum(bool(ti_part(p)) for p in self.catalog.values()), 38)
 
     def test_clock_and_crystal(self):
         self.assertEqual(self.parts["X1"], "ASEDV-16.000MHZ-LR-T")
@@ -43,9 +43,11 @@ class QualificationTests(unittest.TestCase):
         falling, rising = self.bounds["R1 R2", "trip V", "+/-2125 ppm each"]
         self.assertAlmostEqual(falling, 4.80836, places=5)
         self.assertAlmostEqual(rising, 4.98480, places=5)
-        self.assertEqual({self.parts[r] for r in ("C26", "C27", "C28", "C41")},
+        self.assertEqual({self.parts[r] for r in ("C26", "C28", "C41")},
                          {"CC0805KKX7R8BB475"})
-        self.assertLess(self.bounds["C27", "initial uF", "at least 4.7 uF"][0], 4.7)
+        self.assertEqual(self.parts["C27"], "CC0805KKX7R7BB106")
+        self.assertGreater(self.bounds["C27", "temperature screen uF", "at least 4.7 uF"][0], 4.7)
+        self.assertEqual({self.parts[r] for r in ("D1", "D2", "D3")}, {"TPD1E05U06DPYR"})
         lo, hi = self.bounds["C26", "temperature screen uF", "3.76 to 5.64 uF"]
         self.assertLess(lo, 3.76)
         self.assertGreater(hi, 5.64)

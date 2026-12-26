@@ -2,17 +2,18 @@
 
 **Step 14C · Design review complete. Purchasing and fabrication remain on hold.**
 The board still starts independently at 16 MHz with JP2 fitted and JP1 open.
-The 74-series logic, schematic, placement and routing are unchanged.
+Figures below include [Revision C changes](power.md) unless marked historical.
 
 ## Key findings
 
-- **301 of 307 SMT placements have exact JLCPCB codes.** Six need customer
+- **312 of 318 SMT placements have exact JLCPCB codes.** Six need customer
   sourcing. Fourteen more have newly verified codes without a quantity in
   the inventory snapshot. Ten registers had just one unit between them.
   Request all 30 together before accepting an assembly quote.
-- **C27 fails the minimum input capacitance at initial tolerance alone.**
-  C26 and the reset divider also need tighter limits. Carry these findings,
-  the U4 land approval and the LED current allowance into 14D.
+- The old 4.7 µF C27 failed at initial tolerance alone. Revision C
+  uses 10 µF. Require [lot evidence](power.md#regulator-and-reset)
+  for both regulator capacitors, L1 and the divider.
+
 - U1 depth, J2 plating thickness, exact capacitor drawings, U4 stepping,
   module drawings and actual lots require supplier evidence. No parts have
   been reserved, ordered or measured.
@@ -80,7 +81,7 @@ before 14F. Check J6 antenna clearance and 3.3 V peaks, J7 backup
 isolation and bus rise time, and J8 cable bend above J7. See
 [DS3231 pp. 2–5, 9](../datasheets/ds3231.pdf) for voltage, I²C and VBAT.
 Use a noncharging holder for the proposed primary cell. Never feed power
-through J3 or J4. Key J1 in 14D.
+through J3 or J4. Require the [J1 guide](power.md#harness-and-thermal-limits).
 
 ## Calculations
 
@@ -116,7 +117,7 @@ p. 470 allows 1,000 ppm for maximum system clock operation.
 - **R1/R2.** [C861323](https://jlcpcb.com/partdetail/C861323) and
   [C95204](https://jlcpcb.com/partdetail/C95204) specify 0.1% and
   25 ppm/°C. The [divider calculation](fabrication.md#electrical-calculations)
-  leaves 15.2 mV startup margin before ageing. For 14D require **total**
+  leaves 15.2 mV startup margin before ageing. Require **total**
   error ≤1,000 ppm per element. One possible allocation is 200 ppm initial,
   450 ppm over 45 °C at 10 ppm/°C and 350 ppm for stress and ageing.
   Recheck the [supervisor limits](local.md#reset-calculations) if this
@@ -128,11 +129,11 @@ p. 470 allows 1,000 ppm for maximum system clock operation.
   fails CIN at minimum. Multiplying by the X7R envelope of 0.85–1.15
   gives 3.5955–5.9455 µF before bias and ageing. This also fails to
   guarantee COUT. These screening corners still require measurement.
-- **14D candidate for C27 only.** [C326595](https://jlcpcb.com/partdetail/C326595)
+- **Revision C, C27 only.** [C326595](https://jlcpcb.com/partdetail/C326595)
   is CC0805KKX7R7BB106, 10 µF ±10%, 16 V X7R in 0805. Initial and
   temperature minimum 7.65 µF needs ≥61.44% retention under all other
   effects. Obtain DC bias curves to 3.465 V, impedance, height and
-  inrush approval before changing the design. Keep C26 within the
+  inrush approval before release. Keep C26 within the
   two-sided range to 1.16 V. Do not copy the 10 µF change to C26.
   Review the same 4.7 µF parts at C28 and C41 for filter and remote
   bypass performance. Neither counts towards local C26 or C27.
@@ -147,7 +148,7 @@ p. 470 allows 1,000 ppm for maximum system clock operation.
   The 30% drop Isat entries read 2.8 A typical and 2.4 A under **Max**.
   Do not infer a guaranteed minimum from that heading. Obtain written
   ≥1.5 A minimum at temperature and verify hot DCR and rise. White dot
-  at pad 2, 1V1. Compare placement with RP Figures 26 and 28 in 14D.
+  at pad 2, 1V1. See [layout review](power.md#layout-and-stencil).
 
 ### Pull networks and indicators
 
@@ -157,9 +158,9 @@ eight ±5% branches sharing pin 1 at the dot. RN1–14 use 47 kΩ to VCC,
 RN15–16 use 47 kΩ to GND, RN17 uses 10 kΩ and RN18 4.7 kΩ to 3V3.
 Reject isolated or reversed packs.
 
-The forecast uses three more [C2286](https://jlcpcb.com/partdetail/C2286),
+Revision C adds three more [C2286](https://jlcpcb.com/partdetail/C2286),
 three [C21190](https://jlcpcb.com/partdetail/C21190) and two
-[C23162](https://jlcpcb.com/partdetail/C23162). Board totals become
+[C23162](https://jlcpcb.com/partdetail/C23162). Board totals are
 4, 7 and 9 respectively across all uses. [Uniroyal pp. 2–4](../datasheets/uniroyal-chip.pdf)
 gives 0603, F ±1%, 100 mW. Worst 1 kΩ dissipation is 5.25²/990 =
 27.85 mW. [Kento pp. 2–3](../datasheets/kento-0603r.pdf) specifies
@@ -167,16 +168,16 @@ gives 0603, F ±1%, 100 mW. Worst 1 kΩ dissipation is 5.25²/990 =
 of 13.1 mA extra depends on Vf at lower current. For supply sizing assume
 zero LED and sink drops. Three series paths plus two shunts draw at most
 3 × 5.25/990 + 2 × 5.25/4653 = **18.17 mA** rounded up.
-Each sink stays below 6.44 mA. Reserve 18.2 mA plus logic in 14D.
+Each sink stays below 6.44 mA. The [supply budget](power.md#supply-calculations) includes this and the logic.
 Match the cathode mark to pad 1.
 
 ## Verification and simulation
 
 Run `python3 scripts/fetch_ti.py` then `python3 -m scripts.qualification`
-to check 37 exact TI order codes against the [pinned PDFs](../datasheets/README.md).
+to check 38 exact TI order codes against the [pinned PDFs](../datasheets/README.md).
 The check reads the active production rows, package drawing and pin count.
 Page numbers in the procurement table count PDF pages. Normal checks require no TI downloads.
-`make check` reconciles the placement and quote totals, forecast, network
+`make check` reconciles the placement and quote totals, fitted LED quantities, network
 commons and harness pinouts. `make jlc-review` exports the calculation rows.
 The [routed timing sweep](fabrication.md#simulation-and-software-review)
 uses the same logic. It does not simulate crystal startup, regulator

@@ -47,9 +47,9 @@ The electrical specifications and manual sections below come from the
 TI restricts reproduction and display. Follow the original TI links in
 the [DRAM](../docs/dram.md#ti-pin-and-timing-references),
 [refresh](../docs/refresh.md), [local bus](../docs/local.md),
-[timing](../docs/timing.md), [I/O](../docs/southbridge.md#sources) and
-[schematic](../docs/schematic.md) notes. For local development, the
-[TI list](ti.sha256) pins one download for each of 79 parts researched,
+[timing](../docs/timing.md), [I/O](../docs/southbridge.md#sources),
+[schematic](../docs/schematic.md) and [USB protection](../docs/power.md#usb-hot-plug) notes. For local development, the
+[TI list](ti.sha256) pins one download for each of 80 parts researched,
 including alternatives. Use the order codes in the design for part selection.
 
 From the repository root, run the commands below to check the archive

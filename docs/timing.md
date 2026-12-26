@@ -188,7 +188,7 @@ metastability, power ramps and extracted board parasitics. A short
 pulse can be filtered by the model. Recheck measured loads and
 propagation before relying on these margins.
 
-The [separate Revision B sweep](fabrication.md#simulation-and-software-review)
+The [separate Revision C sweep](fabrication.md#simulation-and-software-review)
 uses estimated routed loads. All twelve cases pass for the existing board.
 Repeat both sweeps with the [revised indicator loads](board-review.md#indicator-load-check)
 in Step 14G. Preserve the 50 pF limit on F12 and H2.

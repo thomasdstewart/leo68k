@@ -25,7 +25,7 @@ class DramTests(unittest.TestCase):
         }
         outputs["14"] = outputs["07"] = outputs["04"]
         outputs["86"] = outputs["32"] = outputs["08"] = outputs["00"]
-        drivers = {"VCC", "GND", "CLK", "SUP_OK", "AS#", "DS#", "IO_ACK",
+        drivers = {"VCC", "GND", "CLK", "SUP_OK", "PERIPH_OK", "AS#", "DS#", "IO_ACK",
                    "D24", "D25", *fields("FC", 0, 3),
                    "RW", "CIOUT#", "S0", "S1", *fields("A", 0, 32)}
         self.assertEqual(len(set(ref for ref, _, _ in LocalBus.packages)), 87)

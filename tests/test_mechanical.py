@@ -23,7 +23,7 @@ class Mechanical(unittest.TestCase):
         rows = jlcpcb.read(jlcpcb.HW / "footprints.csv")
         refs = {f"RN{i}" for i in range(1, 19)} | {f"J{i}" for i in range(1, 9)}
         refs.update("C1 C2 C3 C20 C24 C26 C27 C28 C41 C49 C50 JP1 JP2 SW1 SW2 "
-                    "U1 U3 U4 U5 U187 X1 Y1 LED1 L1".split())
+                    "U1 U3 U4 U5 U187 X1 Y1 LED1 LED2 LED3 LED4 D1 D2 D3 L1".split())
         self.assertCountEqual([row["ref"] for row in rows], refs)
         for row in rows:
             self.assertEqual(self.parts[row["ref"]].GetFPIDAsString(), row["footprint"])
@@ -163,3 +163,62 @@ class Mechanical(unittest.TestCase):
                 self.assertTrue(k.ToMM(b.GetRight()) <= 60+x or k.ToMM(b.GetLeft()) >= 60+x+w
                                 or k.ToMM(b.GetBottom()) <= 50+y or k.ToMM(b.GetTop()) >= 50+y+h,
                                 (owner, ref))
+
+    def test_front_stencil(self):
+        from math import pi
+        windows = []
+        for ref in ("U4", "U187", "D1", "D2", "D3"):
+            for p in self.parts[ref].Pads():
+                if p.GetNumber() == "81":
+                    self.assertFalse(p.IsOnLayer(k.F_Paste))
+                    continue
+                self.assertTrue(p.IsOnLayer(k.F_Paste))
+                self.assertEqual(k.ToMM(p.GetSolderPasteMargin(k.F_Cu)), (0, 0))
+                self.assertEqual(p.IsOnLayer(k.F_Mask), bool(p.GetNumber()))
+                self.assertFalse(p.GetLocalSolderMaskMargin())
+                a, b = k.ToMM(p.GetSize())
+                r = k.ToMM(p.GetRoundRectCornerRadius())
+                area = a*b - (4-pi)*r*r
+                perimeter = 2*(a+b) - (8-2*pi)*r
+                self.assertGreater(area / (perimeter * .10), .66)
+                if not p.GetNumber():
+                    windows.append(area)
+        self.assertEqual(len(windows), 9)
+        self.assertAlmostEqual(sum(windows)/3.4**2, .61, places=2)
+
+    def test_switching_return_and_feedback(self):
+        plane, = [z for z in self.board.Zones() if z.GetNetname() == "GND"]
+        self.assertEqual(plane.GetLayer(), k.In1_Cu)
+        for x, y in [(230, 167.6), (230, 169), (230, 172.5), (229.5, 173.2),
+                     (228.5, 173.6), (230, 174.4), (231.5, 175.2)]:
+            self.assertFalse(plane.HitTestFilledArea(k.In1_Cu, k.VECTOR2I_MM(x, y)))
+        tracks = list(self.board.GetTracks())
+        lx = [t for t in tracks if t.GetNetname() == "/IO/LX"]
+        self.assertTrue(lx and all(t.GetLayer() == k.F_Cu and not isinstance(t, k.PCB_VIA)
+                                   for t in lx))
+        self.assertLess(sum(k.ToMM(t.GetLength()) for t in lx), 7)
+        # One unbranched sense path to C26. Distribution must leave at the capacitor.
+        point = self.parts["U4"].FindPadByNumber("65").GetPosition()
+        target = self.parts["C26"].FindPadByNumber("1")
+        for _ in range(10):
+            candidates = [t for t in tracks if t.GetNetname() == "/IO/1V1"
+                          and point in (t.GetStart(), t.GetEnd())]
+            self.assertEqual(len(candidates), 1)
+            t = candidates[0]
+            self.assertEqual(t.GetLayer(), k.F_Cu)
+            self.assertNotIsInstance(t, k.PCB_VIA)
+            tracks.remove(t)
+            point = t.GetEnd() if point == t.GetStart() else t.GetStart()
+            if target.HitTest(point):
+                break
+        self.assertTrue(target.HitTest(point))
+
+    def test_usb_clamps(self):
+        for ref, signal, pin in [("D1", "USB_DM", 2), ("D2", "USB_DP", 3), ("D3", "VBUS", 1)]:
+            io, gnd = (self.parts[ref].FindPadByNumber(n) for n in ("1", "2"))
+            source = self.parts["J4"].FindPadByNumber(str(pin))
+            self.assertEqual(io.GetNetname(), "/IO/" + signal)
+            self.assertEqual(io.GetNetname(), source.GetNetname())
+            self.assertEqual(gnd.GetNetname(), "GND")
+            self.assertLess(hypot(*k.ToMM(io.GetPosition()-source.GetPosition())), 4)
+            self.assertEqual(k.ToMM(io.GetSize()), (.3, .5))

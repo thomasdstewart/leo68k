@@ -36,7 +36,7 @@ class SchematicTests(unittest.TestCase):
     def test_population_and_isolation(self):
         with Path("build/review/bom.csv").open() as f:
             bom = list(csv.DictReader(f))
-        self.assertEqual(len(bom), 433)
+        self.assertEqual(len(bom), 444)
         self.assertCountEqual([row["Refs"] for row in bom], self.parts)
         self.assertEqual(set(self.parts), set(self.pads))
         for row in bom:
@@ -172,7 +172,7 @@ class SchematicTests(unittest.TestCase):
         self.check_pins("J3", "3V3 SWCLK GND SWDIO RP_RUN GND")
         self.check_pins("J4", "VBUS USB_DM USB_DP NC GND GND")
         self.check_pins("U5", "NC VBUS GND USB_SENSE 3V3")
-        self.assertEqual(self.members["VBUS"], {("J4", "1"), ("U5", "2"), ("R45", "2")})
+        self.assertEqual(self.members["VBUS"], {("J4", "1"), ("U5", "2"), ("R45", "2"), ("D3", "1")})
         self.assertFalse({"VCC", "AUX", "CPU_RESET#", "MR#", "CLK.0"} & set(pins.values()))
         self.check_pins("J5", "DAT2 SD_CS# SD_TX 3V3 SD_CLK GND SD_RX DAT1 SD_CD# GND GND")
         self.check_pins("J6", "3V3 GND ESP_RX ESP_TX ESP_EN GND")
@@ -199,6 +199,14 @@ class SchematicTests(unittest.TestCase):
         self.check_pins("LED1", "LED_K LED_A")
         self.check_pins("R33", "VCC LED_A")
         self.check_pins("R34", "LED_K VCC")
+        for i, name in enumerate(("POWER", "RESET", "HALT")):
+            cathode = name + "_LED_K" if i else "GND"
+            self.check_pins(f"LED{i+2}", [cathode, name + "_LED_A"])
+            self.check_pins(f"R{i+51}", ["VCC", name + "_LED_A"])
+            if i:
+                self.check_pins(f"R{i+53}", [cathode, "VCC"])
+        for i, signal in enumerate(("USB_DM", "USB_DP", "VBUS"), 1):
+            self.check_pins(f"D{i}", [signal, "GND"])
         for i, net in enumerate("RAW_ACK RP_READY RP_IRQ F_ACK F_READY F_IRQ".split(), 39):
             self.check_pins(f"R{i}", ["GND", net])
             self.assertEqual(self.parts[f"R{i}"].findtext("value"), "4.7k")
@@ -228,7 +236,7 @@ class SchematicTests(unittest.TestCase):
             "C7": "10n 10%",
             "R37": "1k",
             "C26": "4.7u COUT",
-            "C27": "4.7u CIN",
+            "C27": "10u CIN",
             "C28": "4.7u",
             "C41": "4.7u",
         }.items():

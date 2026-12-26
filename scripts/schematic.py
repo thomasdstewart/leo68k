@@ -143,7 +143,7 @@ class Board(Drawing):
         self.note(
             17,
             24,
-            "J1   External regulated rails   /   VCC = 5 V    AUX = 3.3 V clock    3V3 = interface    /   Interlock sinks MR#",
+            "J1   Keyed external rails   /   VCC = 5 V    AUX = 3.3 V clock    3V3 = interface    /   Interlock sinks MR#",
         )
         self.part(
             "J1",
@@ -183,6 +183,7 @@ class Board(Drawing):
                 self.connect(f"C{i}.{pad}", f"C{i+3}.{pad}")
         self.connect("R1.2", "R2.2")
         self.connect("R4.2", "JP1.1")
+        self.note(17, 103, "R1, R2   /   selected for 0.1% total including temperature and ageing")
         self.note(17, 112, "Rail and reset probes   /   F12 does not feed the supervisor")
         self.probes(
             1,
@@ -380,6 +381,17 @@ class Board(Drawing):
         self.two("R34", "4.7k", 171, 395, "LED_K", "VCC")
         self.connect("R33.2", "LED1.2")
         self.connect("LED1.1", "R34.1")
+        self.note(430, 300, "Front edge   /   LED2  5V     LED3  RESET     LED4  HALT")
+        for i, signal in enumerate(("POWER", "RESET", "HALT")):
+            x = 455 + i * 70
+            anode = signal + "_LED_A"
+            cathode = signal + "_LED_K" if i else "GND"
+            self.pull(51 + i, x, 310, anode, value="1k 1%")
+            self.two(f"LED{2+i}", "RED", x, 325, cathode, anode)
+            self.connect(f"R{51+i}.2", f"LED{2+i}.2")
+            if i:
+                self.two(f"R{53+i}", "4.7k", x, 340, cathode, "VCC")
+                self.connect(f"LED{2+i}.1", f"R{53+i}.1")
         self.note(240, 350, "Startup, refresh and timeout probes   /   DLY and I taps are observation only")
         self.probes(
             60,
@@ -429,7 +441,7 @@ class Board(Drawing):
         self.part("U4", "RP2354B", 53, 132, names, kinds, nets, width=15)
         self.part("L1", "3.3uH", 124, 132, "1 2", "ps", "LX 1V1", symbol="L")
         self.cap(26, 173, 132, "1V1", "4.7u COUT")
-        self.cap(27, 222, 132, "3V3", "4.7u CIN")
+        self.cap(27, 222, 132, "3V3", "10u CIN")
         self.pull(35, 271, 132, "AVREG", "3V3", "33")
         self.cap(28, 320, 132, "AVREG", "4.7u")
         for i in range(14):
@@ -475,7 +487,7 @@ class Board(Drawing):
         self.note(
             103,
             119,
-            "1.1 V buck   /   feedback at C26   /   C41 at pad 32   /   follow RP2350 Figures 25 and 26",
+            "1.1 V buck   /   select C26 and C27 under bias   /   feedback at C26   /   C41 at pad 32",
         )
         self.rp()
         self.note(103, 211, "U195   /   disable bias on 5 V side")
@@ -536,6 +548,10 @@ class Board(Drawing):
         self.cap(49, 42, 303, "3V3", "10u")
         self.cap(50, 107, 303, "3V3", "22u")
         self.pull(48, 172, 303, "ESP_EN", "GND", "10k")
+        self.note(282, 204, "J4   /   ESD to ground at the connector   /   pin 1 to line")
+        for i, signal in enumerate(("USB_DM", "USB_DP", "VBUS")):
+            self.part(f"D{i+1}", "TPD1E05U06DPYR", 298 + 54 * i, 216,
+                      "IO GND", "pp", [signal, "GND"])
         self.probes(109, 230, 292, "PENDING F_READY IPL1# GND", 2)
 
 

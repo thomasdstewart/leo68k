@@ -218,7 +218,7 @@ Use the [TI switching tables](#sources-and-qualification-limits) at
 tables specify 500 Ω test loads. [Step 7](timing.md#buffer-loading) changes U117–118 to ACT.
 Confirm actual loads, threshold crossings and slew. Even 10 ns at 50 pF cannot
 qualify **95 pF per MA and 127 pF on WE#** before adding wiring.
-The [Revision B estimates](layout.md#calculations) pass the 25 and 30 ns
+The [Revision C estimates](layout.md#calculations) pass the 25 and 30 ns
 budgets. Verify extracted delays and actual receiver transitions.
 
 The 273 needs ≥6.5 ns high and low pulses, ≥6 ns clear, 2.5 ns

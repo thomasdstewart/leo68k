@@ -1,4 +1,4 @@
-"""Step 14C. Screen Revision B candidates without granting purchasing approval."""
+"""Step 14D. Screen Revision C candidates without granting purchasing approval."""
 import csv
 from hashlib import sha256
 from pathlib import Path
@@ -29,8 +29,7 @@ def screen(xo):
     # Separate initial tolerance and a multiplicative X7R temperature corner.
     # No bias, ageing, AC amplitude or board stress included.
     for ref, nominal, limit in (("C26", 4.7, "3.76 to 5.64 uF"),
-                                ("C27", 4.7, "at least 4.7 uF"),
-                                ("C27 proposal", 10, "14D only, at least 4.7 uF")):
+                                ("C27", 10, "at least 4.7 uF")):
         yield ref, "initial uF", nominal * .9, nominal * 1.1, limit
         yield ref, "temperature screen uF", nominal * .9 * .85, nominal * 1.1 * 1.15, limit
     # No minimum forward voltage guaranteed at the intended LED current.
@@ -41,8 +40,10 @@ def screen(xo):
 def ti_part(part):
     """Translate the board's TI order suffixes into the corresponding family."""
     pn = part["mpn"]
-    if not pn.startswith(("SN74", "CDCV", "TPS")):
+    if not pn.startswith(("SN74", "CDCV", "TPS", "TPD")):
         return None
+    if pn == "TPD1E05U06DPYR":
+        return "TPD1E05U06"
     base = re.sub(r"(DWR|PWR|DBVR|DR|DSER|PW|D)$", "", pn)
     return "TPS3890" if base == "TPS389001" else base
 
@@ -50,7 +51,7 @@ def ti_part(part):
 def ti_order(part, pages):
     """Check exact active order code, package drawing and pins, including wide SOIC."""
     package = part["package"]
-    special = {"DBV0005A": ("DBV", "5"), "DSE0006A": ("DSE", "6")}
+    special = {"DPY0002A": ("DPY", "2"), "DBV0005A": ("DBV", "5"), "DSE0006A": ("DSE", "6")}
     if package in special:
         drawing, pins = special[package]
     else:

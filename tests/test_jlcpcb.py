@@ -21,7 +21,7 @@ class ReviewTests(unittest.TestCase):
     def test_population(self):
         counts = self.export()
         self.assertEqual(counts["probe_pads"], 98)
-        self.assertEqual(counts["sides"], {"Top": 144, "Bottom": 163})
+        self.assertEqual(counts["sides"], {"Top": 150, "Bottom": 168})
         manual = j.read(self.dest / "manual.csv")
         hand = [ref for row in manual for ref in row["refs"].split(", ")]
         self.assertEqual(len(hand), 28)
@@ -116,14 +116,15 @@ class ReviewTests(unittest.TestCase):
                          {"PCB", "U1", "U3", "JP1", "JP2", "J1", "J3", "J4", "J5", "J6", "J7", "J8"})
         self.assertTrue(all(int(r["quantity"]) > 0 and r["acceptance"] for r in extra))
 
-    def test_forecast_does_not_change_placement_count(self):
-        self.assertEqual(self.export()["smt"], 307)
-        rows = j.read(self.dest / "14D-indicators.csv")
-        self.assertEqual({r["lcsc"]: (r["extra"], r["future_total"]) for r in rows},
-                         {"C2286": ("3", "4"), "C21190": ("3", "7"), "C23162": ("2", "9")})
+    def test_fitted_indicator_and_esd_totals(self):
+        self.assertEqual(self.export()["smt"], 318)
+        rows = j.read(self.dest / "HOLD-BOM.csv")
+        counts = {r["LCSC Part #"]: len(r["Designator"].split(", ")) for r in rows}
+        self.assertEqual([counts[c] for c in ("C2286", "C21190", "C23162", "C436349")],
+                         [4, 7, 9, 3])
 
     def test_shortage_across_shared_order_code(self):
         for row in self.catalog:
             if row["lcsc"] == "C21190":
                 row["snapshot_qty"] = "3"
-        self.assertEqual(self.export()["smt_quote"], 34)
+        self.assertEqual(self.export()["smt_quote"], 37)

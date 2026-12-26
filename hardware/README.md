@@ -7,9 +7,10 @@ The [routed board](../docs/layout.md) uses four layers in a 200 × 135 mm
 outline. Edit placement and tracks directly in `hardware/leo68k.kicad_pcb`.
 The [mechanical review](../docs/mechanical.md) records socket and process limits.
 Follow [Steps 14A–14H](../PLAN.md#before-fabrication) before fabrication.
-Revision B has LED1 only. [Step 14A](../docs/board-review.md#four-indicators)
-specifies the new wiring. Its model keeps the Revision B pin tables,
-schematic and routes unchanged.
+Revision C implements the [four indicators](../docs/board-review.md#four-indicators)
+and [power and protection changes](../docs/power.md). The 3D view uses
+generic 0603 LED models. Missing bodies and approximate package models
+make it unsuitable for fit checks. Use the drawings and assembly PDFs.
 
 | Sheet | Contents |
 | --- | --- |
@@ -25,13 +26,13 @@ in the [design record](../docs/README.md).
 
 The [leo68k artwork](../docs/leo68k.svg) is embedded in the root schematic
 and drawn as a single colour on the front silkscreen. The board title block
-and silkscreen identify Revision B dated 2026-12-26. Keep these in sync when
+and silkscreen identify Revision C dated 2026-12-26. Keep these in sync when
 issuing a revision. The date identifies the design, independent of the plot
 or fabrication date. The front assembly PDF includes the silkscreen.
 
 [Step 14C](../docs/qualification.md) records the sourcing and electrical
 checks. Run `make jlc-review` for the quote subset, component limits and
-indicator forecast. The separate build list covers equipment, harnesses
+rail budgets. The separate build list covers equipment, harnesses
 and modules. Only the candidate lists and drawings are published on Pages.
 
 ## Local checks
@@ -57,8 +58,8 @@ and keeps CLI preferences under build/home.
 | make review | Schematic and four-page copper PDFs, XML netlist and CSV BOM |
 | make layout | Review exports plus assembly drawings, positions, routed lengths, spans and bypass distances in layout/ |
 | make jlc-review | Local engineering archive under `build/jlcpcb/`, including load and routed timing reports. Never submit the HOLD archive. |
-| make mechanical | Check the 50 reviewed assignments, contact geometry, locator drills, switch and support clearances |
-| make indicators | Print Step 14A load and timing estimates and test the proposed pin changes and viewing window against the current layout |
+| make mechanical | Check the 56 footprint assignments, contact geometry, locator drills, switch and support clearances |
+| make indicators | Print routed load and timing estimates and test the fitted indicators and viewing window against the current layout |
 | make plots | Strict DRC then local Gerber and drill review files under build/plots/ |
 | make render | Ray-trace the board to `hardware/leo68k-3d.png` only when `leo68k.kicad_pcb` differs from the hash in `leo68k-3d.sha256`. Needs `kicad-packages3d` |
 | make snapshot | Refresh all three PDFs and the 3D render in `hardware/` |
@@ -103,7 +104,7 @@ and local symbol library with `make schematic` before running
 hand-edited. Update the generator for any child-sheet edits or the next
 build will replace them.
 
-Each build exports the design once. The following PDFs are available in
+Each build exports the design once. The following files are available in
 Git, the review artifact and Pages with identical contents.
 
 | Git file | Pages in order |
@@ -119,7 +120,7 @@ content hash to each PDF link so a changed drawing gets a new URL.
 
 Only a successful build of the current `main` can write back. A separate
 job uses the Actions token to commit changed sheets, the library and all
-three PDFs before deploying Pages. A repeat build with no
+three PDFs, the render and its board hash before deploying Pages. A repeat build with no
 changes skips the commit. Unrelated files stay untouched. Pull requests
 and other branches have read-only access. The bot push does not trigger
 another push workflow. If a branch rule rejects that push, check the

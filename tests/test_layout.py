@@ -22,8 +22,8 @@ class PlacementTests(unittest.TestCase):
                     for net in self.xml.findall("nets/net") for p in net.findall("node")}
         components = self.xml.findall("components/comp")
         self.assertEqual(len(self.board.GetFootprints()), len(components))
-        self.assertEqual(len(expected), 2635)
-        self.assertEqual(len(set(expected.values())), 663)
+        self.assertEqual(len(expected), 2657)
+        self.assertEqual(len(set(expected.values())), 666)
         actual = {}
         for c in components:
             ref = c.get("ref")

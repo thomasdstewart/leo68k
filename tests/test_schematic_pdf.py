@@ -30,3 +30,21 @@ class SchematicPDFTests(unittest.TestCase):
         self.assertEqual(len(old), len(stable))
         self.assertEqual(stable, without_timestamp(stable))
         self.assertNotEqual(stable, without_timestamp(new.replace(b"after", b"edit")))
+
+    def test_indicator_and_usb_blocks_clear_probes_and_title(self):
+        from xml.etree import ElementTree
+        pdf = Path("build/review/schematic.pdf")
+        xml = subprocess.check_output(["pdftotext", "-bbox", "-f", "5", "-l", "6", str(pdf), "-"])
+        control, io = ElementTree.fromstring(xml).findall(".//{*}page")
+
+        def locations(page, label):
+            return [float(w.get("yMin")) for w in page.findall(".//{*}word") if w.text == label]
+
+        # PDF points. The spare row on Control sits below C179–181 and above TP60–103.
+        for label in ("Front", "LED2", "LED3", "LED4", "R51", "R52", "R53", "R54", "R55"):
+            positions = locations(control, label)
+            self.assertTrue(positions and all(1070 < y < 1240 for y in positions), label)
+        # Keep the clamps above J4, out of the IO title block.
+        clamps = locations(io, "TPD1E05U06DPYR")
+        self.assertEqual(len(clamps), 3)
+        self.assertTrue(all(730 < y < 792 for y in clamps))

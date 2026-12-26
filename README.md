@@ -13,12 +13,11 @@ the actions each step left open. The [design record](docs/README.md) links
 the calculations, simulations and unmeasured bench checks. NetBSD and
 networking are pending.
 
-**Next board revision.** [Step 14A](docs/board-review.md) selects 5V,
-RESET and HALT beside LED1 without moving the logic. The buffered design
-passes the load model. [Step 14B](docs/mechanical.md) replaces the trial sockets. Revision B still
-has LED1 only. The [Step 14C parts review](docs/qualification.md) covers
-sourcing and flags regulator and reset limits. Step 14D addresses power
-and implements the indicators. The monitor heartbeat follows in 14E.
+**Revision C.** The [four indicators](docs/board-review.md) show 5V,
+RESET, HALT and CPU status. [Step 14D](docs/power.md) adds USB protection,
+revises regulator feedback and specifies the sequenced supply. Check the
+[socket drawings](docs/mechanical.md) and [parts restrictions](docs/qualification.md)
+before release. The monitor heartbeat follows in 14E.
 
 ## Design choices
 
@@ -26,7 +25,7 @@ and implements the indicators. The monitor heartbeat follows in 14E.
 - Start with an RC25 at 16 MHz. Aim for 25 MHz. The RC25 covers both nominal speeds. Allow for tolerance and jitter so no cycle is shorter than 40 ns. The RC33, RC40 and RC50 have higher minimum clocks. Omit the FPU on the first board.
 - Build the northbridge from standard 74-series parts. No FPGA, CPLD or GAL. Each control signal can be traced on the schematic and probed on the board.
 - Keep the CPU clock, reset circuit, flash and DRAM refresh independent of the southbridge.
-- Revision B uses four layers on a 200 × 135 mm board. Plan for double-sided SMT assembly.
+- Revision C uses four layers on a 200 × 135 mm board. Plan for double-sided SMT assembly.
 
 ## Architecture
 

@@ -75,8 +75,8 @@ def loads(packages):
     # Step 8 loads on the existing bus. Only boundary inputs count here.
     receivers = {
         "U189": range(2, 10), "U191": (2, 4, 6, 8, 11, 13, 15, 17),
-        "U192": (2,), "U193": (2, 3, 11), "U195": (1, 2, 3, 4),
-        "U196": (4,), "U197": (9,), "U198": (4,),
+        "U192": (2, 8), "U193": (2, 3, 11), "U195": (1, 2, 3, 4),
+        "U196": (1, 4), "U197": (9,), "U198": (4,),
     }
     for ref, part, p in INTERFACE:
         for i in receivers.get(ref, ()):

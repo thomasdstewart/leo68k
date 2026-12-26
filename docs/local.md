@@ -175,8 +175,8 @@ Confirm brightness with the fitted LED. A reset before LOCAL_ACK
 cancels the pending write. A completed write of 01 removes the alias,
 02 then lights the LED and 00 extinguishes it with RAM still visible.
 
-Revision B grounds U145.5 and U145.9 and leaves their outputs open.
-The [14A model](board-review.md#indicator-load-check) uses U197.8 for
+U145.5 now receives PERIPH_OK and U145.9 receives HALT_LED#.
+The [routed circuit](board-review.md#indicator-load-check) uses U197.8 for
 RESET and a spare OR gate at U185.9/.10 → .8 for HALT. This leaves F12
 unchanged and keeps the long HALT indicator run off H2. Do not connect
 a new LS07 input directly to F12.

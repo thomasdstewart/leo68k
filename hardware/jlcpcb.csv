@@ -17,7 +17,7 @@ value,package,fit,mpn,lcsc,manufacturer,catalogue_package,snapshot_qty,url
 33,R_0603_1608Metric,smt,0603WAF330JT5E,C23140,UNI-ROYAL(Uniroyal Elec),0603,5071564,https://jlcpcb.com/partdetail/C23140
 4.7k,R_0603_1608Metric,smt,0603WAF4701T5E,C23162,UNI-ROYAL(Uniroyal Elec),0603,19500720,https://jlcpcb.com/partdetail/C23162
 4.7u,C_0805_2012Metric,smt,CC0805KKX7R8BB475,C354262,YAGEO,0805,583730,https://jlcpcb.com/partdetail/C354262
-4.7u CIN,C_0805_2012Metric,smt,CC0805KKX7R8BB475,C354262,YAGEO,0805,583730,https://jlcpcb.com/partdetail/C354262
+10u CIN,C_0805_2012Metric,smt,CC0805KKX7R7BB106,C326595,YAGEO,0805,246752,https://jlcpcb.com/partdetail/C326595
 4.7u COUT,C_0805_2012Metric,smt,CC0805KKX7R8BB475,C354262,YAGEO,0805,583730,https://jlcpcb.com/partdetail/C354262
 47k,R_0603_1608Metric,smt,0603WAF4702T5E,C25819,UNI-ROYAL(Uniroyal Elec),0603,1993053,https://jlcpcb.com/partdetail/C25819
 47u,C_1210_3225Metric,smt,GRM32ER61C476KE15L,C77101,Murata Electronics,1210,132470,https://jlcpcb.com/partdetail/C77101
@@ -77,6 +77,7 @@ SN74LVC245APWR,TSSOP-20_4.4x6.5mm_P0.65mm,smt,SN74LVC245APWR,C7848,Texas Instrum
 SN74LVC574APWR,TSSOP-20_4.4x6.5mm_P0.65mm,smt,SN74LVC574APWR,C7672,Texas Instruments,TSSOP-20,9574,https://jlcpcb.com/partdetail/C7672
 SST39SF040-70-4C-PHE,DS1009-32AT1WX-0A2,socket,SST39SF040-70-4C-PHE,,Microchip,,,https://jlcpcb.com/parts/componentSearch?searchTxt=SST39SF040-70-4C-PHE
 SWD,PinHeader_1x06_P2.54mm_Vertical,hand,PZ254V-11-06P,C492405,XFCN,"Plugin,P=2.54mm",74951,https://jlcpcb.com/partdetail/C492405
+TPD1E05U06DPYR,DPY0002A,smt,TPD1E05U06DPYR,C436349,Texas Instruments,X1SON-2(0.6x1),77449,https://jlcpcb.com/partdetail/C436349
 TPS389001DSER,DSE0006A,smt,TPS389001DSER,C1509297,Texas Instruments,WSON-6(1.5x1.5),98,https://jlcpcb.com/partdetail/C1509297
 USB-Micro-B,USB_Micro-B_Amphenol_10118193-0001LF_Horizontal,smt,10118193-0001LF,C132562,Amphenol ICC,SMD,15520,https://jlcpcb.com/partdetail/C132562
 microSD,microSD_HC_Hirose_DM3AT-SF-PEJM5,smt,DM3AT-SF-PEJM5,C114218,HRS(Hirose),SMD,16676,https://jlcpcb.com/partdetail/C114218

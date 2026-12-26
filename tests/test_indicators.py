@@ -1,4 +1,4 @@
-"""Step 14A design limits, pin-level simulation and mechanical reservations."""
+"""Step 14D installed indicators, pin-level simulation and mechanical reservations."""
 import csv
 from math import dist, radians, tan
 import unittest
@@ -7,7 +7,7 @@ import pcbnew as k
 
 from scripts.layout import OUT, PCB, location
 from scripts.local import LocalBus
-from sim.indicators import BRANCHES, IndicatorBus, LIMIT_PF, capacitance, electrical, timing
+from sim.indicators import BASE, BRANCHES, IndicatorBus, LIMIT_PF, capacitance, electrical, timing
 from sim.parts import loads
 from sim.routed import loads as routed_loads
 
@@ -21,41 +21,37 @@ class Indicators(unittest.TestCase):
         cls.parts = {fp.GetReference(): fp for fp in cls.board.GetFootprints()}
 
     def test_isolation_and_rejected_direct_taps(self):
-        before, after = loads(LocalBus.packages), loads(IndicatorBus.packages)
-        self.assertEqual(before["CPU_RESET#"], after["CPU_RESET#"])
-        self.assertEqual(after["PERIPH_OK"], [("U145.5", 5)])
+        self.assertIs(IndicatorBus.packages, LocalBus.packages)
+        after = loads(LocalBus.packages)
+        self.assertCountEqual(after["PERIPH_OK"], [("U145.5", 5), ("U192.8", 5), ("U196.1", 10)])
         self.assertEqual(after["HALT_LED#"], [("U145.9", 5)])
-        self.assertEqual(set(after["HALT#"]) - set(before["HALT#"]), {("U185.9", 5)})
+        self.assertIn(("U185.9", 5), after["HALT#"])
         # Use the routed baseline to show why the two direct branches fail.
         traces = {net.split("/")[-1]: row for net, row in self.routes.items()}
         base = {net: pf for net, _, _, pf, *_ in routed_loads(traces)}
         self.assertGreater(base["CPU_RESET#"] + 5, LIMIT_PF)
         direct = dist(self.pad("U144", 2), self.pad("U145", 9))
-        self.assertGreater(base["HALT#"] + 5 + .12 * direct + .30 + 2, LIMIT_PF)
-        # PERIPH_OK has two real receivers behind the northbridge boundary.
+        self.assertGreater(base["HALT#"] - .12 * (70.155 - BASE["HALT#"][0]) - .60
+                           + .12 * direct + .30 + 2, LIMIT_PF)
+        # PERIPH_OK now crosses sheets.
         self.assertEqual({(p.GetParentFootprint().GetReference(), p.GetNumber())
-                          for p in self.board.GetPads() if p.GetNetname() == "/IO/PERIPH_OK"},
-                         {("U197", "8"), ("U192", "8"), ("U196", "1")})
+                          for p in self.board.GetPads() if p.GetNetname() == "PERIPH_OK"},
+                         {("U145", "5"), ("U197", "8"), ("U192", "8"), ("U196", "1")})
 
     def pad(self, ref, pin):
         return location(self.parts[ref].FindPadByNumber(str(pin)))
 
-    def test_candidate_routes(self):
-        for net, source, dest in [
-            ("PERIPH_OK", ("U197", 8), ("U145", 5)),
-            ("HALT#", ("U144", 2), ("U185", 9)),
-            ("HALT_LED#", ("U185", 8), ("U145", 9)),
-        ]:
-            mm, vias = BRANCHES[net]
-            a, b = self.pad(*source), self.pad(*dest)
-            self.assertLess(sum(abs(x-y) for x, y in zip(a, b)), mm, net)
-            if self.parts[source[0]].IsFlipped() != self.parts[dest[0]].IsFlipped():
-                self.assertGreaterEqual(vias, 1)
+    def test_routed_branches(self):
+        traces = {net.split("/")[-1]: row for net, row in self.routes.items()}
+        for name, (mm, vias) in BRANCHES.items():
+            row = traces[name]
+            self.assertLessEqual(float(row["track_mm"]), BASE[name][0] + mm, name)
+            self.assertLessEqual(int(row["vias"]), BASE[name][1] + vias, name)
         self.assertEqual(capacitance(self.routes), {
-            "CPU_RESET#": 47.943, "HALT#": 48.969, "PERIPH_OK": 33.844, "HALT_LED#": 15.4})
+            "CPU_RESET#": 47.943, "HALT#": 47.519, "PERIPH_OK": 31.821, "HALT_LED#": 12.876})
         self.assertLess(max(capacitance(self.routes).values()), LIMIT_PF)
-        long = {**BRANCHES, "HALT#": (42, 2)}
-        self.assertGreater(capacitance(self.routes, long)["HALT#"], LIMIT_PF)
+        long = dict(traces, **{"HALT#": dict(traces["HALT#"], trace_pF=12)})
+        self.assertGreater(capacitance(long)["HALT#"], LIMIT_PF)
 
     def test_supply_and_release(self):
         result = electrical()
@@ -99,7 +95,11 @@ class Indicators(unittest.TestCase):
         box = outline.BBox()
         ox, oy = k.ToMM(box.GetOrigin())
         self.assertEqual((ox, oy), (60, 50))
-        self.assertEqual(location(self.parts["LED1"]), (ox+63, oy+131))
+        for i, x in enumerate((63, 45, 51, 57), 1):
+            fp = self.parts[f"LED{i}"]
+            self.assertFalse(fp.IsFlipped())
+            self.assertEqual(location(fp), (ox+x, oy+131))
+            self.assertLess(self.pad(f"LED{i}", 1)[0], self.pad(f"LED{i}", 2)[0])
         self.assertEqual(location(self.parts["J8"]), (ox+176, oy+12))
         left, top, right, bottom = 43, 129, 65, 133
         # Kento maximum body and 0.21 mm registration budget, aperture at most 2 mm above it, ±25° on both axes.
@@ -108,7 +108,7 @@ class Indicators(unittest.TestCase):
             self.assertGreater(min(x-left, right-x), .85 + .21 + spread)
             self.assertGreater(min(131-top, bottom-131), .45 + .21 + spread)
         for ref, fp in self.parts.items():
-            if ref == "LED1" or fp.IsFlipped():
+            if ref.startswith("LED") or fp.IsFlipped():
                 continue
             box = fp.GetBoundingBox(False, False)
             self.assertTrue(k.ToMM(box.GetRight()) <= ox+left or k.ToMM(box.GetLeft()) >= ox+right

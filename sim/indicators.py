@@ -1,39 +1,23 @@
-"""Step 14A candidate only. Keep Revision B's fabrication and timing reports intact."""
+"""Step 14D. Evaluate the routed indicators with the production gate lists."""
 import csv
 from math import log
 
 from scripts.local import LocalBus
-from scripts.southbridge import CHIPS, Interface
+from scripts.southbridge import Interface
 from sim.parts import DELAY, FF, loads
 from sim.routed import VIA_PF
 
-# Additional track mm and through vias allowed beyond the current route.
-# HALT_LED# is a new buffered net. CPU_RESET# gets no new wiring or receiver.
+# Revision B track and via counts, followed by Step 14A's maximum increments.
+BASE = {"CPU_RESET#": (105.357, 11), "HALT#": (50.242, 5),
+        "PERIPH_OK": (56.198, 5), "HALT_LED#": (0, 0)}
 BRANCHES = {"CPU_RESET#": (0, 0), "PERIPH_OK": (25, 2),
             "HALT#": (32, 2), "HALT_LED#": (60, 4)}
 RESERVE_PF = 2  # unmodelled pads, coupling and probe per net
 LIMIT_PF = 50
 
 
-def candidate():
-    """Apply the proposed pin changes to a private copy for both simulation and loading."""
-    changes = {
-        "U185": {9: "HALT#", 8: "HALT_LED#"},  # pin 10 remains grounded
-        "U145": {5: "PERIPH_OK", 6: "RESET_LED_K", 9: "HALT_LED#", 8: "HALT_LED_K"},
-    }
-    for ref, part, original in LocalBus.packages:
-        pins = original.copy()
-        for pin, net in changes.get(ref, {}).items():
-            if pins[pin] != ("NC" if pin in (6, 8) else "GND"):
-                raise ValueError(f"{ref}.{pin} no longer spare")
-            pins[pin] = net
-        yield ref, part, pins
-
-
 class IndicatorBus(LocalBus):
-    """Clock the proposed local gates. Observe F12 through the existing interface."""
-
-    packages = list(candidate())
+    """Observe the CPU pin through the interface's existing U197 gate."""
 
     def __init__(self):
         super().__init__()
@@ -51,19 +35,14 @@ class IndicatorBus(LocalBus):
                 "HALT": not n["HALT_LED_K"], "STATUS": not n["LED_K"]}
 
 
-def capacitance(routes, branches=BRANCHES):
-    """Estimated pF, including the full branch allowances and probe reserve."""
-    pins = loads(IndicatorBus.packages)
-    # Interior interface receivers are outside the northbridge boundary model.
-    for ref, pin, pf in (("U192", 8, 5), ("U196", 1, 10)):
-        pins[CHIPS[ref][pin]].append((f"{ref}.{pin}", pf))
+def capacitance(routes):
+    """Actual track lengths with a reserve for pads, coupling and probe."""
+    pins = loads(LocalBus.packages)
+    traces = {net.split("/")[-1]: row for net, row in routes.items()}
     result = {}
-    for net, (mm, vias) in branches.items():
-        existing = 0
-        if net != "HALT_LED#":
-            row = routes["/IO/PERIPH_OK" if net == "PERIPH_OK" else net]
-            existing = float(row["trace_pF"]) + VIA_PF * int(row["vias"])
-        total = sum(pf for _, pf in pins[net]) + existing + mm * .12 + vias * VIA_PF
+    for net in BRANCHES:
+        row = traces[net]
+        total = sum(pf for _, pf in pins[net]) + float(row["trace_pF"]) + VIA_PF * int(row["vias"])
         result[net] = round(total + RESERVE_PF, 3)
     return result
 
@@ -117,7 +96,7 @@ def timing(period):
 def main():
     with open("build/review/layout/routing.csv") as f:
         caps = capacitance({row["net"]: row for row in csv.DictReader(f)})
-    print("Step 14A candidate | pF with reserves | spare pF")
+    print("Revision C indicators | pF with reserves | spare pF")
     for net, pf in caps.items():
         print(f"{net:12} {pf:8.3f} {LIMIT_PF - pf:8.3f}")
     for name, value in electrical().items():

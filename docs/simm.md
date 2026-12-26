@@ -145,7 +145,7 @@ banks, and compare writes and reads against a byte array with guard bytes.
 
 The mapping model omits timing. The [buffered controller](dram.md)
 addresses the original write-high margin, direction and precharge.
-[Gate simulation](timing.md) and the [Revision B routed sweep](fabrication.md#simulation-and-software-review)
+[Gate simulation](timing.md) and the [Revision C routed sweep](fabrication.md#simulation-and-software-review)
 cover representative transfers. Socket fit, extracted loading and
 signal quality remain open.
 

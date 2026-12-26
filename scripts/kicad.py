@@ -169,7 +169,7 @@ class Drawing:
 
     def instance(self, path, item):
         ref, value, x, y, symbol, pins, footprint, small = item
-        offset = 4 if small else 6
+        offset = 4 if small and symbol != "LED" else 6
         lines = [
             f'(symbol (lib_id "{LIB}:{symbol}") (at {pos(x,y)} 0) (unit 1)',
             "  (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)",

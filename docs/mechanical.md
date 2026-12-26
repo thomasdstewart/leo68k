@@ -3,7 +3,7 @@
 **Step 14B · Drawing review complete. Fabrication remains on hold.**
 The board now uses individual receptacles for U1 and a keyed TE socket
 for J2. Neither old drill pattern is interchangeable with the new one.
-The [50 assignments](../hardware/footprints.csv) are design choices.
+The [56 assignments](../hardware/footprints.csv) are design choices.
 [Socket quantities](../hardware/sockets.csv) are separate from the
 removable devices and the SMT BOM. Require physical evidence before release.
 
@@ -121,15 +121,16 @@ courtyards and heights with the supplier.
 | C2 | Murata GRM32 p. 1, 3225, lands 1.15 × 2.7 | 2.70 max |
 | C3, C20, C49 | Samsung CL PDF pp. 4–5, CL31 3216, lands 1.15 × 1.8 | Reserve 2.0 for H. Require exact KAH drawing. |
 | C24, C50 | Samsung CL PDF pp. 4, 28, CL32 3225, lands 1.15 × 2.7 | 2.70 max |
-| C26–28, C41 | Yageo PDF pp. 3, 6, 2012 EB, lands 1.0 × 1.45 | 1.45 max |
+| C26–28, C41 | Yageo PDF pp. 3, 6, 2012, lands 1.0 × 1.45 | 1.45 max. Confirm new C27 thickness. |
 | RN1–16, RN17–18 | Fenghua pp. 63–64 and network PDF pp. 1–2. Type A, common 1 at dot, eight branches, 2.54 pitch, body ≤22.82 × 3.00 | 5.08 max. Ø0.90 ±0.05 PTH vs 0.695 max lead diagonal |
 | SW1, SW2 | PTS810 p. B–32, outer span 5.2, inner gap 3.1, row pitch 2.15. Contacts common along each row | Reserve 3 high, 4 × 4 centred plunger access. Keep clear of TP7. |
 | X1 | Abracon ASEDV p. 5, lands 1.4 × 1.0 on 2.2 × 1.6 centres | 1.20 max, pin 1 AUX |
 | Y1 | Abracon 456603 p. 2, lands 1.4 × 1.1 on 2.2 × 1.6 centres | Reserve 0.8. Use pin order, chamfer can vary. |
-| LED1 | Kento PDF p. 2, 0.70 square lands, gap 0.70. Local pad 1 is cathode, match the green cathode mark to LED_K | 0.60 ±0.10, see [window limits](board-review.md#visibility-and-placement) |
-| L1 | Abracon Rev A p. 4, lands 1 × 1.6, gap 1, mark at pad 2 | Reserve 1.3. Review the switching loop in 14D. |
+| LED1–4 | Kento PDF p. 2, 0.70 square lands, gap 0.70. Local pad 1 is cathode, match the green cathode mark to pad 1 | 0.60 ±0.10, see [window limits](board-review.md#visibility-and-placement) |
+| L1 | Abracon Rev A p. 4, lands 1 × 1.6, gap 1, mark at pad 2 | Reserve 1.3. See the [switching loop](power.md#layout-and-stencil). |
 | U4 | [RP2350 release 9 p. 1327 fig. 150](../datasheets/rp2350-release-9.pdf), 0.22 × 0.78, exposed 3.4 square | Reserve 1.2. Require fine-pitch and paste approval. |
 | U5 | [TI DBV0005A PDF p. 41](https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf), 1.1 × 0.6 on 2.6 row centres, 0.95 pitch | 1.45 max |
+| D1–3 | [TI DPY0002A pp. 34–36](https://www.ti.com/lit/ds/symlink/tpd1e05u06.pdf), 0.30 × 0.50 on 0.70 pitch | 0.45 max, pad 1 to connector line |
 | U187 | [TI DSE0006A PDF p. 25](https://www.ti.com/lit/ds/symlink/tps3890.pdf), width 0.25, length 0.8 at 1 and 0.7 elsewhere, pitch 0.5 | 0.80 max. Confirm mask and paste. |
 
 ### Harness and enclosure
@@ -141,7 +142,7 @@ courtyards and heights with the supplier.
   contacts within X 147.25–155.3, Y 0.25–15.9. Pin 1 northwest.
   The bare header accepts reversal. Reject any shell allowing reversal
   or a one-pin shift. Budget each contact independently, including returns.
-  Review [power sequencing](schematic.md#power-and-clock) in 14D.
+  Gauge the [captive guide](power.md#harness-and-thermal-limits) before use.
 - **J3, J6–8, JP1–2** — XFCN PZ254V-11 sheet 1. Same pitch and tail
   section, single rows of six or two, 2.5 body and 6.1 ±0.2 free post.
   Reserve Z 10 unmated. Mark pin 1. Use dedicated mating guides and

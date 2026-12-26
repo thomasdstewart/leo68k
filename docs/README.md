@@ -5,15 +5,15 @@
 The [build plan](../PLAN.md#completed-design-work-and-outstanding-actions)
 tracks what each step delivered and what remains. Steps 1–14 have design
 or simulation evidence. All physical checks below remain open. The
-[four-layer Revision B layout](layout.md) passes project DRC and parity.
+[four-layer Revision C layout](layout.md) passes project DRC and parity.
 [Steps 14A–14H](../PLAN.md#before-fabrication) cover the next board revision
 and supplier review. [Steps 15–19](../PLAN.md#netbsd-and-networking) cover
 the pending NetBSD port, storage, networking and reproducible boot.
 
 [Step 14A](board-review.md#indicator-load-check) passes in the design
 model. [Step 14B](mechanical.md) updates the sockets and lands. [Step 14C](qualification.md)
-checks sourcing and identifies supply changes for 14D. Revision B has only
-LED1. The three extra indicators and prompt heartbeat are planned changes.
+checks sourcing. [Step 14D](power.md) implements the four indicators,
+USB protection and regulator changes. The monitor heartbeat is next.
 The [datasheet library](../datasheets/README.md) collects the references.
 
 ## Design progress
@@ -36,7 +36,8 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 14 · [ROM monitor](monitor.md) | Console commands, protected memory, ELF validation and SD boot in simulation | [Open](monitor.md#bench-checks--open) |
 | 14A · [Indicators](board-review.md) | Buffered sensing, load, release and placement checks with `make indicators` | [Open](board-review.md#verification) |
 | 14B · [Mechanical](mechanical.md) | Drawings, socket drills, service access and spacer with `make mechanical` and `make jlc-review` | [Open](mechanical.md#bench-checks--open) |
-| 14C · [Parts qualification](qualification.md) | TI order codes, supply exceptions, electrical limits and indicator forecast with `make jlc-review` | [Open](qualification.md#bench-checks--open) |
+| 14C · [Parts qualification](qualification.md) | TI order codes, supply exceptions, electrical limits and fitted indicator quantities with `make jlc-review` | [Open](qualification.md#bench-checks--open) |
+| 14D · [Power and protection](power.md) | Sequencing, rail budgets, stencil, USB clamps and routed indicators | [Open](power.md#bench-checks--open) |
 
 ## Board review and first article
 

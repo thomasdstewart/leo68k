@@ -7,4 +7,15 @@
  (fp_circle (center -0.7 0) (end -0.620 0) (stroke (width 0.04) (type default)) (fill yes) (layer "F.Fab"))
  (pad "1" smd rect (at -0.7 0) (size 0.7 0.7) (layers "F.Cu" "F.Paste" "F.Mask"))
  (pad "2" smd rect (at 0.7 0) (size 0.7 0.7) (layers "F.Cu" "F.Paste" "F.Mask"))
+		(model "${KICAD9_3DMODEL_DIR}/LED_SMD.3dshapes/LED_0603_1608Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 )

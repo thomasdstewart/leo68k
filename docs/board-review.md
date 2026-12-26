@@ -1,13 +1,13 @@
 # Status LEDs and logic count
 
-**Step 14A · Indicator design complete in the model.** Keep LED1 for CPU
-status. Add 5V, RESET and HALT along the same visible edge using the
+**Steps 14A and 14D · Revision C.** Keep LED1 for CPU
+status. LED2–4 show 5V, RESET and HALT along the same visible edge using the
 existing logic placement. Take RESET from **U197.8** and buffer HALT
 through **U185.8**. Both CPU pins stay within their estimated load limits.
 
-Revision B still has LED1 only. [Steps 14D–14G](../PLAN.md#before-fabrication)
-cover schematic implementation, the monitor heartbeat, routing and
-verification. The circuit below is the input to those steps.
+The [14D design](power.md) uses R51–53 for LED2–4, R54 for RESET
+and R55 for HALT. R51–55 sit on the back. The monitor heartbeat
+remains open in [14E](../PLAN.md#before-fabrication).
 
 ## Four indicators
 
@@ -18,7 +18,7 @@ verification. The circuit below is the input to those steps.
 | HALT | U144.2 HALT# → U185.9, U185.10 grounded, U185.8 HALT_LED# → U145.9, sink U145.8 | H2 low. The sequencer drives this input. It cannot diagnose a software hang. |
 | STATUS | Existing LED1, U180.5 → U170.6 → U145.4 | Independent 68030 diagnostic with JP2 fitted and no console. |
 
-In 14D remove the ground ties at U145.5, U145.9 and U185.9. Keep
+Revision C removes the ground ties at U145.5, U145.9 and U185.9. Keep
 U185.10 low so the OR gate passes HALT# without inversion. Connect each
 new LS07 sink to its own red LED cathode. Feed each anode from VCC
 through 1 kΩ and shunt each cathode to VCC with 4.7 kΩ as on
@@ -77,36 +77,35 @@ advancing. It cannot distinguish a busy command from a crash.
 
 ### Indicator load check
 
-Run `make indicators` to export the current layout, calculate the proposed
-loads with `python3 -m sim.indicators` and run the focused tests. The model
-applies a private copy of the proposed gate wiring. The [Revision B review](fabrication.md#electrical-calculations)
-continues to describe the actual PCB.
+Run `make indicators` to check the routed lengths and gate lists.
+The simulation reads the same control and interface tables as the board.
+The [full screen](fabrication.md#electrical-calculations) omits the
+additional 2 pF reserve used below.
 
 **Rejected direct connections.** The current F12 estimate is 45.943 pF.
 An extra 5 pF LS07 input would already reach **50.943 pF** before wiring.
-H2 starts at 37.529 pF. A direct branch from U144.2 to U145.9 spans
+Before adding U185.9, H2 started at 37.529 pF. A direct branch from U144.2 to U145.9 spans
 54.25 mm between opposite faces. With one via, 5 pF input and 2 pF
 reserve it would reach 51.34 pF even on a straight path from that pad.
 
 **Selected circuit.** Use the [receiver allowances](timing.md#fan-out-and-clock-skew),
 0.12 pF/mm and 0.30 pF per through via on all existing and added track.
-Include 2 pF per net for pads, coupling and probing. Each row uses the
-entire additional routing allowance. The last column is spare to 50 pF.
+Include 2 pF per net for pads, coupling and probing. The table compares Revision B geometry
+with the actual added copper in Revision C. The last column is spare to 50 pF.
 
 | Net | Receiver pF | Existing mm / vias | Added mm / vias | Total pF | Spare pF |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CPU_RESET# | 30 | 105.357 / 11 | 0 / 0 | 47.943 | 2.057 |
-| PERIPH_OK | 20 | 56.198 / 5 | 25 / 2 | 33.844 | 16.156 |
-| HALT# | 35 | 50.242 / 5 | 32 / 2 | 48.969 | 1.031 |
-| HALT_LED# | 5 | 0 / 0 | 60 / 4 | 15.400 | 34.600 |
+| PERIPH_OK | 20 | 56.198 / 5 | 13.148 / 0 | 31.821 | 18.179 |
+| HALT# | 35 | 50.242 / 5 | 19.913 / 2 | 47.519 | 2.481 |
+| HALT_LED# | 5 | 0 / 0 | 43.970 / 2 | 12.876 | 37.124 |
 
 F12 gains no new pin or stub. PERIPH_OK includes U192.8 (5 pF),
 U196.1 (10 pF) and U145.5 (5 pF). HALT# includes the CPU (20 pF),
 U144.4 (10 pF) and U185.9 (5 pF). Only U145.9 loads the buffered
 HALT_LED# output. The pin-to-pin rectilinear spans for the three new
 branches are 12.44, 22.80 and 41.65 mm respectively. They exclude
-obstructions. Keep HALT# short. Ten extra mm beyond its allocation
-would exceed the limit. Recalculate with actual routes, socket parasitics
+obstructions. Keep HALT# short. Recalculate with socket parasitics
 and probe capacitance before release.
 
 ### Electrical estimates
@@ -196,8 +195,8 @@ The SIMM and plug-in modules are counted as connectors. X1 is separate.
 
 Run `make layout` then `python3 -m scripts.gate_review`. The script
 uses the pin lists, existing logic functions and KiCad placement export.
-Across 52 packages with independent gates or buffers, 142 of 176
-outputs are used. The 34 spare channels include four on U145.
+Across 52 packages with independent gates or buffers, 145 of 176
+outputs are used. The 31 spare channels include two on U145.
 Count an unused output only when its actual gate output is NC.
 Unused package pins, complementary outputs, mux channels with shared
 selects and registers with common clocks or resets cannot be treated
@@ -231,17 +230,16 @@ checks, strict DRC and independent boot replay.
 
 ## Verification
 
-**Step 14A simulation.** The settled gate model lights RESET and HALT
+**Revision C simulation.** The settled gate model lights RESET and HALT
 through edge 3977. HALT goes dark on 3978, RESET on 3982. A simulated
 CPU pull-down of F12 lights only RESET alongside a lit STATUS with
 ROM_OFF set, with RP ready or offline. External reset clears the latch
 and restores the overlay. The tests omit analog edges, optical behaviour
 and the heartbeat. The 5V indication assumes a valid supply.
 
-**After implementation.** Repeat `make check`,
-`make timing bringup` and `make jlc-review` with revised pin and load models.
-Check the new gate count, spare outputs and placement. Exercise the
-monitor with a controllable time source across rollover, delayed console
+**Regression.** `make check`, `make indicators` and `make jlc-review`
+check the gate count, spare outputs, placement and routed loads.
+In 14E exercise the monitor with a controllable time source across rollover, delayed console
 attachment, offline faults, commands during a dark pulse and payload
 handoff. Check the latch trace and preserve all standalone ROM codes.
 

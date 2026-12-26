@@ -1,33 +1,32 @@
 # Routed board
 
-**Step 11 · Revision B engineering layout.** The 200 × 135 mm board
+**Step 11 · Revision C engineering layout.** The 200 × 135 mm board
 passes KiCad connectivity, DRC and schematic parity on four copper layers.
 **Do not fabricate.** See the [release checklist](fabrication.md) for
 remaining mechanical, sourcing, process and electrical checks.
 
-The [next board revision](../PLAN.md#before-fabrication) keeps the existing
-logic placement. LED1 is on the front, 4 mm from the south edge at its
-centre. Reserve the [Step 14A viewing window](board-review.md#visibility-and-placement)
-and observe the [branch limits](board-review.md#indicator-load-check) when
-routing the indicators. All counts and lengths below describe Revision B only.
+[Revision C](power.md) keeps logic placement and adds 16 vias over
+Revision B. LED2–4 share LED1's front row, 4 mm from the south edge.
+The [branch checks](board-review.md#indicator-load-check) use the
+new lengths. Preserve the [window](board-review.md#visibility-and-placement).
 
 ## Key findings
 
-| KiCad board measurement | Original at 97c35b0 | Revision B |
+| KiCad board measurement | Original at 97c35b0 | Revision C |
 | --- | ---: | ---: |
 | Outline, mm | 160 × 100 | 200 × 135 |
-| Through vias | 4,543 | 2,475 |
-| Signal vias including controls | 3,674 | 1,663 |
-| Supply and ground vias | 869 | 812 |
+| Through vias | 4,543 | 2,491 |
+| Signal vias including controls | 3,674 | 1,673 |
+| Supply and ground vias | 869 | 818 |
 | Via centres inside SMD pads | 907 | 0 |
-| Routed segments | 31,393 | 14,711 |
-| Total track length excluding pours | 32.06 m | 26.80 m |
-| Tracks on In2 | 0.30 m | 1.91 m |
+| Routed segments | 31,393 | 14,799 |
+| Total track length excluding pours | 32.06 m | 27.05 m |
+| Tracks on In2 | 0.30 m | 1.95 m |
 
-Board area grew 68.75%. Via count fell 45.5% and signal vias fell
-54.7%. Of the remaining supply vias, 454 serve GND, 305 VCC, 43 3V3,
+Board area grew 68.75%. Via count fell 45.2% and signal vias fell
+54.5%. Of the remaining supply vias, 455 serve GND, 310 VCC, 43 3V3,
 six 1V1 and four AUX. Preserve short bypass and return connections.
-There are 433 footprints, 213 front and 220 back including 98 probe
+There are 444 footprints, 219 front and 225 back including 98 probe
 pads. Both sides require factory assembly. The 68030 still has an
 independent [boot path](rom.md) with JP2 fitted and JP1 open.
 The northbridge remains standard logic.
@@ -71,7 +70,7 @@ The [Git copies](../hardware/README.md#github-actions) include all three
 review PDFs. Under `build/review/`, `board.pdf` has one page per copper layer.
 The BOM and XML netlist come from the schematic. Under `layout/`,
 `placement.pdf` shows front and back assembly views with references.
-`positions.csv` contains 335 components in absolute KiCad coordinates
+`positions.csv` contains 346 components in absolute KiCad coordinates
 with Y up and excludes probe pads. `drc.json` includes schematic parity.
 `bypass.csv`, `spans.csv` and `routing.csv` report bypass placement,
 pad-centre tree estimates and actual track geometry respectively.
@@ -112,7 +111,7 @@ U2 skew before accepting the [interface limits](southbridge.md#electrical-limits
 The [Step 7 ACT screen](timing.md#buffer-loading) with track load alone
 gives 18.95 ns at MA0 against 25 ns and 25.11 ns at WE# against 30 ns.
 Including four vias raises the MA0 calculation to 19.18 ns.
-The USB DM and DP paths total 12.45 and 14.40 mm across the series
+The USB DM and DP paths total 12.34 and 14.38 mm across the series
 resistors with zero vias. Check pair coupling, length mismatch and
 impedance against the actual stackup.
 
@@ -122,7 +121,7 @@ placement regression limits. These omit return length, vias and inductance.
 
 ## Checks and simulation
 
-Layout tests check all 2,635 schematic pins across 663 named
+Layout tests check all 2,657 schematic pins across 666 named
 nets including individual NC nets, socket orientation, service envelopes,
 placement and routing rules, ground connectivity, bypass distances,
 trace estimates and exports. `make parity` runs the same strict KiCad

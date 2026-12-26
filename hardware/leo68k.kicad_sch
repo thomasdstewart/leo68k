@@ -469,7 +469,7 @@
   (text "J2    72-pin SIMM" (exclude_from_sim no) (at 209 55 0) (effects (font (size 1.45 1.45)) (justify left)) (uuid "09280c91-f2c2-5ea5-bdce-8688cddfd504"))
   (text "U101 to U128" (exclude_from_sim no) (at 209 62 0) (effects (font (size 1.45 1.45)) (justify left)) (uuid "79644eba-856e-5b3d-9e0c-40a7a87b0b56"))
   (text "U3    Boot flash" (exclude_from_sim no) (at 39 115 0) (effects (font (size 1.45 1.45)) (justify left)) (uuid "844f34a9-ff05-5eab-b857-5c1774856d88"))
-  (text "LED1    Local status" (exclude_from_sim no) (at 39 122 0) (effects (font (size 1.45 1.45)) (justify left)) (uuid "0d2a5a6c-942a-5fef-a144-f44c3b6b1d03"))
+  (text "LED1–4    Status, 5V, RESET, HALT" (exclude_from_sim no) (at 39 122 0) (effects (font (size 1.45 1.45)) (justify left)) (uuid "0d2a5a6c-942a-5fef-a144-f44c3b6b1d03"))
   (text "J3    SWD" (exclude_from_sim no) (at 124 115 0) (effects (font (size 1.45 1.45)) (justify left)) (uuid "33300e1f-4344-5f37-83ec-2178e55b7558"))
   (text "JP2    Hold RP in reset" (exclude_from_sim no) (at 124 122 0) (effects (font (size 1.45 1.45)) (justify left)) (uuid "f6d7f8c3-9684-543a-bd6c-53360952c6b6"))
   (text "First boot" (exclude_from_sim no) (at 205 106 0) (effects (font (size 1.5 1.5)) (justify left)) (uuid "f2204cf3-0f6a-5d61-a69a-4c848e6b5113"))

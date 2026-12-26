@@ -20,14 +20,13 @@ wire to find the corresponding column in the gate list.
 - U2's skew specification applies to equal 10 pF loads. Our four branches
   budget 35–45 pF. Receiver skew remains a qualification risk. The
   filtered RP supply also needs headroom at the low rail corner.
-- [Step 14C](qualification.md#supply-components) rejects the C27 candidate
-  at minimum tolerance. Resolve C26, C27 and the divider before release.
-- The 433 BOM references include 98 probe pads. [Step 14B](mechanical.md)
+- [Step 14D](power.md) changes C27 to 10 µF. Screen C26, C27,
+  L1 and both divider resistors across their full operating range.
+- The 444 BOM references include 98 probe pads. [Step 14B](mechanical.md)
   reviewed 50 assignments and changed U1, J2, RN1–18, U5, U187, X1, Y1
   and LED1 lands. Do not order from this BOM.
-- Revision B has only LED1. In Step 14D implement the [14A circuit](board-review.md#four-indicators).
-  Bring PERIPH_OK from IO to Control through a sheet connection.
-  Keep the control pin list, generated sheets and PCB in sync.
+- The [four indicators](board-review.md#four-indicators) include
+  PERIPH_OK from IO to Control on a sheet connection.
 
 ## Sheet guide
 
@@ -36,8 +35,8 @@ wire to find the corresponding column in the gate list.
 | Power | J1 regulated inputs, U187 supervisor, SW1 and JP1 to MR#, R5 to CPU_RESET#. C1–C6 provide bulk and local bypass. |
 | CPU | U1 socket, X1 oscillator, U2 fan-out, C10–19 at the ten CPU VCC contacts, C20 bulk, R10–21 and RN1–9 for idle levels. |
 | DRAM | U101–128, J2 72-pin socket, C21–24, RN10–13 on DQ, R22–30 on the four RAS#, four CAS# and WE# lines. |
-| Control | U129–142 startup and refresh, U143–186 and U188 local controller, U3 and C25, RN14 on FD, R31 on FLASH#, R32 on IO_ACK, R33–34 and LED1. |
-| IO | U189–200 interface, U4 and local supplies, USB sense U5, J3–8, JP2, SW2, Y1. |
+| Control | U129–142 startup and refresh, U143–186 and U188 local controller, U3 and C25, RN14 on FD, R31 on FLASH#, R32 on IO_ACK, R33–34, R51–55 and LED1–4. |
+| IO | U189–200 interface, U4 and local supplies, USB sense U5, D1–3, J3–8, JP2, SW2, Y1. |
 
 C101–200 are 100 nF ceramics, one per matching U reference including
 U187. Fit near the supply pin with a short return. Bussed resistor
@@ -109,7 +108,7 @@ do not establish transient performance.
   those three pins separately. Never drive the installed memory bus
   with a programmer. See the [socket drawing and outstanding checks](layout.md#mechanical-assumptions).
 - **RP supply.** Use shielded, marked L1 AOTA-B201610S3R3-101-T
-  (3.3 µH ±20%, DCR ≤250 mΩ, saturation ≥1.5 A). C27 ≥4.7 µF,
+  (3.3 µH ±20%, DCR ≤250 mΩ, saturation ≥1.5 A). C27 10 µF nominal, ≥4.7 µF effective,
   ESR ≤50 mΩ. C26 is 4.7 µF ±20%, ESR ≤250 mΩ and ESL ≤6 nH.
   Sense at C26 with U4.65. Keep the high-current loop and U4.62
   return short, follow the manufacturer's inductor orientation and
@@ -119,8 +118,8 @@ do not establish transient performance.
 - **Debug and USB.** J3 pins 1–6 are VTREF, SWCLK, ground, SWDIO,
   open-drain RUN and ground. Remove JP2 to debug. Hold SW2 during
   RUN release for BOOTSEL via R38. J4 uses Micro-B contact order,
-  grounded shell, ID open and 27 Ω on each data line. VBUS only
-  reaches U5.2 and R45. U5 is a 5.5 V tolerant Schmitt buffer
+  grounded shell, ID open and 27 Ω on each data line. [D1–3](power.md#usb-hot-plug) protect
+  both data lines and VBUS. VBUS also reaches U5.2 and R45. U5 is a 5.5 V tolerant Schmitt buffer
   with partial power-down protection. Review the J4 mating plug, ESD
   protection and USB routing before release.
 - **Expansion.** J5 uses standard microSD SPI contacts 1–8 with
@@ -138,8 +137,8 @@ Run `make check-schematic erc review` then
 `/usr/bin/python3 -m unittest discover -s tests -p test_schematic.py -v`.
 Use the [full workflow](../hardware/README.md#local-checks) for regressions.
 
-**Static checks.** KiCad 9.0.2 exported a six-page schematic, 433 BOM
-entries, 510 named nets and 153 isolated contacts. The XML comparison
+**Static checks.** KiCad 9.0.2 exported a six-page schematic, 444 BOM
+entries, 516 named nets and 150 isolated contacts. The XML comparison
 checks every numbered column in `dram.csv`, `refresh.csv`, `local.csv`
 and `interface.csv` against its actual U reference. CLK is the only
 split signal and the four physical loads are checked separately.
@@ -150,7 +149,7 @@ It checks all 128 PGA positions with pins, 72 SIMM contacts, 32 PH pads,
 external supply and at L1.2 the buck output. The filtered AVREG input
 is passive for ERC and checked by netlist and voltage budget. Bidirectional
 pads, jumpers and header contracts need the explicit tests above.
-The routed board passes strict `make parity` with all 433 footprints.
+The routed board passes strict `make parity` with all 444 footprints.
 The 98 test points remain in the BOM and are excluded from machine placement.
 
 **Simulation.** The full suite replays six timing cases per clock with
