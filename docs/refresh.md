@@ -286,7 +286,7 @@ Use a scope at the receivers and a logic analyzer for long captures.
 
 ## Sources
 
-- Micron [MT16D832G-6][ram], unpaginated reproduction, Refresh,
+- Micron [MT16D832M-6][ram], unpaginated reproduction, Refresh,
   Fast Page Mode AC table, ICC8 and notes 4, 6–10, 13, 24–25.
   See the [32 MB diagram][block] and [CBR waveform][cbr].
 - Motorola MC68030EC/D Rev. 1 [p. 5][clk] and [pp. 6–9][ec],

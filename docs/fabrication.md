@@ -1,8 +1,9 @@
 # Fabrication review
 
 **HOLD both bare boards and assembly.** Revision B retains four layers
-and expands the board to 200 × 135 mm. U1 and J2 still use assumed
-socket patterns. A fabrication order could produce unusable boards.
+and expands the board to 200 × 135 mm. [Step 14B](mechanical.md) replaces
+both trial patterns. The U1 depth conflict, J2 locator tolerance and
+unkeyed power connector still block release.
 
 Match the full board SHA-256 in
 `HOLD.json` before comparing results. The checklist is for a **16 MHz first
@@ -17,7 +18,7 @@ and prompt heartbeat. Rebuild this review after those changes.
 | --- | --- | --- |
 | Generated sheets, netlist, board | KiCad 9 project ERC, DRC, connectivity and schematic parity pass. 433 references, 98 probe pads. | Logical agreement only. Review manufacturer pin drawings independently. |
 | JLCPCB process | Zero markers in the KiCad rule subset. Minimum track and clearance 0.10 mm. | Obtain approval for the 0.22 mm QFN lands, drill process and stackup. |
-| Assembly | 2,469 vias, zero centres in SMD pads. [Placement comparison](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
+| Assembly | 2,475 vias, zero centres in SMD pads. [Placement comparison](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
 | Electrical | All 384 load estimates meet the model limits. Twelve routed timing cases pass. CIIN# has only 0.091 pF spare. | Extract return paths, timing, power and USB geometry before release. |
 | Sourcing | 307 SMT placements, 28 manual or socketed, 98 test pads. 20 SMT placements lack exact codes. | No approved purchasing BOM. |
 | Firmware and boot | ROM, monitor, RP firmware and 74-series simulations test separate layers. | No measured board boot or NetBSD kernel yet. |
@@ -45,9 +46,10 @@ The following files are in `build/jlcpcb/leo68k-HOLD-review.zip`.
 | --- | --- |
 | review.html | Offline map of via centres and searchable sourcing table. Filter by net, reference, part number or supply status. Links open JLCPCB online. |
 | HOLD.json, SHA256SUMS, fabrication.md | Board identity, counts, integrity and this assessment. Follow documentation links in the source checkout. |
-| HOLD-Gerbers.zip | 11 Gerber X2 layers and two separate metric Excellon files at ZIP root. Inspect the PTH file including the two J4 G85 slots. The NPTH file currently contains no hits. |
+| HOLD-Gerbers.zip | 11 Gerber X2 layers and two separate metric Excellon files at ZIP root. Inspect the PTH file including the two J4 G85 slots. Check the three J2 NPTH hits against the drawing. |
 | HOLD-BOM.csv, HOLD-CPL.csv | Matching SMT designators only. Top 144, bottom 163. Blank part codes are unresolved. Absolute mm, Y up, same origin as copper, positive CCW rotation. No supplier rotation offsets applied. |
-| sourcing.csv, manual.csv, sockets.csv, provisional.csv | Per-board quantities, links, unmatched and short items, manual subset, separate socket requirements and 50 provisional references. Keep the manual parts off the SMT line. |
+| sourcing.csv, manual.csv, sockets.csv, footprints.csv | Per-board quantities, links, unmatched and short items, manual subset, separate socket requirements and 50 reviewed assignments. Keep the manual parts off the SMT line. |
+| U1-spacer.svg, mechanical.md | Top-view spacer template, dimensional limits and open sample checks. |
 | schematic.pdf, board.pdf, placement.pdf | Schematic, four copper layers and front/back assembly views. Back view mirrored for visual inspection only. |
 | erc.rpt, drc.json, screen.json | Project checks and separate screening violations with coordinates. |
 | origin-review.csv | Footprint bounds whose centres differ from the CPL origin by at least 0.05 mm along either axis. Check pickup centres against drawings. Bounds include graphics and may include card travel. Do not apply these as offsets. |
@@ -97,9 +99,9 @@ results do not cover every supplier rule.
 | D25 | 26.402 | 1 | 49.468 | 50 |
 | IO_DONE | 134.683 | 11 | 49.462 | 50 |
 | D24 | 26.144 | 1 | 49.437 | 50 |
-| MA0 | 29.295 | 3 | 99.415 | 100 |
+| MA0 | 27.435 | 4 | 99.492 | 100 |
 | Q0 | 76.024 | 0 | 49.123 | 50 |
-| WE# | 33.764 | 0 | 131.052 | 132 |
+| WE# | 37.441 | 0 | 131.493 | 132 |
 | OPEN | 73.297 | 0 | 48.796 | 50 |
 | S1 | 80.150 | 1 | 44.918 | 50 |
 
@@ -176,15 +178,13 @@ monitor behaviour alongside these supplier and hardware checks.
 
 ### 1 · Freeze parts and mechanical interfaces
 
-**Step 14B.** Obtain part numbers and
-drawings for the U1 RC128 socket and J2 vertical 72-contact SIMM socket.
-Confirm the U3 socket tolerance and lift clearance. Source the actual MC68030RC25,
-MT16D832G-6 and SST39SF040-70-4C-PHE separately. Check top vs solder
-view, all contacts, pin 1, locators, finished holes, retention, height,
-insertion travel, programming access and module clearance. Replace
-Trial footprints. Verify J1 current rating, keying and mating harness,
-J4/J5 edge and shell positions, SD detect polarity, J6 antenna clearance,
-panel access, supports and enclosure. Close every provisional reference.
+**Step 14B.** The [mechanical record](mechanical.md) covers
+the [50 assignments](../hardware/footprints.csv), socket drawings,
+drill changes, service access, height and harness requirements. Require
+supplier resolution of the U1 contact depth discrepancy, evidence for the
+matched MT16D832M-6 module, locator and plating tolerances, keyed power
+and [sample checks](mechanical.md#bench-checks--open) before release.
+Source CPU, memory and flash separately from the sockets.
 
 ### 2 · Qualify every electrical choice
 
@@ -203,7 +203,7 @@ programmer adapter and external supply to the separate build list.
 lands below JLCPCB’s general 0.25 mm minimum pad dimension. Obtain
 explicit fine-pitch acceptance. Verify the revised L1 lands, cutout,
 return and feedback per [RP2350 release 9](../datasheets/rp2350-release-9.pdf)
-pp. 410–413, Figs. 25–28 and p. 1327 Fig. 150. Check U187 against
+pp. 410–413, Figs. 25–28 and p. 1327 Fig. 150. Verify the U187 mask and stencil against
 [TPS3890](https://www.ti.com/lit/ds/symlink/tps3890.pdf) DSE drawing
 p. 25. Add USB ESD protection and review hot-plug paths.
 Include the [selected indicator circuit](board-review.md#four-indicators)
@@ -257,7 +257,7 @@ captures and software hashes.
 
 | Procedure and probes | Required result |
 | --- | --- |
-| Power off, gauge every trial replacement and plug. Fit JP2, leave JP1 open. Use a protected sequenced supply and monitor TP2–4, TP104, U4.61 and U187.6 through power cycles. | No forced fit or interference. [Rail sequence and limits](schematic.md#bench-checks--open), VCC 4.75–5.25 V, AUX 3.135–3.465 V, 3V3 3.25–3.465 V, AVREG 3.135–3.63 V and DVDD 1.05–1.16 V with no back-power. |
+| Power off, gauge every socket and plug. Fit JP2, leave JP1 open. Use a protected sequenced supply and monitor TP2–4, TP104, U4.61 and U187.6 through power cycles. | No forced fit or interference. [Rail sequence and limits](schematic.md#bench-checks--open), VCC 4.75–5.25 V, AUX 3.135–3.465 V, 3V3 3.25–3.465 V, AVREG 3.135–3.63 V and DVDD 1.05–1.16 V with no back-power. |
 | Start at 16 MHz. Deskew active probes at TP21–24, U1.E1 and receiving logic. Capture TP10/11, TP30–35, TP92/93/95 and U3 at cold boot. | [Clock and reset limits](layout.md#bench-checks--open), ≤0.5 ns receiver skew, ≥520 valid reset clocks, [correct vectors and overlay release](bringup.md#bench-checks--open), two error-free RAM passes and steady success LED from DRAM with RP held. |
 | Exercise both banks and alternating transfers. Capture U117/118, SIMM MA and WE#, U1.L1/G2/F1 and U124.2/.3. | [Timing limits](timing.md#bench-checks--open) including MA ≤25 ns, WE# ≤30 ns, CIIN# setup/hold ≥2/8 ns, DSACK skew ≤7 ns and no contention. |
 | With power off remove JP2, program via J3, restart and stress USB, SD and IRQs. Capture GP25/26/28, TP99/100 and U144.17. Boot a known SD payload. | [Service checks](firmware.md#bench-checks--open) ≤280 clocks and ACK stable ≥5 ns before edge 61. [Monitor](monitor.md#bench-checks--open) loads the correct image and rejects corrupt media. |

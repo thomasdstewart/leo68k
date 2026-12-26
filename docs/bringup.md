@@ -129,6 +129,6 @@ in the 40 ns minimum period. Repeat the full procedure at the upper rate.
   references](parts.md#evidence) include UM pp. 7-7 and 7-103–105 and
   MC68030EC/D Rev. 1 pp. 5–10 for clock, strobes and termination.
 - [Microchip DS20005022C](parts.md#evidence) pp. 5–6, 11–14 and the
-  Micron MT16D832G-6 32 MB diagram and unpaginated [refresh and AC
+  Micron MT16D832M-6 32 MB diagram and unpaginated [refresh and AC
   tables](refresh.md#sources). The board-specific [probe assignments
   and supervisor references](schematic.md#sources) follow Step 9.

@@ -20,9 +20,9 @@ wire to find the corresponding column in the gate list.
 - U2's skew specification applies to equal 10 pF loads. Our four branches
   budget 35–45 pF. Receiver skew remains a qualification risk. The
   filtered RP supply also needs headroom at the low rail corner.
-- The 433 BOM references include 98 probe pads. Fifty references use
-  trial footprints in the [routed board](layout.md) and still need
-  approved land patterns. Do not order from this BOM.
+- The 433 BOM references include 98 probe pads. [Step 14B](mechanical.md)
+  reviewed 50 assignments and changed U1, J2, RN1–18, U5, U187, X1, Y1
+  and LED1 lands. Do not order from this BOM.
 - Revision B has only LED1. In Step 14D implement the [14A circuit](board-review.md#four-indicators).
   Bring PERIPH_OK from IO to Control through a sheet connection.
   Keep the control pin list, generated sheets and PCB in sync.
@@ -119,7 +119,7 @@ do not establish transient performance.
   RUN release for BOOTSEL via R38. J4 uses Micro-B contact order,
   grounded shell, ID open and 27 Ω on each data line. VBUS only
   reaches U5.2 and R45. U5 is a 5.5 V tolerant Schmitt buffer
-  with partial power-down protection. Select the connector, ESD
+  with partial power-down protection. Review the J4 mating plug, ESD
   protection and USB routing before release.
 - **Expansion.** J5 uses standard microSD SPI contacts 1–8 with
   grounded shell and normally open card detect to ground. J6 and
@@ -127,9 +127,8 @@ do not establish transient performance.
   and a DS3231 RTC module. Require local radio boot straps and RTC
   backup on the modules. Check pull-ups and disable any 5 V sources.
   J8 takes two switches to ground and two high-impedance lamp driver
-  inputs. No direct lamp current is assumed. The selected socket must
-  map detect, common and shell to 9, 10 and 11. Confirm all connector
-  drawings and mating harnesses at layout.
+  inputs. No direct lamp current is assumed. J5 maps detect, common and shell to 9, 10 and 11.
+  Verify [harness keying and service travel](mechanical.md#harness-and-enclosure).
 
 ## Verification
 
@@ -176,7 +175,7 @@ at 16 MHz and repeat at the upper target only after timing qualification.
 ## Sources
 
 - [Motorola, Micron and Microchip](parts.md#evidence). MC68030 UM
-  pp. 5-9–5-12, 7-103–105, 14-1–2 and EC pp. 5–10. Micron MT16D832G
+  pp. 5-9–5-12, 7-103–105, 14-1–2 and EC pp. 5–10. Micron MT16D832M
   front-view assignments and 32 MB block diagram. SST39SF040
   DS20005022C pp. 5–6, 11–14, 24 and 26.
 - [Control and supervisor](local.md#sources), [DRAM](dram.md#ti-pin-and-timing-references),

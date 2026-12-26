@@ -7,7 +7,7 @@ import sys
 
 def check_pages(text):
     # KiCad can plot the drawing frames even if it failed to load a child sheet.
-    markers = ("leo68k", "U187", "MC68030RC25", "MT16D832G-6", "SST39SF040-70-4C-PHE", "RP2354B")
+    markers = ("leo68k", "U187", "MC68030RC25", "MT16D832M-6", "SST39SF040-70-4C-PHE", "RP2354B")
     pages = text.removesuffix("\f").split("\f")
     if len(pages) != len(markers):
         raise ValueError(f"Expected {len(markers)} schematic pages, found {len(pages)}")

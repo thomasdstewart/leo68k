@@ -1,0 +1,204 @@
+# Mechanical interfaces
+
+**Step 14B · Drawing review complete. Fabrication remains on hold.**
+The board now uses individual receptacles for U1 and a keyed TE socket
+for J2. Neither old drill pattern is interchangeable with the new one.
+The [50 assignments](../hardware/footprints.csv) are design choices.
+[Socket quantities](../hardware/sockets.csv) are separate from the
+removable devices and the SMT BOM. Require physical evidence before release.
+
+## Key findings
+
+- The stock 128-way PGA socket has the wrong inner contacts. The new
+  U1 design needs a positioning fixture and an insulating spacer. **Confirm
+  the usable contact depth with Mill-Max before accepting this design.**
+- Order selection for J2 changes from gold to **MT16D832M-6** to match
+  the socket plating. The memory organisation, timing grade and electrical
+  connections are unchanged. Verify availability and finish in Step 14C.
+- J1 is unpolarised. **Do not energise an unkeyed harness.** Require the
+  mechanical key and electrical interlock before power testing.
+- Dimensions below are mm, component side up. X runs east and Y south from
+  the northwest corner. Z is height above the component face. Enclosure,
+  carriers, plug bodies and cable limits are design requirements pending
+  actual mating drawings. Board thickness target is 1.60.
+
+## Sockets and calculations
+
+### U1 processor
+
+[Motorola UM pp. 14-1, 14-2 and 14-4](../datasheets/mc68030um-16-section-14-ordering-info-and-mechanical-data.pdf)
+show a bottom view. Mirror columns for the board top. A1 is southeast,
+N13 northwest. Triangles mark U1.A1 and J2.1 on the assembly and silk layers.
+Keep the physical NC contacts. In the inner seven columns,
+K and D have pins 4, 5 and 10, F has 4 and 10, H has none.
+Reject [510-93-128-13-041001 p. 4](../datasheets/mill-max-510-128.pdf).
+Its 128-13-041 diagram splits the two intermediate contacts across two
+rows. Rotation cannot align all 128.
+
+Use 128 [Mill-Max 1001-0-15-15-32-14-04-0](../datasheets/mill-max-1001.pdf)
+low-force receptacles on the 2.54 grid. Pages 1–4 specify 0.381–0.660
+mating diameter versus Motorola 0.44–0.55. Use the **alternate solder
+tail** mount on p. 3, 0.610 finished PTH in a 1.60 land. The 1.448
+press fit is for a different mounting method. Request 0.61 ±0.03 finished
+for the 0.508 ±0.051 tail. Minimum diametral clearance is 0.021 before
+positional error. Require a plated coupon and fixture trial. Do not solder
+with the CPU installed. Hold the flanges level with a removable alignment
+jig until cool. Prevent solder wicking into the contacts.
+
+The p. 1 section shows 3.71 to the bore floor and 2.34 to the contact
+region. The p. 2 table says 0.371 hole depth. **These disagree.** Obtain
+a controlled drawing and minimum engagement, force and wipe limits.
+Conditionally, a 1.65 ±0.05 spacer over the flanges leaves 4.32 − 1.70
+to 4.95 − 1.60 = 2.62–3.35 engagement. Against the section with ±0.13
+length tolerance this leaves 0.15 beyond 2.47 and 0.23 before 3.58.
+Establish the seated stack including coplanarity. Reject any bottoming
+or incomplete contact. Allow Z 11 for 4.191 + 0.13 + 1.70 + 3.81 plus
+assembly allowance. Reserve X 55–97, Y 36–78 for straight extraction.
+
+The local HOLD archive contains **U1-spacer.svg**, a top-view review
+template generated from the pads. Use a rigid nonconductive 35 square
+sheet, 128 holes Ø1.10 ±0.05, position error ≤0.10, A1 marked.
+The holes clear the leads and are smaller than the 1.778 flanges.
+Verify the 10 mm scale. Keep extraction force off the board and use
+even lift on opposite sides. Include the receptacles in Step 14G
+capacitance extraction. CIIN# has only 0.091 pF spare in the model.
+
+### J2 memory
+
+[TE drawing 5822021 Rev B1, sheet 1](../datasheets/te-5822021.pdf),
+**72-position −4 row**, socket side turned 180°. Pin 1 and the small end
+post are west. Relative to (69, 9), start at (−47.625, −1.27), step X by
+1.27 and add 5.08 after pin 36. Odd contacts are north, even south.
+This gives 44.45 per group, 6.35 across the key and 95.25 overall.
+Use 72 finished Ø1.02 ±0.08 PTHs. The three unplated locating holes
+at Y 9 are Ø1.63 at X 13.12 and 69, Ø2.41 at X 124.88.
+Both locator sizes require ±0.03. Obtain written process acceptance.
+[AMP 114-1061 pp. 2–5](../datasheets/amp-114-1061.pdf) gives a family
+board thickness of 0.062 ±0.005 in (1.448–1.702). Request 1.60 ±0.10.
+
+TE notes 4 and 6 specify matte tin contacts and recommend tin/lead over
+nickel on the module. Select [Micron M-6, FPM table](../datasheets/simm/mt16d832.htm),
+without the EDO suffix. Require documented plating thickness and
+lead compliance for the intended use. The [module drawing](../datasheets/simm/mechanical_32.gif)
+matches the 1.19–1.37 card thickness, 95.25 contact span and nominal
+107.95 length. Check the actual latch holes and chip setbacks. Section
+X–X has 9.14 minimum opening versus 8.98 maximum populated width, only
+0.16 total difference. This alone cannot establish fit at the slot.
+
+Keep X 5–133 and Y 2–16 clear on the board. The nominal 115.57 housing
+has 6.215 at each end within that reservation. Remove the north cover
+and approach from the latch side. [AMP 408-9413 pp. 2–3](../datasheets/amp-408-9413.pdf)
+describes approximately 30° insertion for the vertical family. At 30°
+the projected half-envelope is 25.65 sin(30°) + 4.49 cos(30°) = 16.71.
+Allow 18 from the **slot axis** towards the open edge, with the cover
+off and free space outside the board. Seat first and then rotate. Check
+the actual pivot offset, latch travel and module components on a sample.
+Reserve Z 42 in use (14.61 socket maximum + 25.65 module plus clearance)
+and unrestricted access for removal.
+
+### U3 flash
+
+[Connfly DS1009 Rev E, sheet 1](../datasheets/connfly-ds1009.pdf), 32W,
+straight tails, gives 38.10 span, 15.24 rows and 0.85 ±0.05 plated
+holes. A 0.65 × 0.20 maximum tail has a 0.680 diagonal versus 0.80
+minimum hole. Gauge position and size after plating. Allow 41.14 × 18.08
+maximum socket body. [Microchip fig. 22, p. 27](../datasheets/sst39sf040-ds20005022c.pdf)
+gives 1.655 in maximum length before flash. Including 0.010 in per end
+gives 42.55. The 24 × 46 lift area centred at (19.62, 67.05) leaves
+1.72 at each end. Use side grips, lift vertically with cover off, reserve
+Z 14 seated and match pin 1 northwest to the programmer. C25 is on the rear.
+
+## Remaining assignments
+
+The [drawing index](../datasheets/README.md#revision-b-mechanical-drawings)
+links the source files. Values called out as reservations include design
+allowances. Confirm the exact ordered suffixes, assembly processes,
+courtyards and heights with the supplier.
+
+| Reference | Drawing and board comparison | Height or fit requirement |
+| --- | --- | --- |
+| C1 | TDK C series PDF pp. 3, 46, 5750, lands 1.8 × 5.4 | Reserve 3.5. The 280 example is 2.80 ±0.30. Confirm the T000E suffix. |
+| C2 | Murata GRM32 p. 1, 3225, lands 1.15 × 2.7 | 2.70 max |
+| C3, C20, C49 | Samsung CL PDF pp. 4–5, CL31 3216, lands 1.15 × 1.8 | Reserve 2.0 for H. Require exact KAH drawing. |
+| C24, C50 | Samsung CL PDF pp. 4, 28, CL32 3225, lands 1.15 × 2.7 | 2.70 max |
+| C26–28, C41 | Yageo PDF pp. 3, 6, 2012 EB, lands 1.0 × 1.45 | 1.45 max |
+| RN1–16, RN17–18 | Fenghua pp. 63–64 and network PDF pp. 1–2. Type A, common 1 at dot, eight branches, 2.54 pitch, body ≤22.82 × 3.00 | 5.08 max. Ø0.90 ±0.05 PTH vs 0.695 max lead diagonal |
+| SW1, SW2 | PTS810 p. B–32, outer span 5.2, inner gap 3.1, row pitch 2.15. Contacts common along each row | Reserve 3 high, 4 × 4 centred plunger access. Keep clear of TP7. |
+| X1 | Abracon ASEDV p. 5, lands 1.4 × 1.0 on 2.2 × 1.6 centres | 1.20 max, pin 1 AUX |
+| Y1 | Abracon 456603 p. 2, lands 1.4 × 1.1 on 2.2 × 1.6 centres | Reserve 0.8. Use pin order, chamfer can vary. |
+| LED1 | Kento PDF p. 2, 0.70 square lands, gap 0.70. Local pad 1 is cathode, match the green cathode mark to LED_K | 0.60 ±0.10, see [window limits](board-review.md#visibility-and-placement) |
+| L1 | Abracon Rev A p. 4, lands 1 × 1.6, gap 1, mark at pad 2 | Reserve 1.3. Review the switching loop in 14D. |
+| U4 | [RP2350 release 9 p. 1327 fig. 150](../datasheets/rp2350-release-9.pdf), 0.22 × 0.78, exposed 3.4 square | Reserve 1.2. Require fine-pitch and paste approval. |
+| U5 | [TI DBV0005A PDF p. 41](https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf), 1.1 × 0.6 on 2.6 row centres, 0.95 pitch | 1.45 max |
+| U187 | [TI DSE0006A PDF p. 25](https://www.ti.com/lit/ds/symlink/tps3890.pdf), width 0.25, length 0.8 at 1 and 0.7 elsewhere, pitch 0.5 | 0.80 max. Confirm mask and paste. |
+
+### Harness and enclosure
+
+- **J1** — XFCN PZ254V-12 sheet 1, 2 × 5, 2.54 pitch, 3 A rating,
+  20 mΩ maximum contact resistance. A 0.64 square tail has nominal 0.905
+  diagonal in a 1.00 hole. Check tolerances. Match a PM254 double-row
+  receptacle in a captive keyed housing. Require a guide engaging before
+  contacts within X 147.25–155.3, Y 0.25–15.9. Pin 1 northwest.
+  The bare header accepts reversal. Reject any shell allowing reversal
+  or a one-pin shift. Budget each contact independently, including returns.
+  Review [power sequencing](schematic.md#power-and-clock) in 14D.
+- **J3, J6–8, JP1–2** — XFCN PZ254V-11 sheet 1. Same pitch and tail
+  section, single rows of six or two, 2.5 body and 6.1 ±0.2 free post.
+  Reserve Z 10 unmated. Mark pin 1. Use dedicated mating guides and
+  remove cables vertically. Reserve Z 25 for plugs. JP2 fitted and
+  JP1 open must be possible with the RP held in reset.
+- **J6** — Keep X 181–200, Y 19.35–45.35 free on both faces apart
+  from J6. Use a supported overhanging carrier. Its antenna **and entire
+  vendor keepout** must lie east of X 200, clear of clips, walls and
+  cables. Verify with the selected carrier drawing in 14C.
+- **J8** — Require the plug within X 173.25–191.45, Y 9.25–14.75.
+  Rise vertically, cross above J7 at Z ≥27 and leave north below Z 40.
+  Limit the bend and strain relief to that volume. Disconnect J8 before
+  servicing J7. A flat exit at board level would hit J7.
+- **J4** — [Amphenol 10118193 sheet 1](../datasheets/amphenol-10118193.pdf),
+  flanged, five lands at 0.65 pitch and two 1.2 × 0.5 plated slots
+  at X 172 ±3.30. Slot line Y 133.55 places the 1.45 edge datum at
+  Y 135. Keep X 166–178 open south for the plug. Allow Z 4 for the shell.
+- **J5** — [Hirose DM3AT pp. 1–4](../datasheets/hirose-dm3.pdf),
+  1.68 high, 1.1 signal pitch. Five top copper exclusions. Detect B
+  (9) is normally open to A (10, ground), shell 11 grounded. Keep
+  X 182–198 open south. From the housing rear, overstroke, lock and
+  eject are 16.75, 17.55 and 21.55. Allow 4.80 total travel and
+  leave the edge exposed for finger access.
+- **Mounting** — No screw holes. Use insulated edge clips on both
+  faces over X 0–3 and 197–200 at Y 6–16, X 0–3 at Y 118–128,
+  and X 149–159 at Y 132–135. Reserve ≥6 below the PCB for rear
+  parts, tails and insulation. Add local backing under insertion loads
+  using a relieved fixture mapped to the rear assembly. Keep metal away
+  from tracks. Use a removable lid above Z 42 except at the recessed
+  viewing window. Confirm support, deflection, thermal and shock limits.
+
+## Verification
+
+Run `make mechanical indicators` for drawing checks. Run
+`make -k check site snapshot jlc-review` for the integrated review. Tests compare board pads
+with the independent grid rules, check NPTH keying, header order, service
+and clip bounds, window margins and the spacer template. The review pack checks the metric drill exports for the three J2
+locators, both J4 slots and socket tool counts.
+
+**Simulation.** The [routed electrical sweep](fabrication.md#simulation-and-software-review)
+and independent boot models exercise the changed layout and logical
+interfaces separately. No insertion force, solder, RF, thermal or 3D
+collision simulation has been performed.
+
+## Bench checks — open
+
+No samples or measurements. Record board hash, lot, drawing revision,
+instrument resolution and worst result for each check. With power off,
+use a pin gauge or optical comparator and a current-limited continuity
+meter. Use bare coupons for isolated-contact measurements.
+
+| Probe or operation | Pass condition |
+| --- | --- |
+| Gauge all U1, J2, U3, RN and header holes after plating. Measure thickness and compare both drill files. | All sizes and positions within the limits above and the applicable drawings. No forced tails. Three J2 NPTHs, no copper or plating inside. |
+| Trial U1 on a coupon with a dummy PGA before the CPU. Measure flange coplanarity, spacer seating and force over the full stroke. Kelvin probe each pin to its tail. | Supplier depth and force limits confirmed and met. No bottoming, bent pins or lifted barrels. All 128 paths ≤10 mΩ each after fixture subtraction. |
+| Align J2.1 to the cutout. Tilt, seat, latch and remove with adjacent parts fitted. Probe each of 72 contacts to its own tail on a test card. | Correct key, both latches seat together, no collisions or scraping, continuity <1 Ω on each path, isolated neighbours >1 MΩ. |
+| Insert and extract U3, gauge pins 1/16/17/32, read the flash externally. | No rocking, lift obstruction or bent leads. All 32 paths continuous, socket ≤20 mΩ per contact. Exact ROM byte comparison. |
+| Offer J1 reversed and shifted with power disconnected. Ring out each harness lead. Cycle J3–8, JP1–2 and SW1–2 with clips, lid and cables fitted. | Wrong orientation or shift cannot make contact. Correct J1 rails and returns per schematic. No interference, unintended reset, clip contact with components or cable within the J6 keepout. |
+| Insert Micro-B and cycle microSD. Probe J4.6 and J5.10/11 to ground, then J5.9 to J5.10 on an isolated socket. | Shells <1 Ω to ground. Detect >1 MΩ empty and <1 Ω seated. Full lock, overstroke, eject and plug travel. |
+| Gauge populated heights, lid, LED tops and J8 travel. Exercise each light per the [indicator procedure](board-review.md#verification). | All reserved volumes clear through full motion, no board flex damage, no cable shadow, four visible legends through ±25° on both axes. |

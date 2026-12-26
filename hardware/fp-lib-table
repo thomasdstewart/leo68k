@@ -1,3 +1,2 @@
 (fp_lib_table (version 7)
- (lib (name "Leo")(type "KiCad")(uri "${KIPRJMOD}/Leo.pretty")(options "")(descr "leo68k revision B land patterns"))
- (lib (name "Trial")(type "KiCad")(uri "${KIPRJMOD}/Trial.pretty")(options "")(descr "Provisional sockets")))
+ (lib (name "Leo")(type "KiCad")(uri "${KIPRJMOD}/Leo.pretty")(options "")(descr "leo68k land patterns")))

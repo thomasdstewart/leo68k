@@ -65,15 +65,19 @@ def table(key):
 
 
 class Board(Drawing):
-    # Keep provisional land assignments explicit until supplier qualification.
-    with Path("hardware/provisional.csv").open() as stream:
-        provisional = {r["ref"]: r["footprint"] for r in csv.DictReader(stream)}
+    # Separate the drawing-reviewed assignments from generic logic packages.
+    with Path("hardware/footprints.csv").open() as stream:
+        footprints = {}
+        for row in csv.DictReader(stream):
+            if row["ref"] in footprints:
+                raise ValueError(f"Duplicate footprint for {row['ref']}")
+            footprints[row["ref"]] = row["footprint"]
 
     def part(self, ref, *args, **kwargs):
-        if ref in self.provisional:
+        if ref in self.footprints:
             if kwargs.get("footprint"):
-                raise ValueError(f"Remove duplicate provisional footprint for {ref}")
-            kwargs["footprint"] = self.provisional[ref]
+                raise ValueError(f"Remove duplicate footprint for {ref}")
+            kwargs["footprint"] = self.footprints[ref]
         super().part(ref, *args, **kwargs)
 
     def two(self, ref, value, x, y, a, b):
@@ -309,7 +313,7 @@ class Board(Drawing):
 
         self.part(
             "J2",
-            "MT16D832G-6",
+            "MT16D832M-6",
             48,
             217,
             names,

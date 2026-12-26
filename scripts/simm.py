@@ -1,4 +1,4 @@
-"""MT16D832G-6 normal transfers on the 68030's 32-bit port, without timing."""
+"""MT16D832M-6 normal transfers on the 68030's 32-bit port, without timing."""
 from dataclasses import dataclass
 
 from scripts.bus import REGIONS, bounds

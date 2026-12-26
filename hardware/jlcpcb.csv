@@ -22,21 +22,21 @@ value,package,fit,mpn,lcsc,manufacturer,catalogue_package,snapshot_qty,url
 47k,R_0603_1608Metric,smt,0603WAF4702T5E,C25819,UNI-ROYAL(Uniroyal Elec),0603,1993053,https://jlcpcb.com/partdetail/C25819
 47u,C_1210_3225Metric,smt,GRM32ER61C476KE15L,C77101,Murata Electronics,1210,132470,https://jlcpcb.com/partdetail/C77101
 680 1%,R_0603_1608Metric,smt,0603WAF6800T5E,C23228,UNI-ROYAL(Uniroyal Elec),0603,2203364,https://jlcpcb.com/partdetail/C23228
-8x10k,R_Array_SIP9,hand,A09-103JP,C8692,FH (Guangdong Fenghua Advanced Tech),SIP-9-2.54mm,125870,https://jlcpcb.com/partdetail/C8692
-8x4.7k,R_Array_SIP9,hand,A09-472JP,C9112,FH (Guangdong Fenghua Advanced Tech),SIP-9-2.54mm,41365,https://jlcpcb.com/partdetail/C9112
-8x47k,R_Array_SIP9,hand,A09-473JP,C61263,FH (Guangdong Fenghua Advanced Tech),SIP-9-2.54mm,260,https://jlcpcb.com/partdetail/C61263
-ABM8-272-T3,Crystal_SMD_3225-4Pin_3.2x2.5mm,smt,ABM8-272-T3,C20625731,Abracon LLC,SMD3225-4P,10637,https://jlcpcb.com/partdetail/C20625731
+8x10k,FH_A09,hand,A09-103JP,C8692,FH (Guangdong Fenghua Advanced Tech),SIP-9-2.54mm,125870,https://jlcpcb.com/partdetail/C8692
+8x4.7k,FH_A09,hand,A09-472JP,C9112,FH (Guangdong Fenghua Advanced Tech),SIP-9-2.54mm,41365,https://jlcpcb.com/partdetail/C9112
+8x47k,FH_A09,hand,A09-473JP,C61263,FH (Guangdong Fenghua Advanced Tech),SIP-9-2.54mm,260,https://jlcpcb.com/partdetail/C61263
+ABM8-272-T3,ABM8-272-T3,smt,ABM8-272-T3,C20625731,Abracon LLC,SMD3225-4P,10637,https://jlcpcb.com/partdetail/C20625731
 BOOTSEL,SW_SPST_PTS810,smt,PTS810SJG250SMTRLFS,C221895,C&K,"SMD-4P,4.2x3.2mm",12008,https://jlcpcb.com/partdetail/C221895
 CDCV304PW,TSSOP-8_4.4x3mm_P0.65mm,smt,CDCV304PW,C1520045,Texas Instruments,TSSOP-8,13,https://jlcpcb.com/partdetail/C1520045
-CMOS-16MHz,Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm,smt,ASEDV-16.000MHZ-LR-T,C1857764,Abracon LLC,SMD3225-4P,548,https://jlcpcb.com/partdetail/C1857764
+CMOS-16MHz,ASEDV,smt,ASEDV-16.000MHZ-LR-T,C1857764,Abracon LLC,SMD3225-4P,548,https://jlcpcb.com/partdetail/C1857764
 DS3231,PinHeader_1x06_P2.54mm_Vertical,hand,PZ254V-11-06P,C492405,XFCN,"Plugin,P=2.54mm",74951,https://jlcpcb.com/partdetail/C492405
 ESP32-C3,PinHeader_1x06_P2.54mm_Vertical,hand,PZ254V-11-06P,C492405,XFCN,"Plugin,P=2.54mm",74951,https://jlcpcb.com/partdetail/C492405
 HOLD,PinHeader_1x02_P2.54mm_Vertical,hand,PZ254V-11-02P,C492401,XFCN,"Plugin,P=2.54mm",1088237,https://jlcpcb.com/partdetail/C492401
-MC68030RC25,RC128,socket,MC68030RC25,,,,,https://jlcpcb.com/parts/componentSearch?searchTxt=MC68030RC25
-MT16D832G-6,SIMM72,socket,MT16D832G-6,,,,,https://jlcpcb.com/parts/componentSearch?searchTxt=MT16D832G-6
+MC68030RC25,RC128_MillMax_1001,socket,MC68030RC25,,,,,https://jlcpcb.com/parts/componentSearch?searchTxt=MC68030RC25
+MT16D832M-6,TE_5822021-4,socket,MT16D832M-6,,,,,https://jlcpcb.com/parts/componentSearch?searchTxt=MT16D832M-6
 Panel,PinHeader_1x06_P2.54mm_Vertical,hand,PZ254V-11-06P,C492405,XFCN,"Plugin,P=2.54mm",74951,https://jlcpcb.com/partdetail/C492405
 Power,PinHeader_2x05_P2.54mm_Vertical,hand,PZ254V-12-10P,C492422,XFCN,"Plugin,P=2.54mm",120938,https://jlcpcb.com/partdetail/C492422
-RED,LED_0603_1608Metric,smt,KT-0603R,C2286,Hubei KENTO Elec,0603,7858146,https://jlcpcb.com/partdetail/C2286
+RED,KT-0603R,smt,KT-0603R,C2286,Hubei KENTO Elec,0603,7858146,https://jlcpcb.com/partdetail/C2286
 RESET,SW_SPST_PTS810,smt,PTS810SJG250SMTRLFS,C221895,C&K,"SMD-4P,4.2x3.2mm",12008,https://jlcpcb.com/partdetail/C221895
 RP HOLD,PinHeader_1x02_P2.54mm_Vertical,hand,PZ254V-11-02P,C492401,XFCN,"Plugin,P=2.54mm",1088237,https://jlcpcb.com/partdetail/C492401
 RP2354B,RP2354B_QFN80,smt,RP2354B,C39843328,Raspberry Pi,QFN-80-EP(10x10),1561,https://jlcpcb.com/partdetail/C39843328
@@ -71,12 +71,12 @@ SN74F74DR,SOIC-14_3.9x8.7mm_P1.27mm,smt,SN74F74DR,C6805,Texas Instruments,SOIC-1
 SN74F86DR,SOIC-14_3.9x8.7mm_P1.27mm,smt,SN74F86DR,C2878692,Texas Instruments,SOIC-14,105,https://jlcpcb.com/partdetail/C2878692
 SN74LS07DR,SOIC-14_3.9x8.7mm_P1.27mm,smt,SN74LS07DR,C371970,Texas Instruments,SOIC-14,8571,https://jlcpcb.com/partdetail/C371970
 SN74LVC14APWR,TSSOP-14_4.4x5mm_P0.65mm,smt,SN74LVC14APWR,C7663,Texas Instruments,TSSOP-14,147480,https://jlcpcb.com/partdetail/C7663
-SN74LVC1G17DBV,SOT-23-5,smt,SN74LVC1G17DBVR,C7836,Texas Instruments,SOT-23-5,40527,https://jlcpcb.com/partdetail/C7836
+SN74LVC1G17DBV,DBV0005A,smt,SN74LVC1G17DBVR,C7836,Texas Instruments,DBV0005A,40527,https://jlcpcb.com/partdetail/C7836
 SN74LVC244APWR,TSSOP-20_4.4x6.5mm_P0.65mm,smt,SN74LVC244APWR,C7668,Texas Instruments,TSSOP-20,98447,https://jlcpcb.com/partdetail/C7668
 SN74LVC245APWR,TSSOP-20_4.4x6.5mm_P0.65mm,smt,SN74LVC245APWR,C7848,Texas Instruments,TSSOP-20,26756,https://jlcpcb.com/partdetail/C7848
 SN74LVC574APWR,TSSOP-20_4.4x6.5mm_P0.65mm,smt,SN74LVC574APWR,C7672,Texas Instruments,TSSOP-20,9574,https://jlcpcb.com/partdetail/C7672
 SST39SF040-70-4C-PHE,DS1009-32AT1WX-0A2,socket,SST39SF040-70-4C-PHE,,,,,https://jlcpcb.com/parts/componentSearch?searchTxt=SST39SF040-70-4C-PHE
 SWD,PinHeader_1x06_P2.54mm_Vertical,hand,PZ254V-11-06P,C492405,XFCN,"Plugin,P=2.54mm",74951,https://jlcpcb.com/partdetail/C492405
-TPS389001DSER,WSON-6_1.5x1.5mm_P0.5mm,smt,TPS389001DSER,C1509297,Texas Instruments,WSON-6(1.5x1.5),98,https://jlcpcb.com/partdetail/C1509297
+TPS389001DSER,DSE0006A,smt,TPS389001DSER,C1509297,Texas Instruments,WSON-6(1.5x1.5),98,https://jlcpcb.com/partdetail/C1509297
 USB-Micro-B,USB_Micro-B_Amphenol_10118193-0001LF_Horizontal,smt,10118193-0001LF,C132562,Amphenol ICC,SMD,15520,https://jlcpcb.com/partdetail/C132562
 microSD,microSD_HC_Hirose_DM3AT-SF-PEJM5,smt,DM3AT-SF-PEJM5,C114218,HRS(Hirose),SMD,16676,https://jlcpcb.com/partdetail/C114218

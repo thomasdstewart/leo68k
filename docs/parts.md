@@ -1,8 +1,8 @@
 # Core parts and clock limits
 
 **Step 1 · Data sheet review complete.** Start at 16 MHz. The parts below have been
-checked against manufacturer specifications. Physical samples, socket
-drawings and electrical measurements remain open.
+checked against manufacturer specifications. Physical samples, [socket
+fit](mechanical.md) and electrical measurements remain open.
 
 ## Key findings
 
@@ -35,8 +35,8 @@ All [bench checks](#bench-record--all-open) remain open.
 
 | Function | Working selection | Evidence and remaining decision |
 | --- | --- | --- |
-| CPU | Motorola MC68030RC25, ceramic PGA | Both nominal frequencies fit. Obtain a genuine full-MMU sample and the mating socket drawing. |
-| RAM | Micron MT16D832G-6, 72-contact 5 V FPM | Gold contacts, no X suffix. Obtain a matching sample and socket drawing. |
+| CPU | Motorola MC68030RC25, ceramic PGA | Both nominal frequencies fit. Obtain a genuine full-MMU sample and confirm [socket engagement](mechanical.md#u1-processor). |
+| RAM | Micron MT16D832M-6, 72-contact 5 V FPM | Tin/lead contacts, no X suffix. Check [J2 fit](mechanical.md#j2-memory). |
 | Boot | Microchip SST39SF040-70-4C-PHE | Removable commercial PDIP. Confirm socket and flash availability separately. |
 
 The [bus decoder](local.md) and [DRAM controller](dram.md) use these inputs.
@@ -158,7 +158,7 @@ receiver setup. Budget turn-off separately before enabling another driver.
 ## SIMM
 
 [RAM][pjrc], Features, Options, Part Numbers and General Description.
-MT16D832G-6 is the gold-contact, 60 ns, 5 V, 72-pin fast-page module.
+MT16D832M-6 is the tin/lead-contact, 60 ns, 5 V, 72-pin fast-page module.
 The X suffix selects EDO, which has different data release timing.
 Use the x32 configuration. The [32 MB block diagram][block] shows
 sixteen 4M × 4 chips. Two banks each latch A0–A10 twice, once on RAS#
@@ -350,7 +350,7 @@ Repeat at the upper target only after clock and bus budgets pass.
 
 | Open check | Probe points and procedure | Pass limits |
 | --- | --- | --- |
-| Fit and continuity | Unpowered, compare pin 1/A1, socket key, all supply and signal contacts to signed drawings. Dry-fit the CPU and SIMM and sweep the latches. | All contacts match, NC pads isolated, no interference and all measured dimensions inside drawing tolerances. Blocked on drawings and samples. |
+| Fit and continuity | Unpowered, compare pin 1/A1, socket key, all supply and signal contacts to signed drawings. Dry-fit the CPU and SIMM and sweep the latches. | All contacts match, NC pads isolated, no interference and all measured dimensions inside drawing tolerances. Pending controlled tolerances and samples. |
 | Power and clock | Cold start with RP2354B held reset. Capture CPU VCC C6 relative to C5, U3 VDD 32 relative to VSS 16, CLK E1, RESET F12 and HALT H2. Repeat on slow and fast supply ramps, then under continuous reads. | CLK stable by 4.75 V and continuous, period 40–80 ns, high and low 19–61 ns, edges ≤4 ns. Both rails stay 4.75–5.25 V in operation. RESET low for ≥520 valid clocks and ≥100 µs after valid rails, transitions ≤1.5 T. HALT high at release. |
 | Flash and overlay | Probe PDIP 22, 24, 31, A0–A18, D31–D24, CPU AS J2, DS K2, DSACK1 G2 and DSACK0 F1. Trigger on reset release with known vectors and capture the first fetch in high ROM. | No reads before 100 µs. WE# high, DSACK1:0 = 10 in physical levels. Bytes 0–7 equal the programmed vectors in order. First instruction address matches the high-ROM PC. Meet the read, setup and release limits above with no overlap. |
 | Current | Measure individual CPU, flash and SIMM rail shunts at idle, repeated reads and refresh. For data-sheet comparison reproduce the specified temperature, frequency and loading in a fixture. | Under SF Table 7 conditions read ≤25 mA, program/erase ≤35 mA. EC p. 5 CPU dissipation ≤2.6 W at 0 °C under specified conditions. SIMM ≤1048 mA average at ICC4 or ICC8 conditions. Total supply limit open. No acceptance from estimated current alone. |

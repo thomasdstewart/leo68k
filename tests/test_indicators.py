@@ -102,11 +102,11 @@ class Indicators(unittest.TestCase):
         self.assertEqual(location(self.parts["LED1"]), (ox+63, oy+131))
         self.assertEqual(location(self.parts["J8"]), (ox+176, oy+12))
         left, top, right, bottom = 43, 129, 65, 133
-        # 0603 body, aperture at most 2 mm above it, ±25° on both axes.
+        # Kento maximum body and 0.21 mm registration budget, aperture at most 2 mm above it, ±25° on both axes.
         spread = 2 * tan(radians(25))
         for x in (45, 51, 57, 63):
-            self.assertGreater(min(x-left, right-x), .8 + spread)
-            self.assertGreater(min(131-top, bottom-131), .4 + spread)
+            self.assertGreater(min(x-left, right-x), .85 + .21 + spread)
+            self.assertGreater(min(131-top, bottom-131), .45 + .21 + spread)
         for ref, fp in self.parts.items():
             if ref == "LED1" or fp.IsFlipped():
                 continue

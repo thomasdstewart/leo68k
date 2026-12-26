@@ -1,13 +1,13 @@
 # leo68k build plan
 
 **Revision B is routed. Fabrication and assembly are on hold.** The
-200 × 135 mm four-layer board has no open connections. It still uses
-trial footprints for the CPU and SIMM sockets. There is no assembled board or measured boot.
+200 × 135 mm four-layer board has no open connections. [Step 14B](docs/mechanical.md)
+replaced both trial socket patterns and reviewed all 50 assignments. No
+sample fit or boot has been measured.
 
-**Next step — 14B.** Obtain socket drawings and freeze the mechanical
-interfaces. [Step 14A](docs/board-review.md#indicator-load-check) selected
-buffered RESET and HALT sensing with no new logic packages. Revision B
-still has LED1 only.
+**Next step — 14C.** Qualify the parts list, starting with contact depth
+at U1 and matching tin/lead memory at J2. [Step 14A](docs/board-review.md#indicator-load-check)
+selected buffered RESET and HALT sensing. Revision B still has LED1 only.
 Steps [14A–14H](#before-fabrication) cover the next board revision through
 first-article release. [Steps 15–19](#netbsd-and-networking) retain their
 original numbers and can proceed in emulation without waiting for hardware.
@@ -36,15 +36,15 @@ and software milestones that follow.
 
 | Step | Completed work | Outstanding action |
 | --- | --- | --- |
-| 1 · [Parts](docs/parts.md) | RC25, FPM SIMM and flash pin tables, clock and loading calculations | 14B–D · Obtain matched parts and socket drawings. Qualify clock startup and total rail demand beyond the 1.621 A core estimate. |
+| 1 · [Parts](docs/parts.md) | RC25, FPM SIMM and flash pin tables, clock and loading calculations | 14C–D · Source matched parts and confirm socket tolerances. Qualify clock startup and total rail demand beyond the 1.621 A core estimate. |
 | 2 · [Bus](docs/bus.md) | Physical map, C and assembly constants, alias, cache policy, IACK and timeout tests | 14G · Replay ACK at clocks 63 and 64 and check recovery. Steps 15–16 must preserve uncached I/O and handle fault frames. |
-| 3 · [SIMM](docs/simm.md) | Both banks, all 16 byte masks, split and unaligned transfers | 14B, 14G · Check contact numbering and geometry against J2. Recheck lane order and guarded writes across bank and RAM boundaries. |
+| 3 · [SIMM](docs/simm.md) | Both banks, all 16 byte masks, split and unaligned transfers | 14C, 14G · Check J2 sample fit and plating. Recheck lane order and guarded writes across bank and RAM boundaries. |
 | 4 · [DRAM](docs/dram.md) | Buffered writes, revised strobes, gate assignments and pin simulation | 14F–G · Recheck loaded MA and WE#, data before ACK and precharge. Verify the 1.4 ns DSACK skew and 2.7 ns turnaround margins. |
 | 5 · [Refresh](docs/refresh.md) | Eight startup cycles, arbitration and rolling deadline proof under stalls and HALT | 14G · Recheck pending-register timing and both banks at clock extremes, including reset and continuous traffic. |
 | 6 · [Local bus](docs/local.md) | Reset sequencing, vectors, flash waits, sticky overlay, LED1 and response exclusion | 14D · Implement the buffered indicators and resolve supervisor drift. Recheck peripheral RESET, HALT release and flash isolation. |
 | 7 · [Timing](docs/timing.md) | Revised buffers and clears, gate traces and six corners at each clock | 14F–G · Extract interconnect. Check ≤0.5 ns clock skew, hold and the 0.5 ns CIIN# setup margin at 25 MHz. Allow a later BERR# sample. |
 | 8 · [Southbridge](docs/southbridge.md) | Register contract, pinout, PIO, interrupt and stale-reply protection | 14C–G · Confirm RP stepping, D24/D25 loading, reset isolation, rearm and ACK deadlines with the actual interface. |
-| 9 · [Schematic](docs/schematic.md) | Five child sheets, service pads, ERC and netlist comparison | 14B–D · Check drawings independently, close provisional footprints and qualify power, bypass and protection. |
+| 9 · [Schematic](docs/schematic.md) | Five child sheets, service pads, ERC and netlist comparison | 14C–D · Confirm drawing suffixes, sample fit and qualify power, bypass and protection. |
 | 10 · [Test ROM](docs/rom.md) | 512 KiB image, vectors, disassembly, DRAM execution and all 14 LED fault codes | 14E, 14G · Preserve the standalone image and steady pass. Verify programmed flash and fault codes on the first article. |
 | 11 · [Layout](docs/layout.md) | Revision B routed, strict DRC and parity passed, review plots and assembly exports generated | 14B–H · Socket fit, return paths, stackup, supplier rules and manufacturing release remain open. |
 | 12 · [Core bring-up](docs/bringup.md) | Emulated independent boot, two 32 MiB sweeps, ten injected faults and timed replay at both clocks | 14G · Repeat after design changes. On the first article check retention, bus timing and boot with U4 held in reset, then absent. |
@@ -57,7 +57,7 @@ and software milestones that follow.
   All seven possible gate pairs cross functional blocks. Keep the 87
   northbridge and 12 interface packages in place. Revision B has only LED1.
 - [Routing and screening](docs/layout.md#key-findings). Via count fell from
-  4,543 to 2,469 with no via centres in SMD pads. All 384 estimated loads
+  4,543 to 2,475 with no via centres in SMD pads. All 384 estimated loads
   and 12 routed timing cases passed. CIIN# has just 0.091 pF spare in
   that model. These results apply to the existing circuit.
 - [Review package](docs/fabrication.md#reproduce-the-review). The local
@@ -78,24 +78,28 @@ or quotes. Never treat missing approval as a pass.
 
 - [x] Keep LED1 as STATUS and reserve [three positions and a top window](docs/board-review.md#visibility-and-placement)
   at the south edge. The proposed aperture and northbound J8 cable clear
-  the footprint bounds. Final enclosure and cable fit remain open in 14B.
+  the footprint bounds. See 14B for revised tolerances and open sample checks.
 - [x] Reject the direct taps. [Use U197.8 and U185.8](docs/board-review.md#four-indicators)
   to feed U145. The candidate budgets 47.943 pF on CPU_RESET# and
   48.969 pF on HALT# including a 2 pF reserve each. `make indicators`
   checks loads, drive, heat, timing and reset behaviour. The proposed
   wiring exists in the model only. Recheck after layout.
 
-### 14B · Freeze mechanical interfaces — next
+### 14B · Freeze mechanical interfaces — drawing review complete
 
-- [ ] [Check 1](docs/fabrication.md#1--freeze-parts-and-mechanical-interfaces).
-  Obtain U1 and J2 drawings and replace trial patterns. Verify U3 plated
-  holes and lift, connector keying and travel, J6 antenna clearance,
-  mounting, service access and component heights. Resolve the 50 provisional
-  references against drawings and record separate sample-fit checks.
-  Confirm the actual LED heights, cover aperture and J8 cable travel
-  against the Step 14A envelope.
+- [x] [Check 1](docs/fabrication.md#1--freeze-parts-and-mechanical-interfaces).
+  Reviewed all 50 [assignments](hardware/footprints.csv) against part or
+  family drawings. Replaced the assumed grids with U1 individual
+  receptacles and J2 TE 5822021-4. Rerouted and checked the board.
+  `make mechanical indicators` tests the [mechanical design](docs/mechanical.md)
+  including locator holes, access and the revised viewing budget.
+- [ ] Keep [sample checks](docs/mechanical.md#bench-checks--open) open.
+  14C must confirm U1 engagement and force, M-6 plating, capacitor suffixes,
+  harnesses and carrier drawings. 14D must key J1. 14F–H require finished
+  hole tolerances, retention, support, height, aperture and cable checks
+  before release. Revisit any affected land pattern if the parts change.
 
-### 14C · Qualify the parts list — open
+### 14C · Qualify the parts list — next
 
 - [ ] [Check 2](docs/fabrication.md#2--qualify-every-electrical-choice).
   Resolve [20 unmatched SMT placements](docs/fabrication.md#sourcing),

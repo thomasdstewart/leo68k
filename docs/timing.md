@@ -212,7 +212,7 @@ loading and skew, captures and measured extrema.
 - [Motorola and memory references](parts.md#evidence). MC68030EC/D
   Rev. 1 pp. 5–10, specs 6, 9, 12–17, 27–32, 47A/B, 55, 60–61 and
   notes 2, 12–13. MC68030 UM [pp. 7-36, 7-42 and 7-103–105](local.md#sources).
-  SST39SF040 DS20005022C pp. 11–14. Micron MT16D832G-6, unpaginated
+  SST39SF040 DS20005022C pp. 11–14. Micron MT16D832M-6, unpaginated
   AC and capacitance tables, [notes and limits](parts.md#timing-at-the-module).
 - TI [SN74F112 SDFS048A][112] pp. 2-1, 2-3–2-4, D package,
   1.2–7.5 ns from CLK or clear, 5 ns minimum clock phases, clear

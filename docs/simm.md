@@ -1,6 +1,6 @@
 # SIMM address and byte mapping
 
-**Step 3 · Mapping and functional tests complete.** Use the [MT16D832G-6](parts.md#simm) as a
+**Step 3 · Mapping and functional tests complete.** Use the [MT16D832M-6](parts.md#simm) as a
 32-bit port with two 16 MiB banks. Keep the CPU clock, DRAM selection,
 refresh and response logic local to the 74-series northbridge. The
 RP2354B can remain in reset throughout these transfers.

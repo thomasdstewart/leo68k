@@ -1,4 +1,4 @@
-ref,package,manufacturer,socket_mpn,lcsc,url,status
-U1,RC128,,,,,Need drawing and order code
-J2,SIMM72,,,,,Need drawing and order code
-U3,DS1009-32AT1WX-0A2,CONNFLY,DS1009-32AT1WX-0A2,C72122,https://jlcpcb.com/partdetail/C72122,Confirm finished hole tolerance and retention
+ref,package,manufacturer,socket_mpn,qty,lcsc,url,status
+U1,RC128_MillMax_1001,Mill-Max,1001-0-15-15-32-14-04-0,128,,https://www.mill-max.com/products/pin-receptacle/receptacle-with-standard-tail/1001,Individual contacts plus custom spacer and fixture. Confirm usable depth and extraction force
+J2,TE_5822021-4,TE Connectivity,5822021-4,1,,https://www.te.com/en/product-5822021-4.html,Verify post tolerances and tin-lead MT16D832M-6 fit
+U3,DS1009-32AT1WX-0A2,CONNFLY,DS1009-32AT1WX-0A2,1,C72122,https://jlcpcb.com/partdetail/C72122,Confirm finished hole tolerance and retention

@@ -49,15 +49,15 @@ Y=133     +------------------------------------+
 Y=135   ---------------- south edge ---------------
 ```
 
-With a 1.6 × 0.8 mm body and the outer aperture ≤2 mm above the
-emitter, ±25° viewing needs 0.8 + 2 tan(25°) = 1.733 mm horizontal
-clearance from the centre and 1.333 mm vertically. The minimum is
-2 mm on either axis. Allow at most 0.26 mm combined horizontal
-misalignment. The J8 header reservation is X 173.25–191.45,
-Y 9.25–14.75. Take the cable north within that width. The window
-clears all other front footprint bounds in the PCB model. This checks
-geometry only. No final enclosure, light pipe or cable drawing exists.
-Step 14B must confirm tolerances, lens heights and actual cable travel.
+[Kento PDF p. 2](../datasheets/kento-0603r.pdf) specifies 1.6 × 0.8 × 0.6
+with ±0.10 tolerance. Allow a 1.70 × 0.90 body. At ±25° with the outer
+aperture ≤2 above the emitter, allow 0.85 + 2 tan(25°) = 1.783 horizontally
+and 1.383 vertically. The 2 mm minimum to the window edge leaves **0.21 mm**
+combined registration allowance in both axes. With a 0.50 minimum lens top,
+keep the local outer aperture at Z ≤2.50 and above the tallest fitted LED.
+Verify solder height, cover thickness and offsets on samples.
+The [J8 cable](mechanical.md#harness-and-enclosure) must rise over J7
+before turning north. The window clears the other front footprint bounds.
 Step 14F must check copper, vias, legends and resistor placement.
 
 ### Monitor heartbeat

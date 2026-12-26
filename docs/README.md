@@ -11,7 +11,7 @@ and supplier review. [Steps 15–19](../PLAN.md#netbsd-and-networking) cover
 the pending NetBSD port, storage, networking and reproducible boot.
 
 [Step 14A](board-review.md#indicator-load-check) passes in the design
-model. Next, check mechanical interfaces in Step 14B. Revision B has only
+model. [Step 14B](mechanical.md) updates the sockets and lands. Step 14C covers sourcing. Revision B has only
 LED1. The three extra indicators and prompt heartbeat are planned changes.
 The [datasheet library](../datasheets/README.md) collects the references.
 
@@ -34,6 +34,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 13 · [I/O firmware](firmware.md) | RP2354B cross-build, register and peripheral tests. Modeled maximum 279 cycles | [Open](firmware.md#bench-checks--open) |
 | 14 · [ROM monitor](monitor.md) | Console commands, protected memory, ELF validation and SD boot in simulation | [Open](monitor.md#bench-checks--open) |
 | 14A · [Indicators](board-review.md) | Buffered sensing, load, release and placement checks with `make indicators` | [Open](board-review.md#verification) |
+| 14B · [Mechanical](mechanical.md) | Drawings, socket drills, service access and spacer with `make mechanical` and `make jlc-review` | [Open](mechanical.md#bench-checks--open) |
 
 ## Board review and first article
 

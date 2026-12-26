@@ -15,7 +15,7 @@ networking are pending.
 
 **Next board revision.** [Step 14A](docs/board-review.md) selects 5V,
 RESET and HALT beside LED1 without moving the logic. The buffered design
-passes the load model. Step 14B covers mechanical fit. Revision B still
+passes the load model. [Step 14B](docs/mechanical.md) replaces the trial sockets. Revision B still
 has LED1 only. The new indicators and monitor heartbeat await implementation.
 
 ## Design choices
@@ -59,7 +59,9 @@ flowchart TB
 | Qty | Part | Name | Function |
 | ---: | --- | --- | --- |
 | 1 | [MC68030RC25][cpu] | Motorola 68030 32-bit microprocessor with on-chip MMU, 25 MHz | CPU and MMU |
-| 1 | [Micron MT16D832G-6][simm] or equivalent | 72-pin FPM DRAM SIMM module | 72-pin, 5 V, 8M × 32, 60 ns FPM DRAM |
+| 1 | [Micron MT16D832M-6][simm] | Tin/lead 72-pin FPM SIMM for J2 | 72-pin, 5 V, 8M × 32, 60 ns FPM DRAM |
+| 128 | Mill-Max 1001-0-15-15-32-14-04-0 | Individual U1 contacts | Require spacer and engagement check |
+| 1 each | TE 5822021-4 and Connfly DS1009-32AT1WX-0A2 | Memory and flash sockets | Removable SIMM and boot flash |
 | 1 | [SST39SF040][rom] or equivalent | 4 Mbit (512 KiB) parallel NOR flash | 512 KiB parallel flash, 8-bit port |
 | 1 each | Oscillator and TPS389001 supervisor | Crystal clock oscillator and voltage supervisor with reset output | Clock, power-on reset and halt |
 | 8 + 2 | [74AHCT157][mux] and 74ACT244 | Quad 2-input multiplexer; octal buffer/line driver (3-state) | Address, byte mask, sequencer feedback and address/WE buffers |
@@ -168,7 +170,7 @@ and [assembly drawings](hardware/leo68k-assembly.pdf) as PDFs without installing
 To edit the design, open [hardware/leo68k.kicad_pro](hardware/leo68k.kicad_pro) in KiCad 9.
 The [five-sheet schematic](docs/schematic.md) includes service access
 and probe points. The [four-layer board](docs/layout.md) is routed with zero
-open connections. Socket selection, signal integrity and manufacturing
+open connections. Socket fit, signal integrity and manufacturing
 qualification remain open.
 Run `make check` to validate the project and generate review files in
 `build/review/`. See the [hardware workflow](hardware/README.md) for setup,

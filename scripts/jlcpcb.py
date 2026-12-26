@@ -11,6 +11,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 
+from scripts.mechanical import check_drills, spacer_svg
 from sim.routed import loads, sweep
 
 HW = Path("hardware")
@@ -107,6 +108,8 @@ def assembly(dest, parts, bom, positions):
                          if catalog[key]["fit"] == "socket" for ref in refs}:
         raise ValueError("Unreconciled socket list")
     for ref, row in sockets.items():
+        if not row["socket_mpn"] or int(row["qty"]) != (128 if ref == "U1" else 1):
+            raise ValueError(f"Check socket parts for {ref}")
         if row["package"] != pos[ref]["Package"]:
             raise ValueError(f"Socket footprint mismatch {ref}")
         if row["lcsc"] and row["url"] != "https://jlcpcb.com/partdetail/" + row["lcsc"]:
@@ -148,6 +151,7 @@ def plot(dest, tmp):
             data = path.read_bytes()
             if b"METRIC" not in data or not data.rstrip().endswith(b"M30"):
                 raise ValueError(f"Incomplete drill file {path}")
+            check_drills(kind, data)
             archive.write(path, path.name)
 
 
@@ -155,7 +159,6 @@ def screen(dest, tmp):
     # Check a disposable copy. The project's rules stay intact.
     for name in [PCB.name, "fp-lib-table", PCB.with_suffix(".kicad_dru").name]:
         shutil.copy(HW / name, tmp)
-    shutil.copytree(HW / "Trial.pretty", tmp / "Trial.pretty")
     shutil.copytree(HW / "Leo.pretty", tmp / "Leo.pretty")
     pro = PCB.with_suffix(".kicad_pro")
     project = json.loads(pro.read_text())
@@ -176,6 +179,7 @@ def screen(dest, tmp):
 def geometry(dest):
     import pcbnew as k
     board = k.LoadBoard(str(PCB))
+    (dest / "U1-spacer.svg").write_text(spacer_svg(board.FindFootprintByReference("U1")))
     # Index every grid square touched by the bounding box, including large pads.
     cells = defaultdict(list)
     step = k.FromMM(5)
@@ -269,8 +273,8 @@ def main():
         print(summary)
         (dest / "HOLD.json").write_text(summary + "\n")
         for path in [REVIEW / "schematic.pdf", REVIEW / "board.pdf", LAYOUT / "placement.pdf",
-                     REVIEW / "erc.rpt", LAYOUT / "drc.json", HW / "provisional.csv",
-                     Path("docs/fabrication.md")]:
+                     REVIEW / "erc.rpt", LAYOUT / "drc.json", HW / "footprints.csv",
+                     Path("docs/fabrication.md"), Path("docs/mechanical.md")]:
             shutil.copy(path, dest)
         archive = tmp / "leo68k-HOLD-review.zip"
         bundle(dest, archive)

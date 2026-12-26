@@ -342,7 +342,7 @@ scope at the receiving pins for timing.
 - Motorola [MC68030 UM][um] pp. 7-22–23, 7-27, 7-36 and 7-42.
   [MC68030EC/D Rev. 1][ec] pp. 6–9, specifications 9, 12–17, 23–31A,
   47A/B and 55, notes 2, 3 and 12. See [Step 1](parts.md) for DC limits.
-- Micron [MT16D832G-6, 1998][ram], unpaginated FPM AC table and
+- Micron [MT16D832M-6, 1998][ram], unpaginated FPM AC table and
   notes 6–9, 13–19 and 21, [read][read] and [early write][write] diagrams.
 
 ### TI pin and timing references

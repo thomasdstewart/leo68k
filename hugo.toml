@@ -48,3 +48,7 @@ target = "static/downloads/jlcpcb.csv"
 [[module.mounts]]
 source = "hardware/sockets.csv"
 target = "static/downloads/sockets.csv"
+
+[[module.mounts]]
+source = "hardware/footprints.csv"
+target = "static/downloads/footprints.csv"

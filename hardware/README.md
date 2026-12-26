@@ -5,7 +5,7 @@
 The [schematic](../docs/schematic.md) has five populated child sheets.
 The [routed board](../docs/layout.md) uses four layers in a 200 × 135 mm
 outline. Edit placement and tracks directly in `hardware/leo68k.kicad_pcb`.
-The socket footprints and advanced process rules are provisional.
+The [mechanical review](../docs/mechanical.md) records socket and process limits.
 Follow [Steps 14A–14H](../PLAN.md#before-fabrication) before fabrication.
 Revision B has LED1 only. [Step 14A](../docs/board-review.md#four-indicators)
 specifies the new wiring. Its model keeps the Revision B pin tables,
@@ -46,6 +46,7 @@ and keeps CLI preferences under build/home.
 | make review | Schematic and four-page copper PDFs, XML netlist and CSV BOM |
 | make layout | Review exports plus assembly drawings, positions, routed lengths, spans and bypass distances in layout/ |
 | make jlc-review | Local engineering archive under `build/jlcpcb/`, including load and routed timing reports. Never submit the HOLD archive. |
+| make mechanical | Check the 50 reviewed assignments, contact geometry, locator drills, switch and support clearances |
 | make indicators | Print Step 14A load and timing estimates and test the proposed pin changes and viewing window against the current layout |
 | make plots | Strict DRC then local Gerber and drill review files under build/plots/ |
 | make snapshot | Refresh all three PDFs in `hardware/` from the same layout export |
@@ -66,12 +67,12 @@ Commit project settings and library tables. Keep intermediate exports under buil
 
 ## Editing the schematic
 
-`hardware/provisional.csv` supplies the 50 footprint choices pending
-qualification. U1 and J2 use trial patterns in `hardware/Trial.pretty`. The revised
-U3 socket, L1 and U4 patterns are in `hardware/Leo.pretty`. Check
-`hardware/sockets.csv` separately from the removable parts.
-When confirming a part, move its approved assignment to the generator,
-remove its provisional row and update the board. Rerun parity.
+The [footprint assignments](../hardware/footprints.csv) provide 50
+part-specific choices to the generator. Project patterns live in
+`hardware/Leo.pretty`. Edit the mapping, board and
+[socket requirements](../hardware/sockets.csv) together. Distinguish
+U1’s 128 loose contacts from the single removable CPU. The local HOLD
+archive includes the derived spacer template. Rerun parity and fit checks.
 
 Edit the root sheet in KiCad. The five child sheets and project-local
 symbol library are checked in so KiCad opens them directly. To change
@@ -116,7 +117,7 @@ Download the commit-specific review artifact from the Hardware run within
 30 days. Failed runs may contain partial results. Inspect the reports before
 using the exports. Document any rule exclusion with a reason and evidence.
 
-The BOM includes probe pads and provisional parts. The site has separate
+The BOM includes probe pads and unqualified parts. The site has separate
 copper and assembly PDFs. The layout tests require zero unconnected
 items and a clean parity report. Keep manufacturing plots local until
 the fabricator and assembly checks in the design record are complete.

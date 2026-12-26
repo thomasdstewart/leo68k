@@ -83,7 +83,7 @@ function render() {
     if (socket?.url) {
       const accessory = document.createElement("a");
       accessory.href = socket.url;
-      accessory.textContent = "Socket " + socket.lcsc;
+      accessory.textContent = socket.qty + " × " + socket.socket_mpn;
       row.cells[2].append(" • ", accessory);
     }
     for (const key of ["fit","qty","refs"]) row.insertCell().textContent = item[key];
