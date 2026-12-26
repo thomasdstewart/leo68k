@@ -155,7 +155,9 @@ Build a new `leo68k` machine port. Reuse [NetBSD/m68k][m68k] for the CPU, MMU an
 ## Hardware development
 
 Browse the [datasheet library](datasheets/README.md) for the component references.
-View the [schematic PDF](hardware/leo68k.pdf) or open [hardware/leo68k.kicad_pro](hardware/leo68k.kicad_pro) in KiCad 9.
+Review the [schematic](hardware/leo68k.pdf), [routed PCB](hardware/leo68k-board.pdf)
+and [assembly drawings](hardware/leo68k-assembly.pdf) as PDFs without installing KiCad.
+To edit the design, open [hardware/leo68k.kicad_pro](hardware/leo68k.kicad_pro) in KiCad 9.
 The [five-sheet schematic](docs/schematic.md) includes service access
 and probe points. The [four-layer board](docs/layout.md) is routed with zero
 open connections. Socket selection, signal integrity and manufacturing

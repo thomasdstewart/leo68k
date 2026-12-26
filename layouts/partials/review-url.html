@@ -1,0 +1,2 @@
+{{- $hash := sha256 (readFile (path.Join "build/review" .)) -}}
+{{- printf "%s?v=%s" (relURL (path.Join "downloads" .)) (substr $hash 0 12) -}}

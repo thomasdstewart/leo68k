@@ -1,7 +1,9 @@
 {{- $url := .Destination -}}
 {{- $link := urls.Parse $url -}}
-{{- if eq $url "hardware/leo68k.pdf" -}}
-  {{- $url = partialCached "schematic-url.html" . -}}
+{{- $pdfs := dict "leo68k.pdf" "schematic.pdf" "leo68k-board.pdf" "board.pdf" "leo68k-assembly.pdf" "layout/placement.pdf" -}}
+{{- $pdf := index $pdfs (strings.TrimPrefix "hardware/" $url) -}}
+{{- if $pdf -}}
+  {{- $url = partialCached "review-url.html" $pdf $pdf -}}
 {{- else if in (slice "../hardware/jlcpcb.csv" "../hardware/sockets.csv") $url -}}
   {{- $url = relURL (path.Join "downloads" (path.Base $url)) -}}
 {{- else if eq $url "hardware/leo68k.kicad_pro" -}}

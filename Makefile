@@ -36,6 +36,7 @@ review: setup
 	$(KICAD) sch export bom -o $(OUT)/bom.csv $(SCH)
 	$(KICAD) pcb export pdf --mode-separate --layers F.Cu,In1.Cu,In2.Cu,B.Cu --common-layers Edge.Cuts -o $(OUT)/ $(PCB)
 	pdfunite $(foreach layer,F_Cu In1_Cu In2_Cu B_Cu,$(OUT)/leo68k-$(layer).pdf) $(OUT)/board.pdf
+	python3 scripts/pcb_pdf.py $(OUT)/board.pdf
 
 # Review plots stay outside the public Pages and CI artifact directories.
 .PHONY: plots
@@ -51,9 +52,12 @@ layout: review
 	$(KICAD) pcb export pdf --black-and-white --layers F.Fab,Edge.Cuts -o $(LAYOUT)/front.pdf $(PCB)
 	$(KICAD) pcb export pdf --black-and-white --mirror --layers B.Fab,Edge.Cuts -o $(LAYOUT)/back.pdf $(PCB)
 	pdfunite $(LAYOUT)/front.pdf $(LAYOUT)/back.pdf $(LAYOUT)/placement.pdf
+	python3 scripts/pcb_pdf.py $(LAYOUT)/placement.pdf
 
-snapshot: review
+snapshot: layout
 	cp $(OUT)/schematic.pdf $(PROJECT).pdf
+	cp $(OUT)/board.pdf $(PROJECT)-board.pdf
+	cp $(LAYOUT)/placement.pdf $(PROJECT)-assembly.pdf
 
 .PHONY: map dram refresh local timing southbridge
 southbridge:

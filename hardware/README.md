@@ -43,7 +43,7 @@ and keeps CLI preferences under build/home.
 | make review | Schematic and four-page copper PDFs, XML netlist and CSV BOM |
 | make layout | Review exports plus assembly drawings, positions, routed lengths, spans and bypass distances in layout/ |
 | make plots | Strict DRC then local Gerber and drill review files under build/plots/ |
-| make snapshot | Refresh the Git copy at `hardware/leo68k.pdf` from the same review export |
+| make snapshot | Refresh all three PDFs in `hardware/` from the same layout export |
 | make map | Generates C and GNU assembler constants under build/include/ |
 | make rom | Cross-build the 512 KiB [test ROM](../docs/rom.md), ELF, map, disassembly and checksum under rom/ |
 | make rom-test | Build the ROM and run its image, execution and diagnostic tests |
@@ -84,15 +84,22 @@ and local symbol library with `make schematic` before running
 hand-edited. Update the generator for any child-sheet edits or the next
 build will replace them.
 
-KiCad exports once. The build removes the variable PDF creation time
-and checks for six pages and identifying parts on each child sheet.
-The Git copy, review artifact and Pages download use the same PDF bytes.
-The site appends a short content hash to the link so a changed drawing
-gets a new URL.
+Each build exports the design once. The following PDFs are available in
+Git, the review artifact and Pages with identical contents.
+
+| Git file | Pages in order |
+| --- | --- |
+| [Schematic](leo68k.pdf) | Root and five child sheets |
+| [Routed PCB](leo68k-board.pdf) | F.Cu, In1.Cu, In2.Cu and B.Cu, each with the board outline |
+| [Assembly](leo68k-assembly.pdf) | Front and mirrored back with component references |
+
+The build removes KiCad's variable schematic creation time and the
+random file IDs added when merging PCB pages. The site adds a short
+content hash to each PDF link so a changed drawing gets a new URL.
 
 Only a successful build of the current `main` can write back. A separate
-job uses the Actions token to commit changed sheets, library and
-`hardware/leo68k.pdf` before deploying Pages. A repeat build with no
+job uses the Actions token to commit changed sheets, the library and all
+three PDFs before deploying Pages. A repeat build with no
 changes skips the commit. Unrelated files stay untouched. Pull requests
 and other branches have read-only access. The bot push does not trigger
 another push workflow. If a branch rule rejects that push, check the
@@ -132,8 +139,8 @@ The site uses the Mermaid bundle from the npm lockfile for diagrams.
 In GitHub Settings → Pages select **GitHub Actions** as the source.
 The Hardware workflow builds the site on pull requests and deploys only
 successful main builds. The site publishes the schematic, copper and
-assembly PDFs, XML netlist and CSV BOM from the same run. Of these
-downloads, only the schematic PDF is committed to Git.
+assembly PDFs, XML netlist and CSV BOM from the same run. The XML and CSV
+exports stay out of Git.
 
 The workflow also runs `make pico-sdk firmware`. The Makefile pins the
 Pico SDK revision and the SDK pins TinyUSB. Review both pins manually.

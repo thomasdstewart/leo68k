@@ -1,0 +1,40 @@
+"""Check the routed copper and assembly PDFs without opening KiCad."""
+from pathlib import Path
+import subprocess
+import unittest
+
+from scripts.pcb_pdf import without_file_id
+
+
+class BoardPDFTests(unittest.TestCase):
+    def test_only_the_trailer_id_changes(self):
+        drawing = b"stream\n/ID [(drawing)] /Root\nendstream\nxref\ntrailer\r\n<</Size 9 "
+        end = b"/Root 1 0 R >>\r\nstartxref\r\n123\r\n%%EOF"
+        for identifier in (b"[(abc) (abc) ]", b"[(a\\)\nb) (a\\)\nb) ]", b"[<1234><1234>]"):
+            pdf = drawing + b"/ID " + identifier + b" " + end
+            self.assertEqual(without_file_id(pdf), drawing + end)
+        with self.assertRaises(ValueError):
+            without_file_id(drawing + end)
+
+    def test_copper_layers(self):
+        board = Path("build/review/board.pdf")
+        text = subprocess.check_output(["pdftotext", board, "-"])
+        self.assertEqual(text.count(b"\f"), 4)
+        # Copper is vector graphics without searchable text. Render each layer
+        # and catch repeated pages or plots containing only the board outline.
+        images = set()
+        for page in range(1, 5):
+            image = subprocess.check_output(["pdftoppm", "-gray", "-scale-to", "320",
+                                             "-singlefile", "-f", str(page), board])
+            pixels = image.split(b"\n", 3)[-1]
+            self.assertGreater(sum(pixel < 240 for pixel in pixels), len(pixels) * .05)
+            images.add(pixels)
+        self.assertEqual(len(images), 4)
+
+    def test_assembly_sides(self):
+        pdf = Path("build/review/layout/placement.pdf")
+        text = subprocess.check_output(["pdftotext", pdf, "-"], encoding="utf-8")
+        front, back = text.removesuffix("\f").split("\f")
+        self.assertIn("FRONT", front)
+        self.assertIn("BACK", back)
+        self.assertIn("U117", front + back)

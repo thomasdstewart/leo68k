@@ -9,23 +9,26 @@ root = Path("build/site")
 base = tomllib.loads(Path("hugo.toml").read_text())["baseURL"]
 
 
-pdf = Path("build/review/schematic.pdf")
-version = sha256(pdf.read_bytes()).hexdigest()[:12]
-schematic = urljoin(base, "downloads/schematic.pdf")
+pdfs = ("schematic.pdf", "board.pdf", "layout/placement.pdf")
+versions = {urljoin(base, "downloads/" + name): sha256((Path("build/review") / name).read_bytes()).hexdigest()[:12]
+            for name in pdfs}
 
 
 class Links(HTMLParser):
-    has_schematic = False
+    def __init__(self):
+        super().__init__()
+        self.missing = set(versions)
 
     def handle_starttag(self, tag, attrs):
         for name, value in attrs:
             if name not in {"href", "src"} or not value:
                 continue
             url = urljoin(page_url, value)
-            if url.split("?")[0] == schematic:
-                if url != f"{schematic}?v={version}":
-                    raise SystemExit(f"{page}: stale schematic URL {url}")
-                self.has_schematic = True
+            pdf = url.split("?")[0]
+            if pdf in versions:
+                if url != f"{pdf}?v={versions[pdf]}":
+                    raise SystemExit(f"{page}: stale PDF URL {url}")
+                self.missing.discard(pdf)
             if urlsplit(url).netloc != urlsplit(base).netloc:
                 continue
             if not url.startswith(base):
@@ -44,9 +47,9 @@ for page in pages:
     page_url = urljoin(base, page.relative_to(root).as_posix())
     links = Links()
     links.feed(page.read_text())
-    if not links.has_schematic:
-        raise SystemExit(f"{page}: missing schematic download")
-downloads = ("board.pdf", "schematic.pdf", "layout/placement.pdf", "netlist.xml", "bom.csv")
+    if links.missing:
+        raise SystemExit(f"{page}: missing PDF downloads {sorted(links.missing)}")
+downloads = (*pdfs, "netlist.xml", "bom.csv")
 for name in downloads:
     if (root / "downloads" / name).read_bytes() != (Path("build/review") / name).read_bytes():
         raise SystemExit(f"Stale download {name}")
