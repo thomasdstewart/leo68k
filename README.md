@@ -32,27 +32,42 @@ before release. The [monitor heartbeat](docs/monitor.md#status-heartbeat) shows 
 ```mermaid
 flowchart TB
   subgraph core["5 V computer"]
-    osc["Clock and reset"] --> cpu["MC68030RC25"]
-    osc --> nb["74-series northbridge"]
+    osc["16 MHz oscillator"] --> clk["Clock buffer"]
+    clk --> cpu["MC68030RC25"]
+    clk --> nb
+    sup["Reset supervisor and switch"] -->|MR#| nb
+    nb -->|RESET#, HALT#| cpu
     cpu <--> bus["68030 bus"]
-    bus <-->|32 bits| ram["32 MiB FPM SIMM"]
-    bus <-->|8 bits| rom["Boot flash"]
     bus <--> nb
-    ref["Refresh timer"] --> nb
-    nb -->|Address and strobes| ram
-    nb -->|Select| rom
-    nb --> led["Status LED"]
+    subgraph nb["74-series northbridge"]
+      dec["Address decode, overlay latch and timeout"]
+      dctl["DRAM controller"]
+      arb["Refresh timer and arbiter"]
+      dec --- dctl
+      arb --> dctl
+    end
+    bus <-->|Isolating transceivers| ram["32 MiB FPM SIMM"]
+    dctl -->|Muxed address, RAS, CAS, WE| ram
+    bus <-->|8 bits via buffer| rom["Boot flash"]
+    dec -->|Select| rom
+    nb -->|DSACK, BERR| cpu
+    nb --> led["LEDs: CPU status, 5V, RESET, HALT"]
   end
-  bus <-->|8 bits| io["Bus buffers"]
-  nb <-->|Select and acknowledge| io
+  pwr["USB 5 V, protection and regulator"] --> core
+  pwr -->|3.3 V| devices
+  bus <-->|8 bits via LVC level shifters| io["I/O data latch and address buffers"]
+  nb <-->|Select, request, ACK| io
   subgraph devices["3.3 V peripherals"]
     rp["RP2354B"]
     rp <-->|USB| usb["Console and management"]
     rp <--> sd["microSD"]
     rp <-->|UART| wifi["ESP32-C3 Wi-Fi"]
     rp <-->|I²C| rtc["DS3231 RTC"]
+    rp <--> panel["Front panel and SWD"]
   end
   io <--> rp
+  rp -->|IPL level 2 interrupt| nb
+  rp -.->|Reset sense| nb
 ```
 
 ## Parts
