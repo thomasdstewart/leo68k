@@ -38,6 +38,10 @@ class BoardPDFTests(unittest.TestCase):
         self.assertIn("FRONT", front)
         self.assertIn("BACK", back)
         self.assertIn("U117", front + back)
+        self.assertIn("U143 CTRL", front)
+        self.assertIn("74AHCT14", front)
+        self.assertIn("U101 DRAM", back)
+        self.assertIn("74AHCT273", back)
         # One revision in the assembly header and one on the silkscreen.
         self.assertEqual(front.count("REV C"), 2)
         self.assertIn("2026-12-26", front)

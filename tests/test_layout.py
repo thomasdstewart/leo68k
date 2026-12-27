@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 import pcbnew as k
 
 from scripts.layout import OUT, PCB, location, tree_length
+from scripts.qualification import ti_part
 
 
 class PlacementTests(unittest.TestCase):
@@ -164,6 +165,80 @@ class PlacementTests(unittest.TestCase):
         for row in rows:
             limit = 4 if row["net"].startswith("D") else 5
             self.assertLess(float(row["tree_mm"]) * 0.12, limit, row)
+
+    def test_parts_table_matches_bom(self):
+        with (OUT.parent / "bom.csv").open() as f:
+            rows = list(csv.DictReader(f))
+        expected = {}
+        for row in rows:
+            if row["Refs"].startswith("U"):
+                expected.setdefault(row["Value"], []).append(row["Refs"])
+        parts = Path("README.md").read_text().split("\n## Parts\n")[1].split("\n## ")[0]
+        self.assertIn(f"**{sum(map(len, expected.values()))} ICs**", parts)
+        self.assertIn(f"**{len(expected)} part numbers**", parts)
+        placed = sum(int(row["Qty"]) for row in rows if not row["Refs"].startswith("TP"))
+        self.assertIn(f"**{placed} component positions**", parts)
+        for line in parts.split("\n### ")[0].splitlines():
+            if not line.startswith("| ") or not line[2].isdigit():
+                continue
+            qty, link, name, role, refs = [cell.strip() for cell in line.strip("|").split("|")]
+            value = link.split("]")[0].removeprefix("[")
+            self.assertTrue(name and role)
+            self.assertIn(value, expected)
+            self.assertEqual(int(qty), len(expected[value]))
+            self.assertCountEqual(refs.split(", "), expected.pop(value))
+        self.assertFalse(expected)
+
+    def test_assembly_legends(self):
+        blocks = {"U1": "CPU", "U2": "CLK", "U3": "ROM", "U4": "I/O", "U5": "USB", "U187": "PWR"}
+        for sheet, block in (("dram", "DRAM"), ("refresh", "REF"), ("local", "CTRL"), ("interface", "I/O")):
+            with Path(f"spec/{sheet}.csv").open() as f:
+                blocks.update({row["ref"]: block for row in csv.DictReader(f)})
+        self.assertEqual(set(blocks), {r for r in self.parts if r.startswith("U")})
+        with Path("hardware/jlcpcb.csv").open() as f:
+            families = {row["value"]: ti_part(row) for row in csv.DictReader(f)}
+        short = {"U2", "U129", "U136", "U177"}
+        special = {"U1": "MC68030", "U3": "SST39SF040", "U4": "RP2354B", "U187": "TPS389001"}
+        labels = {}
+        for item in self.board.GetDrawings():
+            if item.GetClass() != "PCB_TEXT" or item.GetLayer() not in (k.F_SilkS, k.B_SilkS):
+                continue
+            ref, *words = item.GetText().split()
+            if not ref.startswith(("U", "J", "SW", "X", "Y")):
+                continue
+            self.assertNotIn(ref, labels)
+            labels[ref] = words
+            fp = self.parts[ref]
+            self.assertEqual(item.GetLayer() == k.B_SilkS, fp.IsFlipped(), ref)
+            self.assertEqual(item.IsMirrored(), fp.IsFlipped(), ref)
+            self.assertGreaterEqual(k.ToMM(item.GetTextHeight()), 0.8)
+            self.assertGreaterEqual(k.ToMM(item.GetTextThickness()), 0.15)
+            bounds = fp.GetBoundingBox(False, False)
+            bounds.Inflate(k.FromMM(5))
+            self.assertTrue(bounds.Contains(item.GetPosition()), ref)
+            if ref in blocks:
+                self.assertEqual(words[0], blocks[ref], ref)
+                if ref not in short:
+                    family = special.get(ref) or families[fp.GetValue()].removeprefix("SN")
+                    self.assertEqual(words[1], family, ref)
+        self.assertEqual(set(labels), {r for r in self.parts if r.startswith(("U", "J", "SW", "X", "Y"))})
+        self.assertEqual(labels["U101"], "DRAM 74AHCT273 OCTAL D FF".split())
+        self.assertEqual(labels["U143"], "CTRL 74AHCT14 HEX ST INV".split())
+
+    def test_plane_coverage(self):
+        with (OUT / "routing.csv").open() as f:
+            routes = {row["net"]: float(row["track_mm"]) for row in csv.DictReader(f)}
+        totals = {}
+        with (OUT / "planes.csv").open() as f:
+            for row in csv.DictReader(f):
+                net = row["net"]
+                totals[net] = totals.get(net, 0) + float(row["track_mm"])
+                if net.startswith("/IO/"):
+                    self.assertEqual((row["layer"], row["projection"]), ("F.Cu", "GND"))
+        self.assertEqual(set(totals), {"CLK.0", "CLK.1", "CLK.2", "CLK.3", "D24", "D25",
+                                       "/IO/DM", "/IO/DP", "/IO/USB_DM", "/IO/USB_DP"})
+        for net, length in totals.items():
+            self.assertAlmostEqual(length, routes[net], delta=0.001, msg=net)
 
     def test_exports(self):
         with (OUT / "positions.csv").open() as f:

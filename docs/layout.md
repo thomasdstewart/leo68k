@@ -1,6 +1,6 @@
 # Routed board
 
-**Step 11 · Revision C engineering layout.** The 200 × 135 mm board
+**Steps 11 and 14F · Revision C engineering layout.** The 200 × 135 mm board
 passes KiCad connectivity, DRC and schematic parity on four copper layers.
 **Do not fabricate.** See the [release checklist](fabrication.md) for
 remaining mechanical, sourcing, process and electrical checks.
@@ -30,6 +30,30 @@ There are 444 footprints, 219 front and 225 back including 98 probe
 pads. Both sides require factory assembly. The 68030 still has an
 independent [boot path](rom.md) with JP2 fitted and JP1 open.
 The northbridge remains standard logic.
+
+## Assembly legends
+
+Step 14F keeps four layers and the existing component placement.
+Each IC has a label on its own side, 54 on the front and 51 on the back.
+Individual labels keep the circuit role visible when the same part occurs
+in several blocks. The [parts table](../README.md#parts) groups identical
+schematic values and lists every reference. Use the first page of each
+linked TI logic data sheet for the device function and the schematic pin
+connections for its role on this board.
+
+| Mark | Meaning |
+| --- | --- |
+| DRAM, REF, CTRL, I/O | DRAM controller, refresh, local control and peripheral interface sheets. U127–128 isolate refresh on the DRAM sheet. |
+| U143 CTRL · 74AHCT14 · HEX ST INV | Six Schmitt-trigger inverters. Two condition supply good. [TI SCLS246T p. 1](https://www.ti.com/lit/ds/symlink/sn74ahct14.pdf) |
+| U101 DRAM · 74AHCT273 · OCTAL D FF | Eight D-type flip-flops with clear. U101 holds sequencer stages Q0–7. [TI SCLS375G p. 1](https://www.ti.com/lit/ds/symlink/sn74ahct273.pdf) |
+| 4x2, OC, SIPO, XCVR | Four 2-input gates, open collector, serial-in parallel-out, transceiver |
+
+U2, U129, U136 and U177 have room for the reference and block only.
+The other 101 show the part family, with a function where space permits.
+Both faces use 0.8 mm lettering and 0.15 mm strokes for the new marks.
+J1–8, JP1–2, SW1–2, X1 and Y1 are labelled too. Test the final
+silkscreen after mask clipping and assembly. Keep the four LED legends
+and cathode marks clear.
 
 ## Copper and process assumptions
 
@@ -69,7 +93,7 @@ Run `make check site` using the [hardware tools](../hardware/README.md#local-che
 The [Git copies](../hardware/README.md#github-actions) include all three
 review PDFs. Under `build/review/`, `board.pdf` has one page per copper layer.
 The BOM and XML netlist come from the schematic. Under `layout/`,
-`placement.pdf` shows front and back assembly views with references.
+`placement.pdf` shows front and mirrored back assembly views with references and silkscreen.
 `positions.csv` contains 346 components in absolute KiCad coordinates
 with Y up and excludes probe pads. `drc.json` includes schematic parity.
 `bypass.csv`, `spans.csv` and `routing.csv` report bypass placement,
@@ -119,6 +143,33 @@ The longest straight supply-pin to bypass-pad distances are 4.409 mm
 on U1 and 2.500 mm on U101–200. Use 4.5 and 4 mm respectively as
 placement regression limits. These omit return length, vias and inductance.
 
+### Plane coverage
+
+`make layout` writes `build/review/layout/planes.csv`. Divide each selected
+straight outer segment into equal intervals of at most 0.10 mm. Project
+each midpoint onto the adjacent filled KiCad zone. Sum the interval
+lengths by net, layer and pour. A gap means the midpoint missed all
+adjacent pours, including at via clearances. Values are totals across
+branches. They give no measure of the longest individual slot, return
+impedance or actual current path.
+
+| Net | Front outside In1 GND (mm) | Back outside In2 pours (mm) | Review priority |
+| --- | ---: | ---: | --- |
+| CLK.0 | 0.92 | 0.25 | Check via transitions |
+| CLK.1 | 0.94 | 0.57 | Check via transitions |
+| CLK.2 | 0.53 | 6.56 | Inspect U2.7 to U134–136.11 and U144.11 first |
+| CLK.3 | 1.18 | 3.35 | Inspect all four vias |
+| D24 | 0.58 | 1.34 | Review U1.M5 to U124.2 and branches |
+| D25 | 0.55 | 1.99 | Also spans 12.66 mm over VCC and 4.81 mm over 3V3 |
+
+Inspect the D25 branch to U189.3 and the return between supply domains.
+Identify clearance holes, signal cuts and splits in the copper plots.
+Keep fast paths over continuous reference copper and verify the nearby
+return at every transition before closing 14F. The four USB segments
+on either side of the resistors sample entirely over In1 GND. Their
+2.04 mm total length difference, pair spacing and 90 Ω differential
+impedance still need review against the supplier stackup.
+
 ## Checks and simulation
 
 Layout tests check all 2,657 schematic pins across 666 named
@@ -152,7 +203,7 @@ Field extraction and signal integrity simulation remain open.
    plane cutout and feedback. Keep unrelated traces away from the cutout.
 3. Extract and recheck all [timing budgets](timing.md), especially
    D24–25, clock skew, MA and WE#. Verify USB impedance, probe access,
-   power drop and thermal margins. Finish legends and fiducials.
+   power drop and thermal margins. Check print registration and fiducials.
 4. Require zero open connections, clean production DRC and schematic
    parity. Inspect plotted copper, drill, mask, paste and assembly layers
    before releasing Gerbers, drills, BOM, positions or assembly drawings.
@@ -164,6 +215,7 @@ and tolerances with each result.
 
 | Procedure | Pass limits |
 | --- | --- |
+| With power off, inspect both populated faces under magnification against the assembly PDF. Read each legend and check orientation, LED windows and probe access with the harness fitted. | All 105 IC references and 14 connector, jumper, switch and clock labels legible on the correct side. No ink on exposed pads, clipped characters, reversed marks or blocked service points. |
 | With power off, gauge U1, J2 and U3 against their approved drawings. Seat and remove each with adjacent parts fitted. Mate all plugs, operate both switches and jumpers, cycle the card and check J6 against the antenna template. | Every pin and locator aligns, zero forced contacts, collisions or interference through the full travel. All latches engage. No host material enters the specified antenna clearance. |
-| Check rails at TP2–4 and TP104 against local grounds using the [power sequence](schematic.md#bench-checks--open). Fit JP2. Deskew active probes at TP21–24, U1.E1, U188.1/.13, U129.2, U134.11 and U179.11. Repeat at both clock targets. | Meet all rail limits, period 40–80 ns, phases 19–61 ns, edges ≤4 ns and receiver skew ≤0.5 ns. |
+| Check rails at TP2–4 and TP104 against local grounds using the [power sequence](schematic.md#bench-checks--open). Fit JP2. Deskew active probes at TP21–24, U1.E1, U188.1/.13, U129.2, U2.7, U134–136.11, U144.11 and U179.11. Repeat at both clock targets. | Meet all rail limits, period 40–80 ns, phases 19–61 ns, edges ≤4 ns and receiver skew ≤0.5 ns. |
 | Capture U1.M5/N4 and U124.2/.3 during alternating reads and writes. Account for probe load. Repeat the [RAM diagnostic](rom.md#bench-checks--open) with U4 held in reset, then absent. | ≤50 pF total per data net including ≤4 pF interconnect and probe. Meet the [bus timing limits](timing.md#bench-checks--open), zero contention, correct vectors and steady success LED after DRAM execution. |

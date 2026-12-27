@@ -106513,10 +106513,120 @@
 		(layer "Edge.Cuts")
 		(uuid "c1f28f7c-24bb-4e15-b6df-fedacb471488")
 	)
+	(gr_text "U181 CTRL\n74AS27\n3x3 NOR"
+		(at 196.38 89.08 0)
+		(layer "F.SilkS")
+		(uuid "054652b4-d8b0-5084-8b34-d74c449f6557")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U149 CTRL\n74F21\n2x4 AND"
+		(at 162.58 156.95 0)
+		(layer "F.SilkS")
+		(uuid "059ce8f0-5e97-574e-a216-b042b62613c6")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "Y1 12 MHz"
+		(at 233 151.43 0)
+		(layer "F.SilkS")
+		(uuid "09de2255-d8d6-531e-af25-b65582a1f236")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U146 CTRL\n74F260\n2x5 NOR"
+		(at 146.08 176.95 0)
+		(layer "F.SilkS")
+		(uuid "0cb8e170-fc6a-5355-98d4-055b4fb8c7b5")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U136 REF"
+		(at 166.94 119 90)
+		(layer "F.SilkS")
+		(uuid "0cce48db-6869-5b1e-857a-36e7bdc28057")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
 	(gr_text "K"
 		(at 121.15 181 0)
 		(layer "F.SilkS")
 		(uuid "0f57a897-ada1-460a-be34-7dbc95a1acad")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U158 CTRL\n74F30\n8 IN NAND"
+		(at 117.74 142 0)
+		(layer "F.SilkS")
+		(uuid "1072535d-0604-5b39-9e6f-1c80a68d2578")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U123 DRAM\n74AHCT245\n8 BIT XCVR"
+		(at 125.19 73.25 0)
+		(layer "F.SilkS")
+		(uuid "2213e424-be92-553b-b231-a3c163fefa1e")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U190 I/O\n74LVC574A\nOCTAL D FF"
+		(at 238 142.1 0)
+		(layer "F.SilkS")
+		(uuid "221a8ce3-c7b2-5ac9-9a44-522268c489a8")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U172 CTRL\n74F161A\n4 BIT CTR"
+		(at 164.05 95.09 90)
+		(layer "F.SilkS")
+		(uuid "2288685d-f642-57b3-878b-b663ce5d7028")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "J7 RTC"
+		(at 237.35 56.74 0)
+		(layer "F.SilkS")
+		(uuid "22e6d3de-5d72-5f08-826a-48152ff11ce0")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -106546,6 +106656,17 @@
 			)
 		)
 	)
+	(gr_text "U162 CTRL\n74F21\n2x4 AND"
+		(at 140.17 160 90)
+		(layer "F.SilkS")
+		(uuid "3080b19a-19a1-56fb-9a33-e2c91295c584")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
 	(gr_text "5V"
 		(at 105 183.15 0)
 		(layer "F.SilkS")
@@ -106553,6 +106674,226 @@
 		(effects
 			(font
 				(size 0.82 0.82)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U117 DRAM\n74ACT244\n8x BUFFER"
+		(at 96.65 67.81 0)
+		(layer "F.SilkS")
+		(uuid "34468dd2-5f67-58b4-b648-24ee0ab09fbc")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U3 ROM\nSST39SF040\n512 KiB"
+		(at 66.39 117.05 0)
+		(layer "F.SilkS")
+		(uuid "34d46bc1-48ac-5d73-a5ed-a16358917dd6")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U191 I/O\n74LVC244A\n8x BUFFER"
+		(at 223 142.1 0)
+		(layer "F.SilkS")
+		(uuid "3b457ad6-203f-54d0-a1c6-d2f6209ff4d1")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U129 REF"
+		(at 173.5 114.35 0)
+		(layer "F.SilkS")
+		(uuid "3b565309-376c-5a81-80b4-95a24955e2da")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "X1 16 MHz"
+		(at 157 104 90)
+		(layer "F.SilkS")
+		(uuid "3ba76503-81dc-5470-a9fc-0443aba6fe6e")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "J3 SWD"
+		(at 251.62 149.35 0)
+		(layer "F.SilkS")
+		(uuid "3d8f5f01-1f41-591e-9ffb-3909582ee830")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U137 REF\n74F30\n8 IN NAND"
+		(at 205.14 106 0)
+		(layer "F.SilkS")
+		(uuid "3e69b1f0-a90b-5718-b77b-21cdca0d1eec")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U114 DRAM\n74AHCT157\n4x 2:1 MUX"
+		(at 102.19 97.98 0)
+		(layer "F.SilkS")
+		(uuid "4ace2b5d-8403-5dc6-b643-e042c46d69b4")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "J4 USB"
+		(at 239.07 183.25 0)
+		(layer "F.SilkS")
+		(uuid "4b47d9fe-2740-58de-a6af-b58bdd644980")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U155 CTRL\n74F521\n8 BIT CMP"
+		(at 131 175.9 0)
+		(layer "F.SilkS")
+		(uuid "4d2348ef-3c3f-599e-aedc-fac3cf003ca6")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "J2 SIMM 72"
+		(at 129 66.47 0)
+		(layer "F.SilkS")
+		(uuid "4f48fb8f-8b2b-531d-823f-793fe1b15e21")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U173 CTRL\n74F161A\n4 BIT CTR"
+		(at 186.38 98.09 0)
+		(layer "F.SilkS")
+		(uuid "550a9b3e-f83c-56bf-a733-5826d441c547")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U187 PWR\nTPS389001\nRESET"
+		(at 207 68.25 0)
+		(layer "F.SilkS")
+		(uuid "56942818-219e-5696-b9ba-05b4b263d95b")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "SW1 RESET"
+		(at 220 66.82 0)
+		(layer "F.SilkS")
+		(uuid "56d19042-2e86-53e2-8146-1968681b1825")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U148 CTRL\n74AS10\n3x3 NAND"
+		(at 190.26 153 0)
+		(layer "F.SilkS")
+		(uuid "5964968e-692c-5eb8-a607-79862b5e75e5")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U121 DRAM\n74AHCT245\n8 BIT XCVR"
+		(at 95.35 80.19 0)
+		(layer "F.SilkS")
+		(uuid "59fda6fe-b2c1-51bb-a15b-2cd4e5285a12")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U115 DRAM\n74AHCT157\n4x 2:1 MUX"
+		(at 103 120.1 0)
+		(layer "F.SilkS")
+		(uuid "5c82741f-ca7d-5e9e-ae50-d70567bfbf16")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U175 CTRL\n74F21\n2x4 AND"
+		(at 196.41 124 0)
+		(layer "F.SilkS")
+		(uuid "5ffdf32f-04ae-5eca-9833-7eeefee94e73")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U130 REF\n74F161A\n4 BIT CTR"
+		(at 186.07 107.91 0)
+		(layer "F.SilkS")
+		(uuid "62f1e13d-777b-5715-a1fc-9caecc78322f")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U2 CLK"
+		(at 156.92 111 90)
+		(layer "F.SilkS")
+		(uuid "6cd5c6be-18d0-5acc-9f44-ce7adce44e07")
+		(effects
+			(font
+				(size 0.8 0.8)
 				(thickness 0.15)
 			)
 		)
@@ -106568,10 +106909,175 @@
 			)
 		)
 	)
+	(gr_text "U107 DRAM\n74AHCT02\n4x2 NOR"
+		(at 100.3 162.51 0)
+		(layer "F.SilkS")
+		(uuid "6f5f0647-7a7b-56ce-b87c-e89a94f3eebb")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
 	(gr_text "K"
 		(at 109.15 181 0)
 		(layer "F.SilkS")
 		(uuid "717d3e9c-aa9e-4b7a-86b2-a7cb049e1e8a")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U109 DRAM\n74F08\n4x2 AND"
+		(at 118.8 154.5 90)
+		(layer "F.SilkS")
+		(uuid "7320bc72-7727-586f-9067-e09ad8154622")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U186 CTRL\n74F30\n8 IN NAND"
+		(at 166.59 85 0)
+		(layer "F.SilkS")
+		(uuid "773484ec-06f6-5003-af11-3a6e862c6a3e")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U128 DRAM\n74AHCT08"
+		(at 116.6 149 0)
+		(layer "F.SilkS")
+		(uuid "79a5f3d0-8f5f-5683-a071-d76ae023d14a")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "JP2 RP HOLD"
+		(at 246.79 162 0)
+		(layer "F.SilkS")
+		(uuid "7bd392cf-2c5e-5ba8-9a52-efa795145cd1")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U1 CPU\nMC68030\nRC25"
+		(at 133.5 85.25 0)
+		(layer "F.SilkS")
+		(uuid "7d4f19c3-58bf-5029-8d6f-5bff3710aef1")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U150 CTRL\n74F86\n4x2 XOR"
+		(at 155.95 150.08 90)
+		(layer "F.SilkS")
+		(uuid "83a003b0-18b9-5a27-8bf6-50dd856e9c42")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U110 DRAM\n74AHCT157\n4x 2:1 MUX"
+		(at 152 140.7 0)
+		(layer "F.SilkS")
+		(uuid "854cf387-4fb9-5eb4-bb5c-d1c736f93d64")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U163 CTRL\n74F21\n2x4 AND"
+		(at 137.5 139.17 0)
+		(layer "F.SilkS")
+		(uuid "872aac56-a079-5224-a7c4-4b23fc52dcec")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U169 CTRL\n74AS02\n4x2 NOR"
+		(at 175.26 130 0)
+		(layer "F.SilkS")
+		(uuid "873b3cb2-d2ea-5ae4-be50-368b6b7e3dec")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U124 DRAM\n74AHCT245"
+		(at 133.05 73.5 0)
+		(layer "F.SilkS")
+		(uuid "8802433f-3898-538f-bd27-e78aa4f1f071")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "J1 POWER"
+		(at 204.82 59.08 0)
+		(layer "F.SilkS")
+		(uuid "885d49b0-abe2-5fed-9a61-c9530075fabc")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "J8 PANEL"
+		(at 231.01 62 0)
+		(layer "F.SilkS")
+		(uuid "8a74c65b-a450-5e32-bbb2-0ba2b89b4e38")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U159 CTRL\n74F30\n8 IN NAND"
+		(at 161.92 166.05 0)
+		(layer "F.SilkS")
+		(uuid "90978b9a-e242-5e7a-a487-df90949c4968")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U126 DRAM\n74AHCT32\n4x2 OR"
+		(at 88.3 153.01 0)
+		(layer "F.SilkS")
+		(uuid "921086db-dd43-510a-8c42-792b967a2b17")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -106590,10 +107096,208 @@
 			)
 		)
 	)
+	(gr_text "U144 CTRL\n74AHCT273\nOCTAL D FF"
+		(at 189.09 116 0)
+		(layer "F.SilkS")
+		(uuid "9e3e73b2-9292-532c-969d-1e546caf2346")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
 	(gr_text "K"
 		(at 103.15 181 0)
 		(layer "F.SilkS")
 		(uuid "a2fefe01-1a6f-402e-837a-0861e4927239")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U132 REF\n74AHCT164\n8 BIT SIPO"
+		(at 200.5 97 0)
+		(layer "F.SilkS")
+		(uuid "a7dea062-8b15-5a93-b82e-6dd84e19770e")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U152 CTRL\n74F521\n8 BIT CMP"
+		(at 71.06 145.82 0)
+		(layer "F.SilkS")
+		(uuid "ac675d76-8c5b-51d9-a8e1-b7e95043f0d9")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U5 USB\n74LVC1G17\nST BUFFER"
+		(at 223.5 176.05 0)
+		(layer "F.SilkS")
+		(uuid "af9eb5f1-f9a3-55d7-a141-fd498bd97006")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U167 CTRL\n74AHCT32\n4x2 OR"
+		(at 157.03 79.24 0)
+		(layer "F.SilkS")
+		(uuid "b0c551fe-dc7b-5dff-aaa0-080cd486c1a0")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U122 DRAM\n74AHCT245\n8 BIT XCVR"
+		(at 100.65 90.69 0)
+		(layer "F.SilkS")
+		(uuid "b229593a-1e28-5242-be2f-fe9714407e43")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "JP1 HOLD"
+		(at 221 52.26 0)
+		(layer "F.SilkS")
+		(uuid "b51e1ba1-ee66-524c-bd5c-1f694253e726")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U153 CTRL\n74F521\n8 BIT CMP"
+		(at 96.39 129.06 0)
+		(layer "F.SilkS")
+		(uuid "b817fae6-c94d-5149-8feb-d62f19ee5a7b")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U166 CTRL\n74AHCT08"
+		(at 138.55 135 0)
+		(layer "F.SilkS")
+		(uuid "bb2fc0e1-ecbd-5b88-b4b0-76631566fa7d")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U120 DRAM\n74AHCT00\n4x2 NAND"
+		(at 120.5 168.03 0)
+		(layer "F.SilkS")
+		(uuid "c8402929-0752-5591-969b-8fa3ca0c4ea3")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U139 REF\n74AHCT04\n6x INV"
+		(at 196.78 116.01 0)
+		(layer "F.SilkS")
+		(uuid "c9ddc1f1-c101-5ad4-9617-7bc98e16c0dd")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U143 CTRL\n74AHCT14\nHEX ST INV"
+		(at 201.36 80.99 0)
+		(layer "F.SilkS")
+		(uuid "caa94826-91f3-5cf9-967a-9ba7adfd8865")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U183 CTRL\n74AS27\n3x3 NOR"
+		(at 171.26 142 0)
+		(layer "F.SilkS")
+		(uuid "cee25111-055c-5845-aec7-8dac9dea9df6")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U185 CTRL\n74AS32\n4x2 OR"
+		(at 182.74 135 0)
+		(layer "F.SilkS")
+		(uuid "d02b1df4-a127-579a-863f-e22b7a426acd")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "J6 RADIO"
+		(at 249.11 82.35 0)
+		(layer "F.SilkS")
+		(uuid "d3213ce9-f8c2-580a-a0c4-c7f87f9a7fd9")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U147 CTRL\n74AS27\n3x3 NOR"
+		(at 116.59 135 0)
+		(layer "F.SilkS")
+		(uuid "d3320cee-de29-538f-8714-b478c3e005d6")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "SW2 BOOTSEL"
+		(at 247.64 135 0)
+		(layer "F.SilkS")
+		(uuid "d7b8a8b0-99d8-5c8a-b1c9-06dd6cc314ee")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U195 I/O\n74AS10\n3x3 NAND"
+		(at 209.09 153 0)
+		(layer "F.SilkS")
+		(uuid "d80471d7-4f81-59f9-b79f-4bdaf69769b8")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -106625,6 +107329,28 @@
 			(justify left)
 		)
 	)
+	(gr_text "U4 I/O\nRP2354B\nSOUTHBRIDGE"
+		(at 222.92 163 0)
+		(layer "F.SilkS")
+		(uuid "e61c0878-ab48-56f9-b98c-b9ff6e8a90e6")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U199 I/O\n74AHCT00\n4x2 NAND"
+		(at 191.88 168 0)
+		(layer "F.SilkS")
+		(uuid "e8306645-3d11-567e-835d-e909b03ee72b")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
 	(gr_text "leo68k"
 		(at 78.4 167.45 0)
 		(layer "F.SilkS")
@@ -106635,6 +107361,640 @@
 				(thickness 0.35)
 			)
 			(justify left)
+		)
+	)
+	(gr_text "J5 SD"
+		(at 240.03 177.97 0)
+		(layer "F.SilkS")
+		(uuid "f5400466-ae06-5155-a3c0-ed5b9d2a1017")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U188 CTRL 74F112"
+		(at 156.92 120.23 90)
+		(layer "F.SilkS")
+		(uuid "fe8d25ab-8985-504c-8fc4-d0b7c63d9f5a")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "U156 CTRL\n74F30\n8 IN NAND"
+		(at 64.62 148.92 0)
+		(layer "B.SilkS")
+		(uuid "034e7ccf-d716-56bb-9c04-fffd7207a54e")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U160 CTRL\n74F260\n2x5 NOR"
+		(at 97 158.83 0)
+		(layer "B.SilkS")
+		(uuid "0ad9a745-5fea-5e12-a9cf-ca7043c52504")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U104 DRAM\n74F74\nDUAL D FF"
+		(at 109 149.17 0)
+		(layer "B.SilkS")
+		(uuid "11ed4f38-4bdb-569e-837c-fe2f6f3825cd")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U142 REF\n74AHCT32\n4x2 OR"
+		(at 201.99 137.1 0)
+		(layer "B.SilkS")
+		(uuid "11fa65d9-9578-5863-a117-91e660ab79f4")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U176 CTRL\n74AS32\n4x2 OR"
+		(at 186.92 130.95 0)
+		(layer "B.SilkS")
+		(uuid "14010f37-6da0-59e5-a0ac-a5fad38ed30b")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U119 DRAM\n74AHCT00\n4x2 NAND"
+		(at 125.3 153.01 0)
+		(layer "B.SilkS")
+		(uuid "18ef667e-d2c3-5178-a667-fd6c52115636")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U178 CTRL\n74ABT273\nOCTAL D FF"
+		(at 162 128.52 0)
+		(layer "B.SilkS")
+		(uuid "1b9659d3-3aa5-57dc-b778-bd959906d7ec")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U189 I/O\n74LVC245A\n8 BIT XCVR"
+		(at 135.44 85.54 90)
+		(layer "B.SilkS")
+		(uuid "1c6cf18e-dc9a-5f4f-9c78-adbaca439ec0")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U193 I/O\n74AHCT74\nDUAL D FF"
+		(at 174.99 122.9 0)
+		(layer "B.SilkS")
+		(uuid "218327a7-d014-55bb-8311-998fa948f1bf")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U118 DRAM\n74ACT244\n8x BUFFER"
+		(at 108.65 71.19 0)
+		(layer "B.SilkS")
+		(uuid "2f9cbca9-2dc5-523b-ad5a-97d165a187cd")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U108 DRAM\n74AHCT32"
+		(at 140.38 148 0)
+		(layer "B.SilkS")
+		(uuid "353180e5-fafb-5fad-9a45-40f8b9586713")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U198 I/O\n74AHCT32\n4x2 OR"
+		(at 214.12 167 0)
+		(layer "B.SilkS")
+		(uuid "3934e302-73fa-578d-95f3-cc2f7fbc40e2")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U161 CTRL\n74F260\n2x5 NOR"
+		(at 124.62 167.08 0)
+		(layer "B.SilkS")
+		(uuid "3a901a58-ab4f-5598-ae53-6d2060243775")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U145 CTRL\n74LS07\n6x OC BUF"
+		(at 178.92 176.95 0)
+		(layer "B.SilkS")
+		(uuid "4724c50d-62ba-5389-a7d4-232ef53c7050")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U113 DRAM\n74AHCT157\n4x 2:1 MUX"
+		(at 116 165.52 0)
+		(layer "B.SilkS")
+		(uuid "4f2456e7-8c60-5bad-9dfd-cd05d504c3ac")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U116 DRAM\n74AHCT157\n4x 2:1 MUX"
+		(at 104 95.9 0)
+		(layer "B.SilkS")
+		(uuid "51b30bd2-6dc0-50df-b54b-1f0b250b04bb")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U182 CTRL\n74AHCT541\n8x BUFFER"
+		(at 157.48 77.5 0)
+		(layer "B.SilkS")
+		(uuid "539cb2df-6517-54c5-b1b2-8fe6c8c6898d")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U165 CTRL\n74AS00\n4x2 NAND"
+		(at 182.08 158.95 0)
+		(layer "B.SilkS")
+		(uuid "56ed600b-78e3-5f89-b097-8447fdc748b5")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U103 DRAM\n74AHCT273"
+		(at 145.3 133.7 90)
+		(layer "B.SilkS")
+		(uuid "57903ae5-7c00-5015-b0cb-521afea31e41")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U135 REF\n74AHCT273"
+		(at 179.98 117 0)
+		(layer "B.SilkS")
+		(uuid "5db1c8a5-5b2a-527a-b08a-be0b8673003e")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U140 REF\n74AHCT04\n6x INV"
+		(at 101.78 138.99 0)
+		(layer "B.SilkS")
+		(uuid "5ea53b20-2dae-5db2-a20e-fc30dacf1761")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U112 DRAM\n74AHCT157\n4x 2:1 MUX"
+		(at 105.19 178.02 0)
+		(layer "B.SilkS")
+		(uuid "6818e6c3-55ff-5e31-9139-2da619ec15cb")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U194 I/O\n74AHCT74\nDUAL D FF"
+		(at 212.31 179 0)
+		(layer "B.SilkS")
+		(uuid "718b1e69-70db-5e4d-bbad-22bb162db46e")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U141 REF\n74AHCT08\n4x2 AND"
+		(at 207.12 121.5 0)
+		(layer "B.SilkS")
+		(uuid "7190264a-a785-5faf-91b7-9120a3aea8f6")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U111 DRAM\n74AHCT157\n4x 2:1 MUX"
+		(at 86.87 173 0)
+		(layer "B.SilkS")
+		(uuid "781d5d7d-d5ff-5dc1-970f-54878a21b40a")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U105 DRAM\n74AHCT157\n4x 2:1 MUX"
+		(at 170.67 152.81 0)
+		(layer "B.SilkS")
+		(uuid "7905fb40-778a-5951-b0de-8cbf4953291e")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U101 DRAM\n74AHCT273\nOCTAL D FF"
+		(at 155.9 104.55 0)
+		(layer "B.SilkS")
+		(uuid "822a11a0-7dfd-5773-8718-a2057ba87b63")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U131 REF\n74AHCT164\n8 BIT SIPO"
+		(at 207 100 0)
+		(layer "B.SilkS")
+		(uuid "892b67ce-d319-5400-bb7c-dbf849f49b1a")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U174 CTRL\n74AS08\n4x2 AND"
+		(at 169.08 80.05 0)
+		(layer "B.SilkS")
+		(uuid "8a3fbf4d-7b7f-5f1e-b3e8-3f7bd3a9acad")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U177 CTRL"
+		(at 170.5 90.9 0)
+		(layer "B.SilkS")
+		(uuid "95d842de-926d-5935-b75c-1d124641f570")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U170 CTRL 74AHCT04"
+		(at 156.82 139.01 90)
+		(layer "B.SilkS")
+		(uuid "963db8d5-190a-525f-93f8-58326fd3609a")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U102 DRAM\n74AHCT273\nOCTAL D FF"
+		(at 178.48 108.5 90)
+		(layer "B.SilkS")
+		(uuid "9aac487a-48c3-5866-a223-98653490247b")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U133 REF\n74AHCT164\n8 BIT SIPO"
+		(at 192.5 106.97 0)
+		(layer "B.SilkS")
+		(uuid "a1956f2e-8971-57c6-b226-3aedda4b667a")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U200 I/O\n74LVC14A\nHEX ST INV"
+		(at 238.01 142.1 0)
+		(layer "B.SilkS")
+		(uuid "a8c2dd4d-11b2-5f15-9709-4ee16649fc47")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U168 CTRL\n74F260\n2x5 NOR"
+		(at 173.26 144 0)
+		(layer "B.SilkS")
+		(uuid "ae5987f3-0b74-5142-9ab8-a2870f85391c")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U196 I/O\n74AHCT08\n4x2 AND"
+		(at 201.78 154.01 0)
+		(layer "B.SilkS")
+		(uuid "ae790b97-df91-5a16-8852-375c59febf55")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U106 DRAM\n74AHCT04"
+		(at 157.01 158.7 90)
+		(layer "B.SilkS")
+		(uuid "b6dc321c-e093-5d92-8d2f-b7d79198fc4f")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U197 I/O\n74AHCT08\n4x2 AND"
+		(at 187.78 165.99 0)
+		(layer "B.SilkS")
+		(uuid "ba5dee5d-f4e4-57e1-8afe-470074574ffd")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U192 I/O\n74LVC244A\n8x BUFFER"
+		(at 223 129.52 0)
+		(layer "B.SilkS")
+		(uuid "c35e19a0-f331-5e1f-9fe5-045f01d17f7d")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U179 CTRL\n74ABT273\nOCTAL D FF"
+		(at 190.09 97 0)
+		(layer "B.SilkS")
+		(uuid "c8b6db7b-262f-515f-a776-280b64e36325")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U171 CTRL\n74AHCT273\nOCTAL D FF"
+		(at 159.81 93.25 0)
+		(layer "B.SilkS")
+		(uuid "c8baf34a-01b9-5da7-9a62-cadccfa31944")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U154 CTRL\n74F521\n8 BIT CMP"
+		(at 159.46 173 0)
+		(layer "B.SilkS")
+		(uuid "d0c81b50-abba-5922-a359-6c98f912da67")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U180 CTRL\n74AHCT273\nOCTAL D FF"
+		(at 125.9 78 90)
+		(layer "B.SilkS")
+		(uuid "d506246f-5468-50c4-85f2-603e8155a706")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U125 DRAM\n74AS32\n4x2 OR"
+		(at 113.43 89 0)
+		(layer "B.SilkS")
+		(uuid "d547d575-d890-5b5d-be5c-90c9604cc274")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U138 REF\n74F30\n8 IN NAND"
+		(at 204.08 107.05 0)
+		(layer "B.SilkS")
+		(uuid "d86cf909-5d95-503c-bb6f-685dce170c6b")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U134 REF\n74AHCT273\nOCTAL D FF"
+		(at 156.52 119 90)
+		(layer "B.SilkS")
+		(uuid "e05ce143-ff56-5328-bffc-4ba19bdd1c19")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U184 CTRL\n74F21\n2x4 AND"
+		(at 192.26 138 0)
+		(layer "B.SilkS")
+		(uuid "eced907e-5297-5e92-a9c4-5cd0a91c1ab4")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U157 CTRL\n74F30\n8 IN NAND"
+		(at 104 123.83 0)
+		(layer "B.SilkS")
+		(uuid "f68ad353-079d-5f4b-8301-67e0aa860739")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U164 CTRL\n74F21"
+		(at 138.59 159.5 0)
+		(layer "B.SilkS")
+		(uuid "f72e9a99-8260-53a0-9349-2fe8aab76622")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U151 CTRL\n74F521\n8 BIT CMP"
+		(at 86 159.9 0)
+		(layer "B.SilkS")
+		(uuid "fe4a50dd-e2aa-5bbb-8d21-6ddac8c9f634")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "U127 DRAM\n74AHCT08\n4x2 AND"
+		(at 129.5 142.07 0)
+		(layer "B.SilkS")
+		(uuid "feca9258-e2ab-516a-bce4-864f893d9d6a")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
 		)
 	)
 	(gr_text "leo68k    /    BACK    /    REV C    /    ENGINEERING HOLD"

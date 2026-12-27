@@ -31,7 +31,46 @@ def tree_length(points):
     return length
 
 
+def plane_coverage(board):
+    """Project short bins on critical outer traces onto the neighbouring filled pour."""
+    nets = {"CLK.0", "CLK.1", "CLK.2", "CLK.3", "D24", "D25",
+            "/IO/DM", "/IO/DP", "/IO/USB_DM", "/IO/USB_DP"}
+    reference = {k.F_Cu: k.In1_Cu, k.B_Cu: k.In2_Cu}
+    zones = {layer: [z for z in board.Zones() if z.IsOnLayer(layer)
+                     and not z.GetIsRuleArea()] for layer in reference.values()}
+    for layer, fills in zones.items():
+        expected = {"GND"} if layer == k.In1_Cu else {"VCC", "3V3"}
+        if {z.GetNetname() for z in fills if z.IsFilled()} != expected:
+            raise ValueError(f"Check filled zones on {board.GetLayerName(layer)}")
+    totals = Counter()
+    for track in board.GetTracks():
+        net, layer = track.GetNetname(), track.GetLayer()
+        if net not in nets or isinstance(track, k.PCB_VIA):
+            continue
+        length = k.ToMM(track.GetLength())
+        side = board.GetLayerName(layer)
+        if layer not in reference:
+            totals[net, side, "inner"] += length
+            continue
+        if isinstance(track, k.PCB_ARC):
+            raise ValueError(f"Curved trace on {net} requires arc sampling")
+        a, b = track.GetStart(), track.GetEnd()
+        bins = max(1, math.ceil(length / 0.1))
+        plane = reference[layer]
+        for i in range(bins):
+            t = (i + 0.5) / bins
+            p = k.VECTOR2I(round(a.x + t * (b.x - a.x)), round(a.y + t * (b.y - a.y)))
+            fill = next((z.GetNetname() for z in zones[plane] if z.HitTestFilledArea(plane, p)), "gap")
+            totals[net, side, fill] += length / bins
+    with (OUT / "planes.csv").open("w") as f:
+        writer = csv.writer(f)
+        writer.writerow(["net", "layer", "projection", "track_mm"])
+        for key, length in sorted(totals.items()):
+            writer.writerow([*key, round(length, 4)])
+
+
 def reports(board):
+    plane_coverage(board)
     footprints = {f.GetReference(): f for f in board.GetFootprints()}
     with (OUT / "spans.csv").open("w") as f:
         writer = csv.writer(f)

@@ -203,8 +203,10 @@ Confirm the actual J1 key, electrical limits, supply sequencing and
 
 ### 4 · Qualify the new routing
 
-**Step 14F.** Agree 200 × 135 mm, FR-4, four
-layers, proposed 1.6 mm thickness and 1 oz outer copper. Confirm inner
+**Step 14F in progress.** Use four layers at 200 × 135 mm.
+The [plane check](layout.md#plane-coverage) flags CLK.2, CLK.3 and
+D25 for return path review. Check both [assembly legends](layout.md#assembly-legends)
+against the final plots. Confirm FR-4, proposed 1.6 mm thickness, 1 oz outer copper, inner
 copper, dielectrics, finish, mask, impedance and drill options with
 JLCPCB. Use continuous references, low-impedance supply pours and
 short bypass loops. Resolve In2 return discontinuities. Apply production
@@ -222,7 +224,7 @@ with extracted loads. Check 90 Ω differential USB geometry with the
 stackup provider. Rework over-budget nets and verify both clock targets
 separately. Check every BOM reference, CPL centre, bottom orientation,
 pin 1 and LED cathode in a placement preview, especially J4/J5, U4,
-U187 and X1. Add readable legends, polarity, revision and fixture access.
+U187 and X1. Verify printed legends, polarity, revision and fixture access.
 
 ### 6 · Issue a new reviewed package
 

@@ -57,7 +57,9 @@ keep the local outer aperture at Z ≤2.50 and above the tallest fitted LED.
 Verify solder height, cover thickness and offsets on samples.
 The [J8 cable](mechanical.md#harness-and-enclosure) must rise over J7
 before turning north. The window clears the other front footprint bounds.
-Step 14F must check copper, vias, legends and resistor placement.
+Step 14F rechecked the routed indicator branches and window after
+adding [component legends](layout.md#assembly-legends). Verify the
+printed marks, resistor placement and clearances on the first article.
 
 ### Monitor heartbeat
 
@@ -180,7 +182,7 @@ RESET pulse. Human vision cannot reliably detect either.
 
 ## Logic count
 
-The placement export has **105 U references**. Of these, 87 implement
+The [parts table](../README.md#parts) and placement export cover **105 U references**. Of these, 87 implement
 the northbridge and 12 the interface. The other six are U1 CPU, U2
 clock buffer, U3 flash, U4 RP2354B, U5 USB sense buffer and U187 supervisor.
 The SIMM and plug-in modules are counted as connectors. X1 is separate.

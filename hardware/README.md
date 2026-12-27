@@ -28,7 +28,9 @@ The [leo68k artwork](../docs/leo68k.svg) is embedded in the root schematic
 and drawn as a single colour on the front silkscreen. The board title block
 and silkscreen identify Revision C dated 2026-12-26. Keep these in sync when
 issuing a revision. The date identifies the design, independent of the plot
-or fabrication date. The front assembly PDF includes the silkscreen.
+or fabrication date. Both pages of the assembly PDF include the
+[corresponding silkscreen](../docs/layout.md#assembly-legends). The back
+view is mirrored for reading from the underside.
 
 [Step 14C](../docs/qualification.md) records the sourcing and electrical
 checks. Run `make jlc-review` for the quote subset, component limits and
