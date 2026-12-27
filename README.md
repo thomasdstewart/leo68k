@@ -76,6 +76,144 @@ flowchart TB
   nb -.->|Reset sense via U192| rp
 ```
 
+## Bus cycle: decode, select and terminate
+
+```mermaid
+flowchart TB
+  cpu["U1 MC68030"]
+  cpu -->|"A31-0, FC2-0, SIZ1-0, R/W"| dec["Address decode<br/>U146-168, U183<br/>(U151-155 comparators)"]
+  cpu -->|"AS#, DS#"| qual["Strobe qualify and shift<br/>U171, U177, U188"]
+  dec -->|"CIIN#"| cpu
+  dec -->|"6 target bits"| sel["Select register<br/>U178"]
+  qual -->|"OPEN"| sel
+  qual -->|"ACCEPT"| tmo["Timeout counter, 64 clocks<br/>U172-173"]
+
+  sel -->|"RAMSEL"| ram["DRAM request<br/>U177"]
+  sel -->|"FSEL"| flash["Boot flash U3<br/>+ buffer U182"]
+  sel -->|"LSEL"| latch["Local latch U180"]
+  sel -->|"IOSEL"| io["I/O handshake<br/>(diagram 4)"]
+  sel -->|"AVSEL"| av["Autovector"]
+  sel -->|"BAD"| err["Bus error, U169"]
+  tmo -->|"TC6"| err
+
+  ram -->|"REQ"| arb["Arbiter (diagram 3)"]
+  arb -->|"GO"| dram["DRAM sequencer (diagram 2)"]
+  sel -->|"FSEL, LSEL"| wait["4-clock wait<br/>U179"]
+  wait -->|"ROM_ACK, LOCAL_ACK"| ack8["8-bit ACK, U181"]
+  io -->|"IO_DONE"| ack8
+  wait -->|"LOCAL_ACK"| latch
+
+  dram -->|"ACK#"| dsack["DSACK gates, U109"]
+  ack8 -->|"ACK8#"| dsack
+  dsack -->|"DSACK1#, DSACK0#"| cpu
+  err -->|"BERR#"| cpu
+  av -->|"AVEC#"| cpu
+  flash -->|"D31-24"| cpu
+  latch -->|"ROM_OFF (ends boot overlay)"| dec
+  latch -->|"LED"| led["Status LED, U145"]
+```
+
+## DRAM data path and sequencer
+
+```mermaid
+flowchart TB
+  go(["GO from arbiter"]) --> seq["Shift-register sequencer<br/>U105, U101-102<br/>Q0-Q11"]
+  seq -->|"Q taps"| tim["Timing gates U106-108<br/>ROW, COL, WW, BUSY"]
+
+  a(["CPU A23-2"]) --> mux["Row/column mux<br/>U114-116"]
+  seq -->|"MUX"| mux
+  mux -->|"Y10-0"| drv["Address drivers<br/>U117-118"]
+  drv -->|"MA10-0"| simm["J2 32 MiB FPM SIMM<br/>2 banks, 4 byte lanes"]
+
+  ctl(["SIZ, A1-0, R/W, CIOUT#"]) --> mask["Byte mask<br/>U110-113"]
+  mask -->|"M3-0"| cap["Cycle capture, U103<br/>clocked by Q0"]
+  a24(["A24, R/W"]) --> cap
+
+  tim -->|"ROW"| ras["RAS gates U119"]
+  cap -->|"B1-0 bank"| ras
+  tim -->|"COL"| cas["CAS gates U120"]
+  cap -->|"L3-0 lanes"| cas
+  ras -->|"NRAS3-0#"| mrg["Refresh merge<br/>U127-128"]
+  cas -->|"NCAS3-0#"| mrg
+  ref(["REF_R#, REF_C#"]) --> mrg
+  mrg -->|"RAS3-0#, CAS3-0#"| simm
+
+  tim -->|"WW"| we["WE gate U109, U106"]
+  cap -->|"W"| we
+  we -->|"via U118: WE#"| simm
+
+  seq -->|"Q2, Q7"| flags["ARM# and ACK# flops<br/>U104"]
+  flags -->|"ACK#"| out(["to DSACK gates"])
+  flags -->|"ARM#"| oe["Transceiver enables<br/>U125-126"]
+  strb(["AS#, DS#"]) --> oe
+  oe -->|"OE3-0#"| xcv["Data transceivers<br/>U121-124"]
+  cap -->|"W, W2 (direction)"| xcv
+  cpud(["CPU D31-0"]) <--> xcv
+  xcv <-->|"DQ, 32 bits"| simm
+```
+
+## Power-up, refresh and arbitration
+
+```mermaid
+flowchart TB
+  sup["Supervisor U187<br/>+ switch"] -->|"SUP_OK"| pg["Schmitt U143"]
+  pg -->|"PGOOD"| run["Run synchroniser<br/>U136"]
+  run -->|"RUN"| div["Refresh divider<br/>U129-130"]
+  run -->|"RUN"| seq["CBR sequence register<br/>U134"]
+  run -->|"RUN_S"| warm
+
+  div -->|"P6-0"| dec["Count 124-127 decode<br/>U137, U139"]
+  div -->|"P7"| warm["Warm-up delay<br/>U131-132"]
+  warm -->|"WARM"| dec
+  dec -->|"REF"| seq
+  seq -->|"C0, C2 via U140"| strb(["REF_C#, REF_R# to U127-128"])
+  seq -->|"DONE"| init["Count 8 refreshes<br/>U133"]
+  init -->|"INIT8"| en["Sync and release<br/>U135"]
+
+  div -->|"P4-0"| slot["CPU slot every 32 clocks<br/>U138, U135"]
+  en -->|"ENABLED"| slot
+  req(["REQ from U177"]) --> pend["One-entry pending<br/>U141-142, U135"]
+  slot -->|"WINDOW"| pend
+  pend -->|"GO"| dram(["to DRAM sequencer"])
+
+  en -->|"CPU_OK"| rel["CPU release register<br/>U144"]
+  rel -->|"HALT#"| cpu["U1 MC68030"]
+  rel -->|"RESET_ALLOW"| oc["Open collector U145"]
+  oc -->|"RESET#"| cpu
+  rel -->|"ENABLE"| bus(["local decode on"])
+```
+
+## Southbridge interface (5 V to 3.3 V)
+
+```mermaid
+flowchart TB
+  cpu["68030 bus (5 V)"]
+  local["Local control<br/>(diagram 1)"]
+  cpu -->|"A7-0"| abuf["U191"]
+  abuf -->|"GP0-7"| rp["U4 RP2354B"]
+  cpu <-->|"D31-24"| xcv["Transceiver U189"]
+  xcv <-->|"WD7-0"| rp
+  rp -->|"GP16-23 reply"| lat["Read latch U190"]
+  lat -->|"WD7-0"| xcv
+
+  local -->|"IO_REQ, R/W"| hs["Handshake logic<br/>U193-199"]
+  hs -->|"OFFER, PENDING, R/W via U192<br/>GP24-26"| rp
+  cpu -->|"RESET# sense via U197, U192<br/>GP27 and RUN"| rp
+  rp -->|"GP28 RAW_ACK"| sch["Schmitt U200"]
+  rp -->|"READY, IRQ"| sch
+  sch -->|"F_ACK, F_READY, F_IRQ"| hs
+  sch -->|"F_ACK clocks"| lat
+  hs -->|"BUS_OE#, direction"| xcv
+  hs -->|"IO_ACK"| local
+  hs -->|"IPL1# (level 2)"| cpu
+
+  rp <-->|"USB"| usb["J4: console and management"]
+  rp <-->|"SPI"| sd["J5 microSD"]
+  rp <-->|"UART1"| esp["J6 ESP32-C3"]
+  rp <-->|"I2C1"| rtc["J7 DS3231"]
+  rp <--> panel["J8 panel, J3 SWD"]
+```
+
 ## Parts
 
 Revision C has **105 ICs** across **40 part numbers**. Of the 100 standard 74-series ICs, 87 form the northbridge, 12 connect the southbridge and one senses USB power. The other five are the CPU, clock buffer, flash, microcontroller and reset supervisor.
