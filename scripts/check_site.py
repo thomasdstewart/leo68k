@@ -9,7 +9,8 @@ root = Path("build/site")
 base = tomllib.loads(Path("hugo.toml").read_text())["baseURL"]
 
 
-versioned = ("schematic.pdf", "board.pdf", "layout/placement.pdf", "layout/test-points.csv")
+renders = ("board-3d-front.png", "board-3d-back.png")
+versioned = ("schematic.pdf", "board.pdf", "layout/placement.pdf", "layout/test-points.csv", *renders)
 versions = {urljoin(base, "downloads/" + name): sha256((Path("build/review") / name).read_bytes()).hexdigest()[:12]
             for name in versioned}
 
@@ -49,10 +50,12 @@ for page in pages:
     links.feed(page.read_text())
     if links.missing and 'http-equiv="refresh"' not in page.read_text():
         raise SystemExit(f"{page}: missing downloads {sorted(links.missing)}")
-downloads = (*versioned, "board-3d.png", "netlist.xml", "bom.csv")
+downloads = (*versioned, "netlist.xml", "bom.csv")
 for name in downloads:
     if (root / "downloads" / name).read_bytes() != (Path("build/review") / name).read_bytes():
         raise SystemExit(f"Stale download {name}")
+if len({versions[urljoin(base, "downloads/" + name)] for name in renders}) != 2:
+    raise SystemExit("Front and back renders are identical")
 print(f"Checked {len(pages)} pages and {len(downloads)} KiCad exports")
 
 # Verify the exact reference files, including the nested SIMM drawings.

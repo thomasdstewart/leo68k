@@ -38,7 +38,7 @@ jobs:
         env:
           CROSS_COMPILE: m68k-linux-gnu-
       - run: pre-commit validate-config
-      - name: Save the checked schematic sources and review PDFs for Git
+      - name: Save the checked schematic sources, PDFs and renders for Git
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v7
         with:
@@ -53,7 +53,8 @@ jobs:
             hardware/leo68k.pdf
             hardware/leo68k-board.pdf
             hardware/leo68k-assembly.pdf
-            hardware/leo68k-3d.png
+            hardware/leo68k-3d-front.png
+            hardware/leo68k-3d-back.png
             hardware/leo68k-3d.sha256
           if-no-files-found: error
           retention-days: 1
@@ -93,7 +94,7 @@ jobs:
             echo "A newer revision of main supersedes this build."
             exit 0
           fi
-          for file in {Power,CPU,DRAM,Control,IO}.kicad_sch leo68k.kicad_sym leo68k.pdf leo68k-board.pdf leo68k-assembly.pdf leo68k-3d.png leo68k-3d.sha256; do
+          for file in {Power,CPU,DRAM,Control,IO}.kicad_sch leo68k.kicad_sym leo68k.pdf leo68k-board.pdf leo68k-assembly.pdf leo68k-3d-{front,back}.png leo68k-3d.sha256; do
             cp "$RUNNER_TEMP/hardware-snapshots/$file" "hardware/$file"
             git add -- "hardware/$file"
           done

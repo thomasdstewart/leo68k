@@ -8,9 +8,9 @@ outline. Edit placement and tracks directly in `hardware/leo68k.kicad_pcb`.
 The [mechanical review](../docs/mechanical.md) records socket and process limits.
 Follow [Steps 14A–14H](../PLAN.md#before-fabrication) before fabrication.
 Revision C implements the [four indicators](../docs/board-review.md#four-indicators)
-and [power and protection changes](../docs/power.md). The 3D view uses
+and [power and protection changes](../docs/power.md). The 3D views use
 generic 0603 LED models. Missing bodies and approximate package models
-make it unsuitable for fit checks. Use the drawings and assembly PDFs.
+make them unsuitable for fit checks. Use the drawings and assembly PDFs.
 
 | Sheet | Contents |
 | --- | --- |
@@ -65,8 +65,8 @@ and keeps CLI preferences under build/home.
 | make mechanical | Check the 56 footprint assignments, contact geometry, locator drills, switch and support clearances |
 | make indicators | Print routed load and timing estimates and test the fitted indicators and viewing window against the current layout |
 | make plots | Strict DRC then local Gerber and drill review files under build/plots/ |
-| make render | Ray-trace the board to `hardware/leo68k-3d.png` only when `leo68k.kicad_pcb` differs from the hash in `leo68k-3d.sha256`. Needs `kicad-packages3d` |
-| make snapshot | Refresh all three PDFs and the 3D render in `hardware/` |
+| make render | Ray-trace missing views. Refresh both when the board differs from the hash in `leo68k-3d.sha256`. Needs `kicad-packages3d` |
+| make snapshot | Refresh all three PDFs and both 3D renders in `hardware/` |
 | make map | Generates C and GNU assembler constants under build/include/ |
 | make rom | Cross-build the 512 KiB [test ROM](../docs/rom.md), ELF, map, disassembly and checksum under rom/ |
 | make rom-test | Build the ROM and run its image, execution and diagnostic tests |
@@ -111,21 +111,22 @@ build will replace them.
 Each build exports the design once. The following files are available in
 Git, the review artifact and Pages with identical contents.
 
-| Git file | Pages in order |
+| Git file | Contents |
 | --- | --- |
 | [Schematic](leo68k.pdf) | Root and five child sheets |
 | [Routed PCB](leo68k-board.pdf) | F.Cu, In1.Cu, In2.Cu and B.Cu, each with the board outline |
 | [Assembly](leo68k-assembly.pdf) | Front and mirrored back with component references |
-| [3D render](leo68k-3d.png) | Ray-traced top view of the board with its 3D models |
+| [3D front](leo68k-3d-front.png) | Front of the board, viewed from the top |
+| [3D back](leo68k-3d-back.png) | Back of the board, viewed from underneath |
 
 The build removes KiCad's variable schematic creation time and the
 random file IDs added when merging PCB pages. The site adds a short
-content hash to each PDF link so a changed drawing gets a new URL.
+content hash to each PDF and PNG link so a changed drawing gets a new URL.
 
 Only a successful build of the current `main` can write back. A separate
 job uses the Actions token to commit changed sheets, the library and all
-three PDFs, the render and its board hash before deploying Pages. A repeat build with no
-changes skips the commit. Unrelated files stay untouched. Pull requests
+three PDFs, both renders and their shared board hash before deploying Pages.
+A repeat build with no changes skips the commit. Unrelated files stay untouched. Pull requests
 and other branches have read-only access. The bot push does not trigger
 another push workflow. If a branch rule rejects that push, check the
 `sync` job. Run the same commands locally to include the generated files

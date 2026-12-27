@@ -54,16 +54,23 @@ layout: review
 	pdfunite $(LAYOUT)/front.pdf $(LAYOUT)/back.pdf $(LAYOUT)/placement.pdf
 	python3 scripts/pcb_pdf.py $(LAYOUT)/placement.pdf
 
-# The ray-traced image differs on every run, so render only when the board
-# changes. The committed PNG records the SHA-256 of the board it shows.
+# KiCad's ray tracing varies between runs. Reuse each view until the PCB changes.
 render: setup
-	mkdir -p $(OUT)
+	@set -e; \
 	hash=$$(sha256sum $(PCB) | cut -d' ' -f1); \
-	if [ "$$(cat $(PROJECT)-3d.sha256 2>/dev/null)" != "$$hash" ] || [ ! -s $(PROJECT)-3d.png ]; then \
-		$(KICAD) pcb render --side top --quality high --width 2400 --height 1700 -o $(PROJECT)-3d.png $(PCB) && \
-		echo "$$hash" > $(PROJECT)-3d.sha256; \
-	fi
-	cp $(PROJECT)-3d.png $(OUT)/board-3d.png
+	previous=$$(cat $(PROJECT)-3d.sha256 2>/dev/null || true); \
+	for face in front back; do \
+		case $$face in front) side=top ;; back) side=bottom ;; esac; \
+		image=$(PROJECT)-3d-$$face.png; \
+		if [ "$$previous" != "$$hash" ] || [ ! -s "$$image" ]; then \
+			$(KICAD) pcb render --side "$$side" --quality high --width 2400 --height 1700 \
+				-o "$(OUT)/board-3d-$$face.png" $(PCB); \
+			cp "$(OUT)/board-3d-$$face.png" "$$image"; \
+		else \
+			cp "$$image" "$(OUT)/board-3d-$$face.png"; \
+		fi; \
+	done; \
+	echo "$$hash" > $(PROJECT)-3d.sha256
 
 snapshot: layout render
 	cp $(OUT)/schematic.pdf $(PROJECT).pdf
