@@ -13,7 +13,7 @@ the pending NetBSD port, storage, networking and reproducible boot.
 [Step 14A](board-review.md#indicator-load-check) passes in the design
 model. [Step 14B](mechanical.md) updates the sockets and lands. [Step 14C](qualification.md)
 checks sourcing. [Step 14D](power.md) implements the four indicators,
-USB protection and regulator changes. The monitor heartbeat is next.
+USB protection and regulator changes. The [monitor heartbeat](monitor.md#status-heartbeat) is tested in simulation.
 The [datasheet library](../datasheets/README.md) collects the references.
 
 ## Design progress
@@ -38,6 +38,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 14B · [Mechanical](mechanical.md) | Drawings, socket drills, service access and spacer with `make mechanical` and `make jlc-review` | [Open](mechanical.md#bench-checks--open) |
 | 14C · [Parts qualification](qualification.md) | TI order codes, supply exceptions, electrical limits and fitted indicator quantities with `make jlc-review` | [Open](qualification.md#bench-checks--open) |
 | 14D · [Power and protection](power.md) | Sequencing, rail budgets, stencil, USB clamps and routed indicators | [Open](power.md#bench-checks--open) |
+| 14E · [Prompt heartbeat](monitor.md#status-heartbeat) | Linked monitor, rollover, input, faults and handoff with `make monitor-test rom-test` | [Open](monitor.md#bench-checks--open) |
 
 ## Board review and first article
 

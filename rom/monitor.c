@@ -1,4 +1,4 @@
-/* Freestanding, big-endian MC68030. All mutable state lives on the ISP. */
+/* Freestanding, big-endian MC68030. The offline handler shares one byte of diagnostic scratch. */
 #include "leo68k_map.h"
 
 typedef unsigned char byte;
@@ -15,8 +15,29 @@ _Static_assert(sizeof(word) == 4, "ELF32 needs 32-bit words");
 extern void launch(word entry) __attribute__((noreturn));
 extern void offline(void) __attribute__((noreturn));
 
+/* Scratch lies in the protected low 64 KiB. No reads of the local latch. */
+extern volatile byte scratch;
+
+static void set_dark(byte dark) {
+    if (scratch == dark) return;
+    scratch = dark;
+    *(volatile byte *)LEO_LOCAL_BASE = LEO_LATCH_ROM_OFF_MASK | (dark ? 0 : LEO_LATCH_LED_MASK);
+}
+
+static word milliseconds(void) {
+    /* The high byte snapshots all four. Sequence the volatile reads. */
+    word t = IO(TIMER_TICK_3);
+    t = t << 8 | IO(TIMER_TICK_2);
+    t = t << 8 | IO(TIMER_TICK_1);
+    return t << 8 | IO(TIMER_TICK_0);
+}
+
 static void send(byte c) {
-    while (!(IO(CONSOLE_STATUS) & SPACE)) {}
+    for (;;) {
+        byte status = IO(CONSOLE_STATUS);
+        if ((status & (LINK | SPACE)) == (LINK | SPACE)) break;
+        set_dark(0);  /* A stalled transmitter must not strand STATUS off. */
+    }
     IO(CONSOLE_DATA) = c;
 }
 
@@ -172,7 +193,11 @@ static void command(char *line, word *entry) {
     } else if (!*a && equal(cmd, "load")) {
         *entry = load();
     } else if (!*a && equal(cmd, "go")) {
-        if (*entry) launch(*entry);
+        if (*entry) {
+            IO(TIMER_CONTROL) = 0;
+            IO(TIMER_STATUS) = 3;  /* Clear expired and missed before handoff. */
+            launch(*entry);
+        }
         print("load first");
     } else {
         word address, arg;
@@ -227,9 +252,29 @@ void monitor(void) {
     unsigned n = 0;
     int discard = 0, after_cr = 0;
     while (!(IO(CONSOLE_STATUS) & LINK)) {}
+    IO(TIMER_CONTROL) = 0;
+    IO(TIMER_DIV_HI) = 0;
+    IO(TIMER_DIV_LO) = 1;
+    IO(TIMER_CONTROL) = 3;  /* periodic, one tick per millisecond, IRQ masked */
     print("leo68k\r\n> ");
+    word start = milliseconds();
+    int linked = 1;
     for (;;) {
         byte status = IO(CONSOLE_STATUS);
+        if (!(status & LINK)) {
+            set_dark(0);
+            linked = 0;
+            continue;
+        }
+        word now = milliseconds();
+        if (!linked) start = now;
+        linked = 1;
+        word elapsed = now - start;  /* unsigned subtraction spans tick wrap */
+        if (elapsed >= 1000) {
+            start += 1000;
+            if (elapsed >= 2000) start = now;  /* skip missed periods */
+        }
+        set_dark(now - start >= 900);
         if (status & OVERRUN) {
             IO(CONSOLE_CLEAR) = 1;
             discard = 1;
@@ -239,12 +284,14 @@ void monitor(void) {
         if (c == '\n' && after_cr) { after_cr = 0; continue; }
         after_cr = c == '\r';
         if (after_cr || c == '\n') {
+            set_dark(0);
             print("\r\n");
             line[n] = 0;
             if (discard) print("bad line");
             else command(line, &entry);
             n = discard = 0;
             print("\r\n> ");
+            start = milliseconds();
         } else if (!discard) {
             if (c == 8 || c == 127) {
                 if (n) { --n; print("\b \b"); }

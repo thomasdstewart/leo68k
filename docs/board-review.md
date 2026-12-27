@@ -6,8 +6,7 @@ existing logic placement. Take RESET from **U197.8** and buffer HALT
 through **U185.8**. Both CPU pins stay within their estimated load limits.
 
 The [14D design](power.md) uses R51–53 for LED2–4, R54 for RESET
-and R55 for HALT. R51–55 sit on the back. The monitor heartbeat
-remains open in [14E](../PLAN.md#before-fabrication).
+and R55 for HALT. R51–55 sit on the back. [Step 14E](monitor.md#status-heartbeat) implements the prompt heartbeat.
 
 ## Four indicators
 
@@ -239,9 +238,8 @@ and the heartbeat. The 5V indication assumes a valid supply.
 
 **Regression.** `make check`, `make indicators` and `make jlc-review`
 check the gate count, spare outputs, placement and routed loads.
-In 14E exercise the monitor with a controllable time source across rollover, delayed console
-attachment, offline faults, commands during a dark pulse and payload
-handoff. Check the latch trace and preserve all standalone ROM codes.
+The [monitor simulation](monitor.md#simulation) checks the latch at rollover,
+during input and after disconnect, faults, commands and handoff.
 
 **Bench checks remain open.** No readings exist.
 
@@ -252,4 +250,4 @@ handoff. Check the latch trace and preserve all standalone ROM codes.
 | Measure branch currents and shunt drops over 4.75–5.25 V while holding reset and after release. Check U145 supply current at pin 14, return at pin 7 and case temperature after stabilisation. | Added LED branches ≤13.1 mA total, shunt drop ≤1.19 V when off. Check steady package dissipation against the 245.1 mW allocation and thermal model. Requalify if exceeded. |
 | Fit JP2, hold SW1 and ramp the rails per the [power procedure](schematic.md#bench-checks--open). Probe TP2 against TP1, TP10 at F12, TP11 at H2 and U185.8 and U145.6/.8. Release SW1 at 16 MHz. Repeat at the upper target only after qualification. | 5V visible at 4.75–5.25 V. RESET and HALT lit while asserted, sink lows ≤0.4 V, both off after release. HALT rises first. RESET transitions ≤1.5 periods. Meet all [startup limits](local.md#bench-checks--open). |
 | With the alias removed, issue a supervisor RESET instruction from high ROM. Capture TP10, TP11, TP92, U197.8 and the RESET sink. | F12 and the RESET sink go low during peripheral reset. HALT# stays high, the alias stays off and RAM remains accessible. Use the capture to check the brief pulse. |
-| Probe TP91 and TP95 with JP2 fitted. Power off, remove JP2 and repeat with the monitor online and idle for ten seconds. Run a command and hand off a valid image. | Steady diagnostic success and offline indication, no extra I/O dependency. Proposed online dark pulses 80–120 ms every 0.9–1.1 s. No alias restoration, lost input or extra writes after handoff. |
+| Probe TP91 and TP95 with JP2 fitted. Power off, remove JP2 and repeat with the monitor online and idle for ten seconds. Run a command and hand off a valid image. | Steady diagnostic success and offline indication, no extra I/O dependency. Online dark pulses 80–120 ms every 0.9–1.1 s. No alias restoration, lost input or extra writes after handoff. |

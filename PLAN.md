@@ -5,7 +5,7 @@
 replaced both trial socket patterns and reviewed all 50 assignments. No
 sample fit or boot has been measured.
 
-**Next step — 14E.** Add the monitor heartbeat. [Step 14D](docs/power.md)
+**Next step — 14F.** Review the routed board and legends. [Step 14D](docs/power.md)
 implemented the four indicators, USB clamps and regulator changes. Hold
 release for lot evidence, external supply tests and supplier approval.
 Steps [14A–14H](#before-fabrication) cover the next board revision through
@@ -45,11 +45,11 @@ and software milestones that follow.
 | 7 · [Timing](docs/timing.md) | Revised buffers and clears, gate traces and six corners at each clock | 14F–G · Extract interconnect. Check ≤0.5 ns clock skew, hold and the 0.5 ns CIIN# setup margin at 25 MHz. Allow a later BERR# sample. |
 | 8 · [Southbridge](docs/southbridge.md) | Register contract, pinout, PIO, interrupt and stale-reply protection | 14C–G · Confirm RP stepping, D24/D25 loading, reset isolation, rearm and ACK deadlines with the actual interface. |
 | 9 · [Schematic](docs/schematic.md) | Five child sheets, service pads, ERC and netlist comparison | 14F–H · Confirm drawing suffixes, sample fit and qualify power, bypass and protection. |
-| 10 · [Test ROM](docs/rom.md) | 512 KiB image, vectors, disassembly, DRAM execution and all 14 LED fault codes | 14E, 14G · Preserve the standalone image and steady pass. Verify programmed flash and fault codes on the first article. |
+| 10 · [Test ROM](docs/rom.md) | 512 KiB image, vectors, disassembly, DRAM execution and all 14 LED fault codes | 14G · Preserve the standalone image and steady pass. Verify programmed flash and fault codes on the first article. |
 | 11 · [Layout](docs/layout.md) | Revision C routed, strict DRC and parity passed, review plots and assembly exports generated | 14B–H · Socket fit, return paths, stackup, supplier rules and manufacturing release remain open. |
 | 12 · [Core bring-up](docs/bringup.md) | Emulated independent boot, two 32 MiB sweeps, ten injected faults and timed replay at both clocks | 14G · Repeat after design changes. On the first article check retention, bus timing and boot with U4 held in reset, then absent. |
 | 13 · [I/O firmware](docs/firmware.md) | Arm build, simulated devices and linked service bound of 279 of 280 cycles at 144 MHz | 14G · Check contention and SD specification pages. Test physical USB, RTC and media on the first article. Writes and flush belong to Step 17. |
-| 14 · [Monitor](docs/monitor.md) | Six commands, protected memory, ELF checks and test payload handoff in simulation | 14E · Add the prompt heartbeat. Simulate offline faults and SD removal. Verify physical fault dispatch on the first article. Step 15 supplies the kernel. |
+| 14 · [Monitor](docs/monitor.md) | Six commands, protected memory, ELF checks and test payload handoff in simulation | 14E · Heartbeat, offline handler and media faults tested in simulation. Verify physical fault dispatch on the first article. Step 15 supplies the kernel. |
 
 ### Board review completed after Step 14
 
@@ -130,15 +130,16 @@ or quotes. Never treat missing approval as a pass.
   cooling. Record [first-article measurements](docs/power.md#bench-checks--open)
   when hardware exists. Keep the 24.9 MHz option on hold.
 
-### 14E · Add the monitor heartbeat — next
+### 14E · Add the monitor heartbeat — complete in simulation
 
-- [ ] Implement the [nonblocking prompt indication](docs/board-review.md#monitor-heartbeat)
-  only after console readiness. Keep steady light before I/O, offline,
-  during long commands and at handoff. Test transition-only latch writes,
-  timer rollover, idle cadence, input during pulses, offline faults and
-  no monitor writes after handoff. Repeat the standalone ROM and monitor tests.
+- [x] [Pulse STATUS](docs/monitor.md#status-heartbeat) only at the online
+  prompt. Verified timer rollover, delayed link, input during pulses and
+  transition-only writes. Commands, offline handling and payload entry
+  restore steady light. The independent diagnostic image is byte-identical.
+- [ ] Check [real cadence, fault dispatch and handoff](docs/monitor.md#bench-checks--open)
+  on the first article. Software injection bypasses the BERR stack frame.
 
-### 14F · Route and inspect the revised board — open
+### 14F · Route and inspect the revised board — next
 
 - [ ] [Check 4](docs/fabrication.md#4--qualify-the-new-routing).
   Agree the four-layer stackup, copper, finish, drills and mask rules with

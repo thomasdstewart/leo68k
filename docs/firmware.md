@@ -17,7 +17,7 @@ The physical timing and peripheral checks remain open.
   block never waits for an external device.
 - The [independent boot](bringup.md) still runs with JP2 fitted.
   No firmware signal controls the 68030 clock, reset, overlay or refresh.
-  The [planned heartbeat](board-review.md#monitor-heartbeat) belongs to the
+  The [monitor heartbeat](board-review.md#monitor-heartbeat) belongs to the
   68030 monitor. Keep the local LED and startup independent of RP service.
 - The card driver reads SDHC and SDXC blocks in SPI mode. Standard
   capacity byte addressing is unsupported. Writes and flush return

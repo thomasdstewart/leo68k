@@ -9,8 +9,7 @@ Match the full board SHA-256 in
 `HOLD.json` before comparing results. The checklist is for a **16 MHz first
 article**. Keep the standard-logic northbridge and the independent CPU boot
 path. [Step 14D](power.md) adds the indicators and USB clamps.
-The [build plan](../PLAN.md#before-fabrication) tracks the heartbeat,
-production routing review and outstanding physical tests.
+The [build plan](../PLAN.md#before-fabrication) tracks the production routing review and outstanding physical tests.
 
 ## Key findings
 

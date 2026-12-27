@@ -17,7 +17,7 @@ networking are pending.
 RESET, HALT and CPU status. [Step 14D](docs/power.md) adds USB protection,
 revises regulator feedback and specifies the sequenced supply. Check the
 [socket drawings](docs/mechanical.md) and [parts restrictions](docs/qualification.md)
-before release. The monitor heartbeat follows in 14E.
+before release. The [monitor heartbeat](docs/monitor.md#status-heartbeat) shows when the prompt is active.
 
 ## Design choices
 

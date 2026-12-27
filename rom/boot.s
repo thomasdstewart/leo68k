@@ -146,6 +146,7 @@ ram_failure:
         .text
         .global offline, launch
 monitor_start:
+        clr.b   scratch.l              /* Diagnostic done. Shadow the dark phase for faults. */
         /* Reset sets VBR=0. Install all handlers before probing I/O. */
         movea.l #0,%a0
         move.l  #ram_top,(%a0)+
@@ -155,7 +156,11 @@ monitor_start:
         dbra    %d0,1b
         jsr     monitor.l
 offline:
-1:      bra.s   1b                     /* RAM passed. Keep the LED on even on BERR. */
+        tst.b   scratch.l
+        beq.s   offline_wait
+        move.b  #lit,LEO_LOCAL_BASE.l  /* No RP access on the exception path. */
+offline_wait:
+        bra.s   offline_wait
 
 launch:
         movea.l 4(%sp),%a0             /* Sole argument, validated entry PC. */

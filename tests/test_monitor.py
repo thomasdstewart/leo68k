@@ -32,11 +32,16 @@ class MonitorTests(unittest.TestCase):
         cls.io = ctypes.CDLL(str(library))
         cls.io.requested_sector.restype = ctypes.c_uint
         cls.io.complete_sector.argtypes = [ctypes.c_char_p]
-        for name in ("init_bridge", "connect_console", "complete_sector"):
+        for name in ("init_bridge", "connect_console", "disconnect_console", "complete_sector",
+                     "seed_ticks", "advance_ms"):
             getattr(cls.io, name).restype = None
 
     def setUp(self):
+        self.io.seed_ticks.argtypes = [ctypes.c_uint32]
         self.io.init_bridge()
+        self.timer_access = []
+        self.roll_snapshot = False
+        self.polls = 0
         self.card = self.disk
         self.stuck = False
         self.bad_id = False
@@ -54,6 +59,12 @@ class MonitorTests(unittest.TestCase):
 
     def read(self, cpu, offset, size, _):
         self.assertEqual(size, 1)
+        if 0x30 <= offset <= 0x37:
+            self.assertEqual(self.delay_link, 0)
+            self.timer_access.append(offset)
+            if self.roll_snapshot and offset == 0x35:
+                self.roll_snapshot = False
+                self.io.advance_ms(1)
         if self.bad_id and offset == 0:
             return 0
         if offset == 0x11:
@@ -62,6 +73,11 @@ class MonitorTests(unittest.TestCase):
             if len(self.output) > self.before and self.output.endswith(b"\r\n> ") and not self.input:
                 cpu.emu_stop()
                 return 0
+            if self.polls:
+                self.polls -= 1
+                if not self.polls:
+                    cpu.emu_stop()
+                    return 0
             if self.delay_link:
                 self.assertFalse(self.output)
                 self.delay_link -= 1
@@ -83,10 +99,14 @@ class MonitorTests(unittest.TestCase):
 
     def write(self, cpu, offset, size, value, _):
         self.assertEqual(size, 1)
+        if 0x30 <= offset <= 0x37:
+            self.assertEqual(self.delay_link, 0)
+            self.timer_access.append((offset, value))
         self.io.access_register(value << 8 | offset)
         if offset == 0x10:
             self.output.append(self.io.output_byte())
         if offset == 0x60:
+            self.assertEqual(self.machine.writes[-1], 3)
             self.assertEqual(value, 1)
             self.awaiting = True
 
@@ -125,9 +145,79 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(self.machine.writes, [1, 3])
         (OUT / "console.log").write_bytes(self.output)
 
+    def poll(self, ms=0, text=b""):
+        self.before = len(self.output)
+        self.input.extend(text)
+        self.io.advance_ms(ms)
+        # Always pause on a status read, never mid-instruction or FIFO write.
+        self.polls = 16
+        self.cpu.emu_start(self.cpu.reg_read(UC_M68K_REG_PC), 0, timeout=1_000_000)
+        self.assertEqual(self.polls, 0)
+        self.assertFalse(self.input)
+        return self.machine.writes
+
+    def test_heartbeat_wrap_and_input(self):
+        # Wrap between the two edges of the first pulse.
+        self.io.seed_ticks(2**32 - 950)
+        self.run_console("")
+        self.assertEqual(self.timer_access[:8],
+                         [(0x32, 0), (0x30, 0), (0x31, 1), (0x32, 3), 52, 53, 54, 55])
+        self.assertEqual(self.poll(899), [1, 3])
+        self.assertEqual(self.poll(1, b"he"), [1, 3, 1])
+        self.assertTrue(self.output.endswith(b"he"))
+        self.assertEqual(self.poll(99), [1, 3, 1])
+        self.assertEqual(self.poll(1), [1, 3] * 2)
+        for i in range(3):
+            self.assertEqual(self.poll(900), [1, 3] * (2+i) + [1])
+            self.assertEqual(self.poll(100), [1, 3] * (3+i))
+        self.assertIn("memtest", self.run_console("lp\r"))
+
+    def test_disconnect_and_bus_fault_during_pulse(self):
+        self.run_console("")
+        self.assertEqual(self.poll(900), [1, 3, 1])
+        self.io.disconnect_console()
+        self.assertEqual(self.poll(), [1, 3] * 2)
+        previous = len(self.timer_access)
+        self.assertEqual(self.poll(1900), [1, 3] * 2)
+        self.assertEqual(len(self.timer_access), previous)
+        self.io.connect_console()
+        self.poll()
+        self.assertEqual(self.poll(900), [1, 3] * 2 + [1])
+        # Inject dispatch via vector 2. Unicorn does not construct a BERR frame.
+        handler, = struct.unpack(">I", self.cpu.mem_read(8, 4))
+        self.cpu.mem_unmap(IO, 4096)
+        self.cpu.emu_start(handler, self.names["offline_wait"], count=10)
+        self.assertEqual(self.cpu.reg_read(UC_M68K_REG_PC), self.names["offline_wait"])
+        self.cpu.emu_start(self.names["offline_wait"], 0, timeout=100_000, count=100)
+        self.assertEqual(self.machine.writes, [1, 3] * 3)
+
+    def test_command_and_handoff_during_pulse(self):
+        self.run_console("")
+        self.assertEqual(self.poll(900), [1, 3, 1])
+        self.assertIn("entry", self.run_console("load\r"))
+        self.assertEqual(self.machine.writes, [1, 3] * 2)
+        self.assertEqual(self.poll(900), [1, 3] * 2 + [1])
+        self.assertIn("payload OK", self.run_console("go\r", self.payload["finished"]))
+        self.assertEqual(self.timer_access[-2:], [(0x32, 0), (0x33, 3)])
+        self.assertEqual(self.io.access_register(1 << 24 | 0x32), 0)
+        self.assertEqual(self.io.access_register(1 << 24 | 0x33), 0)
+        self.io.advance_ms(2900)
+        self.cpu.emu_start(self.payload["finished"], 0, timeout=100_000, count=100)
+        self.assertEqual(self.machine.writes, [1, 3] * 3)
+
+    def test_snapshot_at_rollover(self):
+        self.io.seed_ticks(0xffffffff)
+        self.roll_snapshot = True
+        self.run_console("")
+        self.assertFalse(self.roll_snapshot)
+        self.assertEqual(self.poll(898), [1, 3])
+        self.assertEqual(self.poll(1), [1, 3, 1])
+
     def test_bad_id_keeps_led(self):
         self.bad_id = True
         self.assertEqual(self.run_console("", self.names["offline"]), "")
+        self.cpu.emu_start(self.names["offline"], self.names["offline_wait"], count=10)
+        self.assertFalse(self.timer_access)
         self.assertEqual(self.machine.writes, [1, 3])
 
     def test_commands_and_protection(self):

@@ -30,3 +30,11 @@ void complete_sector(const void *data) {
     bus.sd.error = data ? SD_OK : SD_ABSENT;
     bus.sd.state = COMPLETE;
 }
+
+void disconnect_console(void) { bus.serial[CONSOLE].link = false; }
+
+void seed_ticks(uint32_t value) { bus.ticks = value; }
+
+void advance_ms(unsigned count) {
+    while (count--) bridge_timer(&bus);
+}

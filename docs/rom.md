@@ -68,7 +68,7 @@ the electrical timing of a real SIMM.
 
 ## LED1 diagnostics
 
-The [planned heartbeat](board-review.md#monitor-heartbeat) applies only to
+The [monitor heartbeat](board-review.md#monitor-heartbeat) applies only to
 the online monitor prompt. Keep this standalone image independent of USB,
 the RP timer and all new indicators.
 

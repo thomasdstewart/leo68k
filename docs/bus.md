@@ -79,8 +79,8 @@ restarting the CPU, so it must not unexpectedly restore ROM over live RAM.
    00 can now blink the LED without restoring the overlay. External reset
    always returns to step 1.
 
-The [planned monitor heartbeat](board-review.md#monitor-heartbeat) uses
-01 and 03 with ROM_OFF set. The other three proposed indicators use
+The [monitor heartbeat](board-review.md#monitor-heartbeat) uses
+01 and 03 with ROM_OFF set. The other three indicators use
 hardware signals and require no new latch bits or I/O registers.
 
 ## Cache policy
