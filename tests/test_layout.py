@@ -64,6 +64,17 @@ class PlacementTests(unittest.TestCase):
             report = geometry(Path(dest))
             with (Path(dest) / "via-paste.csv").open() as f:
                 pairs = list(csv.DictReader(f))
+            with (Path(dest) / "via-mask.csv").open() as f:
+                masks = list(csv.DictReader(f))
+        for kind, rows in (("mask", masks), ("paste", pairs)):
+            with self.subTest(kind=kind):
+                self.assertEqual(report[kind]["pairs"], len(rows))
+                self.assertGreaterEqual(report[kind]["min_drill_mm"], .090)
+                self.assertEqual(report[kind]["land_at_risk"],
+                                 sum(float(r["land_reserve_mm"]) <= 0 for r in rows))
+                for row in rows:
+                    self.assertAlmostEqual(float(row["drill_reserve_mm"]), float(row["drill_gap_mm"]) - .190)
+                    self.assertAlmostEqual(float(row["land_reserve_mm"]), float(row["land_gap_mm"]) - .050)
         self.assertEqual(report["paste"]["pairs"], len(pairs))
         self.assertEqual(report["paste"]["drill_overlaps"], 0)
         self.assertEqual(report["paste"]["land_overlaps"], 0)
@@ -82,7 +93,7 @@ class PlacementTests(unittest.TestCase):
             row = routes[name]
             limit = 4 if name.startswith("D") else 5
             self.assertGreater(float(row["track_mm"]), 0)
-            self.assertLess(float(row["trace_pF"]), limit, name)
+            self.assertLess(float(row["trace_pF"]) + .30 * int(row["vias"]), limit, name)
             if name.startswith("CLK"):
                 self.assertLess(float(row["barrel_and_track_ps"]), 500, name)
         for i in range(11):
@@ -302,6 +313,48 @@ class PlacementTests(unittest.TestCase):
         self.assertFalse(spans)
         for net, length in totals.items():
             self.assertAlmostEqual(length, routes[net], delta=0.001, msg=net)
+
+    def test_return_paths(self):
+        from scripts.layout import supply_paths, transitions
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as work:
+            dest = Path(work)
+            reach = supply_paths(self.board, dest)
+            transitions(self.board, dest)
+            with (dest / "transitions.csv").open() as stream:
+                rows = list(csv.DictReader(stream))
+            with (dest / "supply-paths.csv").open() as stream:
+                taps = list(csv.DictReader(stream))
+        self.assertEqual(len(taps), 2 * (455 + 310 + 43))
+        for key, floor in {"GND_0.20mm": 455, "VCC_0.20mm": 298, "3V3_0.20mm": 42,
+                           "GND_0.50mm": 419, "VCC_0.50mm": 237, "3V3_0.50mm": 37}.items():
+            self.assertGreaterEqual(reach[key], floor, key)
+        self.assertEqual(len(rows), 1673)
+        critical = [r for r in rows if r["net"].startswith("CLK.") or r["net"] in ("D24", "D25")]
+        self.assertEqual(len(critical), 11)
+        for row in critical:
+            self.assertLess(float(row["gnd_via_mm"]), 3.1)
+            self.assertLess(float(row["VCC_radius_mm"]), 5.4)
+        with (OUT / "planes.csv").open() as stream:
+            gaps = {(r["net"], r["layer"], r["projection"]): float(r["track_mm"])
+                    for r in csv.DictReader(stream)}
+        self.assertNotIn(("D25", "B.Cu", "3V3"), gaps)
+        for net in ("CLK.2", "CLK.3", "D25"):
+            self.assertLess(gaps.get((net, "B.Cu", "gap"), 0), 2, net)
+        with (OUT / "plane-spans.csv").open() as stream:
+            for r in csv.DictReader(stream):
+                if r["net"] in ("CLK.2", "CLK.3", "D25") and r["projection"] == "gap":
+                    self.assertLessEqual(float(r["track_mm"]), .61, r)
+
+    def test_usb_geometry(self):
+        from scripts.layout import usb_pair
+        pair = usb_pair(self.board)
+        self.assertAlmostEqual(pair["width_mm"], .17)
+        self.assertAlmostEqual(pair["gap_mm"], .33)
+        self.assertGreater(pair["parallel_mm"], 5)
+        self.assertLess(pair["mismatch_mm"], 1)
+        self.assertLess(max(pair["dm_mm"], pair["dp_mm"]), 14)
+        self.assertLess(abs(pair["nominal_ohms"] - 90), 9)
 
     def test_exports(self):
         with (OUT / "positions.csv").open() as f:

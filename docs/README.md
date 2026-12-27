@@ -15,7 +15,9 @@ model. [Step 14B](mechanical.md) updates the sockets and lands. [Step 14C](quali
 checks sourcing. [Step 14D](power.md) implements the four indicators,
 USB protection and regulator changes. The [monitor heartbeat](monitor.md#status-heartbeat) is tested in simulation.
 [Step 14F](layout.md#assembly-legends) adds both legends and checks
-the [parts list](../README.md#parts). Return path review is under way.
+the [parts list](../README.md#parts). The [routing review](layout.md#plane-coverage) removes
+both D25 rail crossings and shortens the clock gaps. AUX voltage drop,
+return paths and via registration still block release.
 The [datasheet library](../datasheets/README.md) collects the references.
 
 ## Design progress
@@ -41,7 +43,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 14C · [Parts qualification](qualification.md) | TI order codes, supply exceptions, electrical limits and fitted indicator quantities with `make jlc-review` | [Open](qualification.md#bench-checks--open) |
 | 14D · [Power and protection](power.md) | Sequencing, rail budgets, stencil, USB clamps and routed indicators | [Open](power.md#bench-checks--open) |
 | 14E · [Prompt heartbeat](monitor.md#status-heartbeat) | Linked monitor, rollover, input, faults and handoff with `make monitor-test rom-test` | [Open](monitor.md#bench-checks--open) |
-| 14F · [Layout review](layout.md#plane-coverage) | Four layers decided. [98 test points](layout.md#finding-a-test-point) labelled. Nominal [via and paste gaps](fabrication.md#via-edges-and-paste) checked. Return paths and supplier tolerances open | [Open](layout.md#bench-checks--open) |
+| 14F · [Layout review](layout.md#plane-coverage) | Four-layer routing reviewed. [98 probe labels](layout.md#finding-a-test-point), [USB geometry](layout.md#usb-pair) and [via tolerances](fabrication.md#via-edges-and-paste) checked. Supplier qualification open | [Open](layout.md#bench-checks--open) |
 
 ## Board review and first article
 

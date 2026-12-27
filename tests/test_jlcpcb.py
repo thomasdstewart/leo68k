@@ -18,6 +18,15 @@ class ReviewTests(unittest.TestCase):
     def export(self):
         return j.assembly(self.dest, self.catalog, self.bom, self.pos)
 
+    def test_probe_plot(self):
+        points = [{"ref": "TP22", "side": "front"}, {"ref": "TP104", "side": "back"}]
+        plot = "%TO.C,TP104*%\nX231208000Y-163756000D03*\n%TD*%"
+        j.check_probe_plot(plot, "Soldermask,Bot", points)
+        j.check_probe_plot(plot, "Legend,Bot", points)
+        for layer in ("Soldermask,Top", "Paste,Bot", "Legend,Top"):
+            with self.assertRaises(ValueError):
+                j.check_probe_plot(plot, layer, points)
+
     def test_population(self):
         counts = self.export()
         self.assertEqual(counts["probe_pads"], 98)

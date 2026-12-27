@@ -59,7 +59,9 @@ The following files are in `build/jlcpcb/leo68k-HOLD-review.zip`.
 | vias.csv, via-in-pad.csv | All through vias and the subset centred in SMD pads. KiCad coordinates in mm, Y down. |
 | test-points.csv | Test pad centres from the top left of each face as viewed. Flip left to right to read the back. |
 | planes.csv, plane-spans.csv | [Adjacent pour totals and locations](layout.md#plane-coverage) for selected fast nets in KiCad page coordinates. |
-| via-paste.csv | Nominal drill and land edge clearances to nearby stencil apertures on both faces. |
+| all-planes.csv, all-plane-spans.csv, transitions.csv | Whole-board [return review](layout.md#return-paths-across-the-board), signal via and bypass locations. |
+| supply-paths.csv | [Plane width screen](power.md#routed-distribution) from J1 to each supply and ground via. |
+| via-paste.csv, via-mask.csv | Signed drill and land edge gaps on both faces and remaining clearance under the assumed registration errors. |
 | loads.csv, routed-timing.csv | Load screen per modelled net and timing results by frequency and corner. |
 
 ### Manufacturing calculations
@@ -88,30 +90,46 @@ boundary. Subtract the 0.075 mm drill radius or the 0.150 mm land radius.
 Include the separate U4 paste windows. The calculation assumes the
 uncompensated KiCad apertures with zero paste margin.
 
-The review lists drill gaps ≤0.15 mm to focus inspection. This is a
-search distance. The supplier still needs to set a process limit.
-There are 627 nearby aperture and via pairs involving 613 vias, 283 pairs
-on the front and 344 on the back. No nominal overlap was found. The
-minimum drill gap is **0.090 mm** and the minimum land gap **0.015 mm**.
-For example, C104.1 on the back ends at Y 162.435 mm. The VCC via at
-(111.5, 162.6) has 0.165 mm centre clearance.
+The [JLCPCB capability table](https://jlcpcb.com/capabilities/pcb-capabilities)
+lists ±0.075 mm hole position, +0.13/−0.08 mm through-hole diameter,
+1:1 mask openings and a surcharge for 0.15 mm via drills. Confirm
+via-specific limits separately. As a sensitivity check, apply 0.075 mm
+radial displacement and 0.065 mm radius growth to every via. Assume
+another 0.050 mm radial shift of each mask or stencil relative to copper.
+Project each error toward the nearest edge. Mask and stencil are checked
+independently. These are assumptions pending written process limits.
 
-Check the actual drill tolerance, mask openings, registration, tenting
-and compensated stencil with JLCPCB. Resolve any overlap or exposed
-hole near paste before release. On the first article inspect the listed
-sites on both faces after printing and reflow. Require no paste or solder
-wicking into holes, no bridges and acceptable joints under the agreed
-inspection criteria. This check is open.
+Subtract 0.190 mm from the nominal drill gap and 0.050 mm from the
+nominal land gap. Include every aperture within 0.190 mm of a drill edge.
+No nominal overlap was found. C104.1 on the back ends at Y 162.435 mm.
+The VCC via at (111.5, 162.6) has 0.165 mm centre clearance.
+
+| Layer pair | Front / back pairs | Unique vias | Drill reserve ≤0 | Land reserve ≤0 |
+| --- | ---: | ---: | ---: | ---: |
+| Paste | 390 / 463 | 833 | 853 | 402 |
+| Mask | 398 / 472 | 849 | 870 | 416 |
+
+The minimum drill and land gaps are 0.090 and 0.015 mm on both reports.
+Worst reserves are **−0.100 and −0.035 mm**. The assumed position
+error alone consumes the 0.075 mm annular ring. These sensitivities
+do not establish supplier yield. Keep the two-sided tenting setting on
+the engineering board. Require via-specific registration, finished holes,
+annular rings, mask webs, compensated paste and via treatment in writing.
+Move affected vias or obtain an approved fill and cap process if the holes
+can open in the print area. Repeat the checks against vendor CAM.
+Use the [first-article inspection](power.md#bench-checks--open) on both
+faces, including every flagged site. Require no exposed hole in a paste
+area, solder wicking, bridges or unapproved land exposure.
 
 ### Electrical calculations
 
 - At 35 µm copper and 1.72 × 10⁻⁸ Ω m resistivity, a 0.10 mm trace
   has 4.91 mΩ/mm resistance. An illustrative 50 mm run at 0.5 A drops
   123 mV. Nominal 3.30 V has only 50 mV to the lower limit at R35.
-  The 3V3 tracks total 35.84 mm across branches plus its pour and 43 vias.
+  The 3V3 tracks total 37.72 mm across branches plus its pour and 43 vias.
   AUX has 48.03 mm of 0.10 mm track and 1V1 has 13.49 mm of that width.
   These sums do not give point-to-point resistance. Check current sharing,
-  hot copper, contacts and ground return under peak load.
+  hot copper, contacts and ground return under peak load. The [AUX feed](power.md#routed-distribution) exceeds the initial 20 mV allocation at 100 mA.
 - The R1/R2 candidates specify ±0.1% initial and ±25 ppm/°C. At 45°C
   from nominal, allow ±0.2125% before ageing. The [supervisor
   equations](local.md) give 4.8084 V falling minimum and 4.9848 V
@@ -230,12 +248,13 @@ Confirm the actual J1 key, electrical limits, supply sequencing and
 
 ### 4 · Qualify the new routing
 
-**Step 14F in progress.** Use four layers at 200 × 135 mm.
-The [plane check](layout.md#plane-coverage) flags CLK.2, CLK.3 and
-D25 for return path review. Check both [assembly legends](layout.md#assembly-legends)
-against the final plots. Confirm FR-4, proposed 1.6 mm thickness, 1 oz outer copper, inner
-copper, dielectrics, finish, mask, impedance and drill options with
-JLCPCB. Use continuous references, low-impedance supply pours and
+**Step 14F offline review complete. Qualification open.** Use four layers
+at 200 × 135 mm. The [routing edits](layout.md#plane-coverage) remove the
+two D25 supply crossings and shorten both clock gaps. The [plot review](layout.md#plot-inspection)
+covers both faces. Require JLCPCB to confirm the proposed 1.6 mm FR-4
+JLC04161H-3313 construction, ENIG finish, copper, dielectrics, mask,
+impedance, drill and stencil options. Keep checks 1–3 open for drawings,
+sample fit and lot data. Use continuous references, low-impedance supply pours and
 short bypass loops. Resolve In2 return discontinuities. Apply production
 rules including 0.10 mm ordinary pad-to-trace, 0.15 mm different-net
 SMD spacing, 0.28 mm PTH-to-track, 0.30 mm inner hole clearance,

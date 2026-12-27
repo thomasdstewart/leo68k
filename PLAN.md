@@ -5,10 +5,12 @@
 replaced both trial socket patterns and reviewed all 50 assignments. No
 sample fit or boot has been measured.
 
-**Step 14F in progress.** Four layers are decided. Both faces have
+**Step 14F routing review complete. Qualification open.** Both sides have
 [component legends](docs/layout.md#assembly-legends) and all 98
-[test point numbers](docs/layout.md#finding-a-test-point). Inspect CLK.2, CLK.3 and D25
-first in the [return path review](docs/layout.md#plane-coverage).
+[test point numbers](docs/layout.md#finding-a-test-point). Step 14G
+starts with [AUX drop](docs/power.md#routed-distribution), the
+[remaining return paths](docs/layout.md#return-paths-across-the-board)
+and [via registration](docs/fabrication.md#via-edges-and-paste).
 [Step 14D](docs/power.md)
 implemented the four indicators, USB clamps and regulator changes. Hold
 release for lot evidence, external supply tests and supplier approval.
@@ -98,7 +100,7 @@ or quotes. Never treat missing approval as a pass.
   `make mechanical indicators` tests the [mechanical design](docs/mechanical.md)
   including locator holes, access and the revised viewing budget.
 - [ ] Keep [sample checks](docs/mechanical.md#bench-checks--open) open.
-  Before closing 14F confirm U1 engagement and force, M-6 plating, capacitor suffixes,
+  For 14F qualification confirm U1 engagement and force, M-6 plating, capacitor suffixes,
   harnesses and carrier drawings. Gauge the 14D key. 14F–H require finished
   hole tolerances, retention, support, height, aperture and cable checks
   before release. Revisit any affected land pattern if the parts change.
@@ -110,7 +112,7 @@ or quotes. Never treat missing approval as a pass.
   to JLCPCB and checked all 37 TI order codes against package addenda.
   Added the [separate build list](hardware/build-list.csv), a 30-placement
   quote list and a forecast for the indicator parts. U2 changes packing only.
-- [ ] Before closing 14F obtain controlled socket, capacitor and carrier drawings.
+- [ ] For 14F qualification obtain controlled socket, capacitor and carrier drawings.
   Before 14H obtain approved supply for the nine flagged logic lines,
   including six placements without codes. Require matched socket samples,
   A3 or later RP2354B lot evidence, clock, bias and thermal qualification.
@@ -127,7 +129,7 @@ or quotes. Never treat missing approval as a pass.
 - [x] Routed D1–3 and [all four indicators](docs/board-review.md#four-indicators).
   Checked real pin tables, polarity, isolation, BOM, load and release
   timing. Logic placement, CPU diagnostic and monitor are unchanged.
-- [ ] Before closing 14F require JLCPCB acceptance of U4 lands and stencil,
+- [ ] For 14F qualification require JLCPCB acceptance of U4 lands and stencil,
   signed limits for C26/C27, hot L1 and total R1/R2 error, and a
   mating drawing for the J1 guide. Before release qualify the actual
   sequencer, supply, clock duty and startup, transient protection and
@@ -143,13 +145,13 @@ or quotes. Never treat missing approval as a pass.
 - [ ] Check [real cadence, fault dispatch and handoff](docs/monitor.md#bench-checks--open)
   on the first article. Software injection bypasses the BERR stack frame.
 
-### 14F · Route and inspect the revised board — in progress
+### 14F · Route and inspect the revised board — offline review complete
 
 - [x] Keep four layers on the 200 × 135 mm board. Retain the In1 ground
   plane and the In2 supply pours. Review their discontinuities below.
 - [x] Add [front and back legends](docs/layout.md#assembly-legends) and
   check the [parts table](README.md#parts) against the exported schematic.
-  Confirm unchanged routed lengths, via counts, parity and
+  Check the legend-only change for unchanged routed lengths, via counts, parity and
   [indicator branch budgets](docs/board-review.md#indicator-load-check).
 - [x] Label all 98 [test points](docs/layout.md#finding-a-test-point)
   on the pad side and export the probe map. Check the nearest pad,
@@ -160,24 +162,32 @@ or quotes. Never treat missing approval as a pass.
 - [x] Check [nominal via edges against paste](docs/fabrication.md#via-edges-and-paste).
   The closest drill edge is 0.090 mm away and the closest land edge is
   0.015 mm away. Check the supplier tolerances separately.
-- [ ] [Check 4](docs/fabrication.md#4--qualify-the-new-routing).
-  Close the 14B–D supplier and sample actions. Confirm the dielectric
-  stack, copper, finish, drills and mask rules with JLCPCB.
-- [ ] Resolve the CLK.2 and CLK.3 gaps and both D25 supply crossings
-  at the [reported coordinates](docs/layout.md#plane-coverage). Check
-  the remaining fast nets, stitching and return paths at transitions.
-- [ ] Review supply necks, current paths and bypass loops including U4.
-  Check USB pair geometry, coupling, length difference and impedance.
-- [ ] Apply drill, mask and stencil registration tolerances to the
-  via clearances. Confirm the paste apertures and via treatment with JLCPCB.
-- [ ] Repeat routing, indicator, load, plane and timing checks after copper
-  edits. Inspect final copper, drill, mask, paste and assembly plots.
-- [ ] Check printed legends, polarity, fiducials, probe access at all 98
-  points and component clearance on both sides. Keep
-  [bench checks](docs/layout.md#bench-checks--open) open until measurements exist.
+- [x] [Check 4 design review](docs/fabrication.md#4--qualify-the-new-routing).
+  Remove the two D25 supply crossings and replace the long CLK.2 and CLK.3
+  gaps. [Review return paths](docs/layout.md#return-paths-across-the-board)
+  across 516 routed nets and all 1,673 signal vias. Retain the shorter
+  crossings for extraction. Widen the 3V3 inlet and check supply necks,
+  bypass loops and the [U4 regulator](docs/power.md#layout-and-stencil).
+- [x] Reroute the [USB pair](docs/layout.md#usb-pair) with R44 clear of
+  both lines. Check mismatch, coupling and nominal impedance. Apply
+  drill, mask and stencil registration sensitivities to both faces.
+- [x] Repeat routing, parity, indicator, load, plane and timing checks.
+  [Inspect copper, drill, mask, paste and assembly plots](docs/layout.md#plot-inspection).
+  Check probe references, polarity marks, courtyards and fiducial provision.
+- [ ] **Qualification hold.** Close the 14B–D drawing, sample, harness
+  and part actions above. Confirm the finished stack, drills, mask,
+  finish, paste and via treatment with JLCPCB. Resolve the 14G findings
+  below before fabrication. Agree the 14H panel fiducials. Leave
+  [printed legends, fitted access and physical tests](docs/layout.md#bench-checks--open)
+  open until measurements exist.
 
 ### 14G · Verify the release candidate — open
 
+- [ ] Resolve the [AUX drop](docs/power.md#routed-distribution) against
+  20 mV, check the VCC and 3V3 restrictions and extract the Q0, LOWROM,
+  A2, FD0, clock and data returns. Include the 0.083 pF CLK.3 wiring
+  margin, 28 signals sampling both supplies and all via registration
+  exceptions. Repeat 14F after copper, stack or manufacturing changes.
 - [ ] [Check 5](docs/fabrication.md#5--close-design-verification).
   Require zero opens, parity errors and production rule violations.
   Obtain vendor DFM acceptance. Check 90 Ω USB, power and thermal limits,

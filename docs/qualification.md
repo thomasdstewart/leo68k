@@ -77,7 +77,7 @@ CONNFLY socket. Program off board with the [specified adapter](../hardware/build
 The same list separates board items, I/O assemblies and reusable tools.
 J6–8 purchase codes supply headers only. Require carrier and harness
 drawings against the [envelopes](mechanical.md#harness-and-enclosure)
-before 14F. Check J6 antenna clearance and 3.3 V peaks, J7 backup
+before closing 14F qualification. Check J6 antenna clearance and 3.3 V peaks, J7 backup
 isolation and bus rise time, and J8 cable bend above J7. See
 [DS3231 pp. 2–5, 9](../datasheets/ds3231.pdf) for voltage, I²C and VBAT.
 Use a noncharging holder for the proposed primary cell. Never feed power

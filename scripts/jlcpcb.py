@@ -141,6 +141,16 @@ def assembly(dest, parts, bom, positions):
                 matched_codes=len({code for code in usage if code}))
 
 
+def check_probe_plot(data, function, probes):
+    """Cross-check KiCad X2 component tags on each finished mask, paste and legend."""
+    layer, face = function.split(",")
+    side = {"Top": "front", "Bot": "back"}[face]
+    expected = {p["ref"] for p in probes if p["side"] == side} if layer != "Paste" else set()
+    actual = set(re.findall(r"%TO\.C,(TP[0-9]+)\*%", data))
+    if actual != expected:
+        raise ValueError(f"{function} probe mismatch: {sorted(actual ^ expected)}")
+
+
 def plot(dest, tmp):
     base = ["kicad-cli", "pcb", "export"]
     args = ["-o", str(tmp) + "/", str(PCB)]
@@ -161,6 +171,8 @@ def plot(dest, tmp):
             if (f"TF.FileFunction,{function}".encode() not in data
                     or b"%MOMM*%" not in data or not data.rstrip().endswith(b"M02*")):
                 raise ValueError(f"Incomplete Gerber {path}")
+            if function.startswith(("Soldermask,", "Legend,", "Paste,")):
+                check_probe_plot(data.decode(), function, read(LAYOUT / "test-points.csv"))
             archive.write(path, path.name)
         for kind in ("PTH", "NPTH"):
             path = tmp / f"leo68k-{kind}.drl"
@@ -192,43 +204,49 @@ def screen(dest, tmp):
     return dict(Counter(v["type"] for v in json.loads(report.read_text())["violations"]))
 
 
-def paste_clearance(board, dest):
-    """Measure nominal through-hole and land edges against both stencil layers."""
+def aperture_clearance(board, dest, mask=False):
+    """Measure nominal through-hole and land edges against stencil or mask apertures."""
     import pcbnew as k
 
     # Every current aperture is an unscaled, axis-aligned pad.
     # Reject unsupported geometry so the reported gaps remain meaningful.
-    paste = (k.F_Paste, k.B_Paste)
+    layers = (k.F_Mask, k.B_Mask) if mask else (k.F_Paste, k.B_Paste)
+    kind = "mask" if mask else "paste"
     graphics = list(board.GetDrawings())
     for fp in board.GetFootprints():
         graphics.extend(fp.GraphicalItems())
-    if any(g.GetLayer() in paste for g in graphics):
-        raise ValueError("Check non-pad stencil geometry")
+    if any(g.GetLayer() in layers for g in graphics):
+        raise ValueError(f"Check non-pad {kind} geometry")
     grid = defaultdict(list)
     step = k.FromMM(2)
     for p in board.GetPads():
-        for layer in paste:
+        for layer in layers:
             if not p.IsOnLayer(layer):
                 continue
-            if (p.GetOrientationDegrees() % 90 or p.GetSolderPasteMargin(layer) != k.VECTOR2I()
-                    or p.GetOffset() != k.VECTOR2I()):
-                raise ValueError("Unsupported stencil transform")
+            margin = (p.GetSolderMaskExpansion(layer) if mask
+                      else p.GetSolderPasteMargin(layer) != k.VECTOR2I())
+            if p.GetOrientationDegrees() % 90 or margin or p.GetOffset() != k.VECTOR2I():
+                raise ValueError(f"Unsupported {kind} transform")
             box = p.GetBoundingBox()
-            if p.GetShape() == k.PAD_SHAPE_OVAL:
+            if p.GetShape() in (k.PAD_SHAPE_OVAL, k.PAD_SHAPE_CIRCLE):
                 radius = min(box.GetWidth(), box.GetHeight()) / 2
             elif p.GetShape() == k.PAD_SHAPE_ROUNDRECT:
                 radius = p.GetRoundRectCornerRadius()
             elif p.GetShape() == k.PAD_SHAPE_RECT:
                 radius = 0
             else:
-                raise ValueError("Unsupported stencil aperture")
+                raise ValueError("Unsupported aperture shape")
             ref = p.GetParentFootprint().GetReference()
             for x in range(box.GetLeft() // step, box.GetRight() // step + 1):
                 for y in range(box.GetTop() // step, box.GetBottom() // step + 1):
                     grid[x, y].append((layer, ref, p.GetNumber(), box, radius))
 
     rows = set()
-    limit = k.FromMM(.15)  # Inspection band beyond drill edge, not a supplier rule.
+    # Sensitivity only. Apply published PTH figures to vias pessimistically,
+    # then assume 50 µm radial registration error for each separate process.
+    registration = .050
+    allowance = .075 + .130 / 2 + registration
+    limit = k.FromMM(allowance)
     for via in board.GetTracks():
         if not isinstance(via, k.PCB_VIA):
             continue
@@ -245,16 +263,20 @@ def paste_clearance(board, dest):
                     distance = hypot(max(dx, 0), max(dy, 0)) + min(max(dx, dy), 0) - radius
                     if distance > span:
                         continue
-                    copper = k.F_Cu if layer == k.F_Paste else k.B_Cu
+                    copper = k.F_Cu if layer == layers[0] else k.B_Cu
                     rows.add((round((distance - drill) / 1e6, 6),
                               round((distance - via.GetWidth(copper) / 2) / 1e6, 6),
                               board.GetLayerName(layer), ref, pin, k.ToMM(box.Centre().x),
                               k.ToMM(box.Centre().y), via.GetNetname(), k.ToMM(x), k.ToMM(y)))
     rows = sorted(rows)
-    write(dest / "via-paste.csv", ["drill_gap_mm", "land_gap_mm", "layer", "ref", "pad",
-                                    "paste_x_mm", "paste_y_mm", "via_net", "via_x_mm", "via_y_mm"], rows)
+    write(dest / f"via-{kind}.csv",
+          ["drill_gap_mm", "land_gap_mm", "layer", "ref", "pad", f"{kind}_x_mm", f"{kind}_y_mm",
+           "via_net", "via_x_mm", "via_y_mm", "drill_reserve_mm", "land_reserve_mm"],
+          ((*row, round(row[0] - allowance, 6), round(row[1] - registration, 6)) for row in rows))
     return dict(pairs=len(rows), drill_overlaps=sum(r[0] < 0 for r in rows),
-                land_overlaps=sum(r[1] < 0 for r in rows), min_drill_mm=rows[0][0] if rows else None)
+                land_overlaps=sum(r[1] < 0 for r in rows), min_drill_mm=rows[0][0] if rows else None,
+                drill_at_risk=sum(r[0] <= allowance for r in rows),
+                land_at_risk=sum(r[1] <= registration for r in rows))
 
 
 def geometry(dest):
@@ -302,7 +324,8 @@ def geometry(dest):
     rails = {"GND", "VCC", "3V3", "AUX", "/IO/1V1"}
     counts = Counter(net if net in rails else "other" for net, *_ in vias)
     return dict(vias=dict(sorted(counts.items())), segment_widths_mm=dict(widths),
-                via_centres_in_smd_pads=len(hits), paste=paste_clearance(board, dest),
+                via_centres_in_smd_pads=len(hits), paste=aperture_clearance(board, dest),
+                mask=aperture_clearance(board, dest, mask=True),
                 outline_mm=[k.ToMM(n) for n in (box.GetLeft(), box.GetTop(),
                                                 box.GetWidth(), box.GetHeight())])
 
@@ -335,6 +358,15 @@ def bundle(dest, archive):
             output.write(path, path.name)
 
 
+def review_copper(dest):
+    import pcbnew as k
+    from scripts.layout import plane_coverage, supply_paths, transitions, usb_pair
+    board = k.LoadBoard(str(PCB))
+    plane_coverage(board, dest)
+    transitions(board, dest)
+    return dict(usb_pair=usb_pair(board), reachable_vias=supply_paths(board, dest))
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=OUT) as work:
@@ -354,6 +386,7 @@ def main():
               ([mhz, *row] for mhz in (16, 25) for row in budget(REVIEW / "netlist.xml", routing(), mhz)))
         report["timing_failures"] = sweep(routing(), dest)
         report.update(geometry(dest))
+        report.update(review_copper(dest))
         report["screen_markers"] = screen(dest, tmp)
         plot(dest, tmp)
         dashboard(dest, report)
@@ -364,7 +397,7 @@ def main():
                      LAYOUT / "test-points.csv", LAYOUT / "planes.csv", LAYOUT / "plane-spans.csv",
                      REVIEW / "erc.rpt", LAYOUT / "drc.json", HW / "footprints.csv",
                      HW / "J1-guide.scad", Path("docs/power.md"),
-                     Path("docs/fabrication.md"), Path("docs/mechanical.md"), Path("docs/qualification.md")]:
+                     Path("docs/layout.md"), Path("docs/fabrication.md"), Path("docs/mechanical.md"), Path("docs/qualification.md")]:
             shutil.copy(path, dest)
         archive = tmp / "leo68k-HOLD-review.zip"
         bundle(dest, archive)

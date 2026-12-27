@@ -19,8 +19,8 @@ new lengths. Preserve the [window](board-review.md#visibility-and-placement).
 | Signal vias including controls | 3,674 | 1,673 |
 | Supply and ground vias | 869 | 818 |
 | Via centres inside SMD pads | 907 | 0 |
-| Routed segments | 31,393 | 14,799 |
-| Total track length excluding pours | 32.06 m | 27.05 m |
+| Routed segments | 31,393 | 14,815 |
+| Total track length excluding pours | 32.06 m | 27.06 m |
 | Tracks on In2 | 0.30 m | 1.95 m |
 
 Board area grew 68.75%. Via count fell 45.2% and signal vias fell
@@ -33,7 +33,8 @@ The northbridge remains standard logic.
 
 ## Assembly legends
 
-Step 14F keeps four layers and the existing component placement.
+Step 14F keeps four layers and the existing logic placement. R44 moves
+2.30 mm east and R47 moves 0.34 mm west for USB routing.
 Each IC has a label on its own side, 54 on the front and 51 on the back.
 Individual labels keep the circuit role visible when the same part occurs
 in several blocks. The [parts table](../README.md#parts) groups identical
@@ -140,8 +141,8 @@ They give an initial estimate. Receiver-to-receiver skew remains open.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CLK.0 | 16.071 | 1 | 1.93 | 5 | 106 |
 | CLK.1 | 20.968 | 2 | 2.52 | 5 | 145 |
-| CLK.2 | 23.351 | 2 | 2.80 | 5 | 159 |
-| CLK.3 | 29.799 | 4 | 3.58 | 5 | 217 |
+| CLK.2 | 22.312 | 2 | 2.68 | 5 | 153 |
+| CLK.3 | 30.976 | 4 | 3.72 | 5 | 224 |
 | D24 | 26.144 | 1 | 3.14 | 4 | 166 |
 | D25 | 26.402 | 1 | 3.17 | 4 | 168 |
 
@@ -153,9 +154,9 @@ U2 skew before accepting the [interface limits](southbridge.md#electrical-limits
 The [Step 7 ACT screen](timing.md#buffer-loading) with track load alone
 gives 18.95 ns at MA0 against 25 ns and 25.11 ns at WE# against 30 ns.
 Including four vias raises the MA0 calculation to 19.18 ns.
-The USB DM and DP paths total 12.34 and 14.38 mm across the series
-resistors with zero vias. Check pair coupling, length mismatch and
-impedance against the actual stackup.
+CLK.3 has only 5 − (30.976 × 0.12 + 4 × 0.30) = **0.083 pF**
+left in its wiring allowance. Include pad, barrel, package and probe
+effects in extraction. A passive probe can invalidate this budget.
 
 The longest straight supply-pin to bypass-pad distances are 4.409 mm
 on U1 and 2.500 mm on U101–200. Use 4.5 and 4 mm respectively as
@@ -175,10 +176,10 @@ impedance or actual current path.
 | --- | ---: | ---: | --- |
 | CLK.0 | 0.92 | 0.25 | Check via transitions |
 | CLK.1 | 0.94 | 0.57 | Check via transitions |
-| CLK.2 | 0.53 | 6.56 | Inspect U2.7 to U134–136.11 and U144.11 first |
-| CLK.3 | 1.18 | 3.35 | Inspect all four vias |
+| CLK.2 | 0.53 | 1.95 | Check the TP23 stub |
+| CLK.3 | 1.18 | 1.91 | Check ACK2 and four transitions |
 | D24 | 0.58 | 1.34 | Review U1.M5 to U124.2 and branches |
-| D25 | 0.55 | 1.99 | Also spans 12.66 mm over VCC and 4.81 mm over 3V3 |
+| D25 | 0.55 | 1.60 | 17.86 mm over VCC and zero over 3V3 |
 
 Use `plane-spans.csv` alongside `planes.csv` to locate the sampled
 intervals. These are **KiCad page coordinates** in mm, X right and Y
@@ -186,19 +187,67 @@ down, viewed from the front for every layer. The upper left board corner
 is (60, 50). Endpoints are rounded sampling boundaries within individual
 track segments. Adjacent spans can continue across a bend or a branch.
 
-- CLK.2 has a 2.26 mm diagonal from (167.0, 116.3) to (168.6, 117.9)
-  with every sample outside the In2 pours.
-- CLK.3 has a 1.41 mm diagonal from the via at (172.0, 98.7) to
-  (171.0, 99.7) with the same result.
-- D25 crosses between VCC and 3V3 near (136.03, 75.87) and
-  (140.06, 76.26). Inspect both sides of the 3V3 branch to U189.
+- CLK.2 now joins the via at (168.1, 116.6) directly from U134.
+  READY and RESET# pass south of the old diagonal on In2. The 2.26 mm
+  gap is gone. Of the 1.95 mm remaining, 0.60 and 0.49 mm lie on the
+  TP23 stub across READY/RESET# and REF. The rest falls at clock vias.
+- CLK.3 changes sides at (170.16, 100.39) by U177.11. Moving TC6 and
+  adjusting the nearby escapes removes the 1.41 mm gap. The back trace
+  still passes over ACK2 near (168.9, 99.9) for 0.49 mm plus via gaps.
+- D25 retains its original length. End the 3V3 zone at Y 74.30 and
+  connect U189 through a 1.43 mm front link between supply vias.
+  This removes both rail crossings. The shorter 3V3 branch along
+  Y 73.55 also moves the boundary away from FD0 at Y 74.10.
 
-Identify clearance holes, signal cuts and splits in the copper plots.
-Keep fast paths over continuous reference copper and verify the nearby
-return at every transition before closing 14F. The four USB segments
-on either side of the resistors sample entirely over In1 GND. Their
-2.04 mm total length difference, pair spacing and 90 Ω differential
-impedance still need review against the supplier stackup.
+### Return paths across the board
+
+Run `make jlc-review`. Inspect `all-planes.csv` and `all-plane-spans.csv`
+under `build/jlcpcb/`. The whole-board pass uses the same sampling for
+the ten nets above and at most 0.25 mm intervals elsewhere. Project In2
+tracks onto In1 to locate ground gaps, even though the 1.265 mm core
+separates them. Treat each projection as a clearance screen. It cannot
+establish a low-inductance return or account for a split beside the trace.
+
+`transitions.csv` lists all 1,673 signal vias, the closest GND via
+and one capacitor per plane rail. Select the capacitor with the smallest
+distance to its farther pad from the signal via. For the 11 clock and
+D24–25 vias the largest GND distance is 3.068 mm at CLK.3 (178.1, 99.4).
+The largest VCC bypass radius is 5.347 mm to C13 at CLK.0 (158, 111.5).
+D25 has C182 within 4.922 mm. Distances are planar. Verify the actual
+loop through the planes, capacitor pads and vias. A GND stitch alone
+cannot transfer return current between GND and a supply. Check isolation
+before adding any bypass across rails.
+
+**14G priorities.** Extract the clock and data branches above, Q0 near
+(143.41, 148.71) to (148.30, 153.60), LOWROM at X 140 and A2 at X 139.6.
+Q0 alone has a 6.91 mm straight gap and 26.26 mm total over voids.
+Review all nets sampling both supplies, including FD0 at the U189 branch.
+Check skew, ringing and induced noise with simultaneous switching. Move
+failing sections to the front over In1 or restore the reference underneath,
+then repeat loading and timing. Preserve the intentional LX cutout.
+
+### USB pair
+
+Use the proposed [JLC04161H-3313 stack](https://jlcpcb.com/impedance)
+with 0.0994 mm 3313 prepreg, relative permittivity 4.1, 0.035 mm outer
+copper and 0.0152 mm inner copper. Require confirmation of finished
+thickness, etch, mask, copper and controlled impedance on the quote.
+
+R44 now clears the pair. From U4.66/.67 through R46/R47 and D1/D2 to
+J4.2/.3, all four nets stay on the front over sampled GND with no vias.
+Both traces are 0.17 mm wide. Their longest shared vertical run is
+5.185 mm with a 0.33 mm edge gap. Fanout, bends, clamps and the connector
+change the coupling. DM totals 12.684 mm and DP 13.539 mm excluding
+components. The mismatch falls from 2.04 to 0.856 mm, about 5.1 ps
+using 6 ps/mm.
+
+The bare microstrip estimate in `HOLD.json` uses dimensions in mm.
+For height h, width w, copper thickness t, gap s and permittivity εr,
+use Z₀ = 87 ln(5.98h / (0.8w + t)) / √(εr + 1.41) and
+Zdiff = 2Z₀ (1 − 0.48 exp(−0.96s/h)). This gives **90.52 Ω** on
+the uniform section. This approximation excludes mask, adjacent copper,
+pad loading and material variation. Require a supplier field solution
+and coupon for 90 Ω ±10% before accepting this geometry.
 
 ## Checks and simulation
 
@@ -212,6 +261,23 @@ comparison used by CI. No exclusions are applied.
 at 16 and 25 MHz using its original budgets. The 0.5 ns CIIN# setup
 margin at 25 MHz and the 0.5 ns receiver skew limit need particular care.
 Field extraction and signal integrity simulation remain open.
+
+### Plot inspection
+
+Compared the four copper plots, PTH and NPTH drill maps and both assembly
+views with the mask, paste and legends. The Gerbonara readback of
+`make plots` found 2,925 plated features and three non-plated locators.
+It warned about the KiCad absolute-coordinate G90 after the drill header.
+Verify the origin and the two J4 slots again on the final panel files.
+At 20 pixels/mm the nominal mask and legend images had no overlapping
+pixels on either face. This is a finite-resolution check. The nine
+U4 paste windows, pin-one mark and four indicator marks are visible.
+The JLC export checks all 98 probe references on the correct legend and
+mask layers and excludes them from paste. No board fiducials are fitted.
+Request three asymmetric non-collinear marks per face on panel rails
+and supplier approval of local alignment at U4. If local fiducials are
+required, revise the layout before release. Check harness access and
+printed marks on hardware.
 
 ## Before fabrication
 
@@ -250,3 +316,4 @@ and tolerances with each result.
 | With power disconnected, use the test point CSV on each face. Check TP2 against J1.1 and J1.3, TP3 against J1.5, TP4 against J1.7, TP25 against J1.2 and TP104 against C26.1. Check each remaining pad against its schematic net. Check access with the intended probe and fitted hardware. | All 98 labels uniquely identify the correct pad. No missing or mirrored numbers, obscured marks, probe slips or contact with adjacent copper. Verify continuity to an independent node on each accessible net. |
 | Check rails at TP2–4 and TP104 against local grounds using the [power sequence](schematic.md#bench-checks--open). Fit JP2. Deskew active probes at TP21–24, U1.E1, U188.1/.13, U129.2, U2.7, U134–136.11, U144.11 and U179.11. Repeat at both clock targets. | Meet all rail limits, period 40–80 ns, phases 19–61 ns, edges ≤4 ns and receiver skew ≤0.5 ns. |
 | Capture U1.M5/N4 and U124.2/.3 during alternating reads and writes. Account for probe load. Repeat the [RAM diagnostic](rom.md#bench-checks--open) with U4 held in reset, then absent. | ≤50 pF total per data net including ≤4 pF interconnect and probe. Meet the [bus timing limits](timing.md#bench-checks--open), zero contention, correct vectors and steady success LED after DRAM execution. |
+| On the agreed stack, measure the differential coupon by de-embedded TDR. Inspect U4.66/.67, R46/R47 and J4.2/.3 with a low-capacitance differential probe. Run sustained bidirectional full-speed USB traffic while toggling the bus. | Coupon 81–99 Ω, pass the full-speed eye mask at the applicable test plane, no errors or disconnects. Repeat [hot-plug and protection checks](power.md#bench-checks--open). |

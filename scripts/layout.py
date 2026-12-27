@@ -32,11 +32,15 @@ def tree_length(points):
     return length
 
 
-def plane_coverage(board):
-    """Project short bins on critical outer traces onto the neighbouring filled pour."""
+def plane_coverage(board, review=None):
+    """Sample critical nets for layout, or the whole board for a local DFM review."""
+    dest = OUT if review is None else review
+    prefix = "" if review is None else "all-"
     nets = {"CLK.0", "CLK.1", "CLK.2", "CLK.3", "D24", "D25",
             "/IO/DM", "/IO/DP", "/IO/USB_DM", "/IO/USB_DP"}
     reference = {k.F_Cu: k.In1_Cu, k.B_Cu: k.In2_Cu}
+    if review is not None:
+        reference[k.In2_Cu] = k.In1_Cu
     zones = {layer: [z for z in board.Zones() if z.IsOnLayer(layer)
                      and not z.GetIsRuleArea()] for layer in reference.values()}
     for layer, fills in zones.items():
@@ -47,7 +51,7 @@ def plane_coverage(board):
     spans = []
     for track in board.GetTracks():
         net, layer = track.GetNetname(), track.GetLayer()
-        if net not in nets or isinstance(track, k.PCB_VIA):
+        if isinstance(track, k.PCB_VIA) or (review is None and net not in nets):
             continue
         length = k.ToMM(track.GetLength())
         side = board.GetLayerName(layer)
@@ -57,7 +61,8 @@ def plane_coverage(board):
         if isinstance(track, k.PCB_ARC):
             raise ValueError(f"Curved trace on {net} requires arc sampling")
         a, b = track.GetStart(), track.GetEnd()
-        bins = max(1, math.ceil(length / 0.1))
+        step = 0.1 if net in nets else 0.25
+        bins = max(1, math.ceil(length / step))
         plane = reference[layer]
         samples = []
         for i in range(bins):
@@ -75,15 +80,125 @@ def plane_coverage(board):
                     for i in (start, start + count) for u, v in ((a.x, b.x), (a.y, b.y))]
             spans.append([net, side, fill, round(mm, 6), *ends])
             start += count
-    with (OUT / "plane-spans.csv").open("w") as f:
+    with (dest / f"{prefix}plane-spans.csv").open("w") as f:
         writer = csv.writer(f)
         writer.writerow(["net", "layer", "projection", "track_mm", "x1_mm", "y1_mm", "x2_mm", "y2_mm"])
         writer.writerows(sorted(spans))
-    with (OUT / "planes.csv").open("w") as f:
+    with (dest / f"{prefix}planes.csv").open("w") as f:
         writer = csv.writer(f)
         writer.writerow(["net", "layer", "projection", "track_mm"])
         for key, length in sorted(totals.items()):
             writer.writerow([*key, round(length, 4)])
+
+
+def supply_paths(board, dest):
+    """Erode filled plane outlines and report via centres reachable from J1."""
+    paths = []
+    summary = {}
+    inlet = board.FindFootprintByReference("J1")
+    for zone in board.Zones():
+        if zone.GetIsRuleArea():
+            continue
+        net = zone.GetNetname()
+        pins = [p.GetPosition() for p in inlet.Pads() if p.GetNetname() == net]
+        vias = [v.GetPosition() for v in board.GetTracks()
+                if isinstance(v, k.PCB_VIA) and v.GetNetname() == net]
+        if not pins or not vias:
+            raise ValueError(f"Check inlet and supply taps on {net}")
+        for width in (.20, .50):
+            # Undo KiCad's zero-width cuts joining clearance holes to the perimeter.
+            shape = zone.GetFilledPolysList(zone.GetLayer()).CloneDropTriangulation()
+            shape.Unfracture()
+            shape.Deflate(k.FromMM(width / 2), k.CORNER_STRATEGY_ROUND_ALL_CORNERS, 5000)
+            shape.BuildBBoxCaches()
+            sources = [i for i in range(shape.OutlineCount())
+                       if any(shape.Contains(p, i, 0, True) for p in pins)]
+            count = 0
+            for via in vias:
+                connected = any(shape.Contains(via, i, 0, True) for i in sources)
+                paths.append((net, width, *k.ToMM(via), int(connected)))
+                count += connected
+            summary[f"{net}_{width:.2f}mm"] = count
+    with (dest / "supply-paths.csv").open("w") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["rail", "width_mm", "via_x_mm", "via_y_mm", "to_J1"])
+        writer.writerows(sorted(paths))
+    return summary
+
+
+def transitions(board, dest):
+    """Geometric candidates only. A nearby ground via cannot bridge two rails."""
+    vias = [v for v in board.GetTracks() if isinstance(v, k.PCB_VIA)]
+    grounds = [location(v) for v in vias if v.GetNetname() == "GND"]
+    caps = {"VCC": [], "3V3": []}
+    for fp in board.GetFootprints():
+        if not fp.GetReference().startswith("C"):
+            continue
+        pads = {p.GetNetname(): location(p) for p in fp.Pads()}
+        for rail in caps:
+            if rail in pads and "GND" in pads:
+                caps[rail].append((fp.GetReference(), pads[rail], pads["GND"]))
+    rows = []
+    for via in vias:
+        net = via.GetNetname()
+        if net in ("VCC", "3V3", "AUX", "GND", "/IO/1V1"):
+            continue
+        point = location(via)
+        ground = min(math.dist(point, g) for g in grounds)
+        row = [net, *point, round(ground, 3)]
+        for candidates in caps.values():
+            # Minimise the distance to the farther of the capacitor's two pads.
+            radius, ref = min((max(math.dist(point, a), math.dist(point, b)), ref)
+                              for ref, a, b in candidates)
+            row.extend((ref, round(radius, 3)))
+        rows.append(row)
+    with (dest / "transitions.csv").open("w") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["net", "x_mm", "y_mm", "gnd_via_mm", "VCC_cap", "VCC_radius_mm",
+                         "3V3_cap", "3V3_radius_mm"])
+        writer.writerows(sorted(rows))
+
+
+def usb_pair(board):
+    """Estimate the longest parallel vertical section past the series resistors."""
+    lengths = Counter()
+    runs = {"USB_DM": [], "USB_DP": []}
+    widths = set()
+    for track in board.GetTracks():
+        signal = track.GetNetname().removeprefix("/IO/")
+        if signal not in ("DM", "DP", "USB_DM", "USB_DP"):
+            continue
+        if isinstance(track, (k.PCB_VIA, k.PCB_ARC)) or track.GetLayer() != k.F_Cu:
+            raise ValueError("Check USB routing layer and shape")
+        widths.add(k.ToMM(track.GetWidth()))
+        lengths[signal] += k.ToMM(track.GetLength())
+        x, y = k.ToMM(track.GetStart())
+        u, v = k.ToMM(track.GetEnd())
+        if signal in runs and x == u:
+            runs[signal].append((x, min(y, v), max(y, v)))
+    if len(widths) != 1 or len(lengths) != 4:
+        raise ValueError("Check USB widths and series connections")
+    width, = widths
+    # Merge collinear segments split at D1 and D2.
+    for net, segments in runs.items():
+        merged = []
+        for x, start, end in sorted(segments):
+            if merged and (x, start) == (merged[-1][0], merged[-1][2]):
+                start = merged.pop()[1]
+            merged.append((x, start, end))
+        runs[net] = merged
+    parallel, gap = max((min(b, d) - max(a, c), abs(x - u) - width)
+                        for x, a, b in runs["USB_DM"] for u, c, d in runs["USB_DP"])
+    if parallel <= 0 or gap <= 0:
+        raise ValueError("Check USB parallel section")
+    # Bare microstrip approximation for JLC04161H-3313. No mask, pads or etch bias.
+    h, t, er = .0994, .035, 4.1
+    z0 = 87 / math.sqrt(er + 1.41) * math.log(5.98 * h / (.8 * width + t))
+    zdiff = 2 * z0 * (1 - .48 * math.exp(-.96 * gap / h))
+    dm, dp = (lengths[s] + lengths["USB_" + s] for s in ("DM", "DP"))
+    return dict(dm_mm=round(dm, 4), dp_mm=round(dp, 4), mismatch_mm=round(abs(dm - dp), 4),
+                parallel_mm=round(parallel, 4), gap_mm=round(gap, 4), width_mm=width,
+                nominal_ohms=round(zdiff, 2))
 
 
 def probe_map(board):

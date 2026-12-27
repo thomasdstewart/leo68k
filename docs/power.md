@@ -46,7 +46,7 @@ covers LX and extends under both L1 lands. Fit the dot at pad 2.
 The U4.65 trace runs directly to C26.1. The 1V1 distribution now
 leaves that capacitor on a separate 0.28 mm branch to a via and
 0.25 mm inner track. Recheck impedance, current density, loop area
-and coupling under load in 14F–G. These 0805 capacitors take more
+and coupling under load in 14G. These 0805 capacitors take more
 space than the reference layout.
 
 Use [U4 Fig. 150 p. 1327](../datasheets/rp2350-release-9.pdf),
@@ -162,6 +162,44 @@ at 2.915 A and 20 mΩ dissipates 170 mW. Target ≤20 °C contact rise,
 maximum within all operating ratings. Derate ambient or add forced
 air if necessary. Check the [U145 estimate](board-review.md#electrical-estimates).
 
+### Routed distribution
+
+The preceding floors assume the 20 mV allocation holds. **AUX exceeds it
+in the following calculation.** From J1.7 follow the front copper via
+the C6 and C8 taps to X1.4. At 35 µm and 1.72 × 10⁻⁸ Ω m, sum
+ρL/(wt) over 77.83 mm of track of varying width. The result is 0.284 Ω,
+or 28.4 mV at the full 100 mA running allocation, before return, heat
+or the U2 extension. At 70 °C with 0.00393/°C relative to 20 °C this
+becomes 34.0 mV. Do not rely on the 3.246 V projection. For 14G,
+widen or parallel the feed and verify the full loop at startup and
+steady load. If revising the budget, requalify the sequencing, contact,
+ripple and clock limits together. Require 3.135–3.465 V at X1 and U2.
+
+`make jlc-review` reconstructs holes in each filled KiCad polygon, then
+insets all edges by half the trial width with rounded corners and 5 µm
+arc error. Count via centres in a surviving region containing at least
+one J1 pad centre of that rail. This tests the pour alone, ignoring
+outer tracks, holes in the pads themselves and parallel narrow paths.
+It estimates neither current capacity nor voltage drop.
+
+| Plane | Vias | 0.20 mm path | 0.50 mm path |
+| --- | ---: | ---: | ---: |
+| In1 GND | 455 | 455 | 419 |
+| In2 VCC | 310 | 298 | 237 |
+| In2 3V3 | 43 | 42 | 37 |
+
+Widening the 3V3 entry around J1.6 to Y 56.53–59.63 mm restored
+37 connections at the wider threshold from zero. The six remaining
+exceptions are the U189 pair and four taps near U4. U189's second via
+uses the 0.20 mm wide front link. Check the narrow VCC taps, the
+3V3 entry at 2.2 A, both VCC contacts at 5.3 A combined and the
+return at every load with the proposed 15.2 µm inner copper.
+For U4, C27.1 to U4.64 and C27.2 to U4.62 each span 2.22 mm
+centre to centre. Inspect the local return at (228.15, 170.66)
+and (228.15, 171.16) and the separate sense path to C26. Those
+distances and the [regulator layout](#layout-and-stencil) checks
+cannot determine bypass loop inductance.
+
 ## Clock and interlock
 
 Use [MC68030 EC pp. 5, 10 and UM pp. 7-103, 13-1](parts.md#clock-and-reset)
@@ -215,5 +253,6 @@ probe capacitance. Start on dummy loads and repeat on the assembled board.
 | Power off, gauge J1 both ways and shifted. Ring out each contact. Exercise latch, missing return and reversed cable on a protected fixture. | Only keyed alignment can make contact. Any missing permit keeps supplies off and J1.9 asserted. |
 | Scope J1.9, TP2–4, TP21–24, U1.E1, TP8/10/11 and U4.61 through ramps, interrupted starts and shutdown. Inject clock loss and undervoltage. | Sequence above, clock before 4.75 V, 40–80 ns period, 19–61 ns phases, ≤4 ns edges and ≤0.5 ns skew. Fault latches, no bus drive after isolation. Repeat [independent boot](bringup.md#bench-checks--open). |
 | Load each rail through startup and worst coincident activity including radio TX, SD writes and all LED branches. Measure each J1 lead, U1.C6/C5, SIMM, X1.4 and R35. Thermal soak to equilibrium. | Meet rail, current, sharing, ripple and temperature limits above. Repeat [biased impedance, L1 current, DVDD and supervisor checks](qualification.md#bench-checks--open). |
+| Kelvin measure J1.7 to X1.4 and U2.2/.6, including local return to the J1 grounds. Ramp AUX and repeat at 100 mA after thermal soak. Probe TP4 for comparison. | Total distribution drop ≤20 mV under the current allocation, 3.135–3.465 V at each load throughout operation and valid startup. Keep open pending feed correction or an approved revised budget. |
 | Inspect U4, U187, D1–3 with paste inspection, microscope and X-ray. Verify L1 mark, continuity and feedback at C26. | Approved openings and transfer limits, all joints continuous, no bridges, exposed pad bonded within agreed void limit. Keep open until supplier defines acceptance. |
 | Cycle J4 with each power state. Probe J4.1–3, U5.2, GP47, 3V3 and the USB pins. On a qualified fixture apply both polarities to the shell, target ±8 kV contact and ±15 kV air at the enclosure. | No off-rail powering, unintended reset, damage or latch-up. U5 input within ratings on hot plug, GP47 ≤0.8 V absent and ≥2.0 V present when powered. Re-enumerate and transfer without errors after each test. |

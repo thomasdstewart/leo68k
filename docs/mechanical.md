@@ -151,7 +151,7 @@ courtyards and heights with the supplier.
 - **J6** — Keep X 181–200, Y 19.35–45.35 free on both faces apart
   from J6. Use a supported overhanging carrier. Its antenna **and entire
   vendor keepout** must lie east of X 200, clear of clips, walls and
-  cables. Require a carrier drawing before 14F.
+  cables. Require a carrier drawing before closing 14F qualification.
 - **J8** — Require the plug within X 173.25–191.45, Y 9.25–14.75.
   Rise vertically, cross above J7 at Z ≥27 and leave north below Z 40.
   Limit the bend and strain relief to that volume. Disconnect J8 before
