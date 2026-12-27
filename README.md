@@ -376,6 +376,35 @@ Run `make check` to validate the project and generate review files in
 `build/review/`. See the [hardware workflow](hardware/README.md) for setup,
 CI and the limits of these checks.
 
+## Bootstrap
+
+The 68030 boots from a socketed flash chip, programmed off the board.
+It does not need the RP2354B to test memory. This sequence has only
+been tested in simulation.
+
+1. Build the ROM with `make monitor` and write
+   `build/review/monitor/monitor.bin` to the flash chip.
+2. At power-on, the 74-series logic initialises DRAM and releases
+   the CPU.
+3. The 68030 runs a destructive test of all 32 MiB of DRAM.
+4. The LED shows the result. Steady means pass, and groups of 1–14
+   blinks identify a failure.
+5. The ROM monitor then starts on the 68030 and checks for the
+   RP2354B. If it is absent, the monitor stops with the LED lit.
+6. The monitor waits for the USB console to be opened. At the prompt,
+   the LED blinks off briefly once a second.
+
+The RP2354B passes console bytes between USB and the monitor. The
+available commands are `help`, `dump`, `write`, `memtest`, `load`
+(from microSD) and `go`. A second USB serial port talks to the
+RP2354B itself, where `?` returns its status.
+
+For a memory test without the monitor, build `make rom` and write
+`build/review/rom/leo68k.bin` instead.
+
+See the [test ROM](docs/rom.md) and [ROM monitor](docs/monitor.md)
+documentation for details.
+
 ## Licence
 
 Leo68k is open source hardware.
