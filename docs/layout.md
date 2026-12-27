@@ -56,6 +56,23 @@ J1–8, JP1–2, SW1–2, X1 and Y1 are labelled too. Test the final
 silkscreen after mask clipping and assembly. Keep the four LED legends
 and cathode marks clear.
 
+### Resistors and capacitors
+
+Each of the 51 resistors and 150 capacitors has its reference on the
+component side. The larger text beside the part is the silkscreen.
+The small reference inside the outline appears only on the assembly
+drawing. **182** also show their value. Look up the other 19 by reference
+in the BOM or schematic. These are R1, R14, R17, R27, R39, C8, C9, C32,
+C33, C39, C41, C101, C102, C106, C134, C172, C177, C183 and C188.
+
+All 18 nine-pin resistor networks show the reference, branch value and
+common rail. The filled dot beside the square pad marks pin 1. Align the
+dot on the pack with this end. For example, `RN10 8x47k +5V` above TP54
+means eight 47 kΩ pull-ups to VCC. Follow [DQ1 on the DRAM sheet](schematic.md#reading-a-resistor-network)
+to see how one branch connects. The yellow bars in the 3D view are
+generic pack models. Check the [circuit and pin-one marking](qualification.md#pull-networks-and-indicators)
+on the supplied part before installation.
+
 ### Finding a test point
 
 The silkscreen shows all **98** KiCad test point references, 41 on the
@@ -311,7 +328,7 @@ and tolerances with each result.
 
 | Procedure | Pass limits |
 | --- | --- |
-| With power off, inspect both populated faces under magnification against the assembly PDF. Read each legend and check orientation, LED windows and probe access with the harness fitted. | All 105 IC references and 14 connector, jumper, switch and clock labels legible on the correct side. No ink on exposed pads, clipped characters, reversed marks or blocked service points. |
+| With power off, inspect both populated faces under magnification against the assembly PDF. Read each legend and check orientation, LED windows and probe access with the harness fitted. | All 105 IC references and 14 connector, jumper, switch and clock labels legible on the correct side. All 201 R/C references and 18 network labels readable. Each pack dot matches the pin 1 mark. No ink on exposed pads, clipped characters, reversed marks or blocked service points. |
 | With power off, gauge U1, J2 and U3 against their approved drawings. Seat and remove each with adjacent parts fitted. Mate all plugs, operate both switches and jumpers, cycle the card and check J6 against the antenna template. | Every pin and locator aligns, zero forced contacts, collisions or interference through the full travel. All latches engage. No host material enters the specified antenna clearance. |
 | With power disconnected, use the test point CSV on each face. Check TP2 against J1.1 and J1.3, TP3 against J1.5, TP4 against J1.7, TP25 against J1.2 and TP104 against C26.1. Check each remaining pad against its schematic net. Check access with the intended probe and fitted hardware. | All 98 labels uniquely identify the correct pad. No missing or mirrored numbers, obscured marks, probe slips or contact with adjacent copper. Verify continuity to an independent node on each accessible net. |
 | Check rails at TP2–4 and TP104 against local grounds using the [power sequence](schematic.md#bench-checks--open). Fit JP2. Deskew active probes at TP21–24, U1.E1, U188.1/.13, U129.2, U2.7, U134–136.11, U144.11 and U179.11. Repeat at both clock targets. | Meet all rail limits, period 40–80 ns, phases 19–61 ns, edges ≤4 ns and receiver skew ≤0.5 ns. |

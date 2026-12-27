@@ -59,6 +59,17 @@ class BoardPDFTests(unittest.TestCase):
             expected = [p["ref"] for p in points if p["side"] == side]
             self.assertCountEqual(re.findall(r"TP[0-9]+", page), expected * 2)
 
+    def test_passive_references_in_assembly_pdf(self):
+        layout = Path("build/review/layout")
+        with (layout / "positions.csv").open() as f:
+            parts = list(csv.DictReader(f))
+        raw = subprocess.check_output(["pdftotext", "-raw", layout / "placement.pdf", "-"], text=True)
+        for side, page in zip(("top", "bottom"), raw.removesuffix("\f").split("\f"), strict=True):
+            # The SIP has only a silk identifier. Discretes also have a Fab identifier.
+            expected = [p["Ref"] for p in parts if p["Side"] == side and re.fullmatch(r"[RC]\d+", p["Ref"])]
+            packs = [p["Ref"] for p in parts if p["Side"] == side and p["Ref"].startswith("RN")]
+            self.assertCountEqual(re.findall(r"(?<![A-Z])(?:RN|R|C)\d+", page), expected * 2 + packs)
+
     def test_schematic_logo_on_root_sheet(self):
         images = subprocess.check_output(
             ["pdfimages", "-f", "1", "-l", "1", "-list", "build/review/schematic.pdf"],

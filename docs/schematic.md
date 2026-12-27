@@ -39,13 +39,25 @@ wire to find the corresponding column in the gate list.
 | IO | U189–200 interface, U4 and local supplies, USB sense U5, D1–3, J3–8, JP2, SW2, Y1. |
 
 C101–200 are 100 nF ceramics, one per matching U reference including
-U187. Fit near the supply pin with a short return. Bussed resistor
-packs share pin 1, each remaining pin has its own resistor. Unused
+U187. Fit near the supply pin with a short return. Unused
 pack ends, CPU outputs, unneeded SIMM presence contacts and stacked
 flash pins 70–74 are intentionally open. Never connect together pads
 marked NC. Treat resistors as ±1% and packs as ±5% unless specified
 more tightly. Capacitor values are effective values under bias.
 Confirm package, voltage rating, ESR and derating before release.
+
+### Reading a resistor network
+
+Search the DRAM sheet for **RN10**. Each rectangle is one 47 kΩ
+resistor. The dotted junctions join one end of each resistor to the
+common bus, marked COM at pin 1. RN10 pin 1 goes to VCC. Pins 2–9
+pull up DQ1–DQ8 individually.
+
+For example, RN10 pin 2, TP54, U121 pin 18 (B1) and J2 pin 2 all
+share DQ1. Follow the DQ1 label between symbols. Only the resistor
+connects this branch to the common bus inside the pack. The
+[board markings](layout.md#resistors-and-capacitors) identify the
+common rail for each pack, including the pull-downs on RN15 and RN16.
 
 ## Power and clock
 

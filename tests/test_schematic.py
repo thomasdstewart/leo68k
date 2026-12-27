@@ -264,6 +264,7 @@ class SchematicTests(unittest.TestCase):
             self.assertEqual(self.pads[ref]["1"], "VCC" if i <= 14 else "GND" if i <= 16 else "3V3")
             expected = "8x47k" if i <= 16 else "8x10k" if i == 17 else "8x4.7k"
             self.assertEqual(self.parts[ref].findtext("value"), expected)
+        self.assertEqual(self.members["DQ1"], {("RN10", "2"), ("U121", "18"), ("TP54", "1"), ("J2", "2")})
         self.check_pins("J3", "3V3 SWCLK GND SWDIO RP_RUN GND")
         self.check_pins("J6", "3V3 GND ESP_RX ESP_TX ESP_EN GND")
         self.check_pins("J7", "3V3 GND RTC_SDA RTC_SCL RTC_INT# GND")

@@ -22,6 +22,20 @@ class SchematicPDFTests(unittest.TestCase):
             check_pages(pages[0])
         self.assertNotIn(b"/CreationDate (D:", pdf.read_bytes())
 
+    def test_bussed_networks(self):
+        library = Path("hardware/leo68k.kicad_sym").read_text()
+        drawing = library.split('(symbol "Bus8_0_1"', 1)[1].split('(symbol "Bus8_1_1"', 1)[0]
+        self.assertEqual(drawing.count("(rectangle "), 8)
+        self.assertEqual(drawing.count("(circle "), 4)
+        self.assertIn('(text "COM"', drawing)
+        pdf = Path("build/review/schematic.pdf")
+        pages = subprocess.check_output(["pdftotext", "-raw", pdf, "-"], text=True).split("\f")
+        for page, first, last in ((2, 1, 9), (3, 10, 13), (4, 14, 14), (5, 15, 18)):
+            words = pages[page].split()
+            for n in range(first, last + 1):
+                self.assertIn(f"RN{n}", words)
+            self.assertGreaterEqual(words.count("COM"), last - first + 1)
+
     def test_only_the_timestamp_changes(self):
         old = b"before\n/CreationDate (D:20261225101213)\nafter"
         new = old.replace(b"101213", b"120000")

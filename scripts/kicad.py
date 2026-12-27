@@ -39,6 +39,30 @@ def line(points):
     return f"(polyline (pts {pts}) (stroke (width 0.254) (type default)) (fill (type none)))"
 
 
+def bussed_resistors(pins, width):
+    """Draw the eight IEC resistors between the numbered pins and pin 1."""
+    common, *branches = pins
+    bottom = -max(p.y for p in pins)
+    graphics = [
+        line([(common.x + 2, 0), (0, 0), (0, bottom)]),
+        f'(text "COM" (at {pos(-5, 0.9)} 0) {font(1)})',
+    ]
+    for pin in branches:
+        side = 1 if pin.x > 0 else -1
+        y = -pin.y
+        graphics.extend([
+            line([(side * width, y), (side * 6, y)]),
+            f"(rectangle (start {pos(side*6, y+0.5)}) (end {pos(side*2, y-0.5)}) "
+            "(stroke (width 0.254) (type default)) (fill (type none)))",
+            line([(side * 2, y), (0, y)]),
+        ])
+    for y in sorted({-pin.y for pin in branches}):
+        if y != bottom:  # The final branch is a bend, not a junction.
+            graphics.append(f"(circle (center {pos(0,y)}) (radius 0.32) "
+                            "(stroke (width 0) (type default)) (fill (type outline)))")
+    return "\n      ".join(graphics)
+
+
 TYPES = dict(
     i="input",
     o="output",
@@ -118,6 +142,8 @@ class Drawing:
             graphics = "".join(
                 line([(s * 2, 0), (s * 0.5, 0)]) + line([(s * 0.5, -1.4), (s * 0.5, 1.4)]) for s in (-1, 1)
             )
+        elif name == "Bus8":
+            graphics = bussed_resistors(pins, w)
         elif name == "LED":
             graphics = line([(2, -1), (2, 1), (-2, 0), (2, -1)]) + line([(-2, -1), (-2, 1)])
             graphics += line([(0, 1), (1, 2), (0.5, 2)]) + line([(1, 1), (2, 2), (1.5, 2)])
@@ -138,7 +164,7 @@ class Drawing:
                 "(stroke (width 0.254) (type default)) (fill (type background)))"
             )
         lines = [
-            f'(pin_names (offset 0.635){" (hide yes)" if small else ""})',
+            f'(pin_names (offset 0.635){" (hide yes)" if small or name == "Bus8" else ""})',
             "(exclude_from_sim no) (in_bom yes) (on_board yes)",
             prop("Reference", prefix, 0, 6),
             prop("Value", name, 0, 4),

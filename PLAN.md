@@ -153,6 +153,10 @@ or quotes. Never treat missing approval as a pass.
   check the [parts table](README.md#parts) against the exported schematic.
   Check the legend-only change for unchanged routed lengths, via counts, parity and
   [indicator branch budgets](docs/board-review.md#indicator-load-check).
+- [x] Draw the eight branches in each [bussed network](docs/schematic.md#reading-a-resistor-network).
+  Mark all 18 common pins and rails. Label all 201 individual
+  [resistors and capacitors](docs/layout.md#resistors-and-capacitors)
+  on the component side, with 182 values where space permits.
 - [x] Label all 98 [test points](docs/layout.md#finding-a-test-point)
   on the pad side and export the probe map. Check the nearest pad,
   mirroring and the assembly PDF against the schematic and PCB.

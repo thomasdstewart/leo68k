@@ -1,6 +1,7 @@
 """Board connectivity, placement, schematic parity and trace estimates."""
 import csv
 import json
+import re
 from math import hypot
 from pathlib import Path
 import unittest
@@ -247,6 +248,44 @@ class PlacementTests(unittest.TestCase):
             self.assertAlmostEqual(float(row["from_top_mm"]), y - 50, places=3)
             self.assertEqual(row["signal"], fp.GetValue())
             self.assertEqual(row["net"], pad.GetNetname())
+
+    def test_passive_legends(self):
+        # Only these crowded positions lack room for the second field.
+        short = set("C8 C9 C32 C33 C39 C41 C101 C102 C106 C134 C172 C177 C183 C188 R1 R14 R17 R27 R39".split())
+        for ref, fp in self.parts.items():
+            if not re.fullmatch(r"(?:RN|R|C)\d+", ref):
+                continue
+            back = fp.IsFlipped()
+            side = k.B_SilkS if back else k.F_SilkS
+            bounds = fp.GetBoundingBox(False, False)
+            bounds.Inflate(k.FromMM(5))
+            fields = [fp.Reference()]
+            if ref not in short or fp.Value().IsVisible():
+                fields.append(fp.Value())
+            for field in fields:
+                self.assertTrue(field.IsVisible(), ref)
+                self.assertEqual(field.GetLayer(), side, ref)
+                self.assertEqual(field.IsMirrored(), back, ref)
+                self.assertGreaterEqual(k.ToMM(field.GetTextHeight()), .8, ref)
+                self.assertGreaterEqual(k.ToMM(field.GetTextThickness()), .15, ref)
+                self.assertTrue(bounds.Intersects(field.GetBoundingBox()), ref)
+
+    def test_network_common_marks(self):
+        rails = {"VCC": "+5V", "GND": "GND", "3V3": "3V3"}
+        silk = [t for t in self.board.GetDrawings() if t.GetLayer() == k.F_SilkS]
+        dots = [t.GetCenter() for t in silk if t.GetClass() == "PCB_SHAPE"
+                and t.GetShape() == k.SHAPE_T_CIRCLE and t.IsFilled() and k.ToMM(t.GetRadius()) >= .25]
+        labels = [t for t in silk if t.GetClass() == "PCB_TEXT" and t.GetText() in rails.values()]
+        for n in range(1, 19):
+            ref = f"RN{n}"
+            fp = self.parts[ref]
+            common = fp.FindPadByNumber("1")
+            # Printed dot outside the body by the square pad, rail beside the value.
+            self.assertTrue(any(k.ToMM((dot - common.GetPosition()).EuclideanNorm()) < 2.4
+                                for dot in dots), ref)
+            nearby = [t.GetText() for t in labels
+                      if k.ToMM((t.GetPosition() - fp.Value().GetPosition()).EuclideanNorm()) < 4]
+            self.assertEqual(nearby, [rails[common.GetNetname()]], ref)
 
     def test_assembly_legends(self):
         blocks = {"U1": "CPU", "U2": "CLK", "U3": "ROM", "U4": "I/O", "U5": "USB", "U187": "PWR"}
