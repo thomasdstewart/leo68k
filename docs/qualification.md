@@ -1,16 +1,16 @@
 # Parts qualification
 
 **Step 14C · Design review complete. Purchasing and fabrication remain on hold.**
-The board still starts independently at 16 MHz with JP2 fitted and JP1 and JP3 open.
+The board still starts independently at 16 MHz with JP2 fitted and JP1, JP3 and JP4 open.
 Figures below include [Revision C changes](power.md) unless marked historical.
 
 ## Key findings
 
-- **330 of 337 SMT placements have exact JLCPCB codes.** Seven need customer
+- **339 of 347 SMT placements have exact JLCPCB codes.** Eight need customer
   sourcing. Fifteen more have newly verified codes without a quantity in
   the inventory snapshot. Ten registers had just one unit between them.
-  U193, U194 and U203 have only two parts between them.
-  Request all 35 together before accepting an assembly quote.
+  U193, U194, U203 and U207 have only two parts between them.
+  Request all 37 together before accepting an assembly quote.
 - The old 4.7 µF C27 failed at initial tolerance alone. Revision C
   uses 10 µF. Require [lot evidence](power.md#regulator-and-reset)
   for both regulator capacitors, L1 and the divider.
@@ -32,14 +32,14 @@ for each exception. Never add those quantities a second time.
 | --- | ---: | --- | ---: |
 | [2N7002](../datasheets/jscj-2n7002.pdf) | 1 | [C8545](https://jlcpcb.com/partdetail/C8545), JSCJ | 1–3 |
 | [CD74HCT221M96](https://www.ti.com/product/CD74HCT221/part-details/CD74HCT221M96) | 1 | Customer supply U204 | 11 |
-| [SN74AHCT74PWR](https://www.ti.com/product/SN74AHCT74/part-details/SN74AHCT74PWR) | 3 | [C141308](https://jlcpcb.com/partdetail/C141308) | 14 |
+| [SN74AHCT74PWR](https://www.ti.com/product/SN74AHCT74/part-details/SN74AHCT74PWR) | 4 | [C141308](https://jlcpcb.com/partdetail/C141308) | 14 |
 | [SN74AHCT02PWR](https://www.ti.com/product/SN74AHCT02/part-details/SN74AHCT02PWR) | 1 | [C87964](https://jlcpcb.com/partdetail/C87964) | 15 |
 | [SN74AHCT164PWR](https://www.ti.com/product/SN74AHCT164/part-details/SN74AHCT164PWR) | 3 | Customer supply U131–133 | 15 |
 | [SN74AHCT32PWR](https://www.ti.com/product/SN74AHCT32/part-details/SN74AHCT32PWR) | 5 | [C129435](https://jlcpcb.com/partdetail/C129435) | 12 |
 | [SN74AHCT273PWR](https://www.ti.com/product/SN74AHCT273/part-details/SN74AHCT273PWR) | 10 | [C7625](https://jlcpcb.com/partdetail/C7625) | 15 |
 | [SN74AS02DR](https://www.ti.com/product/SN74AS02/part-details/SN74AS02DR) | 1 | [C2878609](https://jlcpcb.com/partdetail/C2878609) | 6 |
 | [SN74AS10DR](https://www.ti.com/product/SN74AS10/part-details/SN74AS10DR) | 2 | [C2871154](https://jlcpcb.com/partdetail/C2871154) | 7 |
-| [SN74AS27D](https://www.ti.com/product/SN74AS27/part-details/SN74AS27D) | 3 | Customer supply U147, U181, U183 | 6 |
+| [SN74AS27D](https://www.ti.com/product/SN74AS27/part-details/SN74AS27D) | 4 | Customer supply U147, U181, U183, U208 | 6 |
 | [SN74F08DR](https://www.ti.com/product/SN74F08/part-details/SN74F08DR) | 1 | [C2878688](https://jlcpcb.com/partdetail/C2878688) | 3 |
 | [SN74F260DR](https://www.ti.com/product/SN74F260/part-details/SN74F260DR) | 4 | [C2869710](https://jlcpcb.com/partdetail/C2869710) | 3 |
 
@@ -198,7 +198,7 @@ and captures. Repeat across the agreed operating corners. Run the
 
 | Procedure and probe points | Pass limits |
 | --- | --- |
-| With JP2 fitted and JP1 and JP3 open, ramp J1. Capture TP2, TP4, X1.1/.3, U2.1/.2, U1.E1 and the other [clock receivers](schematic.md#bench-checks--open). | X1 stable within 10 ms of valid AUX and before VCC reaches 4.75 V. CPU period 40–80 ns, phases 19–61 ns, edges ≤4 ns and skew ≤0.5 ns. |
+| With JP2 fitted and JP1, JP3 and JP4 open, ramp J1. Capture TP2, TP4, X1.1/.3, U2.1/.2, U1.E1 and the other [clock receivers](schematic.md#bench-checks--open). | X1 stable within 10 ms of valid AUX and before VCC reaches 4.75 V. CPU period 40–80 ns, phases 19–61 ns, edges ≤4 ns and skew ≤0.5 ns. |
 | Sweep TP2 and temperature, measure TP5 and TP8 on both ramps with MR# released. Check C7 at TP6. | With selected divider, falling ≥4.8166 V, rising ≤4.9763 V, CT 9–11 nF. Verify reset sequence per [local checks](local.md#bench-checks--open). |
 | Measure C26/27 on a biased impedance fixture over operating voltage and temperature. Capture TP3, TP104 and L1 current on load steps. | Meet capacitance, ESR, ESL and inductor limits above. DVDD 1.05–1.16 V, peak below guaranteed hot saturation, no excursion beyond 125 °C winding temperature. |
 | Inspect U4 lot label. With power off fit JP1 and remove JP2, then apply sequenced power and read CHIP_ID.REVISION and ROM byte 0x13 twice over J3. | Require [A3 or later](southbridge.md#pins-and-pio). Accept documented pairs (3,3) or (3,4) per RP pp. 1349–1350 and 1358–1359. Reject A2. Hold unknown pairs pending errata review. The [C39843328 listing](https://jlcpcb.com/partdetail/C39843328) alone gives no stepping guarantee. |

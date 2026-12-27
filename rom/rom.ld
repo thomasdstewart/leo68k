@@ -9,6 +9,7 @@ SECTIONS
     /* Execute at a DRAM address, store directly after the high ROM code. */
     .ramtest ram_entry : AT(ADDR(.text) + SIZEOF(.text)) {
         *(.ramtest)
+        *(.ramtest.flash)
         . = ALIGN(4);
     }
     ram_source = LOADADDR(.ramtest);

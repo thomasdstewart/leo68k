@@ -4,7 +4,7 @@ offset,name,access,reset,write_mask,meaning
 02,features,ro,7F,00,Implemented sources in interrupt bit order
 03,scratch,rw,00,FF,Loopback byte
 10,console_data,fifo,00,FF,Read RX or write TX
-11,console_status,ro,02,00,RX available / TX space / link / overrun
+11,console_status,ro,02,00,RX available / TX space / link / overrun / flash bridge (bit 4)
 12,console_control,rw,00,03,RX interrupt enable / TX interrupt enable
 13,console_clear,wo,00,01,Bit 0 clears sticky overrun
 20,network_data,fifo,00,FF,Read RX or write TX

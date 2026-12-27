@@ -78,6 +78,54 @@ static word be32(const byte *p) {
     return (word)p[0] << 24 | (word)p[1] << 16 | (word)p[2] << 8 | p[3];
 }
 
+/* Only CDC 1 can enter service mode. On any failure consume no more input,
+ * including late image bytes that might otherwise become monitor commands. */
+#define SERVICE 16
+extern unsigned image_crc(const byte *);
+extern void flash_run(const byte *, unsigned) __attribute__((noreturn));
+
+static void abort_upload(void) __attribute__((noreturn));
+static void abort_upload(void) {
+    if ((IO(CONSOLE_STATUS) & (LINK | SPACE)) == (LINK | SPACE))
+        IO(CONSOLE_DATA) = 'E';
+    for (;;) {}
+}
+
+static void receive(byte *p, word count) {
+    word start = milliseconds();
+    while (count) {
+        byte status = IO(CONSOLE_STATUS);
+        if ((status & (LINK | SERVICE | OVERRUN)) != (LINK | SERVICE)) abort_upload();
+        if (status & RX) {
+            *p++ = IO(CONSOLE_DATA);
+            --count;
+        } else if (milliseconds() - start >= 30000) abort_upload();
+    }
+}
+
+static void upload(void) {
+    byte header[12];
+    byte *image = (byte *)0x10000;
+    print("READY SF040 1\r\n");
+    receive(header, sizeof header);
+    if (be32(header) != 0x4c363801 || be32(header + 4) != LEO_ROM_SIZE) abort_upload();
+    word crc = be32(header + 8);
+    for (word pos = 0; pos < LEO_ROM_SIZE; pos += BLOCK) {
+        send('+');
+        receive(image + pos, BLOCK);
+    }
+    word pc = be32(image + 4);
+    if (be32(image) != LEO_DRAM_END + 1 || pc < LEO_ROM_BASE + 8 ||
+        pc > LEO_ROM_END || (pc & 1) || image_crc(image) != crc) abort_upload();
+    print("COMMIT ");
+    hex(crc, 8);
+    print("\r\n");
+    receive(header, 8);
+    if (be32(header) != 0x4255524e || be32(header + 4) != crc) abort_upload();
+    send('!');
+    flash_run(image, crc);
+}
+
 struct segment {
     word offset, address, filesz, memsz;
 };
@@ -189,7 +237,10 @@ static void command(char *line, word *entry) {
     char *a = token(&line), *b = token(&line);
     if (!*a && equal(cmd, "help")) {
         print("hex: dump addr count | write addr byte | memtest addr count (destructive)\r\n"
-              "load | go | help");
+              "load | go | help | flash (management only)");
+    } else if (!*a && equal(cmd, "flash")) {
+        if (IO(CONSOLE_STATUS) & SERVICE) upload();
+        print("management only");
     } else if (!*a && equal(cmd, "load")) {
         *entry = load();
     } else if (!*a && equal(cmd, "go")) {

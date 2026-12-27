@@ -6,14 +6,14 @@ from scripts.dram import FUNCTION, fields, number, read_packages
 from scripts.refresh import Board
 
 LOCAL = [(ref, FUNCTION[part], pins) for ref, part, pins in read_packages("local.csv")]
-FLASH_BUFFER, = [pins for _, part, pins in LOCAL if part == "541"]
+FLASH_BUFFER, = [pins for ref, _, pins in LOCAL if ref == "U182"]
 # A synthetic image prefix. SSP, PC and a longword containing two NOPs.
 IMAGE = bytes.fromhex("02 00 00 00 F0 00 00 08 4E 71 4E 71")
 
 
 def flash_paths(n):
     p = FLASH_BUFFER
-    if n[p[1]] or n[p[19]]:
+    if not n[p[1]] or n[p[19]]:
         return {}
     return {p[20-i]: p[i] for i in range(2, 10)}
 
@@ -42,7 +42,7 @@ class LocalBus(Board):
         return self.update({**fields("A", address, 32), **fields("FC", fc, 3),
                             **fields("S", size % 4, 2), "AS#": 0, "DS#": int(not ds),
                             "RW": int(write is None), "D24": (write or 0) & 1,
-                            "D25": ((write or 0) >> 1) & 1})
+                            "D25": ((write or 0) >> 1) & 1, "D26": ((write or 0) >> 2) & 1})
 
     def release(self):
         return self.update({"AS#": 1, "DS#": 1})
@@ -100,12 +100,12 @@ def margins(period):
     t = period
     # From the CLK edge raising OPEN through U178, U181, flash and U182.
     select = 11 + 7.3 + 5.5
-    flash = max(select + 70 + 9.5, select + 35 + 9.5, select + 12) + 6
+    flash = max(select + 70 + 9.5, select + 5.8 + 35 + 9.5, select + 5.8 + 16) + 6
     return {
         "Cache inhibit setup": t - (20 + 5.5 + 4.5 + 5.5 + 2 + 2),
         "Flash data before ACK launch": 4*t - flash,
         "Flash data setup": 5*t + 19 - flash - 2,
-        "Flash buffer release before write": 7 + 20 - (5.8 + 12 + 3),
+        "Flash buffer release before write": 7 + 20 - (5.8 + 16.5 + 3),
         "Flash deselect before next AS": 30 - (5.5 + 7.5 + 7.4 + 5.5 + 3),
         "Byte ACK release": 40 - (5.5 + 7.5 + 7.4 + 5.5 + 6.6 + 4),
         "Timeout release from AS": 40 - (4.5 + 7.5 + 13 + 4.5 + 4),

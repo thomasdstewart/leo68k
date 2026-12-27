@@ -17,7 +17,7 @@ class DramTests(unittest.TestCase):
             "00": [3, 6, 8, 11], "04": [2, 4, 6, 8, 10, 12],
             "02": [1, 4, 10, 13], "74": [5, 6, 8, 9], "157": [4, 7, 9, 12],
             "273": [2, 5, 6, 9, 12, 15, 16, 19],
-            "21": [6, 8], "260": [5, 6], "521": [19], "541": [],
+            "21": [6, 8], "260": [5, 6], "521": [19],
             "10": [6, 8, 12], "27": [6, 8, 12],
             "112": [5, 6, 7, 9], "161": [11, 12, 13, 14, 15], "30": [8],
             "164": [3, 4, 5, 6, 10, 11, 12, 13],
@@ -26,13 +26,13 @@ class DramTests(unittest.TestCase):
         outputs["14"] = outputs["07"] = outputs["04"]
         outputs["86"] = outputs["32"] = outputs["08"] = outputs["00"]
         drivers = {"VCC", "GND", "CLK", "SUP_OK", "PERIPH_OK", "AS#", "DS#", "IO_ACK",
-                   "D24", "D25", *fields("FC", 0, 3),
+                   "D24", "D25", "D26", "ISP_LOCK", *fields("FC", 0, 3),
                    "RW", "CIOUT#", "S0", "S1", *fields("A", 0, 32)}
-        self.assertEqual(len(set(ref for ref, _, _ in LocalBus.packages)), 87)
+        self.assertEqual(len(set(ref for ref, _, _ in LocalBus.packages)), 91)
         inputs = set()
         for ref, part, p in LocalBus.packages:
             count = {"112": 16, "161": 16, "157": 16, "244": 20, "245": 20,
-                     "273": 20, "521": 20, "541": 20}.get(part, 14)
+                     "273": 20, "521": 20}.get(part, 14)
             self.assertEqual(len(p), count + 1, ref)
             self.assertEqual((p[count], p[count // 2]), ("VCC", "GND"), ref)
             for i, net in enumerate(p[1:], 1):
@@ -42,7 +42,7 @@ class DramTests(unittest.TestCase):
                     if net != "NC":
                         self.assertNotIn(net, drivers, ref)
                         drivers.add(net)
-                elif part not in ("245", "541") or i in (1, 19):
+                elif part != "245" or i in (1, 19):
                     inputs.add(net)
         self.assertEqual(inputs - drivers, set())
 

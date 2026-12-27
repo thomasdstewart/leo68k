@@ -57,7 +57,7 @@ class LocalTests(unittest.TestCase):
         self.assertEqual(bytes(r[4] for r in rows).hex(), "02000000f00000084e714e71")
         self.assertEqual([r[5] for r in rows], [6]*12)
 
-    def test_revision_c_rejects_flash_program_and_erase(self):
+    def test_open_jp4_rejects_flash_program_and_erase(self):
         # SST39SF040 DS20005022C p. 10. Exercise every command address
         # even though a real CPU would take a fault on the first beat.
         unlock = ((0x5555, 0xAA), (0x2AAA, 0x55))

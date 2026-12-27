@@ -36,7 +36,7 @@ class SchematicTests(unittest.TestCase):
     def test_population_and_isolation(self):
         with Path("build/review/bom.csv").open() as f:
             bom = list(csv.DictReader(f))
-        self.assertEqual(len(bom), 464)
+        self.assertEqual(len(bom), 475)
         self.assertCountEqual([row["Refs"] for row in bom], self.parts)
         self.assertEqual(set(self.parts), set(self.pads))
         for row in bom:
@@ -81,7 +81,7 @@ class SchematicTests(unittest.TestCase):
                     cap = "C" + ref[1:]
                     self.check_pins(cap, [rail, "GND"])
                     self.assertEqual(self.parts[cap].findtext("value"), "100n")
-        self.assertEqual(counted, dict(dram=28, refresh=14, local=45, interface=12, reset=4))
+        self.assertEqual(counted, dict(dram=28, refresh=14, local=49, interface=12, reset=4))
 
     def test_clock_branches(self):
         self.check_pins("X1", "AUX GND XO AUX")
@@ -130,7 +130,7 @@ class SchematicTests(unittest.TestCase):
                 mapping.update({f"A{i}": f"MA{i}" for i in range(11)})
                 mapping.update({f"PRD{i}": "NC" for i in range(1, 5)})
             else:
-                mapping.update({"CE#": "FLASH#", "OE#": "FLASH#", "WE#": "VCC"})
+                mapping.update({"CE#": "FLASH#", "OE#": "FLASH_OE#", "WE#": "FLASH_WE#"})
                 mapping.update({f"DQ{i}": f"FD{i}" for i in range(8)})
             self.check_pins(ref, {pin: mapping.get(s, s) for pin, s in table.items()})
         for i in range(8):
@@ -209,10 +209,13 @@ class SchematicTests(unittest.TestCase):
         self.assertEqual(self.members["MR#"], {
             ("U187", "3"), ("J1", "9"), ("R4", "2"), ("SW1", "1"), ("JP1", "1"), ("TP7", "1"), ("JP3", "2")})
         self.assertEqual(self.members["P_RESET#"], {("U192", "12"), ("U4", "28"), ("R37", "1")})
-        self.assertEqual(self.pads["U3"]["31"], "VCC")
+        self.assertEqual(self.pads["U3"]["31"], "FLASH_WE#")
         self.assertEqual(self.members["FLASH#"], {
-            ("U3", "22"), ("U3", "24"), ("U182", "19"), ("R31", "2"), ("TP93", "1"), ("U181", "8")})
-        self.assertEqual(self.parts["U182"].findtext("value"), "SN74AHCT541PWR")
+            ("U3", "22"), ("U206", "1"), ("U206", "4"), ("R31", "2"), ("TP93", "1"), ("U181", "8")})
+        self.assertEqual(self.parts["U182"].findtext("value"), "SN74AHCT245PWR")
+        self.check_pins("JP4", "ISP_LOCK GND")
+        self.assertEqual(self.members["FLASH_WE#"], {("R64", "2"), ("U3", "31"), ("U207", "8")})
+        self.assertEqual(self.members["FLASH_OE#"], {("U3", "24"), ("U206", "6")})
 
     def test_hardware_reset_qualifier(self):
         self.assertEqual(self.members["RST_REQ"], {("R58", "1"), ("U4", "39")})

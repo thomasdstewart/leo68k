@@ -63,7 +63,7 @@ def loads(board):
     taps = defaultdict(list)
     # Use equal sharing across each package's power pins. Separate flash VDD from WE#.
     pins["VCC", "U3"] = [location(board.FindFootprintByReference("U3").FindPadByNumber("32"))]
-    for rail, fixed, total in (("VCC", {"U1": .548, "U3": .025, "J2": 1.048}, 5.3),
+    for rail, fixed, total in (("VCC", {"U1": .548, "U3": .035, "J2": 1.048}, 5.3),
                                ("3V3", {"U4": .600, "J5": .250, "J6": .600, "J7": .010}, 2.2)):
         others = [r for s, r in pins if s == rail and r.startswith("U") and r not in fixed]
         # Put the 3V3 startup and reserve near U4. Share excess VCC over the logic.

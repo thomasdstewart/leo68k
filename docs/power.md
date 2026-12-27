@@ -1,7 +1,7 @@
 # Power and protection
 
 **Step 14D · Revision C design complete. Fabrication remains on hold.**
-Start at 16 MHz, JP2 fitted, JP1 and JP3 open. The external supply controls
+Start at 16 MHz, JP2 fitted, JP1, JP3 and JP4 open. The external supply controls
 MR# without depending on RP firmware, USB or the monitor. All limits
 below apply with the interface fitted, even when U4 is absent.
 
@@ -12,11 +12,11 @@ below apply with the interface fitted, even when U4 is absent.
   independent CPU diagnostic. LED2 indicates VCC presence only.
 - C27 changes to 10 µF. C26 feeds a separate feedback trace. D1–3 clamp
   J4 D−, D+ and VBUS to ground. All three are in the [parts list](../hardware/jlcpcb.csv).
-- The calculated VCC demand including startup allowance is 4.692 A at
-  16 MHz and 5.182 A at the 25 MHz stress corner. The latter leaves
-  **118 mA** to the proposed limit. Do not power an unkeyed board.
+- The calculated VCC demand including startup allowance is 4.682 A at
+  16 MHz and 5.192 A at the 25 MHz stress corner. The latter leaves
+  **108 mA** to the proposed limit. Do not power an unkeyed board.
 - [Step 14G](#routed-distribution) widens AUX and bridges VCC across
-  the 3V3 strip. Worst modelled AUX startup drop is 17.99 mV with
+  the 3V3 strip. Worst modelled AUX startup drop is 18.001 mV with
   the proposed 35 µm copper on all four layers.
 - **Open before release.** Require evidence for each screened lot, the
   mating harness, sequencer and cooling. Obtain written fine-pitch,
@@ -93,16 +93,16 @@ routed loads to generate `power-budget.csv`. These are sizing scenarios.
 Dynamic current, simultaneous switching and transient recovery still need
 measurement. Include all four lights even if logic prevents that state.
 
-- **VCC.** [CPU, flash read and SIMM](parts.md#calculations) contribute
-  1,621 mA. The 98 VCC logic packages add 891.66 mA static. Charge
-  386 signal inputs including bidirectional pins at 1.5 mA each for
+- **VCC.** [CPU, flash programming and SIMM](parts.md#calculations) contribute
+  1,631 mA. The 102 VCC logic packages add 942.70 mA static. Charge
+  400 signal inputs including bidirectional pins at 1.5 mA each for
   TTL-level highs, including U204. Allow 0.16 mA static for U204
   ([TI SCHS166F p. 5](https://www.ti.com/lit/ds/symlink/cd74hc221.pdf)). Use 5 mA per package for internal switching and
   unmodelled activity. These are allowances. Add 50 mA for pull networks,
   supervisor and divider. Four 1 kΩ and three 4.7 kΩ paths at −1%,
   zero forward and sink drops give 24.60 mA including 18.17 mA new.
-  Charge the 10,360.449 pF modelled load once per cycle at 5.25 V
-  using I = CVf. At 25 MHz this adds 1,360 mA. Multiple transitions
+  Charge the 10,775.6 pF modelled load once per cycle at 5.25 V
+  using I = CVf. At 25 MHz this adds 1,414 mA. Multiple transitions
   and internal dissipation can exceed this model.
 - **AUX.** Allow 100 mA for X1, U2 and loaded branches. Compare
   [ASEDV pp. 1–2](../datasheets/abracon-asedv.pdf) and
@@ -112,17 +112,21 @@ measurement. Include all four lights even if logic prevents that state.
   LVC package including U5, 600 mA radio, 250 mA card, 10 mA RTC,
   50 mA panel and 40 mA pulls and reserve. Require module vendors
   to confirm peak limits or resize the supply and connector.
-- **Inrush.** Limit VCC to **0.70 V/ms** and AUX and 3V3 to 1 V/ms.
-  The [reset qualifier](management.md#calculations) adds four ICs and
-  0.4 µF of local bypass. At 1 V/ms the revised 25 MHz screen leaves
-  only 47 mA against the 100 mA reserve. Keep the existing clock plateau. Add I = C × dV/dt to the
+- **Inrush.** Limit VCC to **0.08 V/ms** and AUX and 3V3 to 1 V/ms.
+  [Flash service](management.md#rom-update) adds four ICs, 0.4 µF
+  of local bypass, up to 10 mA more for programming and the U3 data
+  and control pin loads. The former 0.70 V/ms rate gives 165.94 mA
+  extra and exceeds the 5.3 A stress ceiling by about 39 mA. The slower
+  slope needs at least 62.5 ms to reach 5 V before pauses. Verify slow
+  ramp behaviour of all parts and interlocks before applying power.
+  Keep the existing clock plateau. Add I = C × dV/dt to the
   full running load. Take 1.5 times fitted capacitance including
   AVREG and DVDD on 3V3, plus up to 20 µF on VCC and 100 µF on 3V3
   for removable loads. Qualify actual module capacitance and startup.
 
 | Rail | Local µF | Run mA at 16 / 25 MHz | Extra mA | Hard ceiling mA |
 | --- | ---: | ---: | ---: | ---: |
-| VCC | 144.3 | 4,527 / 5,016 | 165.52 | 5,300 |
+| VCC | 144.7 | 4,663 / 5,173 | 18.96 | 5,300 |
 | AUX | 11.2 | 100 / 100 | 16.8 | 200 |
 | 3V3 | 106.3 | 1,700 / 1,700 | 259.45 | 2,200 |
 
@@ -193,7 +197,7 @@ and retain cells with at least half copper. Use equipotential J1 contacts
 within 0.7 mm, two equipotential bridge rows, 0.15 mm via depth to In2
 and the actual feed widths. Check current balance at the inlets.
 
-Apply 5.3 A on VCC with 548 mA at U1, 1.048 A at J2, 25 mA at U3
+Apply 5.3 A on VCC with 548 mA at U1, 1.048 A at J2, 35 mA at U3
 and the balance shared by logic. Apply 2.2 A on 3V3 with 600 mA at J6,
 250 mA at J5, 10 mA at J7, 25 mA per other logic package and the
 remainder at U4. Divide loads equally among each package's supply pins
@@ -203,12 +207,12 @@ feed and local return, then add its simulated ground shift.
 
 | Cells/mm | Worst GND / VCC / 3V3 sheet drop, mV | X1 run / start, mV | U2 run / start, mV |
 | ---: | ---: | ---: | ---: |
-| 4 | 5.311 / 12.581 / 8.562 | 12.10 / 13.41 | 16.05 / 17.99 |
-| 6 | 5.248 / 12.809 / 8.447 | 12.06 / 13.37 | 16.00 / 17.93 |
+| 4 | 5.335 / 12.850 / 8.561 | 12.12 / 13.43 | 16.06 / 18.00 |
+| 6 | 5.268 / 12.707 / 8.447 | 12.07 / 13.38 | 16.01 / 17.95 |
 
 AUX has about 2 mV spare against 20 mV. Adding the largest supply
-and ground drops across both grids gives 18.12 mV for VCC and 13.87 mV
-for 3V3 before local connections. Verify the remaining 1.88 mV on VCC
+and ground drops across both grids gives 18.18 mV for VCC and 13.90 mV
+for 3V3 before local connections. Verify the remaining 1.82 mV on VCC
 with actual contact sharing and escape geometry. Combined sheet loss is about
 105 mW. Treat this as a sensitivity check. Grid spacing can erase
 narrow paths. The solver projects pins onto the nearest connected cell
@@ -226,8 +230,8 @@ It estimates neither current capacity nor voltage drop.
 
 | Plane | Vias | 0.20 mm path | 0.50 mm path |
 | --- | ---: | ---: | ---: |
-| In1 GND | 468 | 468 | 431 |
-| In2 VCC | 334 | 322 | 260 |
+| In1 GND | 480 | 480 | 443 |
+| In2 VCC | 345 | 333 | 266 |
 | In2 3V3 | 43 | 42 | 37 |
 
 Widening the 3V3 entry around J1.6 to Y 56.53–59.63 mm restored

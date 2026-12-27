@@ -143,11 +143,13 @@ courtyards and heights with the supplier.
   The bare header accepts reversal. Reject any shell allowing reversal
   or a one-pin shift. Budget each contact independently, including returns.
   Gauge the [captive guide](power.md#harness-and-thermal-limits) before use.
-- **J3, J6–8, JP1–3** — XFCN PZ254V-11 sheet 1. Same pitch and tail
+- **J3, J6–8, JP1–4** — XFCN PZ254V-11 sheet 1. Same pitch and tail
   section, single rows of six or two, 2.5 body and 6.1 ±0.2 free post.
   Reserve Z 10 unmated. Mark pin 1. Use dedicated mating guides and
   remove cables vertically. Reserve Z 25 for plugs. JP2 fitted and
-  JP1 and JP3 open must be possible with the RP held in reset.
+  JP1, JP3 and JP4 open must be possible with the RP held in reset.
+  JP4 pin 1 is at X 138.9, Y 9.85. Use a vertical insulated tool and
+  gauge the WRITE shunt against C1, C6 and the SIMM before release.
   JP3 pin 1 is at X 158, Y 19.5. Reserve X 155.65–160.35,
   Y 17.15–24.39 for vertical shunt access. Check finger or tool
   clearance to SW1 before approval. Change shunts with power off.

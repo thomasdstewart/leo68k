@@ -182,7 +182,7 @@ RESET pulse. Human vision cannot reliably detect either.
 
 ## Logic count
 
-The [parts table](../README.md#parts) and placement export cover **109 U references**. Of these, 87 implement
+The [parts table](../README.md#parts) and placement export cover **113 U references**. Of these, 91 implement
 the northbridge, 12 the interface and four the reset qualifier. The other six are U1 CPU, U2
 clock buffer, U3 flash, U4 RP2354B, U5 USB sense buffer and U187 supervisor.
 The SIMM and plug-in modules are counted as connectors. X1 is separate.
@@ -191,14 +191,14 @@ The SIMM and plug-in modules are counted as connectors. X1 is separate.
 | --- | ---: | --- |
 | DRAM cycles and refresh isolation | 28 | U101–128, including U127–128 for refresh |
 | Refresh and startup | 14 | U129–142 |
-| Local decode, reset and bus control | 45 | U143–186 and U188 |
+| Local decode, reset and bus control | 49 | U143–186, U188 and U205–208 |
 | I/O interface | 12 | U189–200 |
 | [Management reset](management.md#remote-reset) | 4 | U201–204 |
 
 Run `make layout` then `python3 -m scripts.gate_review`. The script
 uses the pin lists, existing logic functions and KiCad placement export.
-Across 54 packages with independent gates or buffers, 155 of 186
-outputs are used. The 31 spare channels include two on U145.
+Across 57 packages with independent gates or buffers, 163 of 195
+outputs are used. The 32 spare channels include two on U145.
 Count an unused output only when its actual gate output is NC.
 Unused package pins, complementary outputs, mux channels with shared
 selects and registers with common clocks or resets cannot be treated

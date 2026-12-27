@@ -47,6 +47,7 @@ J7,Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical
 J8,Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical
 JP2,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical
 JP3,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical
+JP4,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical
 Q1,Package_TO_SOT_SMD:SOT-23
 L1,Leo:AOTA-B201610S3R3-101-T
 RN15,Leo:FH_A09

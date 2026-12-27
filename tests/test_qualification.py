@@ -22,7 +22,7 @@ class QualificationTests(unittest.TestCase):
         for old, new in (("PWR", "PWRG4"), ("Active", "Obsolete"), ("(PW)", "(D)"), ("8", "14")):
             with self.subTest(new=new), self.assertRaises(ValueError):
                 ti_order(part, [entry.replace(old, new)])
-        self.assertEqual(sum(bool(ti_part(p)) for p in self.catalog.values()), 39)
+        self.assertEqual(sum(bool(ti_part(p)) for p in self.catalog.values()), 38)
 
     def test_clock_and_crystal(self):
         self.assertEqual(self.parts["X1"], "ASEDV-16.000MHZ-LR-T")

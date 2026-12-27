@@ -144,6 +144,28 @@ class FirmwareTests(unittest.TestCase):
             self.dev.inject(port, byte)
             self.dev.pump_serial()
 
+    def test_flash_transport(self):
+        self.dev.usb(3)
+        self.send(b"FLASH 68030\n")  # active console
+        self.assertEqual(self.dev.output_byte(2, 0), ord("b"))
+        self.dev.usb(2)
+        self.send(b"FLASH 68030\r\n")
+        self.assertEqual(bytes(self.dev.output_byte(2, i) for i in range(6, 18)), b"FLASH LINK\r\n")
+        self.dev.pump_serial()
+        for _ in range(12):
+            self.dev.poll_bus()
+        self.assertEqual(self.access(0x11) & 0x14, 0x14)
+        self.dev.usb(3)
+        self.send(b"X", 0)
+        data = b"RESET 68030\n\x00\xff"
+        self.send(data)
+        self.assertEqual(bytes(self.access(0x10) for _ in data), data)
+        self.dev.usb(0)
+        self.dev.pump_serial()
+        self.dev.usb(2)
+        self.send(b"RESET 68030\n")
+        self.assertEqual(self.dev.pulses(), 0)
+
     def test_management_reset(self):
         self.dev.usb(3)
         key = b"RESET 68030"

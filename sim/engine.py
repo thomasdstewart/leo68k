@@ -48,7 +48,7 @@ class Engine:
             for i, net in enumerate(p[1:], 1):
                 if net in ("GND", "VCC", "NC") or i in OUTPUT[part]:
                     continue
-                if part in ("245", "541") and i not in (1, 19):
+                if part == "245" and i not in (1, 19):
                     continue
                 if net == "CLK":
                     net = p[i] = "CLK_" + ref
@@ -126,13 +126,14 @@ class Engine:
             for ref, part, code, p in touched.values():
                 if code in FF:
                     self.register(ref, part, code, p, changed)
-                elif part in ("245", "541"):
+                elif part == "245":
                     # Effective driver enable, including output disable to high Z.
-                    if part == "245":
+                    if ref != "U182":
                         self.output("EN" + str(int(ref[1:])-121), 1-self.n[p[19]],
                                     (1, 16.5 if self.n[p[19]] else 16))
                     else:
-                        self.output("FLASH_OE", int(not (self.n[p[1]] or self.n[p[19]])), (1, 12))
+                        self.output("FLASH_OE", int(self.n[p[1]] and not self.n[p[19]]),
+                                    (1, 16.5 if self.n[p[19]] else 16))
                 else:
                     for net, bit in combinational(part, p, self.n):
                         self.output(net, bit, self.delay(code, net, bit))
@@ -197,6 +198,9 @@ class Engine:
             for clk, clr, d, q in ((3, 1, 2, 6), (11, 13, 12, 8)):
                 if sample(clk, clr, [d]):
                     self.output(p[q], 1 - (n[p[d]] & n[p[clr]]), cq if n[p[clr]] else reset)
+                    positive = 5 if q == 6 else 9
+                    if p[positive] != "NC":
+                        self.output(p[positive], n[p[d]] & n[p[clr]], cq if n[p[clr]] else reset)
         elif part == "112":
             for clk, clr, q in ((1, 15, 5), (13, 14, 9)):
                 if sample(clk, clr, ()):

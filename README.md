@@ -91,8 +91,11 @@ flowchart TB
   qual -->|"ACCEPT"| tmo["Timeout counter, 64 clocks<br/>U172-173"]
 
   sel -->|"RAMSEL"| ram["DRAM request<br/>U177"]
-  sel -->|"FSEL"| flash["Boot flash U3<br/>+ buffer U182"]
+  sel -->|"FSEL"| flash["Boot flash U3<br/>+ transceiver U182"]
   sel -->|"LSEL"| latch["Local latch U180"]
+  latch -->|"FLASH_ARM"| isp["JP4 and flash controls U205–208"]
+  isp -->|"Write permission"| dec
+  isp -->|"DIR, OE#, WE#"| flash
   sel -->|"IOSEL"| io["I/O handshake<br/>(diagram 4)"]
   sel -->|"AVSEL"| av["Autovector"]
   sel -->|"BAD"| err["Bus error, U169"]
@@ -218,7 +221,7 @@ flowchart TB
 
 ## Parts
 
-Revision C has **109 ICs** across **41 part numbers**. Of the 104 standard 74-series ICs, 87 form the northbridge, 12 connect the southbridge, four qualify remote reset and one senses USB power. The other five are the CPU, clock buffer, flash, microcontroller and reset supervisor.
+Revision C has **113 ICs** across **40 part numbers**. Of the 108 standard 74-series ICs, 91 form the northbridge, 12 connect the southbridge, four qualify remote reset and one senses USB power. The other five are the CPU, clock buffer, flash, microcontroller and reset supervisor.
 
 The table groups identical schematic values across both sides of the board. Use the last column to find a chip on the [assembly drawing](hardware/leo68k-assembly.pdf). The [sourcing review](docs/qualification.md) covers order suffixes and availability.
 
@@ -239,20 +242,19 @@ The table groups identical schematic values across both sides of the board. Use 
 | 7 | [SN74AHCT08PWR](https://www.ti.com/lit/ds/symlink/sn74ahct08.pdf) | Quad 2-input AND | Refresh, arbitration, address decode, I/O and reset qualification | U127, U128, U141, U166, U196, U197, U202 |
 | 2 | [SN74AHCT14PWR](https://www.ti.com/lit/ds/symlink/sn74ahct14.pdf) | Hex Schmitt-trigger inverter | Condition power and remote reset inputs | U143, U201 |
 | 5 | [SN74AHCT32PWR](https://www.ti.com/lit/ds/symlink/sn74ahct32.pdf) | Quad 2-input OR | DRAM timing, refresh requests, boot overlay and I/O handshake | U108, U126, U142, U167, U198 |
-| 3 | [SN74AHCT74PWR](https://www.ti.com/lit/ds/symlink/sn74ahct74.pdf) | Dual positive-edge D-type flip-flops | Latch I/O requests and qualify reset edges | U193, U194, U203 |
+| 4 | [SN74AHCT74PWR](https://www.ti.com/lit/ds/symlink/sn74ahct74.pdf) | Dual positive-edge D-type flip-flops | Latch I/O requests, qualify reset edges and sequence flash writes | U193, U194, U203, U207 |
 | 8 | [SN74AHCT157PWR][mux] | Quad 2-to-1 multiplexer | DRAM sequence feedback, address and byte selection | U105, U110, U111, U112, U113, U114, U115, U116 |
 | 3 | [SN74AHCT164PWR](https://www.ti.com/lit/ds/symlink/sn74ahct164.pdf) | 8-bit serial-in, parallel-out shift register | Delay startup and count initial refresh cycles | U131, U132, U133 |
-| 4 | [SN74AHCT245PWR](https://www.ti.com/lit/ds/symlink/sn74ahct245.pdf) | Octal three-state bus transceiver | Isolate the 32-bit DRAM bus | U121, U122, U123, U124 |
+| 5 | [SN74AHCT245PWR](https://www.ti.com/lit/ds/symlink/sn74ahct245.pdf) | Octal three-state bus transceiver | Isolate the 32-bit DRAM bus and boot flash | U121, U122, U123, U124, U182 |
 | 10 | [SN74AHCT273PWR](https://www.ti.com/lit/ds/symlink/sn74ahct273.pdf) | Octal D-type flip-flops with clear | DRAM and refresh sequencing, reset, local control and STATUS latch | U101, U102, U103, U134, U135, U136, U144, U171, U177, U180 |
-| 1 | [SN74AHCT541PWR](https://www.ti.com/lit/ds/symlink/sn74ahct541.pdf) | Octal three-state buffer/driver | Isolate boot flash outputs | U182 |
 | 1 | [SN74AS00DR](https://www.ti.com/lit/ds/symlink/sn74as00.pdf) | Quad 2-input NAND | I/O decode and completion | U165 |
 | 1 | [SN74AS02DR](https://www.ti.com/lit/ds/symlink/sn74as02.pdf) | Quad 2-input NOR | Fault and timeout detection | U169 |
 | 1 | [SN74AS08DR](https://www.ti.com/lit/ds/symlink/sn74as08.pdf) | Quad 2-input AND | Timeout and I/O response control | U174 |
 | 2 | [SN74AS10DR](https://www.ti.com/lit/ds/symlink/sn74as10.pdf) | Triple 3-input NAND | Address and timing checks, I/O output enables | U148, U195 |
-| 3 | [SN74AS27D](https://www.ti.com/lit/ds/symlink/sn74as27.pdf) | Triple 3-input NOR | Address decode and response exclusion | U147, U181, U183 |
-| 3 | [SN74AS32DR](https://www.ti.com/lit/ds/symlink/sn74as32.pdf) | Quad 2-input OR | DRAM lane enables, bus handshake and HALT indication | U125, U176, U185 |
+| 4 | [SN74AS27D](https://www.ti.com/lit/ds/symlink/sn74as27.pdf) | Triple 3-input NOR | Address decode, response exclusion and flash protection | U147, U181, U183, U208 |
+| 4 | [SN74AS32DR](https://www.ti.com/lit/ds/symlink/sn74as32.pdf) | Quad 2-input OR | DRAM lane enables, bus handshake, HALT indication and flash enables | U125, U176, U185, U206 |
 | 1 | [SN74F08DR](https://www.ti.com/lit/ds/symlink/sn74f08.pdf) | Quad 2-input AND | DRAM write enable and DSACK | U109 |
-| 6 | [SN74F21DR](https://www.ti.com/lit/ds/symlink/sn74f21.pdf) | Dual 4-input AND | Address and bus cycle decode | U149, U162, U163, U164, U175, U184 |
+| 7 | [SN74F21DR](https://www.ti.com/lit/ds/symlink/sn74f21.pdf) | Dual 4-input AND | Address and bus cycle decode including flash writes | U149, U162, U163, U164, U175, U184, U205 |
 | 7 | [SN74F30DR](https://www.ti.com/lit/ds/symlink/sn74f30.pdf) | 8-input NAND | Refresh slots, interrupt acknowledge and timeout decode | U137, U138, U156, U157, U158, U159, U186 |
 | 1 | [SN74F74DR](https://www.ti.com/lit/ds/symlink/sn74f74.pdf) | Dual positive-edge D-type flip-flops | DRAM arming and acknowledge | U104 |
 | 1 | [SN74F86DR](https://www.ti.com/lit/ds/symlink/sn74f86.pdf) | Quad 2-input XOR | Function code, size and overlay polarity | U150 |
@@ -270,7 +272,7 @@ The northbridge splits into 26 [DRAM controller](docs/dram.md) packages, 16 for 
 
 ### Other components
 
-The schematic has **366 component positions** (337 SMT and 29 manual or socketed) plus 98 test pads. The 257 positions outside the IC table comprise 157 capacitors, 58 resistors, 18 resistor networks, one inductor, three USB protection diodes, four LEDs, eight connectors, three jumper headers, one MOSFET, two switches and the two clock sources.
+The schematic has **377 component positions** (347 SMT and 30 manual or socketed) plus 98 test pads. The 264 positions outside the IC table comprise 161 capacitors, 60 resistors, 18 resistor networks, one inductor, three USB protection diodes, four LEDs, eight connectors, four jumper headers, one MOSFET, two switches and the two clock sources.
 
 | Reference | Part or connection | Assembly notes |
 | --- | --- | --- |
@@ -278,7 +280,7 @@ The schematic has **366 component positions** (337 SMT and 29 manual or socketed
 | U3 | Connfly DS1009-32AT1WX-0A2 | Removable boot flash |
 | X1, Y1 | Abracon ASEDV-16.000MHZ-LR-T and ABM8-272-T3 | 16 MHz CPU oscillator and 12 MHz RP crystal |
 | J2 | TE 5822021-4 and [Micron MT16D832M-6][simm] | 72-pin, 5 V, 32 MiB, 60 ns FPM SIMM |
-| JP1, JP2, JP3 | Two-pin shunt headers | Board hold, RP hold and remote reset enable. Ship only JP2 fitted. |
+| JP1, JP2, JP3, JP4 | Two-pin shunt headers | Board hold, RP hold, remote reset enable and flash write permission. Ship only JP2 fitted. |
 | Q1 | [JSCJ 2N7002](datasheets/jscj-2n7002.pdf) | Open-drain reset request |
 | J1, J3, J8 | Power, SWD and panel headers | Check keying and cable clearance |
 | J4, J5 | Micro-USB B and microSD sockets | Console and storage |
@@ -297,7 +299,7 @@ All ranges are hexadecimal and inclusive. The 8-bit ports use D31–D24. Mark I/
 | `00000000` | `01FFFFFF` | 32 MiB DRAM after reset overlay clears |
 | `02000000` | `03FFFFFF` | Reserved for another 32 MiB |
 | `10000000` | `1FFFFFFF` | Expansion |
-| `D0000000` | `D0000000` | Local latch for overlay and LED |
+| `D0000000` | `D0000000` | Local latch for overlay, LED and flash arming |
 | `E0000000` | `EFFFFFFF` | Southbridge window. Use the first 256 bytes |
 | `F0000000` | `FFFFFFFF` | ROM window. Map flash at `F0000000–F007FFFF` |
 
@@ -347,6 +349,7 @@ simulation, exercise its commands and start a test ELF from a raw SD
 image. The standalone LED diagnostic remains available with `make rom`.
 
 - **USB console** — The ROM monitor runs on the 68030. Use it to test RAM, inspect memory, load an image and start it. The planned NetBSD port will use the same console.
+- **ROM update** — [Program the socketed flash](docs/management.md#rom-update) from the monitor through management CDC 1. Leave JP4 open for write protection. Keep an external programmer and a verified spare.
 - **USB management** — A second USB serial port talks to the RP2354B. Check status with `?`. With JP3 fitted, send [`RESET 68030`](docs/management.md#remote-reset) followed by a newline to restart the board. Leave JP3 open for independent boot. The local LED works with both USB ports offline.
 - **Planned network** — NetBSD `pppd` will use a separate UART. The RP2354B provides the UART. Step 18 adds the ESP32-C3 PPP peer and Wi-Fi routing. Test PPP first with a Linux peer over USB.
 
@@ -383,7 +386,7 @@ CI and the limits of these checks.
 
 ## Bootstrap
 
-The 68030 boots from a socketed flash chip, programmed off the board.
+The 68030 boots from socketed flash. Program the first monitor externally. Later updates can use the [USB service procedure](docs/management.md#rom-update).
 It does not need the RP2354B to test memory. This sequence has only
 been tested in simulation.
 

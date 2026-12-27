@@ -15,11 +15,11 @@ The [build plan](../PLAN.md#before-fabrication) tracks the production routing re
 
 | Check | Evidence | Decision |
 | --- | --- | --- |
-| Generated sheets, netlist, board | KiCad 9 project ERC, DRC, connectivity and schematic parity pass. 464 references, 98 probe pads. | Logical agreement only. Review manufacturer pin drawings independently. |
+| Generated sheets, netlist, board | KiCad 9 project ERC, DRC, connectivity and schematic parity pass. 475 references, 98 probe pads. | Logical agreement only. Review manufacturer pin drawings independently. |
 | JLCPCB process | Zero markers in the KiCad rule subset. Minimum track and clearance 0.10 mm. | Obtain approval for the 0.22 mm QFN lands, drill process and stackup. |
-| Assembly | 2,557 vias, zero centres in SMD pads. [Placement comparison](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
-| Electrical | All 386 load estimates meet the model limits. Twelve routed timing cases pass. CIIN# has only 0.091 pF spare. | Extract return paths, timing, power and USB geometry before release. |
-| Sourcing | 337 SMT placements, 29 manual or socketed, 98 test pads. [Seven SMT placements lack codes and 35 need quotes](qualification.md#procurement). | No approved purchasing BOM. |
+| Assembly | 2,716 vias, zero centres in SMD pads. [Placement comparison](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
+| Electrical | All 399 load estimates meet the model limits. Twelve routed timing cases pass. CIIN# has only 0.091 pF spare. | Extract return paths, timing, power and USB geometry before release. |
+| Sourcing | 347 SMT placements, 30 manual or socketed, 98 test pads. [Eight SMT placements lack codes and 37 need quotes](qualification.md#procurement). | No approved purchasing BOM. |
 | Firmware and boot | ROM, monitor, RP firmware and 74-series simulations test separate layers. | No measured board boot or NetBSD kernel yet. |
 
 ## Reproduce the review
@@ -60,7 +60,7 @@ The following files are in `build/jlcpcb/leo68k-HOLD-review.zip`.
 | HOLD-quote.csv | Subset of the SMT BOM for separate quotes. Includes unverified inventory and shortages. |
 | build-list.csv, J1-guide.scad | Off-board equipment and key geometry. Exclude from SMT placements. |
 | power.md, power-budget.csv | Lot requirements, interlock, harness and rail calculations. Indicators are in the fitted BOM. |
-| management.md | JP3 operation, reset qualification, open bench checks and planned storage features. |
+| management.md | JP3 reset, JP4 flash programming, recovery checks and planned SD upload. |
 | qualification.md, component-limits.csv | Parts decisions and electrical screening calculations. |
 | schematic.pdf, board.pdf, placement.pdf | Schematic, four copper layers and front/back assembly views. Back view mirrored for visual inspection only. |
 | erc.rpt, drc.json, screen.json | Project checks and separate screening violations with coordinates. |
@@ -93,7 +93,7 @@ The results do not cover every supplier rule.
 
 ### Via edges and paste
 
-`make jlc-review` checks both paste layers against the 2,557 through
+`make jlc-review` checks both paste layers against the 2,716 through
 vias. For each axis-aligned rectangle, rounded rectangle or oval, measure
 the shortest signed distance from the via centre to the nominal stencil
 boundary. Subtract the 0.075 mm drill radius or the 0.150 mm land radius.
@@ -116,8 +116,8 @@ The VCC via at (111.5, 162.6) has 0.165 mm centre clearance.
 
 | Layer pair | Front / back pairs | Unique vias | Drill reserve ≤0 | Land reserve ≤0 |
 | --- | ---: | ---: | ---: | ---: |
-| Paste | 390 / 463 | 833 | 853 | 402 |
-| Mask | 398 / 472 | 849 | 870 | 416 |
+| Paste | 390 / 462 | 832 | 852 | 402 |
+| Mask | 398 / 471 | 848 | 869 | 416 |
 
 The minimum drill and land gaps are 0.090 and 0.015 mm on both reports.
 Worst reserves are **−0.100 and −0.035 mm**. The assumed position
@@ -148,7 +148,7 @@ area, solder wicking, bridges or unapproved land exposure.
 - For each modelled net subtract the original 4 pF or 5 pF allowance,
   then add 0.12 pF/mm of track and a provisional 0.30 pF per through via.
   [Geometry and assumptions](layout.md#calculations) cover whole nets
-  including branches. The 386 rows include boundary inputs and exclude
+  including branches. The 399 rows include boundary inputs and exclude
   internal RP logic. These are engineering budgets.
 
 | Net | Track mm | Vias | Estimated pF | Budget pF |
@@ -221,9 +221,9 @@ order quantity even where the snapshot covers one board.
 [Step 14C](qualification.md#procurement) found six more exact codes
 covering 14 placements. Blank stock with a code means **unverified**.
 The [management revision](management.md) adds C8545 without an inventory
-count, unmatched U204 and a third C141308 against two in the snapshot.
-Seven SMT placements remain unmatched. Quote all 35 flagged placements
-including the ten C7625 and three C141308. Keep the [build list](../hardware/build-list.csv)
+count, unmatched U204 and U208 and two more C141308 against two in the snapshot.
+Eight SMT placements remain unmatched. Quote all 37 flagged placements
+including the ten C7625 and four C141308. Keep the [build list](../hardware/build-list.csv)
 separate from SMT and socket procurement.
 
 ## Release checklist in dependency order
@@ -278,7 +278,7 @@ surcharge. Tenting alone cannot seal vias in paste areas.
 
 **Step 14G engineering run complete. Qualification open.** KiCad found
 zero opens, parity errors or project rule violations. The extra process
-screen was clear. All 386 estimates and 12 routed cases pass. Review the
+screen was clear. All 399 estimates and 12 routed cases pass. Review the
 672 individual margins in `routed-margins.csv`. The independent 68030
 ROM, fault injections, refresh under stall and monitor handoff passed
 in simulation. No RP response is needed for the independent boot.
@@ -295,13 +295,15 @@ and actual driver models before accepting the edges. Review the
 [signal gaps](layout.md#return-paths-across-the-board) and the
 [AUX and VCC changes](power.md#routed-distribution) together.
 
-**Assembly.** All 337 placements match PCB side, origin and angle.
+**Assembly.** All 347 placements match PCB side, origin and angle.
 In the Y-up CPL frame LED1–4 cathodes are 0.70 mm left of centre.
 U4 at 180° has pin 1 at (+4.8965, −3.8) mm relative to its origin.
 Review the carrier orientation and the 77 bounding-box offsets before
 any supplier correction. `registration.csv` combines both surfaces
-and both aperture types into 849 unique via locations with nonpositive
+and both aperture types into 848 unique via locations with nonpositive
 reserve under the assumed tolerances. No nominal overlap was found.
+
+**Flash service.** Verify JP4 isolation, the new load and timing at U182 and U3, and [external recovery](management.md#bench-checks-open) before approving writes.
 
 **Remote reset.** Include the [JP3 and reset fault checks](management.md#bench-checks-open).
 Review U4.39 escape, RP_READY and RP_RUN loading and the 3V3 neck.
@@ -339,7 +341,7 @@ captures and software hashes.
 
 | Procedure and probes | Required result |
 | --- | --- |
-| Power off, gauge every socket and plug. Fit JP2, leave JP1 and JP3 open. Use a protected sequenced supply and monitor TP2–4, TP104, U4.61 and U187.6 through power cycles. | No forced fit or interference. [Rail sequence and limits](schematic.md#bench-checks--open), VCC 4.75–5.25 V, AUX 3.135–3.465 V, 3V3 3.25–3.465 V, AVREG 3.135–3.63 V and DVDD 1.05–1.16 V with no back-power. |
+| Power off, gauge every socket and plug. Fit JP2, leave JP1, JP3 and JP4 open. Use a protected sequenced supply and monitor TP2–4, TP104, U4.61 and U187.6 through power cycles. | No forced fit or interference. [Rail sequence and limits](schematic.md#bench-checks--open), VCC 4.75–5.25 V, AUX 3.135–3.465 V, 3V3 3.25–3.465 V, AVREG 3.135–3.63 V and DVDD 1.05–1.16 V with no back-power. |
 | Start at 16 MHz. Deskew active probes at TP21–24, U1.E1 and receiving logic. Capture TP10/11, TP30–35, TP92/93/95 and U3 at cold boot. | [Clock and reset limits](layout.md#bench-checks--open), ≤0.5 ns receiver skew, ≥520 valid reset clocks, [correct vectors and overlay release](bringup.md#bench-checks--open), two error-free RAM passes and steady success LED from DRAM with RP held. |
 | Exercise both banks and alternating transfers. Capture U117/118, SIMM MA and WE#, U1.L1/G2/F1 and U124.2/.3. | [Timing limits](timing.md#bench-checks--open) including MA ≤25 ns, WE# ≤30 ns, CIIN# setup/hold ≥2/8 ns, DSACK skew ≤7 ns and no contention. |
 | With power off remove JP2, program via J3, restart and stress USB, SD and IRQs. Capture GP25/26/28, TP99/100 and U144.17. Boot a known SD payload. | [Service checks](firmware.md#bench-checks--open) ≤280 clocks and ACK stable ≥5 ns before edge 61. [Monitor](monitor.md#bench-checks--open) loads the correct image and rejects corrupt media. |

@@ -65,7 +65,7 @@ class Bench:
                 **fields("FC", fc, 3), RW=int(write is None))
         s.drive(asserted, **{"AS#": 0})
         if write is not None:
-            s.drive(data_strobe-5, D24=write & 1, D25=(write >> 1) & 1)
+            s.drive(data_strobe-5, D24=write & 1, D25=(write >> 1) & 1, D26=(write >> 2) & 1)
         s.drive(data_strobe, **{"DS#": 0})
         accepted = None
         deferred = False

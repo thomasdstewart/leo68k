@@ -34,7 +34,6 @@ LOGIC = {
     "221": "1A# 1B 1R# 1Q#:o 2Q:o 2C:p 2RC:p GND:v 2A# 2B 2R# 2Q#:o 1Q:o 1C:p 1RC:p VCC:v",
     "273": "CLR# 1Q:o 1D 2D 2Q:o 3Q:o 3D 4D 4Q:o GND:v CLK 5Q:o 5D 6D 6Q:o 7Q:o 7D 8D 8Q:o VCC:v",
     "521": "OE# P0 Q0 P1 Q1 P2 Q2 P3 Q3 GND:v P4 Q4 P5 Q5 P6 Q6 P7 Q7 EQ#:o VCC:v",
-    "541": "1OE# A1 A2 A3 A4 A5 A6 A7 A8 GND:v Y8:t Y7:t Y6:t Y5:t Y4:t Y3:t Y2:t Y1:t 2OE# VCC:v",
     "574": "OE# 1D 2D 3D 4D 5D 6D 7D 8D GND:v CLK 8Q:t 7Q:t 6Q:t 5Q:t 4Q:t 3Q:t 2Q:t 1Q:t VCC:v",
 }
 CLOCKS = {
@@ -369,12 +368,12 @@ class Board(Drawing):
         self.note(
             17,
             350,
-            "U3   /   Lift PH DIP to program    /    CE# and OE# common in host    /    WE# strapped high",
+            "U3   /   Socketed PH DIP    /    JP4 open protects writes    /    fit only with power off",
         )
         names = [s for _, s in table("PH")]
 
         def flash_net(s):
-            return {"VSS": "GND", "VDD": "VCC", "CE#": "FLASH#", "OE#": "FLASH#", "WE#": "VCC"}.get(
+            return {"VSS": "GND", "VDD": "VCC", "CE#": "FLASH#", "OE#": "FLASH_OE#", "WE#": "FLASH_WE#"}.get(
                 s, s.replace("DQ", "FD")
             )
 
@@ -419,6 +418,11 @@ class Board(Drawing):
             12,
         )
         self.probes(96, 251, 401, "AS_OK DS_OK OPEN IO_REQ IO_ACK IO_DONE AVEC# GND", 8)
+        self.note(17, 418, "Flash service   /   U180 bit 2 arms after overlay removal    /    U207 clocks WE# on F1")
+        self.row(46, 429, 70, range(205, 209))
+        self.two("JP4", "WRITE", 331, 429, "ISP_LOCK", "GND")
+        self.pull(63, 401, 429, "ISP_LOCK")
+        self.pull(64, 471, 429, "FLASH_WE#")
 
     def rp(self):
         # RP2350 datasheet tables 1674-79, plus exposed ground pad.
@@ -578,7 +582,7 @@ def main():
     board = Board()
     for draw in (board.power, board.cpu, board.dram, board.control, board.io):
         draw()
-    assert len(PACKAGES) == 103 and all(f"U{n}" in board.refs for n in PACKAGES)
+    assert len(PACKAGES) == 107 and all(f"U{n}" in board.refs for n in PACKAGES)
     for path, data in board.files():
         if args.check:
             if path.read_text() != data:

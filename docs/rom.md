@@ -5,6 +5,8 @@ MC68030 with the RP2354B held in reset. It needs no serial port, interrupt,
 stack access or peripheral firmware. It replaces the entire contents of
 both DRAM banks. Use it only on a cold start with expendable RAM contents.
 
+The separate [monitor image](management.md#rom-update) supports protected in-system programming. This independent diagnostic has no uploader.
+
 ## Key findings
 
 - The first 12 bytes match the [local boot trace](local.md). The initial
@@ -31,7 +33,7 @@ sha256sum -c leo68k.bin.sha256
 is `m68k-linux-gnu-`. Override it with `CROSS_COMPILE` if needed.
 The Hardware workflow includes the same files in its review artifact.
 Program **leo68k.bin** starting at flash offset zero, in file order.
-Use the [off-board DIP programming procedure](schematic.md#programming-and-io).
+For first use and recovery use the [off-board DIP programming procedure](schematic.md#programming-and-io).
 Keep `leo68k.elf` for symbols, `leo68k.map` for section locations and
 `leo68k.lst` for the vectors and disassembly. Leave build outputs under
 `build/`.

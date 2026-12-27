@@ -24,7 +24,7 @@
     "reserved":  [192, 255]
   },
   "reset_alias": {"base": "0x00000000", "target": "rom", "shadows": "dram"},
-  "latch": {"reset": 0, "rom_off_mask": 1, "led_mask": 2, "rom_off_sticky": true},
+  "latch": {"reset": 0, "rom_off_mask": 1, "led_mask": 2, "flash_arm_mask": 4, "rom_off_sticky": true},
   "function_codes": {"user_data": 1, "user_program": 2, "supervisor_data": 5, "supervisor_program": 6, "cpu": 7},
   "iack": {"mask": "0xFFFFFFF1", "match": "0xFFFFFFF1", "level_shift": 1, "vector_base": 24},
   "dsack": {"8": 2, "32": 0, "inactive": 3},

@@ -2,17 +2,17 @@
 
 **Revision C engineering design.** J4 exposes the 68030 console on CDC 0
 and RP2354B management on CDC 1. CDC 1 answers `?` and accepts `RESET 68030`.
-SD upload and in-system programming remain proposals. The [standalone diagnostic](rom.md) must still
-boot with U4 absent or JP2 fitted. Leave JP1 and JP3 open for this test.
+Flash programming uses a separate exclusive session. SD upload remains a Step 17 proposal. The [standalone diagnostic](rom.md) must still
+boot with U4 absent or JP2 fitted. Leave JP1, JP3 and JP4 open for this test.
 
 | Request | What the board supports today | Recommendation before fabrication |
 | --- | --- | --- |
 | [Upload a boot image](#sd-upload) | U4 already owns the complete SD bus | Keep the hardware. Develop the uploader and recovery format in Step 17. |
-| [Update the socketed ROM](#rom-update) | Read-only, even for supervisor writes | Keep the socket and external programmer. Decide whether to add a protected CPU write path before freezing copper. |
+| [Update the socketed ROM](#rom-update) | JP4 plus a software arm enables a RAM flasher over CDC 1 | Prove timing and external recovery on a sacrificial board. |
 | [Reset the CPU](#remote-reset) | GPIO31 drives a qualified pulse through JP3 to the supervisor | Leave JP3 open except for service. Qualify startup and reset on the first article. |
 
 Use separate commands with explicit target, length, session and final
-confirmation. Keep `?` available. Never parse binary payload bytes as
+confirmation. Keep `?` available outside exclusive sessions. Never parse binary payload bytes as
 commands. Reject a second destructive operation while one is active.
 Do not reset during a flash erase, SD write, flush or ownership change.
 The proposals assume a trusted operator with physical USB access.
@@ -142,98 +142,124 @@ remains open.
 
 ## ROM update
 
-### Why Revision C needs an external programmer
+### Operating procedure
 
-U3 is the socketed SST39SF040-70 PH. Pin 31 WE# goes directly to VCC.
-CE# (22) and OE# (24) share FLASH# at TP93. U182 is an AHCT541 that
-only drives FD0–7 **towards** D24–31. Its enables are END_DATA on
-pin 1 and FLASH# on pin 19. Even with WE# disconnected, the
-[local decode](local.md#decode-and-one-shot-selection) requires a read.
-A store faults with BERR# at both flash views. After overlay removal a
-low-address store accesses RAM. The SIMM WE# at TP40 is unrelated.
+**Engineering build only.** Check the actual board for JP4, U205–208 and
+the U182 AHCT245. Earlier boards with a 541 and strapped WE# cannot do
+this. Use a disposable SST39SF040-70 PH, the 16 MHz oscillator and an
+independently verified spare. This single-bank design cannot guarantee
+recovery after power loss. A trusted operator must verify the image's
+origin before starting. CRC32 detects corruption and offers no authentication.
 
-| Option | Hardware implications | Decision |
-| --- | --- | --- |
-| Keep Revision C | No extra logic, no new load. Power off, remove U3 and use the external programmer. | Lowest risk. Retain this recovery path in every revision. |
-| 68030 flasher in DRAM | Bidirectional data path, separate CE#/OE#/WE#, new write decode and sequencing, physical write protection. | Preferred if in-system updates justify a board revision. |
-| Keep U182 and add a reverse driver | Enable a second tri-state octal only for writes. Needs the same control changes and guaranteed dead time. | Poor fit. D24 and D25 have only 0.563 and 0.532 pF spare. Even 2 pF per input would exceed both budgets. |
-| Let U4 program U3 directly | Isolate 19 address lines driven by U1, eight data lines and controls. Add 3.3/5 V buffers, address latches or a serial bridge, hardware ownership and reset isolation. | Avoid. GPIO31 now serves reset. No general-purpose pins remain. Holding the CPU reset also holds U4 reset. |
+1. For first use, build `make monitor firmware`. Program U4 and fit U3
+   with the [externally programmed monitor](schematic.md#programming-and-io).
+   Check a normal cold boot with JP4 open first. Keep an external dump.
+2. With all supplies off, open JP1, JP2 and JP3. Fit JP4 WRITE.
+   Disconnect other bus masters. Use stable power and close the CDC 0
+   console and other management clients. Start from a fresh monitor boot.
+3. On a POSIX host identify CDC 1 by USB interface. For example, to
+   install a new monitor build, run
+   `python3 -m scripts.flash /dev/ttyACM1 build/review/monitor/monitor.bin --program`.
+   The flag authorises sector erase and programming. Staging overwrites
+   DRAM from 00010000 through 0008FFFF. Installing the standalone
+   diagnostic removes the uploader until a monitor is fitted again.
+4. Wait for **Readback passed**. Power off, remove JP4, then cold boot.
+   Repeat the independent diagnostic with JP2 fitted. Only change
+   shunts with power removed. If verification fails or USB drops after
+   commit, leave power stable for the autonomous operation to complete.
+   A timeout gives no proof the CPU has stopped. Check activity at U3
+   and allow any internal operation to finish before shutdown. Recover
+   by removing U3 with power off, externally blank-checking, programming
+   and comparing all 524288 bytes, or fitting the verified spare.
+   Never attach a programmer to a live board.
 
-### Proposed hardware for a CPU flasher
+### Hardware
 
-1. Replace U182 with an SN74AHCT245PWR. Both parts use TSSOP-20 PW.
-   Pads 2–9 remain FD0–7 and 18–11 remain D24–31. **This needs new
-   control wiring.** Pad 1 becomes DIR, high for A to B reads and
-   low for writes. Pad 19 becomes the sole OE#. Recreate the current
-   fast AS#/DS# release path and hold OE# high across every direction
-   change. Check setup before enabling. The two parts quote typical
-   4 pF at the CPU-facing pins, not a guaranteed load match.
-2. Keep the read selection, split U3.22 and .24, remove the hard VCC
-   link from .31 and give WE# its own pull-up. A normally disabled
-   physical service link must gate write permission in hardware. Inhibit
-   writes on reset, undervoltage, timeout or lost permission. Require
-   ROM_OFF, supervisor data FC 5, byte size, write, full high window
-   `F0000000–F007FFFF`, valid AS#/DS# and a deliberately armed session.
-   Never write via the reset alias. Keep writes disabled by default even
-   with U4 absent. Do not repurpose the DRAM write path.
-3. Add a registered write sequencer in standard logic. Update selection,
-   invalid-cycle exclusion, CIIN#, DSACK and timeout together. Keep
-   OE# high throughout a write. Set direction while disabled, drive
-   stable data, select CE#, pulse WE# once, release WE# before CE#,
-   then acknowledge the byte and disable the driver before turnaround.
-   A bus ACK covers the command beat only. Poll internal completion in
-   subsequent uncached reads. Recheck the read path and both clock
-   targets before choosing gates or changing copper.
-4. Block management reset during programming. A manual reset or power
-   failure can still interrupt a pulse or erase. Preserve the PDIP
-   socket, first-boot programmer and a verified spare. Never attach a
-   programmer to the live bus. No independent boot recovery is promised
-   from a partially erased single chip.
+The CPU owns the bus throughout. U4 needs no new GPIO, address latches
+or bus takeover. Replacing U182 with a bidirectional transceiver avoids
+a second octal load on D24–31. Keep the PH socket. See the [Control
+sheet](../hardware/leo68k.pdf) and [decode equations](local.md#decode-and-one-shot-selection).
 
-**Calculation.** The −70 part requires ≥40 ns WE# low, ≥30 ns high,
-≥30 ns address hold, ≥40 ns data setup and ≥10 ns OE# high after
-writing. At 25 MHz one nominal period gives zero allowance on a
-40 ns minimum. Start with two full periods low and two high, allowing
-80 ns nominal each. Check actual minima at U3 after delays and skew,
-including the earlier of WE# or CE# rising. Allow up to 25 ns for
-read outputs to float. Budget up to 35 mA for U3 during programming.
-For 128 × 4 KiB sectors and 524288 bytes, the sum of specified maximum
-internal operation times is 128 × 25 ms + 524288 × 20 µs = 13.69 s,
-excluding command, transport, polling and verification time.
+- R63 pulls ISP_LOCK high with JP4 open. U208 disables both permission
+  and the write flip-flop. JP4 grounds ISP_LOCK. R64 biases WE# high.
+  External reset clears U180. A supervisor byte store of 01 to D0000000
+  must first remove the low alias. On a **later** LOCAL_ACK, U205.6
+  qualifies D26 with ISP_EN and the previous ROM_OFF. U180.13 → .12
+  stores FLASH_ARM. Write 05 to arm and 01 or 03 to clear. The hardware
+  does not authenticate code. Any supervisor code can arm with JP4 fitted.
+- U205.8 admits only armed supervisor **data byte** beats. U206.8 lets
+  those writes through the existing full ROM address comparison. Low
+  addresses now reach DRAM. Other high-window writes time out or fault
+  without selecting flash. Reads keep normal dynamic sizing and CIIN# low.
+- U207A samples RW on ACCEPT before OPEN. DIR high connects FD0–7 to
+  D24–31. DIR low reverses the path. U206.3 qualifies FBUS# with DS#
+  and FLASH#. U206.6 holds OE# high on writes. CE# remains FLASH#.
+  The private FD bus has RN14 pull-ups. U207B samples LWR on F1.
+  Its inverted output drives U3.31 low until F3 clears it via U208.6.
+  U206.11 and U208 inhibit the pulse on disable, lost strobe or lock.
+  A reset during a pulse can truncate it and corrupt data. ROM_ACK on
+  clock four acknowledges the bus beat only. No SD or DRAM write-enable
+  net connects to U3. Neither U4 nor USB is required for normal boot.
 
-### Firmware, ROM and verification if adopted
+### Transfer and programming
 
-- **Firmware.** Use CDC 1 to stage a complete 512 KiB image through
-  a dedicated flow-controlled mailbox in the existing peripheral
-  window. Keep CDC 0 usable. The CPU pulls bytes into DRAM. Check
-  target, length, digest, version and explicit operator approval before
-  arming. Avoid any dependency on the USB link after erase starts.
-- **ROM.** Load a separately linked RAM tool through the monitor.
-  Keep code, constants, stack, VBR, vectors, exception handlers and
-  image in disjoint tested RAM. Mask interrupts, handle non-maskable
-  faults locally, remove the overlay and disable or invalidate caches
-  as required. No ROM calls, flash instruction fetches or conflicting
-  device activity during programming. The monitor's ordinary `write`
-  stays RAM-only.
-- **Program.** Read and check device ID. Use byte commands at offsets
-  5555 and 2AAA hex in the high mapping, sector erase and byte program.
-  Poll DQ6/DQ7 with independent timeouts and verify every sector.
-  Program reset vectors last, verify full readback, disarm and perform
-  an external reset to restore the overlay. A 68030 RESET instruction
-  alone does not restore it. On a failure remain in RAM where possible
-  and use the socket recovery procedure if needed.
-- **Documentation and tests.** Revise the bus map, gate tables,
-  schematic, BOM, routing, timing, power, monitor and programmer guides.
-  Test locked writes, alias protection, invalid FC and sizes, wrong ID,
-  cancellation, power cuts, stuck busy, bad readback, read/write
-  turnaround and independent cold boot with JP2 fitted. Require no
-  driver overlap, one pulse per authorised beat and zero unintended
-  writes. Repeat 14F and 14G before manufacture.
+CDC 1 accepts `FLASH 68030` plus LF or CRLF under the reset command's
+one-second line and readiness rules. Close CDC 0 and drain both FIFOs
+first. After `FLASH LINK` the firmware routes only CDC 1 through the
+existing console FIFOs, applies USB backpressure and sets console status
+bit 4 while connected. The command parser, including reset, stays
+disabled even through USB loss until U4 restarts. Keep JP3 open in case
+of a separate RP restart. No SD transaction is involved.
 
-Sources include [Microchip DS20005022C][sf] pp. 5–8, 10, 12–17
-and 19–22, [TI SCLS269Q][541] pp. 3, 5–7 and
-[TI SCLS233S][245] pp. 3, 5–6 and 9. See the [routed load
-screen](fabrication.md#electrical-calculations) and [bus contract](bus.md).
+The host sends LF, `flash`, LF and waits for `READY SF040 1`. All response
+lines use CRLF. Send bytes 4C 36 38 01, size 00080000 and IEEE CRC32
+of the full image, integers big-endian. The monitor sends one `+` per
+512-byte block before receiving it. Each receive has a 30 s idle-wait
+deadline measured from block start. Drop, overrun or a bad frame stops
+the session. The monitor requires SSP 02000000, an even high-ROM PC
+after the vectors, and matching CRC before `COMMIT xxxxxxxx` with eight
+uppercase hex digits. Only `BURN` and that CRC in binary yield `!`.
+No erase occurs before this exchange. There is no resume or live retry.
+
+Cold start disables caches and copies and verifies the linked RAM
+section at 00001000 below scratch at 00002000. The flasher masks
+interrupts, installs RAM handlers at VBR zero, uses the high DRAM stack
+and checks CRC again before arming. It checks BF/B7, exits ID mode,
+skips identical sectors and erases changed 4 KiB sectors with sector
+zero last. It checks every erased byte and skips FF programming.
+DQ7 polling and two stable reads are bounded at 200000 attempts for
+erase and 256 for each byte. A complete byte comparison and another
+DRAM CRC precede success. The CPU disarms before reporting `K` or `E`
+and stops in RAM. A bus exception attempts to disarm and stops without
+a reply. No RP service is required between arming and disarming.
+
+### Calculated limits
+
+[SST DS20005022C][sf] pp. 7–10, 12–17 and 19–20 cover commands,
+polling and timing. [TI AHCT245][245] pp. 3–6 and
+[AHCT74](https://www.ti.com/lit/ds/symlink/sn74ahct74.pdf) pp. 3–6
+give pinouts and 50 pF timing. Use the [AS and ABT limits](local.md#sources)
+and qualify actual interconnect. At 25 MHz two periods give 80 ns
+nominal WE# low. Even subtracting 7.3 ns F1 delay, 10 ns CLK-to-Q
+and 4 ns skew leaves 58.7 ns against 40. From the F3 clock allow
+7.3 + 5.5 + 13 + 4 = 29.8 ns to WE# high before the next ACK clock.
+From OPEN launch allow 11 + 7.3 + 5.5 + 5.8 + 16 + 6 = 51.6 ns
+for write data. Earliest end at 3T less 4 ns leaves 64.4 ns of setup
+against 40. Normal DS# release to high impedance takes up to
+5.8 + 16.5 + 3 = 25.3 ns against 27. The discarded read after ID
+entry and exit takes more than 150 ns at either clock. Internal
+operation maxima alone sum to 128 × 25 ms + 524288 × 20 µs = 13.69 s.
+USB, CPU, refresh, command and comparison time are additional.
+
+### Simulation and open evidence
+
+`tests/test_flash.py` exercises the protected decode and pulse timing,
+streams the host protocol into the linked monitor and executes the
+linked RAM flasher with no executable ROM. The C fixture injects wrong
+ID, stuck busy and corrupted readback. The firmware tests exercise
+exclusive transport and reset suppression. These are separate models.
+No physical flash, USB transfer or analogue timing has been measured.
+Keep the [bench checks](#bench-checks-open) open.
 
 ## Remote reset
 
@@ -338,7 +364,7 @@ pp. 1–3. Qualify against the ordered package and lot.
 ### Simulation and static checks
 
 `make check` compares exported nets and pads, checks SD pin ownership,
-the read-only flash wiring, command bytes and the three-level-pair
+the protected flash wiring, command bytes and the three-level-pair
 sequence. `sim/management.py` models ideal edges, independent timer
 extremes, partial sequences, high impedance, JP3 isolation and
 supervisor feedback. It does not simulate Schmitt hysteresis, propagation
@@ -347,7 +373,7 @@ bus path separately. It also executes the linked reset routine on the
 Cortex-M33 instruction model, substituting GPIO and delay calls. Of the
 eight RESET_N, READY and VBUS combinations only all-high may issue the
 six GP31 levels with interrupts masked. This checks the requested delays,
-not elapsed time. Neither test writes a card or flash.
+not elapsed time. The reset tests do not write a card or flash.
 
 ### Bench checks open
 
@@ -361,9 +387,10 @@ Leave every row open until measured.
 | JP3 fitted and JP2 open. Trigger on GP31. Capture KEY, FALL, U203.8, U204.13/.5, Q1 gate, TP7–11, TP106 and TP92. Send a valid key and stop the RP via SWD after each successive transition on repeat runs. Hold each state beyond 2 ms. | No trip before rise three. KEY low before PRIMED_N falls. Window 500–1000 µs on an incomplete request. One 500–1000 µs output pulse after acceptance, even through RP reset. TP7 ≤0.25 VCC for ≥100 µs then ≥0.70 VCC with other sinks open. TP8 low for ≥7.74 ms after release with CT discharged. HALT# releases before RESET# after ≥520 valid clocks. Overlay restored, vectors fetched and both ports return. |
 | Repeat bad lines, partial key, stuck high/low and reset during read traffic. Check U200.5, U202.1, TP109/110 and TP10. | No false CPU reset, stale ACK, double edge or contention. Repeat the [bus checks](southbridge.md#bench-checks--open) at both clocks. |
 | Step 17 only, disposable media. Log CDC 1 and CPU accesses, capture J5.2/.3/.5/.7/.9 and rail J5.4. Cut power and remove media at each phase. | Zero conflicting transactions, ≤250 mA card allocation, 3.25–3.465 V at J5, full byte-for-byte readback on success, prior or fully verified new image after interruption and unchanged root sentinels. |
-| Current U3, attempt both alias and high-window writes. Capture U3.31/.22/.24 and TP93. Only on a future write-enabled board repeat with a sacrificial flash and probe DIR and both enables. | Current WE# stays at VCC, no contents change. Future design must satisfy every write and turnaround limit above, zero unauthorised pulses and complete external-programmer recovery with JP2 fitted. |
+| With JP4 open, attempt supervisor stores and unlock sequences before and after removing the alias. Repeat with JP4 fitted, software disarmed, wrong size and wrong FC. Probe TP93, U3.24/.31, U180.12, U182.1/.19 and D24–31. | Zero WE# pulses and unchanged dump. No fault on valid reads. No driver overlap. DS# to high impedance ≤25.3 ns. Independent boot with JP2 fitted and JP4 open. |
+| With a sacrificial U3 use the procedure above. Probe AS#, DS#, A0–18, U3.22/.24/.31, FD0–7, U179.9 and U207.5. Trigger on unlock, erase and byte writes. Repeat at 25 MHz only after clock qualification. | One WE# pulse per authorised byte, low ≥40 ns, high ≥30 ns. CE# low throughout. Address stable by falling edge with ≥30 ns hold. Data stable ≥40 ns before rising edge. OE# high throughout and ≥10 ns afterwards. WE# high before ACK. No contention or spurious writes. |
+| Inject bad CRC, unplug USB before and after commit, send reset bytes in payload, and interrupt power during erase and programming on separate runs. Use an external programmer for comparison. | No precommit changes or management reset. Every reported success matches all 524288 bytes. After a cut, recover externally and repeat cold boot with JP2 fitted. No guarantee of intact contents after a cut. |
 
 [rp]: ../datasheets/rp2350-release-9.pdf
 [sf]: ../datasheets/sst39sf040-ds20005022c.pdf
 [245]: https://www.ti.com/lit/ds/symlink/sn74ahct245.pdf
-[541]: https://www.ti.com/lit/ds/symlink/sn74ahct541.pdf

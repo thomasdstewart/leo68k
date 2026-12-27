@@ -21,7 +21,7 @@ original numbers and can proceed in emulation without waiting for hardware.
 
 Work one step at a time. Read [README.md](README.md), the selected step and
 its linked evidence. Preserve independent 68030 boot with JP2 fitted and
-JP1 and JP3 open. Keep the northbridge in standard 74-series logic. Start at 16 MHz.
+JP1, JP3 and JP4 open. Keep the northbridge in standard 74-series logic. Start at 16 MHz.
 Check the 25 MHz timing limit separately. No cycle may be shorter than
 40 ns including tolerance and jitter.
 
@@ -59,10 +59,10 @@ and software milestones that follow.
 ### Board review completed after Step 14
 
 - [Placement and logic](docs/board-review.md#placement-and-consolidation).
-  All seven possible gate pairs cross functional blocks. Keep the 87
+  All seven possible gate pairs cross functional blocks. Keep the 91
   northbridge and 12 interface packages in place. Revision C uses three spare gates.
 - [Routing and screening](docs/layout.md#key-findings). Via count fell from
-  4,543 to 2,557 with no via centres in SMD pads. All 386 estimated loads
+  4,543 to 2,716 with no via centres in SMD pads. All 399 estimated loads
   and 12 routed timing cases passed. CIIN# has just 0.091 pF spare in
   that model. These results apply to the existing circuit.
 - [Review package](docs/fabrication.md#reproduce-the-review). The local
@@ -168,7 +168,7 @@ or quotes. Never treat missing approval as a pass.
 - [x] [Check 4 design review](docs/fabrication.md#4--qualify-the-new-routing).
   Remove the two D25 supply crossings and replace the long CLK.2 and CLK.3
   gaps. [Review return paths](docs/layout.md#return-paths-across-the-board)
-  across 539 routed nets and all 1,702 signal vias. Retain the shorter
+  across 552 routed nets and all 1,838 signal vias. Retain the shorter
   crossings for extraction. Widen the 3V3 inlet and check supply necks,
   bypass loops and the [U4 regulator](docs/power.md#layout-and-stencil).
 - [x] Reroute the [USB pair](docs/layout.md#usb-pair) with R44 clear of
@@ -188,11 +188,11 @@ or quotes. Never treat missing approval as a pass.
 
 - [x] Widen [AUX and bridge VCC](docs/power.md#routed-distribution).
   Repeat the routing checks on four layers with 35 µm copper throughout.
-  Both DC meshes give less than 18 mV on AUX against 20 mV allowed.
+  The worst AUX drop across both DC meshes is 18.001 mV against 20 mV allowed.
 - [x] Run [Check 5](docs/fabrication.md#5--close-design-verification).
   Save [return paths](docs/layout.md#return-paths-across-the-board)
-  including 35 signals over both supplies, the step response estimates,
-  386 loads, 12 timing cases, 337 placement checks and all 849
+  including 52 signals over both supplies, the step response estimates,
+  399 loads, 12 timing cases, 347 placement checks and all 848
   [via registration exceptions](docs/fabrication.md#via-edges-and-paste).
   Project DRC, parity and connectivity pass.
 - [x] Repeat independent boot, RAM and fault injection, bus timeout,
@@ -216,12 +216,14 @@ or quotes. Never treat missing approval as a pass.
   Leave the independent boot path and ROM images unchanged.
 - [x] Check [SD wiring](docs/management.md#sd-upload). U4 is the sole
   SPI master. No additional pins or bus switch are needed.
-- [x] Compare [flash update options](docs/management.md#rom-update).
-  Keep WE# tied high and retain the socket and external programmer.
-- [ ] Before freezing copper decide whether to fund a separate revision
-  for RAM-based flashing. Requalify decode, bus loading and turnaround
-  before enabling writes. No flash updates over USB on this revision.
-- [ ] Confirm the VCC ramp limit of 0.70 V/ms, revised assembly quotes,
+- [x] Implement [protected in-system ROM programming](docs/management.md#rom-update).
+  U182 and U205–208 provide a registered write path. Leave JP4 open
+  by default. Keep the socket and external programmer for first use and
+  recovery. The CDC 1 bridge and RAM flasher have software tests.
+- [ ] Before release confirm the new D26 load, DS# turnaround, FD bus
+  timing, reset inhibition and write pulse at U3. Test interruption and
+  external recovery with a sacrificial device. Recheck both board faces.
+- [ ] Confirm the VCC ramp limit of 0.08 V/ms, revised assembly quotes,
   3V3 return paths and timer component corners. Carry the [reset bench
   tests](docs/management.md#bench-checks-open) into first article.
 

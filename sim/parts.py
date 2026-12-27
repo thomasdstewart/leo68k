@@ -23,6 +23,7 @@ FF = {
     "AHCT164": ((1, 14), (1, 13.5), 4.5, 0, 2.5, 5, 5, 5),
     "F161A": ((2.7, 11), (4.7, 13), 11.5, 0, 6, 4, 7, 5),
     "F74": ((3.6, 9.2), (2.4, 7.1), 0, 0, 2, 4, 5, 4),
+    "AHCT74": ((1, 10), (1, 13), 5, 0, 3.5, 5, 5, 5),
     "F112": ((1.2, 7.5), (1.2, 7.5), 0, 0, 5, 5, 5, 5),
 }
 OUTPUT = {
@@ -31,7 +32,7 @@ OUTPUT = {
     "74": (5, 6, 8, 9), "112": (5, 6, 7, 9), "157": (4, 7, 9, 12),
     "161": (11, 12, 13, 14, 15), "164": (3, 4, 5, 6, 10, 11, 12, 13),
     "244": (3, 5, 7, 9, 12, 14, 16, 18), "245": (), "260": (5, 6),
-    "273": (2, 5, 6, 9, 12, 15, 16, 19), "521": (19,), "541": tuple(range(11, 19)),
+    "273": (2, 5, 6, 9, 12, 15, 16, 19), "521": (19,),
 }
 OUTPUT["08"] = OUTPUT["32"] = OUTPUT["86"] = OUTPUT["00"]
 OUTPUT["14"] = OUTPUT["07"] = OUTPUT["04"]
@@ -51,8 +52,6 @@ def loads(packages):
                 continue
             if part == "245" and i not in (1, 19):
                 cap = 5  # either side can be receiving
-            elif part == "541" and i in OUTPUT[part]:
-                cap = 5  # allocated disabled output
             elif i in OUTPUT[part]:
                 continue
             else:
@@ -71,7 +70,10 @@ def loads(packages):
         for k in ("RAS", "CAS"):
             caps[f"{k}{i}#"].append(("SIMM", 32))
     caps["WE#"].append(("SIMM", 127))
-    caps["FLASH#"].extend([("CE", 6), ("OE", 6)])
+    for net, pin in (("FLASH#", "CE"), ("FLASH_OE#", "OE"), ("FLASH_WE#", "WE")):
+        caps[net].append((pin, 6))
+    for i in range(8):
+        caps[f"FD{i}"].append(("flash", 12))
     # Step 8 loads on the existing bus. Only boundary inputs count here.
     receivers = {
         "U189": range(2, 10), "U191": (2, 4, 6, 8, 11, 13, 15, 17),

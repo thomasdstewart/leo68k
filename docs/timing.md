@@ -1,7 +1,7 @@
 # Timed northbridge verification
 
 **Step 7 · Design complete.** The [simulator][sim] uses the three
-pin lists for all 87 standard logic packages. It starts at the digital
+pin lists for all 91 standard logic packages. It starts at the digital
 supervisor output. Boot, memory, refresh, termination and recovery from
 an absent peripheral work with the RP2354B held in reset in the model.
 
@@ -125,7 +125,7 @@ Each event index gives a window for inspection including release time.
   delays, so a return to the original level cancels a pending change.
   Registers check clock widths, clear width and recovery, setup and
   hold on connected data or enable inputs. The 161 carry uses a
-  direct clock-to-carry delay. The 245s and 541 model driver enables.
+  direct clock-to-carry delay. The 245s model driver enables including U182 on flash.
 - Use the propagation envelopes in [parts.py][parts]. Combine rising
   and falling limits conservatively except on the F08 ACK paths.
   Treat 1 ns entries for fast logic and driver enable or disable as
@@ -172,6 +172,7 @@ Positive values are spare time after subtracting the requirement.
 | Write data setup | 182 | 114.5 |
 | RAM release before CPU write | 3.2 | 3.2 |
 | Flash deselect | 1.6 | 1.6 |
+| Flash release before CPU write | 3.2 | 3.2 |
 | BERR# setup at first opportunity / one fall later | 0 / 62.5 | 0 / 40 |
 | Refresh interval against 15,625 ns | 7,625 | 10,505 |
 

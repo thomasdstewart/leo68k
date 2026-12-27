@@ -33,7 +33,8 @@ class Response:
 
 
 class Bus:
-    def __init__(self):
+    def __init__(self, *, jp4=False):
+        self.jp4 = jp4
         self.reset()
 
     def reset(self):
@@ -70,7 +71,9 @@ class Bus:
 
         offset = address - first
         mode = "r" if write is None else "w"
-        if region["access"] not in (mode, "rw"):
+        service = (name == "rom" and address >= bounds(REGIONS["rom"])[0] and self.jp4
+                   and self.latch & LATCH["flash_arm_mask"] and fc == FC["supervisor_data"] and size == 1)
+        if region["access"] not in (mode, "rw") and not service:
             return fault
         if region.get("supervisor_byte") and (fc != FC["supervisor_data"] or size != 1):
             return fault
@@ -86,6 +89,9 @@ class Bus:
         if name == "local":
             if LATCH["rom_off_sticky"]:
                 write |= self.latch & LATCH["rom_off_mask"]
-            self.latch = write & (LATCH["rom_off_mask"] | LATCH["led_mask"])
+            mask = LATCH["rom_off_mask"] | LATCH["led_mask"]
+            if self.jp4 and self.latch & LATCH["rom_off_mask"]:
+                mask |= LATCH["flash_arm_mask"]
+            self.latch = write & mask
         return Response(name, dsack=MAP["dsack"][str(region["width"])],
                         inhibit=inhibit, offset=offset, clocks=ready)

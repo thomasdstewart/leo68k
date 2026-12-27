@@ -25,8 +25,8 @@ class PlacementTests(unittest.TestCase):
                     for net in self.xml.findall("nets/net") for p in net.findall("node")}
         components = self.xml.findall("components/comp")
         self.assertEqual(len(self.board.GetFootprints()), len(components))
-        self.assertEqual(len(expected), 2748)
-        self.assertEqual(len(set(expected.values())), 691)
+        self.assertEqual(len(expected), 2818)
+        self.assertEqual(len(set(expected.values())), 707)
         actual = {}
         for c in components:
             ref = c.get("ref")
@@ -146,7 +146,7 @@ class PlacementTests(unittest.TestCase):
             ("U1", 76, 57), ("U3", 12, 48), ("J2", 69, 9), ("J6", 194, 26),
             ("J4", 172, 133.55), ("J5", 190, 125.5), ("J1", 150, 3),
             ("J3", 196, 93), ("J7", 171, 4), ("J8", 176, 12),
-            ("JP1", 161, 5), ("JP2", 193, 112), ("JP3", 158, 19.5),
+            ("JP1", 161, 5), ("JP2", 193, 112), ("JP3", 158, 19.5), ("JP4", 138.9, 9.85),
         ]:
             fp = self.parts[ref]
             self.assertFalse(fp.IsFlipped())
@@ -174,7 +174,7 @@ class PlacementTests(unittest.TestCase):
     def test_bypass(self):
         with (OUT / "bypass.csv").open() as f:
             pairs = list(csv.DictReader(f))
-        self.assertEqual(len(pairs), 114)
+        self.assertEqual(len(pairs), 118)
         for row in pairs:
             limit = 4.5 if row["device"] == "U1" else 4
             self.assertLessEqual(float(row["centre_distance_mm"]), limit, row)
@@ -251,7 +251,7 @@ class PlacementTests(unittest.TestCase):
 
     def test_passive_legends(self):
         # Only these crowded positions lack room for the second field.
-        short = set("C8 C9 C32 C33 C39 C41 C101 C102 C106 C134 C172 C177 C183 C188 R1 R14 R17 R27 R39".split())
+        short = set("C6 C7 C23 R2 C8 C9 C32 C33 C39 C41 C101 C102 C106 C134 C172 C177 C183 C188 R1 R14 R17 R27 R39".split())
         for ref, fp in self.parts.items():
             if not re.fullmatch(r"(?:RN|R|C)\d+", ref):
                 continue
@@ -374,11 +374,11 @@ class PlacementTests(unittest.TestCase):
                 rows = list(csv.DictReader(stream))
             with (dest / "supply-paths.csv").open() as stream:
                 taps = list(csv.DictReader(stream))
-        self.assertEqual(len(taps), 2 * (468 + 334 + 43))
-        for key, floor in {"GND_0.20mm": 468, "VCC_0.20mm": 322, "3V3_0.20mm": 42,
-                           "GND_0.50mm": 431, "VCC_0.50mm": 260, "3V3_0.50mm": 37}.items():
+        self.assertEqual(len(taps), 2 * (480 + 345 + 43))
+        for key, floor in {"GND_0.20mm": 480, "VCC_0.20mm": 333, "3V3_0.20mm": 42,
+                           "GND_0.50mm": 443, "VCC_0.50mm": 266, "3V3_0.50mm": 37}.items():
             self.assertGreaterEqual(reach[key], floor, key)
-        self.assertEqual(len(rows), 1702)
+        self.assertEqual(len(rows), 1838)
         critical = [r for r in rows if r["net"].startswith("CLK.") or r["net"] in ("D24", "D25")]
         self.assertEqual(len(critical), 11)
         for row in critical:

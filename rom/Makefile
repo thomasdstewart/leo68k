@@ -39,10 +39,10 @@ $(MON):
 $(MON)/boot.o: boot.s Makefile $(INCLUDE)/leo68k_map.inc | $(MON)
 	$(CROSS_COMPILE)as -m68030 --fatal-warnings --defsym MONITOR=1 -I $(INCLUDE) -o $@ $<
 
-$(MON)/monitor.o: monitor.c Makefile $(INCLUDE)/leo68k_map.h | $(MON)
+$(MON)/%.o: %.c Makefile $(INCLUDE)/leo68k_map.h | $(MON)
 	$(CROSS_COMPILE)gcc $(MFLAGS) -c -o $@ $<
 
-$(MON)/monitor.elf: $(MON)/boot.o $(MON)/monitor.o rom.ld
+$(MON)/monitor.elf: $(MON)/boot.o $(MON)/monitor.o $(MON)/flash.o rom.ld
 	$(CROSS_COMPILE)ld --fatal-warnings -T rom.ld -Map=$(MON)/monitor.map -o $@ $(filter %.o,$^)
 
 $(MON)/monitor.bin: $(MON)/monitor.elf

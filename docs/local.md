@@ -12,14 +12,14 @@ numbered column is a package pin. A trailing # indicates active low.
   before RESET#. Only an external reset restores the low ROM alias.
 - The two reset vectors and first instruction prefetch take **12 byte
   cycles**. Even the first 16-bit NOP arrives in a 32-bit prefetch.
-- A separate 541 buffer isolates slow flash outputs. At 25 MHz allow
+- A separate 245 isolates the bidirectional flash data bus. At 25 MHz allow
   **50.7 ns** between latest flash data and ACK launch. The tightest new
   budget is **0.5 ns** on CIIN# setup. See [timed checks](timing.md).
 - A synchronized I/O response can win through edge 63. Edge 64 always
   faults a still-waiting cycle. Refresh continues in either case.
-- Full decoding and control add 45 standard logic packages, bringing
-  the combined design to **87**, excluding the supervisor, oscillator,
-  clock distribution and peripheral interface. The [routed board](layout.md) retains all 87.
+- Full decoding and control add 49 standard logic packages, bringing
+  the combined design to **91**, excluding the supervisor, oscillator,
+  clock distribution and peripheral interface. The [routed board](layout.md) uses all 91.
   Check extracted loads and supply capacity before fabrication.
 
 ## Power and external reset
@@ -96,7 +96,7 @@ confirmation.
 
 Use the [Step 2 map](bus.md#address-selection). All comparisons are
 on the full physical bus, with FC and size checked on each beat.
-U146–168 and U183 implement these tests. The decode remains
+U146–168, U183 and U205–206 implement these tests. The decode remains
 combinational until captured. No address decode clocks a flip-flop.
 
 ```text
@@ -109,7 +109,8 @@ Z22, Z19  = A24..22 == 0, A21..19 == 0
 OVERLAY   = !ROM_OFF
 OUTSIDE   = !(Z19 & Z22 & OVERLAY)
 CIIN#     = ZTOP & ZMID & OUTSIDE & MEM
-FLASHDEC  = MEM & RW & ZMID & Z19 & Z22 &
+PROG_OK   = SUPBYTE & FLASH_ARM & ISP_EN
+FLASHDEC  = MEM & (RW | PROG_OK) & ZMID & Z19 & Z22 &
             ((A31..28 == F) | (ZTOP & OVERLAY))
 LOCALDEC  = SUPBYTE & !RW & (A31..0 == D0000000)
 IODEC     = SUPBYTE & (A31..8 == E00000) & !(A7 & A6)
@@ -159,13 +160,13 @@ For normal CPU timing require OPEN by edge 6 to meet Step 5's budget.
 
 ### Flash and local outputs
 
-Connect PH PDIP A0–A18 in order. Connect CE# 22 and OE# 24 to
-FLASH#, strap WE# 31 high and program off-board. The flash DQ0–7
-pins drive **FD0–7 only**. Use individual 47 kΩ pull-ups on FD
-to avoid floating AHCT inputs. U182.2–9 take FD0–7, pins 18–11
-drive CPU D24–31. Both enables must be low. Pin 19 takes FLASH#,
-pin 1 takes END_DATA = AS# OR DS# directly from U176.8. Thus
-either strobe releases the buffer independently of flash turn-off.
+Connect PH PDIP A0–A18 in order. FLASH# selects CE# 22.
+U206.6 drives OE# 24 only for reads. U207.8 drives WE# 31, biased
+high by R64. U182.2–9 connect FD0–7 to D24–31 on pins 18–11.
+RN14 biases FD with 47 kΩ pull-ups. U207 samples RW on ACCEPT
+for DIR. DS# or FLASH# high disables U182 via U206.3. U176.8
+still detects either strobe ending for the write interlock.
+See [JP4, D26 and write timing](management.md#rom-update).
 
 U180 clocks on rising LOCAL_ACK. Pin 2 stores D24 OR ROM_OFF via
 U167.6 and pin 5 stores D25. Only external initialization clears the
@@ -241,7 +242,7 @@ These are conditional budgets before loading and skew verification.
 | Cache inhibit setup | 23 | 0.5 |
 | Flash data before ACK launch | 140.7 | 50.7 |
 | Flash data setup | 220.2 | 107.7 |
-| Flash buffer release before write | 6.2 | 6.2 |
+| Flash buffer release before write | 1.7 | 1.7 |
 | Flash deselect before next AS | 1.1 | 1.1 |
 | Byte ACK release | 3.5 | 3.5 |
 | Timeout release from AS | 6.5 | 6.5 |
@@ -260,9 +261,9 @@ These are conditional budgets before loading and skew verification.
 - From OPEN's launching clock allow 11 + 7.3 + 5.5 ns to FLASH#.
   Address is already stable. Allow 70 ns CE# or 35 ns OE# access,
   9.5 ns buffer data delay and 6 ns routing. Buffer enable takes
-  ≤12 ns. Latest valid is 109.3 ns against 4T to ACK launch. Earliest
-  data sample allows 5T + 19 − 2. Buffer release from either strobe
-  takes 5.8 + 12 + 3 = 20.8 ns against 27 ns to a CPU write. The
+  ≤16 ns after U206 (5.8 ns). Latest valid is 109.3 ns against 4T to ACK launch. Earliest
+  data sample allows 5T + 19 − 2. Buffer release from DS#
+  takes 5.8 + 16.5 + 3 = 25.3 ns against 27 ns to a CPU write. The
   flash itself can take 25 ns more after deselect on its private bus.
 - Flash deselect takes 5.5 + 7.5 + 7.4 + 5.5 + 3 against 30 ns strobe
   recovery. Add 6.6 and 1 more for routing to release ACK within 40 ns. For I/O,
@@ -326,7 +327,7 @@ parts, temperature, actual clock, rail and probe loading. Start at
 | Probe points and procedure | Pass limits |
 | --- | --- |
 | Ramp the rail and operate MR#. Capture CPU C6/C5, CLK E1, U187.1/.6, CPU_OK, HALT# H2 and RESET# F12. Repeat with peripheral RESET. | CLK stable by 4.75 V and within [Step 1 limits](parts.md#calculations). SUP_OK delay ≥7.74 ms from qualification with CT discharged. ≥520 valid clocks, ≥100 µs and eight CBR cycles before release. HALT# high before RESET# rises. RESET# transitions ≤1.5T. Peripheral reset leaves ROM_OFF unchanged. |
-| With known image, capture AS# J2, DS# K2, FC, SIZ, address, [U3 PH PDIP](parts.md#flash) CE# 22, OE# 24 and WE# 31, U182.1/.19, D31–24, CIIN# L1 and both DSACK pins. Follow reads with writes. | Match the trace and image. No write enable. CIIN# setup/hold ≥2/8 ns. Read data setup ≥2 ns. ACK and data release ≤40 ns with no driver overlap. Buffer high Z before the next write. |
+| With known image, capture AS# J2, DS# K2, FC, SIZ, address, [U3 PH PDIP](parts.md#flash) CE# 22, OE# 24 and WE# 31, U182.1/.19, D31–24, CIIN# L1 and both DSACK pins. Follow reads with writes. | Match the trace and image. No write enable with JP4 open. CIIN# setup/hold ≥2/8 ns. Read data setup ≥2 ns. ACK and data release ≤40 ns with no driver overlap. Buffer high Z before the next write. |
 | From high ROM write 01, 02, 00 to D0000000. Probe D24/D25, U179.19, U180.2/.5, LED_K and flash CE#. Read address zero and high ROM after each, then reset. | One latch edge per valid write. Low reads give DSACK 00 after 01, high reads 10. LED off/on/off. External reset restores low flash and LED off. No latch change on illegal access. |
 | Probe IO_REQ, IO_ACK, ACK2, TC6, BERR# H1, DSACK G2/F1 and AVEC# E2. Withhold ACK, then use a fixture for synchronized decisions at edges 63 and 64. Try unmapped accesses and IACK. | Edge 63 gives 10 only. Absent or edge 64 ACK gives BERR# only at 64. Unmapped access faults, valid IACK asserts AVEC# alone. No overlapping responses or extra request pulse. Next legal read succeeds. Refresh meets [Step 5 limits](refresh.md#bench-checks--open). |
 
@@ -348,7 +349,7 @@ parts, temperature, actual clock, rail and probe loading. Start at
 
 | Device | Revision and pages | Allocation |
 | --- | --- | --- |
-| [SN74AHCT541][541] | SCLS269Q pp. 3, 5 | Data 9.5 ns, enable and disable 12 ns |
+| [SN74AHCT245][245] | pp. 3–6, commercial 50 pF | Data 9.5 ns, enable 16 ns and disable 16.5 ns |
 | [SN74F521][521] | SDFS091 pp. 1, 3–4 | Compare 11 ns |
 | [SN74F260][260] | SDFS012A pp. 1–2 | NOR 6.5 ns |
 | [SN74F21][21] | SDFS006A pp. 1–3 | AND 5.5 ns |
@@ -369,7 +370,7 @@ parts, temperature, actual clock, rail and probe loading. Start at
 [sup]: https://www.ti.com/lit/ds/symlink/tps3890.pdf
 [14]: https://www.ti.com/lit/ds/symlink/sn74ahct14.pdf
 [07]: https://www.ti.com/lit/ds/symlink/sn74ls07.pdf
-[541]: https://www.ti.com/lit/ds/symlink/sn74ahct541.pdf
+[245]: https://www.ti.com/lit/ds/symlink/sn74ahct245.pdf
 [521]: https://www.ti.com/lit/ds/symlink/sn74f521.pdf
 [260]: https://www.ti.com/lit/ds/symlink/sn74f260.pdf
 [21]: https://www.ti.com/lit/ds/symlink/sn74f21.pdf

@@ -15,20 +15,20 @@ new lengths. Preserve the [window](board-review.md#visibility-and-placement).
 | KiCad board measurement | Original at 97c35b0 | Revision C |
 | --- | ---: | ---: |
 | Outline, mm | 160 × 100 | 200 × 135 |
-| Through vias | 4,543 | 2,557 |
-| Signal vias including controls | 3,674 | 1,702 |
-| Supply and ground vias | 869 | 855 |
+| Through vias | 4,543 | 2,716 |
+| Signal vias including controls | 3,674 | 1,838 |
+| Supply and ground vias | 869 | 878 |
 | Via centres inside SMD pads | 907 | 0 |
-| Routed segments | 31,393 | 15,101 |
-| Total track length excluding pours | 32.06 m | 27.64 m |
-| Tracks on In2 | 0.30 m | 1.95 m |
+| Routed segments | 31,393 | 15,885 |
+| Total track length excluding pours | 32.06 m | 29.02 m |
+| Tracks on In2 | 0.30 m | 2.08 m |
 
-Board area grew 68.75%. Via count fell 43.7% and signal vias fell
-53.7%. Of the remaining supply vias, 468 serve GND, 334 VCC, 43 3V3,
+Board area grew 68.75%. Via count fell 40.2% and signal vias fell
+50.0%. Of the remaining supply vias, 480 serve GND, 345 VCC, 43 3V3,
 six 1V1 and four AUX. Preserve short bypass and return connections.
-There are 464 footprints, 235 front and 229 back including 98 probe
+There are 475 footprints, 238 front and 237 back including 98 probe
 pads. Both sides require factory assembly. The 68030 still has an
-independent [boot path](rom.md) with JP2 fitted and JP1 and JP3 open.
+independent [boot path](rom.md) with JP2 fitted and JP1, JP3 and JP4 open.
 The northbridge remains standard logic. The [Step 14G power changes](power.md#routed-distribution)
 add 14 VCC vias for a back-layer bridge and widen the AUX feed.
 [Remote reset](management.md#remote-reset) adds 20 footprints and 52
@@ -40,6 +40,14 @@ In2 extends VCC from X 215 to 228 over Y 74–110 in absolute KiCad mm.
 Inspect the narrower 3V3 path to U4 and the new In2 escape beside U4.39.
 The added READY, RUN and request lines all traverse both supply regions.
 The original bus timing cases do not qualify these new branches.
+
+[In-system programming](management.md#rom-update) adds JP4, R63 and
+R64 on the front and U205–208 with C205–208 on the back. U182 changes
+function in place. The update adds 159 vias. D26 now drives U205 and
+screens at 49.296 pF, leaving 0.704 pF. Inspect the new branches and
+plane clearances at U182. The WE# tree runs 161.17 mm with five vias
+and OE# runs 157.627 mm with 18 vias. Check edge quality at U3.
+The earlier visual review does not cover this routing.
 
 ## Assembly legends
 
@@ -69,11 +77,11 @@ and cathode marks clear.
 
 ### Resistors and capacitors
 
-Each of the 58 resistors and 157 capacitors has its reference on the
+Each of the 60 resistors and 161 capacitors has its reference on the
 component side. The larger text beside the part is the silkscreen.
 The small reference inside the outline appears only on the assembly
-drawing. **196** also show their value. Look up the other 19 by reference
-in the BOM or schematic. These are R1, R14, R17, R27, R39, C8, C9, C32,
+drawing. **198** also show their value. Look up the other 23 by reference
+in the BOM or schematic. These are R1, R2, R14, R17, R27, R39, C6, C7, C8, C9, C23, C32,
 C33, C39, C41, C101, C102, C106, C134, C172, C177, C183 and C188.
 
 All 18 nine-pin resistor networks show the reference, branch value and
@@ -141,7 +149,7 @@ The [Git copies](../hardware/README.md#github-actions) include all three
 review PDFs. Under `build/review/`, `board.pdf` has one page per copper layer.
 The BOM and XML netlist come from the schematic. Under `layout/`,
 `placement.pdf` shows front and mirrored back assembly views with references and silkscreen.
-`positions.csv` contains 366 components in absolute KiCad coordinates
+`positions.csv` contains 377 components in absolute KiCad coordinates
 with Y up and excludes probe pads. `drc.json` includes schematic parity.
 `bypass.csv`, `spans.csv` and `routing.csv` report bypass placement,
 pad-centre tree estimates and actual track geometry respectively.
@@ -207,7 +215,7 @@ impedance or actual current path.
 | CLK.2 | 0.53 | 1.95 | Check the TP23 stub |
 | CLK.3 | 1.18 | 1.91 | Check ACK2 and four transitions |
 | D24 | 0.58 | 1.34 | Review U1.M5 to U124.2 and branches |
-| D25 | 0.55 | 1.60 | 17.86 mm over VCC and zero over 3V3 |
+| D25 | 0.55 | 1.90 | 17.56 mm over VCC and zero over 3V3 |
 
 Use `plane-spans.csv` alongside `planes.csv` to locate the sampled
 intervals. These are **KiCad page coordinates** in mm, X right and Y
@@ -236,7 +244,7 @@ tracks onto In1 to locate ground gaps, even though the 1.2612 mm core
 separates them. Treat each projection as a clearance screen. It cannot
 establish a low-inductance return or account for a split beside the trace.
 
-`transitions.csv` lists all 1,702 signal vias, the closest GND via
+`transitions.csv` lists all 1,838 signal vias, the closest GND via
 and one capacitor per plane rail. Select the capacitor with the smallest
 distance to its farther pad from the signal via. For the 11 clock and
 D24–25 vias the largest GND distance is 3.068 mm at CLK.3 (178.1, 99.4).
@@ -247,8 +255,8 @@ cannot transfer return current between GND and a supply. Check isolation
 before adding any bypass across rails.
 
 **Step 14G geometry.** `build/verification/returns.csv` summarises
-534 signal nets and locates the longest single sampled gap per net.
-The 35 nets sampling both supplies include FD0 at the U189 branch.
+547 signal nets and locates the longest single sampled gap per net.
+The 52 nets sampling both supplies include FD0 at the U189 branch.
 These lengths include stubs. Adjacent gaps can span more than one
 track segment. Use the individual spans to inspect continuity.
 
@@ -259,7 +267,7 @@ track segment. Use the individual spans to inspect continuity.
 | A2 | 18.18 | 4.06 at X 139.6 |
 | FD0 | 4.54 | 0.98 by (185.6, 76) |
 | CLK.0 / .1 / .2 / .3 | 1.18 / 1.50 / 2.48 / 3.09 | 0.30 / 0.30 / 0.60 / 0.49 |
-| D24 / D25 | 1.92 / 2.15 | 0.40 / 0.60 |
+| D24 / D25 | 1.92 / 2.45 | 0.40 / 0.60 |
 
 Check skew, ringing and induced noise with simultaneous switching. Move
 failing sections to the front over In1 or restore the reference underneath,
@@ -291,7 +299,7 @@ and coupon for 90 Ω ±10% before accepting this geometry.
 
 ## Checks and simulation
 
-Layout tests check all 2,748 schematic pins across 691 named
+Layout tests check all 2,818 schematic pins across 707 named
 nets including individual NC nets, socket orientation, service envelopes,
 placement and routing rules, ground connectivity, bypass distances,
 trace estimates and exports. `make parity` runs the same strict KiCad
@@ -306,7 +314,7 @@ Field extraction and signal integrity simulation remain open.
 
 Compared the four copper plots, PTH and NPTH drill maps and both assembly
 views with the mask, paste and legends. The Gerbonara readback of
-`make plots` found 2,993 plated features and three non-plated locators.
+`make plots` found 3,154 plated features and three non-plated locators.
 It warned about the KiCad absolute-coordinate G90 after the drill header.
 Verify the origin and the two J4 slots again on the final panel files.
 At 20 pixels/mm the nominal mask and legend images had no overlapping

@@ -1,7 +1,7 @@
 #include "io.h"
 #include <string.h>
 
-enum { RX = 1, SPACE = 2, LINK = 4, OVERRUN = 8 };
+enum { RX = 1, SPACE = 2, LINK = 4, OVERRUN = 8, FLASH = 16 };
 enum { EMPTY_READ = 1, FULL_WRITE = 2, BAD_COMMAND = 4, CANCELLED = 8 };
 enum { RUN = 1, PERIODIC = 2, EXPIRED = 1, MISSED = 2 };
 
@@ -77,7 +77,7 @@ uint8_t bridge_irq(const bridge_t *b) {
 static inline __attribute__((always_inline)) void refresh_port(bridge_t *b, unsigned port) {
     serial_t *s = &b->serial[port];
     uint8_t *status = &b->reg[port ? REG(NETWORK_STATUS) : REG(CONSOLE_STATUS)];
-    *status = (*status & (LINK | OVERRUN)) | (s->rx.head != s->rx.tail ? RX : 0)
+    *status = (*status & (LINK | OVERRUN | FLASH)) | (s->rx.head != s->rx.tail ? RX : 0)
             | (s->tx.head - s->tx.tail < REG(FIFO_BYTES) ? SPACE : 0);
 }
 
@@ -86,7 +86,7 @@ static void refresh_link(bridge_t *b, unsigned port) {
     serial_t *s = &b->serial[port];
     uint8_t *status = &b->reg[port ? REG(NETWORK_STATUS) : REG(CONSOLE_STATUS)];
     unsigned dropped = atomic_load(&s->dropped);
-    *status = (*status & ~LINK) | (s->link ? LINK : 0) | (s->seen != dropped ? OVERRUN : 0);
+    *status = (*status & ~(LINK | FLASH)) | (s->link * LINK) | (s->seen != dropped ? OVERRUN : 0);
     s->seen = dropped;
 }
 

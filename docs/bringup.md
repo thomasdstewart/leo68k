@@ -102,7 +102,7 @@ readback and steady LED1 with no peripheral access.
 ## Bench checks — open
 
 No measurements exist. Start at **16 MHz** on a qualified board with
-expendable RAM. Fit JP2, leave JP1 and JP3 open, disconnect external drivers and
+expendable RAM. Fit JP2, leave JP1, JP3 and JP4 open, disconnect external drivers and
 verify all 524,288 programmed U3 bytes. Use a current-limited sequenced
 supply, deskewed active probes and a logic analyser. Record board, parts,
 ROM checksum, actual clock, rail extrema, temperature, probe loads and

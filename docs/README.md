@@ -2,7 +2,7 @@
 
 **Do not order this board.** See the [fabrication review](fabrication.md) for the JLCPCB checks, sourcing list and release blockers.
 
-See [USB management and recovery](management.md) for JP3, the reset command, Step 17 SD upload and the flash write-path decision.
+See [USB management and recovery](management.md) for JP3, the reset command, Step 17 SD upload and protected ROM programming via JP4.
 
 The [build plan](../PLAN.md#completed-design-work-and-outstanding-actions)
 tracks what each step delivered and what remains. Steps 1–14 have design

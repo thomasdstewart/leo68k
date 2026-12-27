@@ -37,6 +37,8 @@ for the separate Step 12 boot with the southbridge held in reset.
 
 ## Console
 
+The `flash` command requires the [exclusive management link](management.md#rom-update). It replaces any staged payload. Use the host utility for framing and keep JP4 open outside service.
+
 Open CDC 0 with DTR asserted. The 68030 checks ID and ABI, masks I/O
 interrupts and polls the [byte registers](southbridge.md#register-contract).
 It waits for a link before printing the prompt. Enter one command per

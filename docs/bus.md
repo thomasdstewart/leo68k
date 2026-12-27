@@ -30,6 +30,7 @@ cycle indication alone. A trailing # means active low.
 | --- | --- | --- | --- | --- |
 | DRAM | Read/write, 32-bit port | D31–D0 | 00 | High |
 | Flash, either view | Read, 8-bit port | D31–D24 | 10 | Low |
+| High flash, armed with [JP4](management.md#rom-update) after overlay removal | FC 5 byte write | D31–D24 | 10 | Low |
 | Local latch | Write one byte | D31–D24 | 10 | Low |
 | I/O | Read/write one byte on synchronized ACK | D31–D24 | 10 | Low |
 
@@ -41,7 +42,7 @@ before the next one. Register the decision so a late ACK cannot overlap
 BERR# or start a second transfer.
 
 The CPU signals bytes remaining with SIZ1:0 (01 byte, 10 word, 11 three,
-00 long). Flash permits dynamic sizing, including four byte cycles per
+00 long). Flash reads permit dynamic sizing, including four byte cycles per
 aligned longword. For the latch and I/O require 01 at the pins and use
 byte instructions in firmware. This checks individual beats only.
 An unaligned or split operand can have earlier side effects before a
@@ -61,7 +62,8 @@ peripheral reset and HALT.
 | --- | --- | --- |
 | Bit 0, ROM_OFF | D24 | Writing 1 permanently selects low DRAM until external reset. Writing 0 preserves this bit. |
 | Bit 1, LED | D25 | 1 lights the local LED, 0 extinguishes it. |
-| Bits 7–2 | D31–D26 | Ignored. Write zero. |
+| Bit 2, FLASH_ARM | D26 | Enable service writes only with JP4 fitted and ROM_OFF already set. Cleared on reset or any latch write with bit 2 low. |
+| Bits 7–3 | D31–D27 | Ignored. Write zero. |
 
 Reset value is 00. The latch is write-only. Clock it once on a successful
 transfer, after sampling valid data. Apply the new selection to the **next**

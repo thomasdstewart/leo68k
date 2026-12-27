@@ -6,7 +6,7 @@ from pathlib import Path
 # Keep the selected order codes in the wiring source. Pin-compatible families
 # share Boolean functions, but only the listed parts have timing budgets.
 FUNCTION = {f"SN74AHCT{part}PWR": part for part in
-            ("00", "02", "04", "08", "14", "32", "157", "164", "244", "245", "273", "541")}
+            ("00", "02", "04", "08", "14", "32", "157", "164", "244", "245", "273", "74")}
 FUNCTION.update({"SN74ACT244PWR": "244", "SN74F112DR": "112", "SN74ABT273PWR": "273",
                  "SN74F161ADR": "161", "SN74F30DR": "30",
                  "SN74F74DR": "74", "SN74F08DR": "08", "SN74F521DWR": "521", "SN74LS07DR": "07",
@@ -74,7 +74,7 @@ def combinational(part, p, nets):
         yield p[8], int(not all(value(i) for i in (1, 2, 3, 4, 5, 6, 11, 12)))
     elif part == "161":
         yield p[15], int(all(value(i) for i in (10, 11, 12, 13, 14)))
-    elif part not in ("164", "245", "273", "541", "74", "112"):
+    elif part not in ("164", "245", "273", "74", "112"):
         raise ValueError(part)
 
 
@@ -108,7 +108,7 @@ class Controller:
     def __init__(self):
         # Reset the registers before issuing any cycle.
         self.nets = {"GND": 0, "VCC": 1, "CLK": 0, "RESET#": 0, "GO": 0,
-                     "AS#": 1, "DS#": 1, "ACK8#": 1, "CIOUT#": 1, "RW": 1,
+                     "AS#": 1, "DS#": 1, "ACK8#": 1, "CIOUT#": 1, "RW": 1, "ISP_LOCK": 1,
                      **fields("A", 0, 25), **fields("S", 0, 2)}
         self.nets.update({"REF_R#": 1, "REF_C#": 1, self.reset_net: 0})
         for _, _, pins in self.packages:
@@ -174,6 +174,10 @@ class Controller:
                             updates[p[qn]] = 1
                         elif n[p[clk]] and not old.get(p[clk]):
                             updates[p[qn]] = 1 - n[p[d]]
+                        if p[qn] in updates:
+                            q = 5 if qn == 6 else 9
+                            if p[q] != "NC":
+                                updates[p[q]] = 1 - updates[p[qn]]
             if all(n.get(k) == v for k, v in updates.items()):
                 return n.copy()
             old = n.copy()

@@ -48,12 +48,12 @@ def budget(netlist, routing, mhz=25, slew=None):
     led = sum(5.25 / .99 / float(parts[f"R{i}"].split("k")[0]) for i in (33, 34, *range(51, 56)))
     # Limit mA, effective capacitance allowance off board, running mA.
     for rail, limit, extra, run in (
-        ("VCC", 5300, 20, 1621 + static + inputs * 1.5 + led + 50
+        ("VCC", 5300, 20, 1631 + static + inputs * 1.5 + led + 50
          + pf * 5.25 * mhz / 1000 + 5 * sum(logic.values())),
         ("AUX", 200, 0, 100),
         ("3V3", 2200, 100, 600 + 6 * 25 + 600 + 250 + 10 + 50 + 40),
     ):
-        ramp = (.70 if rail == "VCC" else 1) if slew is None else slew
+        ramp = (.08 if rail == "VCC" else 1) if slew is None else slew
         start = (1.5 * caps[rail] + extra) * ramp
         yield rail, round(caps[rail], 3), round(run, 3), round(start, 3), limit, round(limit-run-start, 3)
 

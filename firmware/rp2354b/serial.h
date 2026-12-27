@@ -6,6 +6,7 @@ enum { MANAGEMENT = 2 };
 typedef struct {
     uint32_t last_rx, started;
     unsigned matched;
+    bool selecting_flash, flash;
 } serial_clock_t;
 
 // Called on core 0 only. No autonomous waveform generator survives a fault.
