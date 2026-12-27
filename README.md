@@ -10,8 +10,8 @@ leo68k is a homebrew Motorola 68030 computer for NetBSD. Standard 74-series logi
 
 The [build plan](PLAN.md) records completed design work for Steps 1–14 and
 the actions each step left open. The [design record](docs/README.md) links
-the calculations, simulations and unmeasured bench checks. NetBSD and
-networking are pending.
+the calculations, simulations and unmeasured bench checks. The [NetBSD port](docs/netbsd.md)
+has a pinned source baseline. The next step is a reference cross-build.
 
 **Revision C.** The [four indicators](docs/board-review.md) show 5V,
 RESET, HALT and CPU status. [Step 14D](docs/power.md) adds USB protection,

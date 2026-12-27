@@ -10,7 +10,7 @@ or simulation evidence. All physical checks below remain open. The
 [four-layer Revision C layout](layout.md) passes project DRC and parity.
 [Steps 14A–14H](../PLAN.md#before-fabrication) cover the next board revision
 and supplier review. [Steps 15–19](../PLAN.md#netbsd-and-networking) cover
-the pending NetBSD port, storage, networking and reproducible boot.
+the [NetBSD port](netbsd.md), storage, networking and reproducible boot.
 
 [Step 14A](board-review.md#indicator-load-check) passes in the design
 model. [Step 14B](mechanical.md) updates the sockets and lands. [Step 14C](qualification.md)
@@ -48,6 +48,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 14E · [Prompt heartbeat](monitor.md#status-heartbeat) | Linked monitor, rollover, input, faults and handoff with `make monitor-test rom-test` | [Open](monitor.md#bench-checks--open) |
 | 14F · [Layout review](layout.md#plane-coverage) | Four-layer routing reviewed. [98 probe labels](layout.md#finding-a-test-point), [USB geometry](layout.md#usb-pair) and [via tolerances](fabrication.md#via-edges-and-paste) checked. Supplier qualification open | [Open](layout.md#bench-checks--open) |
 | 14G · [Candidate verification](fabrication.md#5--close-design-verification) | Hot DC model, return paths, timing, placements and concurrent I/O reviewed. Three extra waits exceed the service budget | [Open](fabrication.md#bench-results--open) |
+| 15A · [NetBSD baseline](netbsd.md) | Pinned checkout, reference ports and monitor handoff reviewed. Unicorn 2.1.0 fails the PMOVE probe. Cross-build next | [Open](netbsd.md#bench-checks-open) |
 
 ## Board review and first article
 

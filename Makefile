@@ -166,3 +166,11 @@ verify-candidate: check timing bringup pico-sdk firmware jlc-review site
 	cd build/jlcpcb && sha256sum --quiet -c SHA256SUMS
 	HOME="$(CURDIR)/build/home" OPENBLAS_NUM_THREADS=1 /usr/bin/python3 -m scripts.distribution
 	/usr/bin/python3 -m scripts.candidate
+
+# NetBSD downloads are opt-in. The normal test suite uses a tiny local Git repo.
+.PHONY: netbsd-source netbsd-check
+netbsd-source:
+	python3 netbsd/source.py --fetch
+
+netbsd-check:
+	python3 netbsd/source.py
