@@ -55,6 +55,24 @@ J1–8, JP1–2, SW1–2, X1 and Y1 are labelled too. Test the final
 silkscreen after mask clipping and assembly. Keep the four LED legends
 and cathode marks clear.
 
+### Finding a test point
+
+The silkscreen shows all **98** KiCad test point references, 41 on the
+front and 57 on the back. The sequence has intentional gaps. Each label
+is the pad footprint's own reference. The small identifier inside the
+circle on the assembly PDF belongs to the fabrication drawing. Only the
+larger label beside it and the ring print on the board.
+
+Select **Test points CSV** on the project site or run `make layout` and
+open `build/review/layout/test-points.csv`. Find the TP number, signal,
+net and face. Keep the top edge up and measure from the left and top of
+the face you are looking at. Flip left to right for the back. For example,
+TP104 on the 1V1 rail is 28.792 mm from the left and 113.756 mm from
+the top **as seen from the back**. Use the same view as page 2 of the
+assembly PDF. The CSV gives nominal pad centres in mm. It omits fixture,
+enclosure and probe tolerances. The component placement file excludes
+all test points.
+
 ## Copper and process assumptions
 
 Edit the placement and tracks in `hardware/leo68k.kicad_pcb`. The placement
@@ -162,7 +180,19 @@ impedance or actual current path.
 | D24 | 0.58 | 1.34 | Review U1.M5 to U124.2 and branches |
 | D25 | 0.55 | 1.99 | Also spans 12.66 mm over VCC and 4.81 mm over 3V3 |
 
-Inspect the D25 branch to U189.3 and the return between supply domains.
+Use `plane-spans.csv` alongside `planes.csv` to locate the sampled
+intervals. These are **KiCad page coordinates** in mm, X right and Y
+down, viewed from the front for every layer. The upper left board corner
+is (60, 50). Endpoints are rounded sampling boundaries within individual
+track segments. Adjacent spans can continue across a bend or a branch.
+
+- CLK.2 has a 2.26 mm diagonal from (167.0, 116.3) to (168.6, 117.9)
+  with every sample outside the In2 pours.
+- CLK.3 has a 1.41 mm diagonal from the via at (172.0, 98.7) to
+  (171.0, 99.7) with the same result.
+- D25 crosses between VCC and 3V3 near (136.03, 75.87) and
+  (140.06, 76.26). Inspect both sides of the 3V3 branch to U189.
+
 Identify clearance holes, signal cuts and splits in the copper plots.
 Keep fast paths over continuous reference copper and verify the nearby
 return at every transition before closing 14F. The four USB segments
@@ -217,5 +247,6 @@ and tolerances with each result.
 | --- | --- |
 | With power off, inspect both populated faces under magnification against the assembly PDF. Read each legend and check orientation, LED windows and probe access with the harness fitted. | All 105 IC references and 14 connector, jumper, switch and clock labels legible on the correct side. No ink on exposed pads, clipped characters, reversed marks or blocked service points. |
 | With power off, gauge U1, J2 and U3 against their approved drawings. Seat and remove each with adjacent parts fitted. Mate all plugs, operate both switches and jumpers, cycle the card and check J6 against the antenna template. | Every pin and locator aligns, zero forced contacts, collisions or interference through the full travel. All latches engage. No host material enters the specified antenna clearance. |
+| With power disconnected, use the test point CSV on each face. Check TP2 against J1.1 and J1.3, TP3 against J1.5, TP4 against J1.7, TP25 against J1.2 and TP104 against C26.1. Check each remaining pad against its schematic net. Check access with the intended probe and fitted hardware. | All 98 labels uniquely identify the correct pad. No missing or mirrored numbers, obscured marks, probe slips or contact with adjacent copper. Verify continuity to an independent node on each accessible net. |
 | Check rails at TP2–4 and TP104 against local grounds using the [power sequence](schematic.md#bench-checks--open). Fit JP2. Deskew active probes at TP21–24, U1.E1, U188.1/.13, U129.2, U2.7, U134–136.11, U144.11 and U179.11. Repeat at both clock targets. | Meet all rail limits, period 40–80 ns, phases 19–61 ns, edges ≤4 ns and receiver skew ≤0.5 ns. |
 | Capture U1.M5/N4 and U124.2/.3 during alternating reads and writes. Account for probe load. Repeat the [RAM diagnostic](rom.md#bench-checks--open) with U4 held in reset, then absent. | ≤50 pF total per data net including ≤4 pF interconnect and probe. Meet the [bus timing limits](timing.md#bench-checks--open), zero contention, correct vectors and steady success LED after DRAM execution. |

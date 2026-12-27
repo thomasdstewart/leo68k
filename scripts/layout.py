@@ -1,6 +1,7 @@
 """Extract placement and copper checks from the routed KiCad board."""
 from collections import Counter
 import csv
+from itertools import groupby
 import math
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -43,6 +44,7 @@ def plane_coverage(board):
         if {z.GetNetname() for z in fills if z.IsFilled()} != expected:
             raise ValueError(f"Check filled zones on {board.GetLayerName(layer)}")
     totals = Counter()
+    spans = []
     for track in board.GetTracks():
         net, layer = track.GetNetname(), track.GetLayer()
         if net not in nets or isinstance(track, k.PCB_VIA):
@@ -57,11 +59,26 @@ def plane_coverage(board):
         a, b = track.GetStart(), track.GetEnd()
         bins = max(1, math.ceil(length / 0.1))
         plane = reference[layer]
+        samples = []
         for i in range(bins):
             t = (i + 0.5) / bins
             p = k.VECTOR2I(round(a.x + t * (b.x - a.x)), round(a.y + t * (b.y - a.y)))
             fill = next((z.GetNetname() for z in zones[plane] if z.HitTestFilledArea(plane, p)), "gap")
-            totals[net, side, fill] += length / bins
+            samples.append(fill)
+        # Keep individual spans for inspection. Never merge across a turn or branch.
+        start = 0
+        for fill, group in groupby(samples):
+            count = len(list(group))
+            mm = length * count / bins
+            totals[net, side, fill] += mm
+            ends = [round(k.ToMM(u) + k.ToMM(v - u) * i / bins, 4)
+                    for i in (start, start + count) for u, v in ((a.x, b.x), (a.y, b.y))]
+            spans.append([net, side, fill, round(mm, 6), *ends])
+            start += count
+    with (OUT / "plane-spans.csv").open("w") as f:
+        writer = csv.writer(f)
+        writer.writerow(["net", "layer", "projection", "track_mm", "x1_mm", "y1_mm", "x2_mm", "y2_mm"])
+        writer.writerows(sorted(spans))
     with (OUT / "planes.csv").open("w") as f:
         writer = csv.writer(f)
         writer.writerow(["net", "layer", "projection", "track_mm"])
@@ -69,7 +86,26 @@ def plane_coverage(board):
             writer.writerow([*key, round(length, 4)])
 
 
+def probe_map(board):
+    """Report each pad from the side a technician sees, top edge up."""
+    edges = k.SHAPE_POLY_SET()
+    if not board.GetBoardPolygonOutlines(edges):
+        raise ValueError("Invalid board outline")
+    outline = edges.BBox()
+    pads = [f for f in board.GetFootprints() if f.GetReference().startswith("TP")]
+    with (OUT / "test-points.csv").open("w") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(["ref", "signal", "net", "side", "from_left_mm", "from_top_mm"])
+        for fp in sorted(pads, key=lambda p: int(p.GetReference()[2:])):
+            pad, = fp.Pads()
+            x = outline.GetRight() - pad.GetX() if fp.IsFlipped() else pad.GetX() - outline.GetLeft()
+            writer.writerow([fp.GetReference(), fp.GetValue(), pad.GetNetname(),
+                             "back" if fp.IsFlipped() else "front",
+                             round(k.ToMM(x), 3), round(k.ToMM(pad.GetY() - outline.GetTop()), 3)])
+
+
 def reports(board):
+    probe_map(board)
     plane_coverage(board)
     footprints = {f.GetReference(): f for f in board.GetFootprints()}
     with (OUT / "spans.csv").open("w") as f:

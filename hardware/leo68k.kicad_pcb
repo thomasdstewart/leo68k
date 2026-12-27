@@ -1069,13 +1069,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP31"
-			(at 0 -1.448 0)
+			(at -1.741 -0.5 90)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "330f2462-75ad-459f-9653-d374d1159854")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -1548,13 +1547,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP96"
-			(at 0 -1.448 0)
+			(at 0.5 1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "8dad0eec-2e45-482f-9747-f434139e018e")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -3857,13 +3855,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP92"
-			(at 0 -1.448 0)
+			(at 0 -1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "945ff2e0-07c7-4542-a522-148ea2c8bd0f")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -5062,13 +5059,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP103"
-			(at 0 -1.448 0)
+			(at -0.25 1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "c4fafb15-4f9b-4ee4-a514-f3cf6dc73695")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -6382,13 +6378,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP33"
-			(at 0 -1.448 0)
+			(at 0.25 1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "7fbd8085-dfb0-4915-8fdb-58fdf6256aa3")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -7108,13 +7103,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP48"
-			(at 0 -1.448 0)
+			(at 0 -1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "098b4587-0174-4e03-a5b5-3521cc231d32")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -7404,13 +7398,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP24"
-			(at 0 -1.448 0)
+			(at -2.622 0.25 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "8d98c831-d1cd-41e2-983f-6e374bb1f1cf")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -7504,13 +7497,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP32"
-			(at 0 -1.448 0)
+			(at 0.5 1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "577bb7fd-f7fe-4e63-8795-88ea31ffb4d4")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -7604,13 +7596,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP52"
-			(at 0 -1.448 0)
+			(at 0.25 -1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "61342d7b-13a5-427c-89f2-0a64ae3351dd")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -8292,13 +8283,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP57"
-			(at 0 -1.448 0)
+			(at -0.5 -1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "abbcdb5d-4a1d-414f-abe6-20c4301282cc")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -8989,13 +8979,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP11"
-			(at 0 -1.448 0)
+			(at 0.25 1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "0d2c2505-4c2a-48a0-90c8-daf7421d481d")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -10451,13 +10440,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP30"
-			(at 0 -1.448 0)
+			(at -1.741 -0.5 90)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "f9073cbb-2b89-490b-a7af-a3b0a7b34354")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -10747,13 +10735,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP55"
-			(at 0 -1.448 0)
+			(at -0.25 1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "83432292-1453-4407-9c68-b02171b7b29b")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -11505,13 +11492,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP71"
-			(at 0 -1.448 0)
+			(at 0 -1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "b5d7e1d1-4aa1-47e0-be18-cccb254185bf")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -11801,13 +11787,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP93"
-			(at 0 -1.448 0)
+			(at 1.741 -0.5 90)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "2aab9bba-d208-4028-a7e1-085ba499c86e")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -12476,13 +12461,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP34"
-			(at 0 -1.448 0)
+			(at 0.5 1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "3be33fb3-cfb6-4d12-ac9d-d32418c1a41b")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -13186,13 +13170,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP66"
-			(at 0 -1.448 0)
+			(at -0.5 -1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "c7a761ba-ad18-40c3-8f23-415418817868")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -13286,13 +13269,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP79"
-			(at 0 -1.448 0)
+			(at 0.75 -1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "c7967744-cdc2-4da3-a9a6-c21a8fd6ed8c")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -15125,13 +15107,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP50"
-			(at 0 -1.448 0)
+			(at -1.741 0.5 90)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "146293ec-ca8c-4b87-abd5-cc825822fe96")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -15655,13 +15636,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP62"
-			(at 0 -1.448 0)
+			(at -0.75 -1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "c547b4f6-48b2-421a-8e36-d781d4fe33ef")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -17009,13 +16989,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP61"
-			(at 0 -1.448 0)
+			(at 0 1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "11d48d75-447b-4f2f-9e21-75d8935ba4f7")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -21436,13 +21415,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP5"
-			(at 0 -1.448 0)
+			(at -0.25 1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "ab8ec2cb-094d-4efa-a525-d0680ecba490")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -22969,13 +22947,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP47"
-			(at 0 -1.448 0)
+			(at 1.741 -0.25 90)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "9f947c00-e5da-4d68-8c60-315ae4ddd3fc")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -25609,13 +25586,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP111"
-			(at 0 -1.448 0)
+			(at -0.5 -1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "7274d82a-712a-4675-a178-f093dbd97258")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -27587,13 +27563,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP7"
-			(at 0 -1.448 0)
+			(at 1.741 0 90)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "2effe160-f12a-4c0b-a92f-79421bb4e870")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -28515,13 +28490,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP2"
-			(at 0 -1.448 0)
+			(at -1.741 -2 90)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "bab9efe8-67cf-49b4-872d-b15687ca51ea")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -30476,13 +30450,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP94"
-			(at 0 -1.448 0)
+			(at 0 1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "29cb9a14-6c78-4eca-9ab3-1125ba2b8b1d")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -31382,13 +31355,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP99"
-			(at 0 -1.448 0)
+			(at 0 -1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "213fa98a-60b5-415b-a209-09866ce094ce")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -31678,13 +31650,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP89"
-			(at 0 -1.448 0)
+			(at 1.741 0 90)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "79dfe6ce-be8c-462a-8f74-e5f628ec5a0e")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -31778,13 +31749,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP54"
-			(at 0 -1.448 0)
+			(at 0 1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "5d017dc7-e4e9-46fb-a216-2e71e060a0c9")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -31878,13 +31848,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP22"
-			(at 0 -1.448 0)
+			(at -0.5 -1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "1c0bdf9e-91d8-4130-8b7e-22bf217fe77c")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -32480,13 +32449,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP35"
-			(at 0 -1.448 0)
+			(at 0 1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "a41350ea-a421-44d8-a748-e376e9464739")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -34366,13 +34334,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP53"
-			(at 0 -1.448 0)
+			(at 0 1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "d4e499da-5a49-47eb-8e67-56911550a6b2")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -36296,13 +36263,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP9"
-			(at 0 -1.448 0)
+			(at 0 1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "f175bd2e-00cc-4ba8-bea8-f7282d7e5d43")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -37202,13 +37168,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP46"
-			(at 0 -1.448 0)
+			(at 0 1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "eaf04de5-ad15-4af2-be7c-582bc7fc585a")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -37498,13 +37463,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP82"
-			(at 0 -1.448 0)
+			(at -2.622 0 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "200d67ab-fa09-4563-b6fa-3a808ed2d86c")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -41765,13 +41729,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP81"
-			(at 0 -1.448 0)
+			(at -1.25 -1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "15954326-65e2-45ce-b22e-172701b0223e")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -43306,13 +43269,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP80"
-			(at 0 -1.448 0)
+			(at 0.5 -1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "119d600d-f673-4da9-8c51-1cccbecdc51e")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -44978,13 +44940,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP106"
-			(at 0 -1.448 0)
+			(at 0 -1.741 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "a7279872-24b8-4087-b916-6bec9f8bff65")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -45508,13 +45469,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP107"
-			(at 0 -1.448 0)
+			(at -1.741 0 90)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "2792a570-9106-4a5d-9813-bd2d287c4ba5")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -53101,13 +53061,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP45"
-			(at 0 -1.448 0)
+			(at -1.741 0.5 90)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "45ea58ca-7f35-4414-8f7d-fb6fde96e817")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -55265,13 +55224,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP85"
-			(at 0 1.448 180)
+			(at 2.622 0 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "2b1c258c-657a-4842-a797-4dfb5d55aedb")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -56610,13 +56568,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP112"
-			(at 0 1.448 180)
+			(at 1.741 0.5 90)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "21e3057d-9456-40d5-82a1-a97cbebcdf7e")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -57134,13 +57091,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP69"
-			(at 0 1.448 180)
+			(at -1.741 0.25 90)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "55826c58-3732-4149-925d-9293367906e6")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -57674,13 +57630,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP102"
-			(at 0 1.448 180)
+			(at -1 -1.741001 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "99fcb375-9ba9-42f0-ad3d-cbfdd181e953")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -58399,13 +58354,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP51"
-			(at 0 1.448 180)
+			(at -2.281 1.25 90)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "7fca347a-af0c-45a0-b508-0a869d342579")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -60179,13 +60133,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP49"
-			(at 0 1.448 180)
+			(at -0.25 1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "d703b114-85f5-4c77-b3ea-707f40a88730")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -60686,13 +60639,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP21"
-			(at 0 1.448 180)
+			(at 0 1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "ef1b2e12-5b1d-43d5-96a0-4a1069989094")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -62481,13 +62433,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP67"
-			(at 0 1.448 180)
+			(at 1.741 0.5 90)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "5e1985b3-a878-4048-a1a9-ddd199f80246")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -62988,13 +62939,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP90"
-			(at 0 1.448 180)
+			(at -0.25 -1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "274484f2-4c8c-4167-b666-1e264106e472")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -64839,13 +64789,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP91"
-			(at 0 1.448 180)
+			(at 0.000001 -1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "c180128a-43cc-4185-bdab-51bcc370c65d")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -64944,13 +64893,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP86"
-			(at 0 1.448 180)
+			(at -0.5 1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "d765a36a-b2ca-44da-995b-fb8b44619f1f")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -65049,13 +64997,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP65"
-			(at 0 1.448 180)
+			(at 0.25 -1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "c7de2bf0-2c84-4af0-b948-c227bcef1a0c")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -65154,13 +65101,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP100"
-			(at 0 1.448 180)
+			(at 0 -1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "efb8e90e-dd67-4a11-8ed3-d248048eec85")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -69709,13 +69655,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP72"
-			(at 0 1.448 180)
+			(at 0.25 -1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "4d292f77-c67b-45b8-8db4-f4d78053af1f")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -69814,13 +69759,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP97"
-			(at 0 1.448 180)
+			(at 0.5 -1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "c9d7f0ea-0dae-4271-a74a-305e49d9778a")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -69919,13 +69863,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP10"
-			(at 0 1.448 180)
+			(at 0 -1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "0267bf2a-dbdc-433e-8247-161772b18033")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -70024,13 +69967,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP101"
-			(at 0 1.448 180)
+			(at 2.011 0 90)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "dca61272-9bd2-4ede-aa37-cf93f1c75ebb")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -71553,13 +71495,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP74"
-			(at 0 1.448 180)
+			(at 0.5 1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "8ace360a-de4a-4a07-905d-2d12159f0642")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -71658,13 +71599,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP1"
-			(at 0 1.448 180)
+			(at -2.241 0 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "5f915e3f-ada8-4be8-b9e9-5e8d61754378")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -74441,13 +74381,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP78"
-			(at 0 1.448 180)
+			(at 0 -1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "fa202212-2d43-4217-bfef-81a2930908a1")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -75786,13 +75725,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP83"
-			(at 0 1.448 180)
+			(at 0 -1.741001 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "61b65b5c-9972-436c-bed4-42daa0df121f")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -75891,13 +75829,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP108"
-			(at 0 1.448 180)
+			(at -1 -1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "56f2cea4-a668-4768-a737-3de49dc85d42")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -76664,13 +76601,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP63"
-			(at 0 1.448 180)
+			(at -1.741 0 90)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "3fc04fe3-e71a-40fa-ac1f-7dbf0262265b")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -78009,13 +77945,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP6"
-			(at 0 1.448 180)
+			(at 0 1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "92aa8233-b777-4762-9969-35abe1df9537")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -78114,13 +78049,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP110"
-			(at 0 1.448 180)
+			(at -1.741 0 90)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "d789798e-b5ad-4ce6-bf77-43648823dce6")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -78621,13 +78555,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP70"
-			(at 0 1.448 180)
+			(at -0.5 -1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "94e0e165-063e-463b-8c74-2fbe6759116b")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -80651,13 +80584,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP64"
-			(at 0 1.448 180)
+			(at 0 1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "e5aa4374-c762-437c-aa48-f3cd46a34179")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -80756,13 +80688,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP4"
-			(at 0 1.448 180)
+			(at 0 -1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "89cfca4e-183b-4a3d-8163-3161e3a4be75")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -81529,13 +81460,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP44"
-			(at 0 1.448 180)
+			(at -1.741 0.25 90)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "24776d0c-a65d-47a1-930c-d38cc939883d")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -82237,13 +82167,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP88"
-			(at 0 1.448 180)
+			(at -2.622 0 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "c06d2c8e-2667-41cf-8fad-5dba24ede585")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -82342,13 +82271,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP68"
-			(at 0 1.448 180)
+			(at -2.622 0 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "19b030d1-684b-4b8b-9e72-4b1d6f799bb3")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -84120,13 +84048,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP77"
-			(at 0 1.448 180)
+			(at -1.741 -0.25 90)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "4c812c7b-b71a-4e16-9faf-987833dc5e35")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -84933,13 +84860,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP98"
-			(at 0 1.448 180)
+			(at 0.5 -1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "2d37371e-544f-4210-affe-be32a3fbcbe8")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -85038,13 +84964,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP25"
-			(at 0 1.448 180)
+			(at -2.66 -0.82 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "d96d6b38-9d22-45aa-990e-b138af17e09d")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -87019,13 +86944,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP23"
-			(at 0 1.448 180)
+			(at -0.25 1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "fb5ca720-d54c-426b-9d6c-adea550a0cb3")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -87526,13 +87450,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP3"
-			(at 0 1.448 180)
+			(at 0 -1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "d4dbc2c6-549d-4998-949a-826f387bf25d")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -89103,13 +89026,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP104"
-			(at 0 1.448 180)
+			(at -3.018 0.664 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "ad6906e9-b7f7-4737-a200-7c38dc3371de")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -89208,13 +89130,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP14"
-			(at 0 1.448 180)
+			(at 0 1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "bb3cdedf-edb8-4d40-b9ae-4a8ffa44dbf8")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -90536,13 +90457,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP105"
-			(at 0 1.448 180)
+			(at -3.003 0 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "3123407d-4ea1-4f52-9533-480e54614249")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -91043,13 +90963,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP13"
-			(at 0 1.448 180)
+			(at -1.741 0 90)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "f8b1a1f9-aa7f-4adf-8349-14af2b5a1bdf")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -91784,13 +91703,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP84"
-			(at 0 1.448 180)
+			(at 2.622 -0.25 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "38106753-edac-4d30-8207-da21e3872bf2")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -93095,13 +93013,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP109"
-			(at 0 1.448 180)
+			(at 0.75 -1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "cf0d752e-eab0-4583-b42d-8120fb460f3d")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -94641,13 +94558,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP42"
-			(at 0 1.448 180)
+			(at -0.500001 -1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "edcf43b7-7a47-481b-82d6-3d33c2d8ec49")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -97087,13 +97003,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP56"
-			(at 0 1.448 180)
+			(at 0 -1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "cf7d866b-ddec-45c2-87ee-a32720aaef7f")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -98013,13 +97928,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP41"
-			(at 0 1.448 180)
+			(at -2.622 0 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "65a17171-f2a4-4942-b239-1ab8d5c1d39b")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -98738,13 +98652,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP87"
-			(at 0 1.448 180)
+			(at 0.25 1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "56f496e3-6738-4a00-84ba-6e6272388f84")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -100131,13 +100044,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP73"
-			(at 0 1.448 180)
+			(at 2.622 0 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "8b4660ab-97c0-4c7d-ab08-50687a9469d3")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -100437,13 +100349,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP60"
-			(at 0 1.448 180)
+			(at 2.622 1 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "584fcf1e-5636-4ffb-9a16-07328b934ba0")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -100961,13 +100872,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP40"
-			(at 0 1.448 180)
+			(at 0 -1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "8747246c-c6cc-473e-b8b3-9d22d228ebf8")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -101669,13 +101579,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP75"
-			(at 0 1.448 180)
+			(at 1.25 1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "52ff05da-7289-43fe-a093-c647c378d961")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -101774,13 +101683,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP8"
-			(at 0 1.448 180)
+			(at 0 -1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "d8c45b59-f0ef-4515-bb1a-20969f0574fa")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -101879,13 +101787,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP20"
-			(at 0 1.448 180)
+			(at -2.622 0 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "f57afee7-3ab4-4f7d-8c65-b049e0bf05b7")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -102604,13 +102511,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP95"
-			(at 0 1.448 180)
+			(at -0.000001 1.741 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "d4f2b8bb-f644-4682-bc9f-3d822ab9ee3b")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -102709,13 +102615,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP12"
-			(at 0 1.448 180)
+			(at 0.795 2.96 90)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "2adfa369-8c43-4cb2-9e0e-4103de806ad8")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -103015,13 +102920,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP76"
-			(at 0 1.448 180)
+			(at -1.741 0.5 90)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "8bca962d-363c-4ad7-b8d3-807a75a73dab")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -103120,13 +103024,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP58"
-			(at 0 1.448 180)
+			(at 1.741 -0.5 90)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "cb319542-28a9-4ab8-a8a5-7490e309e0aa")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -106155,13 +106058,12 @@
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP43"
-			(at 0 1.448 180)
+			(at 0 -1.741001 0)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "bd4aa23f-5cb8-43f5-9d30-14873ed32693")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 				(justify mirror)

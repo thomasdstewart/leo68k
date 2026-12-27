@@ -3,7 +3,7 @@ from collections import Counter, defaultdict
 import csv
 from hashlib import sha256
 import json
-from math import isfinite
+from math import hypot, isfinite
 from pathlib import Path
 import re
 import shutil
@@ -192,6 +192,71 @@ def screen(dest, tmp):
     return dict(Counter(v["type"] for v in json.loads(report.read_text())["violations"]))
 
 
+def paste_clearance(board, dest):
+    """Measure nominal through-hole and land edges against both stencil layers."""
+    import pcbnew as k
+
+    # Every current aperture is an unscaled, axis-aligned pad.
+    # Reject unsupported geometry so the reported gaps remain meaningful.
+    paste = (k.F_Paste, k.B_Paste)
+    graphics = list(board.GetDrawings())
+    for fp in board.GetFootprints():
+        graphics.extend(fp.GraphicalItems())
+    if any(g.GetLayer() in paste for g in graphics):
+        raise ValueError("Check non-pad stencil geometry")
+    grid = defaultdict(list)
+    step = k.FromMM(2)
+    for p in board.GetPads():
+        for layer in paste:
+            if not p.IsOnLayer(layer):
+                continue
+            if (p.GetOrientationDegrees() % 90 or p.GetSolderPasteMargin(layer) != k.VECTOR2I()
+                    or p.GetOffset() != k.VECTOR2I()):
+                raise ValueError("Unsupported stencil transform")
+            box = p.GetBoundingBox()
+            if p.GetShape() == k.PAD_SHAPE_OVAL:
+                radius = min(box.GetWidth(), box.GetHeight()) / 2
+            elif p.GetShape() == k.PAD_SHAPE_ROUNDRECT:
+                radius = p.GetRoundRectCornerRadius()
+            elif p.GetShape() == k.PAD_SHAPE_RECT:
+                radius = 0
+            else:
+                raise ValueError("Unsupported stencil aperture")
+            ref = p.GetParentFootprint().GetReference()
+            for x in range(box.GetLeft() // step, box.GetRight() // step + 1):
+                for y in range(box.GetTop() // step, box.GetBottom() // step + 1):
+                    grid[x, y].append((layer, ref, p.GetNumber(), box, radius))
+
+    rows = set()
+    limit = k.FromMM(.15)  # Inspection band beyond drill edge, not a supplier rule.
+    for via in board.GetTracks():
+        if not isinstance(via, k.PCB_VIA):
+            continue
+        x, y = via.GetPosition()
+        drill = via.GetDrillValue() / 2
+        span = drill + limit
+        for i in range(int((x - span) // step), int((x + span) // step) + 1):
+            for j in range(int((y - span) // step), int((y + span) // step) + 1):
+                for layer, ref, pin, box, radius in grid[i, j]:
+                    # Signed distance to the rectangle inset by the corner
+                    # radius, then expand it back by that radius.
+                    dx = max(box.GetLeft() - x, x - box.GetRight()) + radius
+                    dy = max(box.GetTop() - y, y - box.GetBottom()) + radius
+                    distance = hypot(max(dx, 0), max(dy, 0)) + min(max(dx, dy), 0) - radius
+                    if distance > span:
+                        continue
+                    copper = k.F_Cu if layer == k.F_Paste else k.B_Cu
+                    rows.add((round((distance - drill) / 1e6, 6),
+                              round((distance - via.GetWidth(copper) / 2) / 1e6, 6),
+                              board.GetLayerName(layer), ref, pin, k.ToMM(box.Centre().x),
+                              k.ToMM(box.Centre().y), via.GetNetname(), k.ToMM(x), k.ToMM(y)))
+    rows = sorted(rows)
+    write(dest / "via-paste.csv", ["drill_gap_mm", "land_gap_mm", "layer", "ref", "pad",
+                                    "paste_x_mm", "paste_y_mm", "via_net", "via_x_mm", "via_y_mm"], rows)
+    return dict(pairs=len(rows), drill_overlaps=sum(r[0] < 0 for r in rows),
+                land_overlaps=sum(r[1] < 0 for r in rows), min_drill_mm=rows[0][0] if rows else None)
+
+
 def geometry(dest):
     import pcbnew as k
     board = k.LoadBoard(str(PCB))
@@ -236,7 +301,8 @@ def geometry(dest):
     box = outline.BBox()
     rails = {"GND", "VCC", "3V3", "AUX", "/IO/1V1"}
     counts = Counter(net if net in rails else "other" for net, *_ in vias)
-    return dict(vias=dict(sorted(counts.items())), segment_widths_mm=dict(widths), via_centres_in_smd_pads=len(hits),
+    return dict(vias=dict(sorted(counts.items())), segment_widths_mm=dict(widths),
+                via_centres_in_smd_pads=len(hits), paste=paste_clearance(board, dest),
                 outline_mm=[k.ToMM(n) for n in (box.GetLeft(), box.GetTop(),
                                                 box.GetWidth(), box.GetHeight())])
 
@@ -295,6 +361,7 @@ def main():
         print(summary)
         (dest / "HOLD.json").write_text(summary + "\n")
         for path in [REVIEW / "schematic.pdf", REVIEW / "board.pdf", LAYOUT / "placement.pdf",
+                     LAYOUT / "test-points.csv", LAYOUT / "planes.csv", LAYOUT / "plane-spans.csv",
                      REVIEW / "erc.rpt", LAYOUT / "drc.json", HW / "footprints.csv",
                      HW / "J1-guide.scad", Path("docs/power.md"),
                      Path("docs/fabrication.md"), Path("docs/mechanical.md"), Path("docs/qualification.md")]:

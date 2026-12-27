@@ -6,7 +6,8 @@ replaced both trial socket patterns and reviewed all 50 assignments. No
 sample fit or boot has been measured.
 
 **Step 14F in progress.** Four layers are decided. Both faces have
-[component legends](docs/layout.md#assembly-legends). Inspect CLK.2 and D25
+[component legends](docs/layout.md#assembly-legends) and all 98
+[test point numbers](docs/layout.md#finding-a-test-point). Inspect CLK.2, CLK.3 and D25
 first in the [return path review](docs/layout.md#plane-coverage).
 [Step 14D](docs/power.md)
 implemented the four indicators, USB clamps and regulator changes. Hold
@@ -145,23 +146,35 @@ or quotes. Never treat missing approval as a pass.
 ### 14F · Route and inspect the revised board — in progress
 
 - [x] Keep four layers on the 200 × 135 mm board. Retain the In1 ground
-  plane and review the split supplies and crossings on In2.
+  plane and the In2 supply pours. Review their discontinuities below.
 - [x] Add [front and back legends](docs/layout.md#assembly-legends) and
   check the [parts table](README.md#parts) against the exported schematic.
   Confirm unchanged routed lengths, via counts, parity and
   [indicator branch budgets](docs/board-review.md#indicator-load-check).
+- [x] Label all 98 [test points](docs/layout.md#finding-a-test-point)
+  on the pad side and export the probe map. Check the nearest pad,
+  mirroring and the assembly PDF against the schematic and PCB.
 - [x] Screen the [adjacent pours](docs/layout.md#plane-coverage) for
   the four clock outputs, D24–25 and both halves of the USB pair.
+  Export the coordinates of each sampled interval for routing review.
+- [x] Check [nominal via edges against paste](docs/fabrication.md#via-edges-and-paste).
+  The closest drill edge is 0.090 mm away and the closest land edge is
+  0.015 mm away. Check the supplier tolerances separately.
 - [ ] [Check 4](docs/fabrication.md#4--qualify-the-new-routing).
   Close the 14B–D supplier and sample actions. Confirm the dielectric
   stack, copper, finish, drills and mask rules with JLCPCB.
-- [ ] Trace CLK.2 and CLK.3 across In2 gaps and D25 across both supplies.
-  Review the remaining fast nets, stitching and return paths at transitions,
-  supply necks, bypass loops, USB pair geometry and via edges near paste.
-  Repeat routing, load and plane checks after each edit.
-- [ ] Inspect printed legends, polarity, test access, fiducials and
-  component clearance on both sides. Keep [bench checks](docs/layout.md#bench-checks--open)
-  open until measurements exist.
+- [ ] Resolve the CLK.2 and CLK.3 gaps and both D25 supply crossings
+  at the [reported coordinates](docs/layout.md#plane-coverage). Check
+  the remaining fast nets, stitching and return paths at transitions.
+- [ ] Review supply necks, current paths and bypass loops including U4.
+  Check USB pair geometry, coupling, length difference and impedance.
+- [ ] Apply drill, mask and stencil registration tolerances to the
+  via clearances. Confirm the paste apertures and via treatment with JLCPCB.
+- [ ] Repeat routing, indicator, load, plane and timing checks after copper
+  edits. Inspect final copper, drill, mask, paste and assembly plots.
+- [ ] Check printed legends, polarity, fiducials, probe access at all 98
+  points and component clearance on both sides. Keep
+  [bench checks](docs/layout.md#bench-checks--open) open until measurements exist.
 
 ### 14G · Verify the release candidate — open
 

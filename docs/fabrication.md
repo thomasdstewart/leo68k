@@ -57,6 +57,9 @@ The following files are in `build/jlcpcb/leo68k-HOLD-review.zip`.
 | erc.rpt, drc.json, screen.json | Project checks and separate screening violations with coordinates. |
 | origin-review.csv | Footprint bounds whose centres differ from the CPL origin by at least 0.05 mm along either axis. Check pickup centres against drawings. Bounds include graphics and may include card travel. Do not apply these as offsets. |
 | vias.csv, via-in-pad.csv | All through vias and the subset centred in SMD pads. KiCad coordinates in mm, Y down. |
+| test-points.csv | Test pad centres from the top left of each face as viewed. Flip left to right to read the back. |
+| planes.csv, plane-spans.csv | [Adjacent pour totals and locations](layout.md#plane-coverage) for selected fast nets in KiCad page coordinates. |
+| via-paste.csv | Nominal drill and land edge clearances to nearby stencil apertures on both faces. |
 | loads.csv, routed-timing.csv | Load screen per modelled net and timing results by frequency and corner. |
 
 ### Manufacturing calculations
@@ -73,8 +76,32 @@ The separate KiCad run retains stricter project settings. It checks
 0.20 mm minimum hole clearance and 0.15 mm silk clearance. The project
 rules also check 0.15 mm different-net SMD spacing and PTH hole to track
 clearances of 0.28 mm externally and 0.30 mm internally. The via map
-tests centres only. Check mask webs and drill edges separately. The
-results do not cover every supplier rule.
+tests centres only. Check mask webs and use the separate edge report below.
+The results do not cover every supplier rule.
+
+### Via edges and paste
+
+`make jlc-review` checks both paste layers against the 2,491 through
+vias. For each axis-aligned rectangle, rounded rectangle or oval, measure
+the shortest signed distance from the via centre to the nominal stencil
+boundary. Subtract the 0.075 mm drill radius or the 0.150 mm land radius.
+Include the separate U4 paste windows. The calculation assumes the
+uncompensated KiCad apertures with zero paste margin.
+
+The review lists drill gaps ≤0.15 mm to focus inspection. This is a
+search distance. The supplier still needs to set a process limit.
+There are 627 nearby aperture and via pairs involving 613 vias, 283 pairs
+on the front and 344 on the back. No nominal overlap was found. The
+minimum drill gap is **0.090 mm** and the minimum land gap **0.015 mm**.
+For example, C104.1 on the back ends at Y 162.435 mm. The VCC via at
+(111.5, 162.6) has 0.165 mm centre clearance.
+
+Check the actual drill tolerance, mask openings, registration, tenting
+and compensated stencil with JLCPCB. Resolve any overlap or exposed
+hole near paste before release. On the first article inspect the listed
+sites on both faces after printing and reflow. Require no paste or solder
+wicking into holes, no bridges and acceptable joints under the agreed
+inspection criteria. This check is open.
 
 ### Electrical calculations
 

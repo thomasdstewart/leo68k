@@ -1,6 +1,7 @@
 """Board connectivity, placement, schematic parity and trace estimates."""
 import csv
 import json
+from math import hypot
 from pathlib import Path
 import unittest
 import xml.etree.ElementTree as ET
@@ -61,6 +62,15 @@ class PlacementTests(unittest.TestCase):
         from tempfile import TemporaryDirectory
         with TemporaryDirectory() as dest:
             report = geometry(Path(dest))
+            with (Path(dest) / "via-paste.csv").open() as f:
+                pairs = list(csv.DictReader(f))
+        self.assertEqual(report["paste"]["pairs"], len(pairs))
+        self.assertEqual(report["paste"]["drill_overlaps"], 0)
+        self.assertEqual(report["paste"]["land_overlaps"], 0)
+        self.assertEqual({row["layer"] for row in pairs}, {"F.Paste", "B.Paste"})
+        self.assertGreaterEqual(report["paste"]["min_drill_mm"], .090)
+        for row in pairs:
+            self.assertAlmostEqual(float(row["drill_gap_mm"]) - float(row["land_gap_mm"]), .075)
         self.assertEqual(report["via_centres_in_smd_pads"], 0)
         self.assertLess(sum(report["vias"].values()), 3000)
         self.assertGreaterEqual(min(report["segment_widths_mm"]), .1)
@@ -189,6 +199,44 @@ class PlacementTests(unittest.TestCase):
             self.assertCountEqual(refs.split(", "), expected.pop(value))
         self.assertFalse(expected)
 
+    def test_probe_legends_and_map(self):
+        points = {r: fp for r, fp in self.parts.items() if r.startswith("TP")}
+        self.assertEqual(len(points), 98)
+        self.assertEqual(sum(f.IsFlipped() for f in points.values()), 57)
+        with (OUT / "test-points.csv").open() as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual([row["ref"] for row in rows], sorted(points, key=lambda r: int(r[2:])))
+        for row in rows:
+            ref = row["ref"]
+            fp = points[ref]
+            pad, = fp.Pads()
+            back = fp.IsFlipped()
+            label = fp.Reference()
+            self.assertTrue(label.IsVisible(), ref)
+            self.assertEqual(label.GetShownText(False), ref)
+            self.assertEqual(label.GetLayer(), k.B_SilkS if back else k.F_SilkS, ref)
+            self.assertEqual(label.IsMirrored(), back, ref)
+            self.assertGreaterEqual(k.ToMM(label.GetTextHeight()), .8)
+            self.assertGreaterEqual(k.ToMM(label.GetTextThickness()), .15)
+            self.assertLessEqual(k.ToMM((label.GetPosition() - pad.GetPosition()).EuclideanNorm()), 3.5, ref)
+            box = label.GetBoundingBox()
+
+            def gap(other):
+                x, y = other.GetPosition()
+                return hypot(max(0, box.GetLeft() - x, x - box.GetRight()),
+                             max(0, box.GetTop() - y, y - box.GetBottom()))
+
+            # Compare the ink bounds, including rotated and mirrored references.
+            self.assertLess(gap(pad), min(gap(other) for name, other in points.items()
+                                          if name != ref and other.IsFlipped() == back), ref)
+            # The fixed 200 x 135 outline spans (60, 50) to (260, 185).
+            x, y = location(pad)
+            self.assertEqual(row["side"], "back" if back else "front")
+            self.assertAlmostEqual(float(row["from_left_mm"]), 260 - x if back else x - 60, places=3)
+            self.assertAlmostEqual(float(row["from_top_mm"]), y - 50, places=3)
+            self.assertEqual(row["signal"], fp.GetValue())
+            self.assertEqual(row["net"], pad.GetNetname())
+
     def test_assembly_legends(self):
         blocks = {"U1": "CPU", "U2": "CLK", "U3": "ROM", "U4": "I/O", "U5": "USB", "U187": "PWR"}
         for sheet, block in (("dram", "DRAM"), ("refresh", "REF"), ("local", "CTRL"), ("interface", "I/O")):
@@ -237,6 +285,21 @@ class PlacementTests(unittest.TestCase):
                     self.assertEqual((row["layer"], row["projection"]), ("F.Cu", "GND"))
         self.assertEqual(set(totals), {"CLK.0", "CLK.1", "CLK.2", "CLK.3", "D24", "D25",
                                        "/IO/DM", "/IO/DP", "/IO/USB_DM", "/IO/USB_DP"})
+        spans = {}
+        with (OUT / "plane-spans.csv").open() as f:
+            for row in csv.DictReader(f):
+                length = float(row["track_mm"])
+                dx = float(row["x2_mm"]) - float(row["x1_mm"])
+                dy = float(row["y2_mm"]) - float(row["y1_mm"])
+                self.assertAlmostEqual(length, hypot(dx, dy), delta=.0002)
+                key = (row["net"], row["layer"], row["projection"])
+                spans[key] = spans.get(key, 0) + length
+        with (OUT / "planes.csv").open() as f:
+            for row in csv.DictReader(f):
+                if row["projection"] != "inner":
+                    key = (row["net"], row["layer"], row["projection"])
+                    self.assertAlmostEqual(spans.pop(key), float(row["track_mm"]), delta=.001)
+        self.assertFalse(spans)
         for net, length in totals.items():
             self.assertAlmostEqual(length, routes[net], delta=0.001, msg=net)
 

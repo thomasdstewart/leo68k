@@ -1,5 +1,7 @@
 """Check the routed copper and assembly PDFs without opening KiCad."""
+import csv
 from pathlib import Path
+import re
 import subprocess
 import unittest
 
@@ -46,6 +48,16 @@ class BoardPDFTests(unittest.TestCase):
         self.assertEqual(front.count("REV C"), 2)
         self.assertIn("2026-12-26", front)
         self.assertNotIn("2026-12-26", back)
+
+    def test_probe_references_in_assembly_pdf(self):
+        layout = Path("build/review/layout")
+        with (layout / "test-points.csv").open() as f:
+            points = list(csv.DictReader(f))
+        raw = subprocess.check_output(["pdftotext", "-raw", layout / "placement.pdf", "-"], text=True)
+        for side, page in zip(("front", "back"), raw.removesuffix("\f").split("\f"), strict=True):
+            # One tiny Fab identifier inside each pad and one legible silk label beside it.
+            expected = [p["ref"] for p in points if p["side"] == side]
+            self.assertCountEqual(re.findall(r"TP[0-9]+", page), expected * 2)
 
     def test_schematic_logo_on_root_sheet(self):
         images = subprocess.check_output(

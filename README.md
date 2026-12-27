@@ -31,11 +31,13 @@ before release. The [monitor heartbeat](docs/monitor.md#status-heartbeat) shows 
 
 ```mermaid
 flowchart TB
-  subgraph core["5 V computer"]
+  pwr["J1 sequenced supply"] -->|AUX 3.3 V · TP4| clocks
+  subgraph clocks["Clock distribution"]
     osc["16 MHz oscillator"] --> clk["Clock buffer"]
-    clk --> cpu["MC68030RC25"]
-    clk --> nb
-    sup["Reset supervisor and switch"] -->|MR#| nb
+  end
+  subgraph core["5 V computer"]
+    cpu["MC68030RC25"]
+    sup["Reset supervisor and switch"] -->|Supply good · TP8| nb
     nb -->|RESET#, HALT#| cpu
     cpu <--> bus["68030 bus"]
     bus <--> nb
@@ -53,13 +55,17 @@ flowchart TB
     nb -->|DSACK, BERR| cpu
     nb --> led["LEDs: CPU status, 5V, RESET, HALT"]
   end
-  pwr["USB 5 V, protection and regulator"] --> core
-  pwr -->|3.3 V| devices
+  clk --> cpu
+  clk --> nb
+  pwr -->|VCC 5 V · TP2| core
+  pwr -->|Reset interlock · TP7| sup
+  pwr -->|3.3 V · TP3| devices
   bus <-->|8 bits via LVC level shifters| io["I/O data latch and address buffers"]
   nb <-->|Select, request, ACK| io
   subgraph devices["3.3 V peripherals"]
     rp["RP2354B"]
-    rp <-->|USB| usb["Console and management"]
+    rp <-->|USB| usb["J4 console and management"]
+    usb -->|VBUS sense via U5| rp
     rp <--> sd["microSD"]
     rp <-->|UART| wifi["ESP32-C3 Wi-Fi"]
     rp <-->|I²C| rtc["DS3231 RTC"]
@@ -67,7 +73,7 @@ flowchart TB
   end
   io <--> rp
   rp -->|IPL level 2 interrupt| nb
-  rp -.->|Reset sense| nb
+  nb -.->|Reset sense via U192| rp
 ```
 
 ## Parts
@@ -225,7 +231,7 @@ Review the [schematic](hardware/leo68k.pdf), [routed PCB](hardware/leo68k-board.
 and [assembly drawings](hardware/leo68k-assembly.pdf) as PDFs without installing KiCad.
 To edit the design, open [hardware/leo68k.kicad_pro](hardware/leo68k.kicad_pro) in KiCad 9.
 The [five-sheet schematic](docs/schematic.md) includes service access
-and probe points. The [four-layer board](docs/layout.md) is routed with zero
+and [98 numbered test points](docs/layout.md#finding-a-test-point). The [four-layer board](docs/layout.md) is routed with zero
 open connections. Socket fit, signal integrity and manufacturing
 qualification remain open.
 Run `make check` to validate the project and generate review files in

@@ -212,6 +212,10 @@ class SchematicTests(unittest.TestCase):
             self.assertEqual(self.parts[f"R{i}"].findtext("value"), "4.7k")
 
     def test_probe_coverage(self):
+        # References used in the architecture drawing and continuity procedure.
+        for ref, net in {"TP2": "VCC", "TP3": "3V3", "TP4": "AUX", "TP7": "MR#",
+                         "TP8": "SUP_OK", "TP25": "GND", "TP104": "1V1"}.items():
+            self.assertEqual(self.pads[ref]["1"], net, ref)
         probes = {nets["1"] for ref, nets in self.pads.items() if ref.startswith("TP")}
         for net in (
             "VCC GND AUX 3V3 1V1 CLK.0 CPU_RESET# HALT# MR# AS# DS# RW DSACK0# DSACK1# "

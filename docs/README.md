@@ -41,7 +41,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 14C · [Parts qualification](qualification.md) | TI order codes, supply exceptions, electrical limits and fitted indicator quantities with `make jlc-review` | [Open](qualification.md#bench-checks--open) |
 | 14D · [Power and protection](power.md) | Sequencing, rail budgets, stencil, USB clamps and routed indicators | [Open](power.md#bench-checks--open) |
 | 14E · [Prompt heartbeat](monitor.md#status-heartbeat) | Linked monitor, rollover, input, faults and handoff with `make monitor-test rom-test` | [Open](monitor.md#bench-checks--open) |
-| 14F · [Layout review](layout.md#plane-coverage) | Four layers decided. Parts and legends checked. Clock and data return paths need review | [Open](layout.md#bench-checks--open) |
+| 14F · [Layout review](layout.md#plane-coverage) | Four layers decided. [98 test points](layout.md#finding-a-test-point) labelled. Nominal [via and paste gaps](fabrication.md#via-edges-and-paste) checked. Return paths and supplier tolerances open | [Open](layout.md#bench-checks--open) |
 
 ## Board review and first article
 

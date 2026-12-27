@@ -51,7 +51,7 @@ target = "content/docs"
 [[module.mounts]]
 source = "build/review"
 target = "static/downloads"
-files = ["schematic.pdf", "board.pdf", "layout/placement.pdf", "board-3d.png", "netlist.xml", "bom.csv"]
+files = ["schematic.pdf", "board.pdf", "layout/placement.pdf", "layout/test-points.csv", "board-3d.png", "netlist.xml", "bom.csv"]
 
 [[module.mounts]]
 source = "docs/leo68k.svg"
