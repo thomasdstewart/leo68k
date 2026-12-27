@@ -6,11 +6,11 @@ from scripts.gate_review import pairs, review
 class GateReviewTests(unittest.TestCase):
     def test_placement_and_gate_count(self):
         positions, blocks, groups = review()
-        self.assertEqual(sum(r.startswith("U") for r in positions), 105)
-        self.assertEqual(blocks, dict(dram=28, refresh=14, local=45, interface=12))
+        self.assertEqual(sum(r.startswith("U") for r in positions), 109)
+        self.assertEqual(blocks, dict(dram=28, refresh=14, local=45, interface=12, reset=4))
         outputs = [nets for chips in groups.values() for _, _, _, nets in chips.values()]
         self.assertEqual((len(outputs), sum(map(len, outputs)), sum(n.count("NC") for n in outputs)),
-                         (52, 176, 31))
+                         (54, 186, 31))
         self.assertEqual(groups["SN74LS07DR"]["U145"][3],
                          ["CPU_RESET#", "LED_K", "RESET_LED_K", "HALT_LED_K", "NC", "NC"])
 

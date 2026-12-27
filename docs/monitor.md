@@ -87,6 +87,8 @@ from entry and must initialise its own time base.
 
 ## Card layout and loader
 
+This remains the single-image read-only format. The [Step 17 proposal](management.md#interrupted-uploads-and-rom-changes) needs a new ROM reader before provisioning dual-slot media. CDC 1 reset is independent of the monitor. No flasher is present.
+
 Build an image with `python3 rom/mkimage.py input.elf output.img`.
 Use a fresh output file. This raw format occupies the start of a card,
 including any old partition table. Use expendable media only. It has

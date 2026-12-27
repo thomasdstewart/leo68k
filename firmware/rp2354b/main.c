@@ -12,7 +12,7 @@
 #include "southbridge.pio.h"
 
 // GPIOs from spec/rp2354b.csv. RAW_ACK is driven exclusively by SM0.
-enum { OFFER = 25, PENDING = 26, RESET_N, RAW_ACK, READY, IRQ,
+enum { OFFER = 25, PENDING = 26, RESET_N, RAW_ACK, READY, IRQ, RESET_KEY,
        SD_RX = 32, CS, SD_CLK, SD_TX, ESP_RX, ESP_TX, SDA, SCL,
        SW0, SW1, LAMP0, LAMP1, CD_N, ESP_EN, RTC_INT_N, VBUS };
 static bridge_t bridge;
@@ -123,8 +123,29 @@ void channel_write(unsigned id, uint8_t byte) {
     else tud_cdc_n_write_char(id == MANAGEMENT, byte);
 }
 
+void reset_key(bool high) {
+    gpio_put(RESET_KEY, high);
+    busy_wait_us_32(75);
+}
+
+void management_reset(void) {
+    if (!gpio_get(RESET_N) || !gpio_get(READY) || !gpio_get(VBUS)) return;
+    uint32_t flags = save_and_disable_interrupts();
+    reset_sequence();
+    restore_interrupts(flags);
+}
+
+static serial_clock_t clock_state;
+
+void tud_cdc_line_state_cb(uint8_t itf, bool dtr, bool rts) {
+    (void)rts;
+    if (itf == 1 && !dtr) {
+        clock_state.matched = 0;
+        tud_cdc_n_read_flush(itf);
+    }
+}
+
 void pump_serial(void) {
-    static serial_clock_t clock;
     static bool usb;
     if (gpio_get(VBUS) && !usb) usb = tud_init(0);
     if (!gpio_get(VBUS) && usb) {
@@ -133,7 +154,8 @@ void pump_serial(void) {
         usb = false;
     }
     if (usb) tud_task_ext(0, false);
-    serial_poll(&bridge, &clock, now_us(), usb && tud_cdc_n_connected(0),
+    if (usb && !tud_cdc_n_connected(1)) tud_cdc_n_read_flush(1);
+    serial_poll(&bridge, &clock_state, now_us(), usb && tud_cdc_n_connected(0),
                 usb && tud_cdc_n_connected(1), gpio_get(READY), longest);
     if (usb) {
         tud_cdc_n_write_flush(0);
@@ -145,6 +167,7 @@ int main(void) {
     set_sys_clock_khz((REG(CLOCK_MHZ) * 1000u), true);
     busctrl_hw->priority = BUSCTRL_BUS_PRIORITY_PROC1_BITS;
     while (!busctrl_hw->priority_ack) tight_loop_contents();
+    output(RESET_KEY, false);
     output(READY, false);
     output(IRQ, false);
     gpio_init(RESET_N);

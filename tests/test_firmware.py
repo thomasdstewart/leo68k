@@ -28,7 +28,7 @@ class FirmwareTests(unittest.TestCase):
             "-o", str(library),
         ], check=True)
         cls.dev = ctypes.CDLL(str(library))
-        for name in ("reset_fixture", "sample", "set_ticks", "rtc_online", "rtc_reg",
+        for name in ("reset_fixture", "reset_conditions", "sample", "set_ticks", "rtc_online", "rtc_reg",
                      "block_token", "poll_bus", "devices", "link_up", "media", "advance", "inject", "pump_serial", "usb"):
             getattr(cls.dev, name).restype = None
 
@@ -138,6 +138,41 @@ class FirmwareTests(unittest.TestCase):
             self.access(base+2, 2)
             self.assertEqual(self.dev.irq(), 1 << port)
             self.assertEqual(self.access(0x40), (1 << port) | 64)
+
+    def send(self, data, port=2):
+        for byte in data:
+            self.dev.inject(port, byte)
+            self.dev.pump_serial()
+
+    def test_management_reset(self):
+        self.dev.usb(3)
+        key = b"RESET 68030"
+        for port in (0, 1):
+            self.send(key + b"\n", port)
+        for bad in (b"reset 68030", key + b" ", key + b"\x00", key[:-1],
+                    b"X" * 256 + key, key + b"\r\r", b"R?ESET 68030"):
+            self.send(bad + b"\n")
+        for state in ((0, 0, 0), (1, 1, 0), (1, 2, 0), (1, 0, 1)):
+            self.dev.reset_conditions(*state)
+            self.send(key + b"\n")
+        self.dev.reset_conditions(1, 0, 0)
+        self.send(key)
+        self.dev.advance(1000000)
+        self.send(b"\n")
+        self.send(key)
+        self.dev.usb(0)
+        self.dev.pump_serial()
+        self.dev.usb(3)
+        self.send(b"\n")
+        self.assertEqual(self.dev.pulses(), 0)
+        self.send(key + b"\r\n")
+        self.assertEqual(self.dev.pulses(), 0b101010)
+        # Move the 32-bit microsecond clock to 100 us before wrap.
+        self.dev.advance((1 << 32) - 1000000 - 100)
+        self.send(key)
+        self.dev.advance(500)
+        self.send(b"\n")
+        self.assertEqual(self.dev.pulses(), 0b101010101010)
 
     def test_ports_during_sd_timeout(self):
         self.dev.media(2)

@@ -5,13 +5,24 @@
 #include "devices.h"
 #include "serial.h"
 
+static bridge_t bus;
 static serial_clock_t clock_state;
-static unsigned usb_links;
+static unsigned usb_links, waveform;
+static bool ready;
+
+void reset_key(bool high) { waveform = waveform * 2 + high; }
+void management_reset(void) { reset_sequence(); }
+unsigned pulses(void) { return waveform; }
+void reset_conditions(unsigned up, unsigned sd, unsigned rtc) {
+    ready = up;
+    bus.sd.state = sd;
+    bus.rtc.state = rtc;
+}
+
 static int incoming[3];
 static unsigned count[3];
 static uint8_t outgoing[3][64];
 
-static bridge_t bus;
 static card_t card;
 static uint8_t clock_regs[16], sd_input[600];
 static bool clock_online, selected;
@@ -30,7 +41,9 @@ void reset_fixture(void) {
     card.sectors = 0;
     mode = 0;
     selected = false;
-    time_us = usb_links = clock_state.last_rx = 0;
+    time_us = usb_links = waveform = 0;
+    clock_state = (serial_clock_t){0};
+    ready = true;
     for (unsigned i = 0; i < 3; ++i) {
         incoming[i] = -1;
         count[i] = 0;
@@ -86,7 +99,7 @@ int channel_read(unsigned id) {
 unsigned channel_space(unsigned id) { return 64 - count[id]; }
 void channel_write(unsigned id, uint8_t byte) { outgoing[id][count[id]++] = byte; }
 void pump_serial(void) {
-    serial_poll(&bus, &clock_state, time_us, usb_links & 1, usb_links & 2, true, 123);
+    serial_poll(&bus, &clock_state, time_us, usb_links & 1, usb_links & 2, ready, 123);
 }
 
 static void packet(const uint8_t *bytes, unsigned size, uint16_t crc) {

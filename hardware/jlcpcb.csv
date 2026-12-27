@@ -39,6 +39,7 @@ Power,PinHeader_2x05_P2.54mm_Vertical,hand,PZ254V-12-10P,C492422,XFCN,"Plugin,P=
 RED,KT-0603R,smt,KT-0603R,C2286,Hubei KENTO Elec,0603,7858146,https://jlcpcb.com/partdetail/C2286
 RESET,SW_SPST_PTS810,smt,PTS810SJG250SMTRLFS,C221895,C&K,"SMD-4P,4.2x3.2mm",12008,https://jlcpcb.com/partdetail/C221895
 RP HOLD,PinHeader_1x02_P2.54mm_Vertical,hand,PZ254V-11-02P,C492401,XFCN,"Plugin,P=2.54mm",1088237,https://jlcpcb.com/partdetail/C492401
+REMOTE,PinHeader_1x02_P2.54mm_Vertical,hand,PZ254V-11-02P,C492401,XFCN,"Plugin,P=2.54mm",1088237,https://jlcpcb.com/partdetail/C492401
 RP2354B,RP2354B_QFN80,smt,RP2354B,C39843328,Raspberry Pi,QFN-80-EP(10x10),1561,https://jlcpcb.com/partdetail/C39843328
 SN74ABT273PWR,TSSOP-20_4.4x6.5mm_P0.65mm,smt,SN74ABT273PWR,C2860069,Texas Instruments,TSSOP-20,38,https://jlcpcb.com/partdetail/C2860069
 SN74ACT244PWR,TSSOP-20_4.4x6.5mm_P0.65mm,smt,SN74ACT244PWR,C6930,Texas Instruments,TSSOP-20,98268,https://jlcpcb.com/partdetail/C6930
@@ -81,3 +82,5 @@ TPD1E05U06DPYR,DPY0002A,smt,TPD1E05U06DPYR,C436349,Texas Instruments,X1SON-2(0.6
 TPS389001DSER,DSE0006A,smt,TPS389001DSER,C1509297,Texas Instruments,WSON-6(1.5x1.5),98,https://jlcpcb.com/partdetail/C1509297
 USB-Micro-B,USB_Micro-B_Amphenol_10118193-0001LF_Horizontal,smt,10118193-0001LF,C132562,Amphenol ICC,SMD,15520,https://jlcpcb.com/partdetail/C132562
 microSD,microSD_HC_Hirose_DM3AT-SF-PEJM5,smt,DM3AT-SF-PEJM5,C114218,HRS(Hirose),SMD,16676,https://jlcpcb.com/partdetail/C114218
+2N7002,SOT-23,smt,2N7002,C8545,JSCJ,SOT-23,,https://jlcpcb.com/partdetail/C8545
+CD74HCT221M96,SOIC-16_3.9x9.9mm_P1.27mm,smt,CD74HCT221M96,,Texas Instruments,,,https://jlcpcb.com/parts/componentSearch?searchTxt=CD74HCT221M96

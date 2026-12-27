@@ -22,7 +22,7 @@ class Mechanical(unittest.TestCase):
     def test_drawings_cover_assignments(self):
         rows = jlcpcb.read(jlcpcb.HW / "footprints.csv")
         refs = {f"RN{i}" for i in range(1, 19)} | {f"J{i}" for i in range(1, 9)}
-        refs.update("C1 C2 C3 C20 C24 C26 C27 C28 C41 C49 C50 JP1 JP2 SW1 SW2 "
+        refs.update("C1 C2 C3 C20 C24 C26 C27 C28 C41 C49 C50 JP1 JP2 JP3 Q1 SW1 SW2 "
                     "U1 U3 U4 U5 U187 X1 Y1 LED1 LED2 LED3 LED4 D1 D2 D3 L1".split())
         self.assertCountEqual([row["ref"] for row in rows], refs)
         for row in rows:
@@ -97,7 +97,7 @@ class Mechanical(unittest.TestCase):
                     self.assertEqual(k.ToMM(p.GetSize()), size)
 
     def test_headers_switches_and_networks(self):
-        for ref, cols, rows in [("J1", 2, 5), ("JP1", 1, 2), ("JP2", 1, 2),
+        for ref, cols, rows in [("J1", 2, 5), ("JP1", 1, 2), ("JP2", 1, 2), ("JP3", 1, 2),
                                 *((r, 1, 6) for r in ("J3", "J6", "J7", "J8"))]:
             f = self.parts[ref]
             self.assertEqual(len(f.Pads()), cols*rows)

@@ -61,6 +61,8 @@ keep the I/O data drivers disabled without a qualified request.
 Use the [RC pin table](parts.md) for all connections. Check supply
 ramp behavior below logic operating voltage separately.
 
+[Remote reset](management.md#remote-reset) adds an optional Q1 sink through JP3 at U187.3, in parallel with SW1. It starts the full external sequence. The CPU RESET instruction still leaves the overlay unchanged.
+
 ### Reset calculations
 
 Use the TPS389001’s 1.15 V reference, ±1% threshold and 0.825%

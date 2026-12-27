@@ -3,7 +3,7 @@
 **Step 14B · Drawing review complete. Fabrication remains on hold.**
 The board now uses individual receptacles for U1 and a keyed TE socket
 for J2. Neither old drill pattern is interchangeable with the new one.
-The [56 assignments](../hardware/footprints.csv) are design choices.
+The [58 assignments](../hardware/footprints.csv) are design choices.
 [Socket quantities](../hardware/sockets.csv) are separate from the
 removable devices and the SMT BOM. Require physical evidence before release.
 
@@ -143,11 +143,17 @@ courtyards and heights with the supplier.
   The bare header accepts reversal. Reject any shell allowing reversal
   or a one-pin shift. Budget each contact independently, including returns.
   Gauge the [captive guide](power.md#harness-and-thermal-limits) before use.
-- **J3, J6–8, JP1–2** — XFCN PZ254V-11 sheet 1. Same pitch and tail
+- **J3, J6–8, JP1–3** — XFCN PZ254V-11 sheet 1. Same pitch and tail
   section, single rows of six or two, 2.5 body and 6.1 ±0.2 free post.
   Reserve Z 10 unmated. Mark pin 1. Use dedicated mating guides and
   remove cables vertically. Reserve Z 25 for plugs. JP2 fitted and
-  JP1 open must be possible with the RP held in reset.
+  JP1 and JP3 open must be possible with the RP held in reset.
+  JP3 pin 1 is at X 158, Y 19.5. Reserve X 155.65–160.35,
+  Y 17.15–24.39 for vertical shunt access. Check finger or tool
+  clearance to SW1 before approval. Change shunts with power off.
+- **Q1** — [JSCJ 2N7002](../datasheets/jscj-2n7002.pdf) SOT-23,
+  gate 1, source 2 and drain 3. Check orientation and the exact
+  land drawing with the assembly house.
 - **J6** — Keep X 181–200, Y 19.35–45.35 free on both faces apart
   from J6. Use a supported overhanging carrier. Its antenna **and entire
   vendor keepout** must lie east of X 200, clear of clips, walls and
@@ -200,6 +206,6 @@ meter. Use bare coupons for isolated-contact measurements.
 | Trial U1 on a coupon with a dummy PGA before the CPU. Measure flange coplanarity, spacer seating and force over the full stroke. Kelvin probe each pin to its tail. | Supplier depth and force limits confirmed and met. No bottoming, bent pins or lifted barrels. All 128 paths ≤10 mΩ each after fixture subtraction. |
 | Align J2.1 to the cutout. Tilt, seat, latch and remove with adjacent parts fitted. Probe each of 72 contacts to its own tail on a test card. | Correct key, both latches seat together, no collisions or scraping, continuity <1 Ω on each path, isolated neighbours >1 MΩ. |
 | Insert and extract U3, gauge pins 1/16/17/32, read the flash externally. | No rocking, lift obstruction or bent leads. All 32 paths continuous, socket ≤20 mΩ per contact. Exact ROM byte comparison. |
-| Offer J1 reversed and shifted with power disconnected. Ring out each harness lead. Cycle J3–8, JP1–2 and SW1–2 with clips, lid and cables fitted. | Wrong orientation or shift cannot make contact. Correct J1 rails and returns per schematic. No interference, unintended reset, clip contact with components or cable within the J6 keepout. |
+| Offer J1 reversed and shifted with power disconnected. Ring out each harness lead. Cycle J3–8, JP1–3 and SW1–2 with clips, lid and cables fitted. | Wrong orientation or shift cannot make contact. Correct J1 rails and returns per schematic. No interference, unintended reset, clip contact with components or cable within the J6 keepout. |
 | Insert Micro-B and cycle microSD. Probe J4.6 and J5.10/11 to ground, then J5.9 to J5.10 on an isolated socket. | Shells <1 Ω to ground. Detect >1 MΩ empty and <1 Ω seated. Full lock, overstroke, eject and plug travel. |
 | Gauge populated heights, lid, LED tops and J8 travel. Exercise each light per the [indicator procedure](board-review.md#verification). | All reserved volumes clear through full motion, no board flex damage, no cable shadow, four visible legends through ±25° on both axes. |

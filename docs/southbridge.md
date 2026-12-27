@@ -112,7 +112,8 @@ read the boot ROM version byte at 0x00000013 on the RP. It is
 | --- | --- |
 | 30, 31 | 12 MHz crystal on XIN and XOUT |
 | 33, 34, exposed pad | SWCLK, SWDIO and ground at debug header |
-| 35 | RUN from U192.12 through 1 kΩ, independent jumper to ground |
+| 35 | RUN from U192.12 through 1 kΩ, JP2 to ground, R61 to ground and U201.13 sense |
+| 39 | GPIO31 SIO output to [remote reset qualifier](management.md#remote-reset), idle low |
 | 66, 67 | USB DM, DP each through 27 Ω, two CDC ports in firmware |
 | 5, 15, 24, 29, 41, 50, 60, 76 | IOVDD at 3.3 V |
 | 68, 69 | USB_OTP_VDD and QSPI_IOVDD at 3.3 V |
@@ -221,9 +222,11 @@ LVC inputs accept 5.5 V. U189 specifies high-Z leakage through
 U200 outputs meet AHCT thresholds at light load. Pull-downs draw
 ≤0.74 mA each at 3.465 V. Select 4 mA RP drive. A grounded RUN
 jumper draws ≤3.47 mA from U192 with the nominal 1 kΩ resistor.
-With the jumper open, U192 driving low at 0.55 V and the documented
-approximate 50 kΩ RUN pull-up, estimate 0.55 + (3.465 − 0.55) / 51
-= **0.61 V** at RUN. Verify ≤0.8 V at pin 35 across tolerances.
+With JP2 open, R61 draws at most 3.465 V / 46.53 kΩ = 74.5 µA
+on a high. The approximate 50 kΩ RUN pull-up sources about 69.3 µA
+on a low. Require each direction, including GP27 and leakage, to
+stay within 100 µA static when using the light-load [reset screen](management.md#calculations).
+Verify RUN and the Schmitt input with the real pull-up and debugger.
 Keep 5 V valid while 3.3 V drives AHCT. Follow the [power sequence](schematic.md#power-and-clock)
 and verify ramp and power-off isolation on hardware.
 

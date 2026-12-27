@@ -8,21 +8,21 @@ wire to find the corresponding column in the gate list.
 
 ## Key findings
 
-- Fit **JP2** to hold U4 in reset. Leave **JP1** open for normal operation.
+- Fit **JP2** to hold U4 in reset. Leave **JP1 and JP3** open for normal operation.
   X1, U2, U187, the 87 northbridge packages, flash, SIMM and LED1 operate
   independently of U4. Fit the 12 interface packages and power all rails
   even when omitting U4. An unanswered peripheral cycle faults locally.
 - U3 lifts out for programming. The host cannot write it. SWD on J3
   programs the RP2354B only.
 - ERC found **zero errors and zero warnings**. The exported XML covers
-  all **1,580 pins of the 99 logic packages**, including unused pins.
-  Ten schematic tests check the exported circuit and BOM.
+  all **1,638 pins of the 103 logic packages**, including unused pins.
+  Thirteen schematic tests check the exported circuit and BOM.
 - U2's skew specification applies to equal 10 pF loads. Our four branches
   budget 35–45 pF. Receiver skew remains a qualification risk. The
   filtered RP supply also needs headroom at the low rail corner.
 - [Step 14D](power.md) changes C27 to 10 µF. Screen C26, C27,
   L1 and both divider resistors across their full operating range.
-- The 444 BOM references include 98 probe pads. [Step 14B](mechanical.md)
+- The 464 BOM references include 98 probe pads. [Step 14B](mechanical.md)
   reviewed 50 assignments and changed U1, J2, RN1–18, U5, U187, X1, Y1
   and LED1 lands. Do not order from this BOM.
 - The [four indicators](board-review.md#four-indicators) include
@@ -32,7 +32,7 @@ wire to find the corresponding column in the gate list.
 
 | Sheet | Follow these paths |
 | --- | --- |
-| Power | J1 regulated inputs, U187 supervisor, SW1 and JP1 to MR#, R5 to CPU_RESET#. C1–C6 provide bulk and local bypass. |
+| Power | J1 regulated inputs, U187 supervisor, SW1 and JP1 to MR#, R5 to CPU_RESET#. C1–C6 provide bulk and local bypass. U201–204 qualify [GPIO31 reset requests](management.md#remote-reset) to Q1 and JP3. |
 | CPU | U1 socket, X1 oscillator, U2 fan-out, C10–19 at the ten CPU VCC contacts, C20 bulk, R10–21 and RN1–9 for idle levels. |
 | DRAM | U101–128, J2 72-pin socket, C21–24, RN10–13 on DQ, R22–30 on the four RAS#, four CAS# and WE# lines. |
 | Control | U129–142 startup and refresh, U143–186 and U188 local controller, U3 and C25, RN14 on FD, R31 on FLASH#, R32 on IO_ACK, R33–34, R51–55 and LED1–4. |
@@ -149,10 +149,10 @@ Run `make check-schematic erc review` then
 `/usr/bin/python3 -m unittest discover -s tests -p test_schematic.py -v`.
 Use the [full workflow](../hardware/README.md#local-checks) for regressions.
 
-**Static checks.** KiCad 9.0.2 exported a six-page schematic, 444 BOM
-entries, 516 named nets and 150 isolated contacts. The XML comparison
+**Static checks.** KiCad 9.0.2 exported a six-page schematic, 464 BOM
+entries, 539 named nets and 152 isolated contacts. The XML comparison
 checks every numbered column in `dram.csv`, `refresh.csv`, `local.csv`
-and `interface.csv` against its actual U reference. CLK is the only
+`interface.csv` and `reset.csv` against its actual U reference. CLK is the only
 split signal and the four physical loads are checked separately.
 It checks all 128 PGA positions with pins, 72 SIMM contacts, 32 PH pads,
 48 GPIOs and 33 dedicated RP pads including the exposed ground.
@@ -161,7 +161,7 @@ It checks all 128 PGA positions with pins, 72 SIMM contacts, 32 PH pads,
 external supply and at L1.2 the buck output. The filtered AVREG input
 is passive for ERC and checked by netlist and voltage budget. Bidirectional
 pads, jumpers and header contracts need the explicit tests above.
-The routed board passes strict `make parity` with all 444 footprints.
+The routed board passes strict `make parity` with all 464 footprints.
 The 98 test points remain in the BOM and are excluded from machine placement.
 
 **Simulation.** The full suite replays six timing cases per clock with

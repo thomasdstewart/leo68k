@@ -3,7 +3,15 @@
 #include "io.h"
 
 enum { MANAGEMENT = 2 };
-typedef struct { uint32_t last_rx; } serial_clock_t;
+typedef struct {
+    uint32_t last_rx, started;
+    unsigned matched;
+} serial_clock_t;
+
+// Called on core 0 only. No autonomous waveform generator survives a fault.
+void management_reset(void);
+void reset_key(bool high);
+void reset_sequence(void);
 
 // Non-blocking transport primitives. read returns -1 for an empty port.
 int channel_read(unsigned id);

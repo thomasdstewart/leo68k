@@ -30,7 +30,7 @@ gpio,pin,function,signal,direction
 28,36,PIO0,RAW_ACK,out
 29,37,SIO,RP_READY,out
 30,38,SIO,RP_IRQ,out
-31,39,SIO,NC,in
+31,39,SIO,RST_REQ,out
 32,40,SPI0,SD_RX,in
 33,42,SIO,SD_CS#,out
 34,43,SPI0,SD_CLK,out

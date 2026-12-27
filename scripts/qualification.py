@@ -40,6 +40,8 @@ def screen(xo):
 def ti_part(part):
     """Translate the board's TI order suffixes into the corresponding family."""
     pn = part["mpn"]
+    if pn == "CD74HCT221M96":
+        return "CD74HCT221"
     if not pn.startswith(("SN74", "CDCV", "TPS", "TPD")):
         return None
     if pn == "TPD1E05U06DPYR":
@@ -77,7 +79,9 @@ def audit_ti():
             family = ti_part(part)
             if not family:
                 continue
-            path = Path("build/datasheets") / (family.lower() + ".pdf")
+            # TI groups the HCT221 order codes in the HC221 data sheet.
+            sheet = "cd74hc221" if family == "CD74HCT221" else family.lower()
+            path = Path("build/datasheets") / (sheet + ".pdf")
             if sha256(path.read_bytes()).hexdigest() != hashes[path.name]:
                 raise ValueError(f"Unreviewed revision of {path}")
             pages = subprocess.check_output(["pdftotext", "-layout", path, "-"],

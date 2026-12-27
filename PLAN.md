@@ -21,7 +21,7 @@ original numbers and can proceed in emulation without waiting for hardware.
 
 Work one step at a time. Read [README.md](README.md), the selected step and
 its linked evidence. Preserve independent 68030 boot with JP2 fitted and
-JP1 open. Keep the northbridge in standard 74-series logic. Start at 16 MHz.
+JP1 and JP3 open. Keep the northbridge in standard 74-series logic. Start at 16 MHz.
 Check the 25 MHz timing limit separately. No cycle may be shorter than
 40 ns including tolerance and jitter.
 
@@ -62,7 +62,7 @@ and software milestones that follow.
   All seven possible gate pairs cross functional blocks. Keep the 87
   northbridge and 12 interface packages in place. Revision C uses three spare gates.
 - [Routing and screening](docs/layout.md#key-findings). Via count fell from
-  4,543 to 2,505 with no via centres in SMD pads. All 386 estimated loads
+  4,543 to 2,557 with no via centres in SMD pads. All 386 estimated loads
   and 12 routed timing cases passed. CIIN# has just 0.091 pF spare in
   that model. These results apply to the existing circuit.
 - [Review package](docs/fabrication.md#reproduce-the-review). The local
@@ -112,8 +112,8 @@ or quotes. Never treat missing approval as a pass.
   Added the [separate build list](hardware/build-list.csv), a 30-placement
   quote list and a forecast for the indicator parts. U2 changes packing only.
 - [ ] For 14F qualification obtain controlled socket, capacitor and carrier drawings.
-  Before 14H obtain approved supply for the nine flagged logic lines,
-  including six placements without codes. Require matched socket samples,
+  Before 14H obtain approved supply for the 12 flagged parts,
+  including seven SMT placements without codes. Require matched socket samples,
   A3 or later RP2354B lot evidence, clock, bias and thermal qualification.
   Record [physical results](docs/qualification.md#bench-checks--open)
   on the first article. Keep fabrication on hold.
@@ -153,9 +153,9 @@ or quotes. Never treat missing approval as a pass.
   Check the legend-only change for unchanged routed lengths, via counts, parity and
   [indicator branch budgets](docs/board-review.md#indicator-load-check).
 - [x] Draw the eight branches in each [bussed network](docs/schematic.md#reading-a-resistor-network).
-  Mark all 18 common pins and rails. Label all 201 individual
+  Mark all 18 common pins and rails. Label all 215 individual
   [resistors and capacitors](docs/layout.md#resistors-and-capacitors)
-  on the component side, with 182 values where space permits.
+  on the component side, with 196 values where space permits.
 - [x] Label all 98 [test points](docs/layout.md#finding-a-test-point)
   on the pad side and export the probe map. Check the nearest pad,
   mirroring and the assembly PDF against the schematic and PCB.
@@ -168,7 +168,7 @@ or quotes. Never treat missing approval as a pass.
 - [x] [Check 4 design review](docs/fabrication.md#4--qualify-the-new-routing).
   Remove the two D25 supply crossings and replace the long CLK.2 and CLK.3
   gaps. [Review return paths](docs/layout.md#return-paths-across-the-board)
-  across 516 routed nets and all 1,673 signal vias. Retain the shorter
+  across 539 routed nets and all 1,702 signal vias. Retain the shorter
   crossings for extraction. Widen the 3V3 inlet and check supply necks,
   bypass loops and the [U4 regulator](docs/power.md#layout-and-stencil).
 - [x] Reroute the [USB pair](docs/layout.md#usb-pair) with R44 clear of
@@ -191,8 +191,8 @@ or quotes. Never treat missing approval as a pass.
   Both DC meshes give less than 18 mV on AUX against 20 mV allowed.
 - [x] Run [Check 5](docs/fabrication.md#5--close-design-verification).
   Save [return paths](docs/layout.md#return-paths-across-the-board)
-  including 28 signals over both supplies, the step response estimates,
-  386 loads, 12 timing cases, 318 placement checks and all 849
+  including 35 signals over both supplies, the step response estimates,
+  386 loads, 12 timing cases, 337 placement checks and all 849
   [via registration exceptions](docs/fabrication.md#via-edges-and-paste).
   Project DRC, parity and connectivity pass.
 - [x] Repeat independent boot, RAM and fault injection, bus timeout,
@@ -208,6 +208,22 @@ or quotes. Never treat missing approval as a pass.
   path. Three additional waits give 310 cycles and miss ACK at 25 MHz.
   Verify [SD protocol pages](docs/firmware.md#sources-and-open-checks).
   Physical tests below remain open until measured.
+
+### Management changes before 14H
+
+- [x] Route [remote reset](docs/management.md#remote-reset) on GPIO31.
+  Add the CDC 1 command, normally open JP3 and hardware timeout.
+  Leave the independent boot path and ROM images unchanged.
+- [x] Check [SD wiring](docs/management.md#sd-upload). U4 is the sole
+  SPI master. No additional pins or bus switch are needed.
+- [x] Compare [flash update options](docs/management.md#rom-update).
+  Keep WE# tied high and retain the socket and external programmer.
+- [ ] Before freezing copper decide whether to fund a separate revision
+  for RAM-based flashing. Requalify decode, bus loading and turnaround
+  before enabling writes. No flash updates over USB on this revision.
+- [ ] Confirm the VCC ramp limit of 0.70 V/ms, revised assembly quotes,
+  3V3 return paths and timer component corners. Carry the [reset bench
+  tests](docs/management.md#bench-checks-open) into first article.
 
 ### 14H · Review and freeze first-article files — open
 
@@ -241,6 +257,17 @@ alone cannot verify this port.
 16. **Reach a shell.** Add exception handling, interrupt dispatch, the system clock and console TTY. Enable software FPU emulation. Build a small RAM disk. Check the memory budget against 32 MiB. Boot single-user and test the clock, process creation and floating-point arithmetic.
 
 17. **Boot from SD.** Add block writes and flush support to the RP2354B. Write the NetBSD disk driver. Define the root partition location without overwriting the monitor header or ELF. Build a disposable SD image with the kernel and root filesystem. Mount read-only first. Test write, sync, reboot and readback. Check that the monitor remains usable with no card.
+
+   - Implement [CDC 1 SD upload](docs/management.md#step-17-firmware-and-ownership)
+     and the host tool. Add explicit CPU quiesce, exclusive ownership,
+     media generation and BUSY responses. Refuse reset while updating.
+   - Provision two boot slots outside root. Update the ROM loader, driver
+     and image tools together. Flush and read the complete inactive slot
+     back from the card before publishing a checked commit record.
+   - Interrupt every stage, including commit. Test disconnects, timeouts,
+     removal, conflicting bus requests and recovery to the previous good
+     image. Verify legacy media, no card and a failed readback. Publish
+     protocol, limits, recovery instructions and test results.
 
 18. **Connect the network.** Add the second TTY. Run PPP to a Linux host over a virtual serial link modeling the USB path while the console stays active. Then implement and cross-build the UART PPP peer and Wi-Fi routing in `firmware/esp32c3/`. Exercise the peer with a virtual UART and a simulated uplink. Test DNS, packet loss and reconnection. Leave physical USB and radio tests open. Keep credentials outside the repository.
 

@@ -19,7 +19,7 @@ def review():
         positions = {p["Ref"]: p for p in csv.DictReader(stream)}
     groups = defaultdict(dict)
     blocks = Counter()
-    for block in ("dram", "refresh", "local", "interface"):
+    for block in ("dram", "refresh", "local", "interface", "reset"):
         for ref, part, pins in read_packages(block + ".csv"):
             pos = positions[ref]
             if pos["Val"] != part:

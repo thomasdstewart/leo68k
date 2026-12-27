@@ -48,8 +48,8 @@ TI restricts reproduction and display. Follow the original TI links in
 the [DRAM](../docs/dram.md#ti-pin-and-timing-references),
 [refresh](../docs/refresh.md), [local bus](../docs/local.md),
 [timing](../docs/timing.md), [I/O](../docs/southbridge.md#sources),
-[schematic](../docs/schematic.md) and [USB protection](../docs/power.md#usb-hot-plug) notes. For local development, the
-[TI list](ti.sha256) pins one download for each of 80 parts researched,
+[schematic](../docs/schematic.md) [USB protection](../docs/power.md#usb-hot-plug) and [remote reset](../docs/management.md#remote-reset) notes. For local development, the
+[TI list](ti.sha256) pins one download for each of 81 parts researched,
 including alternatives. Use the order codes in the design for part selection.
 
 From the repository root, run the commands below to check the archive
@@ -93,6 +93,7 @@ during logic selection. Use the TI timing tables for the specified parts.
 | X1 | [Abracon ASEDV, p. 5](abracon-asedv.pdf) | [C1857764](https://datasheet.lcsc.com/datasheet/pdf/747b1bf6458d45a6575784ede5329957.pdf) |
 | Y1 | [Abracon 456603, p. 2](abracon-abm8-272.pdf) | [C20625731](https://datasheet.lcsc.com/datasheet/pdf/d5520a242c89eeaef42f6496027f72da.pdf) |
 | SW1–2 | [C&K PTS810, p. B–32](ck-pts810.pdf) | [C221895](https://datasheet.lcsc.com/datasheet/pdf/9ac992ed606e32e1a05ee92be38006dd.pdf) |
+| Q1 | [JSCJ 2N7002, pp. 1–3](jscj-2n7002.pdf) | [C8545](https://datasheet.lcsc.com/datasheet/pdf/a141b8bd86b14475955ac8c4d3eea0a8.pdf) |
 | LED1 | [Kento 0603 red, PDF p. 2](kento-0603r.pdf) | [C2286](https://datasheet.lcsc.com/datasheet/pdf/011ec3e8cb1e825f6961d29bc4db4c7a.pdf) |
 | C1 | [TDK C series, PDF pp. 3, 46](tdk-c-series.pdf) | [C76692](https://datasheet.lcsc.com/datasheet/pdf/38af89a3abb50324a7de8b759d1fdf7e.pdf) |
 | C2 | [Murata GRM32ER61C476KE15, p. 1](murata-grm32er61c476.pdf) | [C77101](https://datasheet.lcsc.com/datasheet/pdf/d16239f2cae693194fc433424e400214.pdf) |

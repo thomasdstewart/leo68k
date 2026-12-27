@@ -57,6 +57,20 @@ class LocalTests(unittest.TestCase):
         self.assertEqual(bytes(r[4] for r in rows).hex(), "02000000f00000084e714e71")
         self.assertEqual([r[5] for r in rows], [6]*12)
 
+    def test_revision_c_rejects_flash_program_and_erase(self):
+        # SST39SF040 DS20005022C p. 10. Exercise every command address
+        # even though a real CPU would take a fault on the first beat.
+        unlock = ((0x5555, 0xAA), (0x2AAA, 0x55))
+        program = unlock + ((0x5555, 0xA0), (0x7FFFF, 0xA5))
+        erase = unlock + ((0x5555, 0x80),) + unlock + ((0x3000, 0x30),)
+        for base in (0, 0xF0000000):
+            for offset, value in program + erase:
+                trace = self.beat(base + offset, FAULT, write=value)
+                self.assertTrue(all(n["FLASH#"] and not n["FSEL"] for n in trace))
+        self.beat(0xD0000000, BYTE, write=1)
+        self.beat(0x5555, RAM, write=0xAA)
+        self.beat(0xF0005555, FAULT, write=0xAA)
+
     def test_overlay_led_and_cold_restart(self):
         for addr in (0, 0x7FFFF, 0xF0000000, 0xF007FFFF):
             self.beat(addr, BYTE)

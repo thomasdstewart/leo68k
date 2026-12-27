@@ -31,6 +31,7 @@ LOGIC = {
     "244": "1OE# 1A1 2Y4:t 1A2 2Y3:t 1A3 2Y2:t 1A4 2Y1:t GND:v 2A1 1Y4:t 2A2 1Y3:t 2A3 1Y2:t 2A4 1Y1:t 2OE# VCC:v",
     "245": "DIR A1:b A2:b A3:b A4:b A5:b A6:b A7:b A8:b GND:v B8:b B7:b B6:b B5:b B4:b B3:b B2:b B1:b OE# VCC:v",
     "260": "1A 1B 1C 2A 1Y:o 2Y:o GND:v 2B 2C 2D 2E 1D 1E VCC:v",
+    "221": "1A# 1B 1R# 1Q#:o 2Q:o 2C:p 2RC:p GND:v 2A# 2B 2R# 2Q#:o 1Q:o 1C:p 1RC:p VCC:v",
     "273": "CLR# 1Q:o 1D 2D 2Q:o 3Q:o 3D 4D 4Q:o GND:v CLK 5Q:o 5D 6D 6Q:o 7Q:o 7D 8D 8Q:o VCC:v",
     "521": "OE# P0 Q0 P1 Q1 P2 Q2 P3 Q3 GND:v P4 Q4 P5 Q5 P6 Q6 P7 Q7 EQ#:o VCC:v",
     "541": "1OE# A1 A2 A3 A4 A5 A6 A7 A8 GND:v Y8:t Y7:t Y6:t Y5:t Y4:t Y3:t Y2:t Y1:t 2OE# VCC:v",
@@ -45,7 +46,7 @@ CLOCKS = {
 }
 PACKAGES = {
     int(r[1:]): (part, pins[1:])
-    for name in ("dram", "local", "refresh", "interface")
+    for name in ("dram", "local", "refresh", "interface", "reset")
     for r, part, pins in read_packages(name + ".csv")
 }
 
@@ -139,7 +140,7 @@ class Board(Drawing):
             self.cap(n, cx, y + 27, nets[-1])
 
     def power(self):
-        self.page("Power", "A3", "01   /   Sequenced supplies and reset")
+        self.page("Power", "A2", "01   /   Sequenced supplies and reset")
         self.note(
             17,
             24,
@@ -206,8 +207,23 @@ class Board(Drawing):
             17, 174, "Keep all rails valid during operation. USB and SWD must never supply the board."
         )
         self.note(
-            17, 182, "C101 through C200 follow the matching package references on the functional sheets."
+            17, 182, "C101 through C204 follow the matching package references on the functional sheets."
         )
+
+        self.note(17, 195, "Remote reset   /   fit JP3 only for service with power off", 2)
+        self.note(17, 203, "Three rises on GPIO31 inside KEY_WIN. PULSE completes even when RUN and READY fall.")
+        self.row(40, 216, 76, [201, 202, 203, 204])
+        self.two("R58", "1k", 40, 257, "RST_REQ", "KEY_IN")
+        self.pull(59, 40, 270, "KEY_IN", "GND")
+        self.pull(61, 40, 283, "RP_RUN", "GND", "47k")
+        self.pull(62, 116, 257, "POR_RC")
+        self.cap(53, 116, 270, "POR_RC")
+        for i, timer in enumerate("AB"):
+            self.pull(56 + i, 192 + i * 76, 257, "TR_" + timer)
+            self.two(f"C{51+i}", "100n", 192 + i * 76, 270, "TC_" + timer, "TR_" + timer)
+        self.part("Q1", "2N7002", 344, 216, "G S D", "ipd", "SINK GND MR_SINK")
+        self.pull(60, 344, 243, "SINK", "GND")
+        self.two("JP3", "REMOTE", 344, 257, "MR_SINK", "MR#")
 
     def cpu(self):
         self.page("CPU", "A3", "02   /   MC68030RC25 and clock distribution")
@@ -562,7 +578,7 @@ def main():
     board = Board()
     for draw in (board.power, board.cpu, board.dram, board.control, board.io):
         draw()
-    assert len(PACKAGES) == 99 and all(f"U{n}" in board.refs for n in PACKAGES)
+    assert len(PACKAGES) == 103 and all(f"U{n}" in board.refs for n in PACKAGES)
     for path, data in board.files():
         if args.check:
             if path.read_text() != data:

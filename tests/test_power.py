@@ -10,10 +10,14 @@ class Power(unittest.TestCase):
     def test_supply_and_inrush(self):
         for mhz in (16, 25):
             rows = list(budget(j.REVIEW / "netlist.xml", j.routing(), mhz))
-            self.assertEqual([row[1] for row in rows], [143.9, 11.2, 106.3])
+            self.assertEqual([row[1] for row in rows], [144.3, 11.2, 106.3])
             for rail, _, run, extra, limit, spare in rows:
                 self.assertGreater(spare, {"VCC": 100, "3V3": 200, "AUX": 80}[rail], rail)
                 self.assertAlmostEqual(run + extra + spare, limit, places=2)
+        # The management qualifier consumes enough reserve to constrain VCC ramp.
+        full = next(budget(j.REVIEW / "netlist.xml", j.routing(), slew=1))
+        self.assertLess(full[-1], 100)
+        self.assertAlmostEqual(rows[0][3], full[3] * .7)
         self.assertLess(next(budget(j.REVIEW / "netlist.xml", j.routing(), slew=2))[-1], 0)
         self.assertLess(5.3 * .55, 3)
         self.assertGreater(5.3 * .57, 3)

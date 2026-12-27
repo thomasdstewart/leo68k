@@ -36,7 +36,7 @@ class SchematicTests(unittest.TestCase):
     def test_population_and_isolation(self):
         with Path("build/review/bom.csv").open() as f:
             bom = list(csv.DictReader(f))
-        self.assertEqual(len(bom), 444)
+        self.assertEqual(len(bom), 464)
         self.assertCountEqual([row["Refs"] for row in bom], self.parts)
         self.assertEqual(set(self.parts), set(self.pads))
         for row in bom:
@@ -62,6 +62,7 @@ class SchematicTests(unittest.TestCase):
             ("refresh", "Control"),
             ("local", "Control"),
             ("interface", "IO"),
+            ("reset", "Power"),
         ):
             with Path(f"spec/{filename}.csv").open() as stream:
                 rows = csv.reader(stream)
@@ -80,7 +81,7 @@ class SchematicTests(unittest.TestCase):
                     cap = "C" + ref[1:]
                     self.check_pins(cap, [rail, "GND"])
                     self.assertEqual(self.parts[cap].findtext("value"), "100n")
-        self.assertEqual(counted, dict(dram=28, refresh=14, local=45, interface=12))
+        self.assertEqual(counted, dict(dram=28, refresh=14, local=45, interface=12, reset=4))
 
     def test_clock_branches(self):
         self.check_pins("X1", "AUX GND XO AUX")
@@ -179,6 +180,63 @@ class SchematicTests(unittest.TestCase):
         self.check_pins("J7", "3V3 GND RTC_SDA RTC_SCL RTC_INT# GND")
         self.check_pins("J8", "SWITCH0 SWITCH1 GND LAMP0 LAMP1 GND")
 
+    def test_management_card_has_one_spi_master(self):
+        # Check the complete net membership, including pull-ups and detect.
+        for net, pad, contact, pull in (
+            ("SD_CS#", 42, 2, 4), ("SD_TX", 44, 3, 7), ("SD_CLK", 43, 5, None),
+            ("SD_RX", 40, 7, 6), ("SD_CD#", 55, 9, 5),
+        ):
+            pins = {("U4", str(pad)), ("J5", str(contact))}
+            if pull:
+                pins.add(("RN17", str(pull)))
+            self.assertEqual(self.members[net], pins, net)
+        self.assertEqual(self.pads["RN17"]["1"], "3V3")
+        self.assertEqual(self.parts["RN17"].findtext("value"), "8x10k")
+        for cap, value in (("C46", "100n"), ("C49", "10u")):
+            self.check_pins(cap, "3V3 GND")
+            self.assertEqual(self.parts[cap].findtext("value"), value)
+        for pin, contact, line, resistor in ((66, 2, "DM", "R46"), (67, 3, "DP", "R47")):
+            self.assertEqual(self.pads["U4"][str(pin)], line)
+            self.check_pins(resistor, [line, "USB_" + line])
+            self.assertEqual(self.pads["J4"][str(contact)], "USB_" + line)
+
+    def test_management_reset_and_flash_are_isolated_on_revision_c(self):
+        with Path("spec/rp2354b.csv").open() as stream:
+            unused = [(r["gpio"], r["pin"]) for r in csv.DictReader(stream) if r["signal"] == "NC"]
+        self.assertEqual(unused, [])
+        self.assertEqual(self.pads["U4"]["39"], "RST_REQ")
+        self.assertEqual(self.pads["U4"]["31"], "XOUT")
+        self.assertEqual(self.members["MR#"], {
+            ("U187", "3"), ("J1", "9"), ("R4", "2"), ("SW1", "1"), ("JP1", "1"), ("TP7", "1"), ("JP3", "2")})
+        self.assertEqual(self.members["P_RESET#"], {("U192", "12"), ("U4", "28"), ("R37", "1")})
+        self.assertEqual(self.pads["U3"]["31"], "VCC")
+        self.assertEqual(self.members["FLASH#"], {
+            ("U3", "22"), ("U3", "24"), ("U182", "19"), ("R31", "2"), ("TP93", "1"), ("U181", "8")})
+        self.assertEqual(self.parts["U182"].findtext("value"), "SN74AHCT541PWR")
+
+    def test_hardware_reset_qualifier(self):
+        self.assertEqual(self.members["RST_REQ"], {("R58", "1"), ("U4", "39")})
+        self.assertEqual(self.members["MR_SINK"], {("Q1", "3"), ("JP3", "1")})
+        self.check_pins("R58", "RST_REQ KEY_IN")
+        self.check_pins("R59", "GND KEY_IN")
+        self.check_pins("R60", "GND SINK")
+        self.check_pins("R61", "GND RP_RUN")
+        self.check_pins("R62", "VCC POR_RC")
+        self.check_pins("C53", "POR_RC GND")
+        self.check_pins("Q1", "SINK GND MR_SINK")
+        self.check_pins("JP3", "MR_SINK MR#")
+        self.check_pins("U201", "KEY_IN KEY_N KEY_N KEY KEY FALL GND POR_N POR_RC POR_OK POR_N RUN_N RP_RUN VCC")
+        self.check_pins("U202", "RP_READY PGOOD RP_UP RP_UP POR_OK KEY_ALLOW GND ARM_EN KEY_ALLOW PULSE_N SINK PULSE POR_OK VCC")
+        self.check_pins("U203", "KEY_WIN VCC FALL VCC FIRST_KEY NC GND PRIMED_N NC VCC FALL FIRST_KEY KEY_WIN VCC")
+        self.check_pins("U204", "RUN_N KEY ARM_EN NC PULSE TC_B TR_B GND PRIMED_N KEY POR_OK PULSE_N KEY_WIN TC_A TR_A VCC")
+        for i, t in enumerate("AB"):
+            self.check_pins(f"C{51+i}", f"TC_{t} TR_{t}")
+            self.check_pins(f"R{56+i}", f"VCC TR_{t}")
+        for i in range(56, 63):
+            self.assertEqual(self.parts[f"R{i}"].findtext("value"), {58: "1k", 61: "47k"}.get(i, "10k"))
+        for i in (51, 52, 53):
+            self.assertEqual(self.parts[f"C{i}"].findtext("value"), "100n")
+
     def test_reset_separation_and_led(self):
         self.check_pins("J1", "VCC GND VCC GND 3V3 GND AUX GND MR# GND")
         self.check_pins("U187", "SENSE GND MR# VCC CT SUP_OK")
@@ -191,7 +249,8 @@ class SchematicTests(unittest.TestCase):
             {("U1", "F12"), ("U145", "2"), ("U197", "9"), ("R5", "2"), ("TP10", "1")},
         )
         self.assertEqual(
-            self.members["RP_RUN"], {("U4", "35"), ("JP2", "2"), ("R37", "2"), ("J3", "5"), ("TP106", "1")}
+            self.members["RP_RUN"], {("U4", "35"), ("JP2", "2"), ("R37", "2"), ("J3", "5"), ("TP106", "1"),
+                                     ("R61", "2"), ("U201", "13")}
         )
         self.check_pins("R49", "VCC BUS_OE#")
         self.check_pins("R50", "VCC READ_OE#")

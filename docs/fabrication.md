@@ -15,11 +15,11 @@ The [build plan](../PLAN.md#before-fabrication) tracks the production routing re
 
 | Check | Evidence | Decision |
 | --- | --- | --- |
-| Generated sheets, netlist, board | KiCad 9 project ERC, DRC, connectivity and schematic parity pass. 444 references, 98 probe pads. | Logical agreement only. Review manufacturer pin drawings independently. |
+| Generated sheets, netlist, board | KiCad 9 project ERC, DRC, connectivity and schematic parity pass. 464 references, 98 probe pads. | Logical agreement only. Review manufacturer pin drawings independently. |
 | JLCPCB process | Zero markers in the KiCad rule subset. Minimum track and clearance 0.10 mm. | Obtain approval for the 0.22 mm QFN lands, drill process and stackup. |
-| Assembly | 2,505 vias, zero centres in SMD pads. [Placement comparison](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
+| Assembly | 2,557 vias, zero centres in SMD pads. [Placement comparison](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
 | Electrical | All 386 load estimates meet the model limits. Twelve routed timing cases pass. CIIN# has only 0.091 pF spare. | Extract return paths, timing, power and USB geometry before release. |
-| Sourcing | 318 SMT placements, 28 manual or socketed, 98 test pads. [Six SMT placements lack codes and 30 need quotes](qualification.md#procurement). | No approved purchasing BOM. |
+| Sourcing | 337 SMT placements, 29 manual or socketed, 98 test pads. [Seven SMT placements lack codes and 35 need quotes](qualification.md#procurement). | No approved purchasing BOM. |
 | Firmware and boot | ROM, monitor, RP firmware and 74-series simulations test separate layers. | No measured board boot or NetBSD kernel yet. |
 
 ## Reproduce the review
@@ -54,12 +54,13 @@ The following files are in `build/jlcpcb/leo68k-HOLD-review.zip`.
 | review.html | Offline map of via centres and searchable sourcing table. Filter by net, reference, part number or supply status. Links open JLCPCB online. |
 | HOLD.json, SHA256SUMS, fabrication.md | Board identity, counts, integrity and this assessment. Follow documentation links in the source checkout. |
 | HOLD-Gerbers.zip | 11 Gerber X2 layers and two separate metric Excellon files at ZIP root. Inspect the PTH file including the two J4 G85 slots. Check the three J2 NPTH hits against the drawing. |
-| HOLD-BOM.csv, HOLD-CPL.csv | Matching SMT designators only. Top 150, bottom 168. Blank part codes are unresolved. Absolute mm, Y up, same origin as copper, positive CCW rotation. No supplier rotation offsets applied. |
-| sourcing.csv, manual.csv, sockets.csv, footprints.csv | Per-board quantities, links, unmatched and short items, manual subset, separate socket requirements and 56 reviewed assignments. Keep the manual parts off the SMT line. |
+| HOLD-BOM.csv, HOLD-CPL.csv | Matching SMT designators only. Top 165, bottom 172. Blank part codes are unresolved. Absolute mm, Y up, same origin as copper, positive CCW rotation. No supplier rotation offsets applied. |
+| sourcing.csv, manual.csv, sockets.csv, footprints.csv | Per-board quantities, links, unmatched and short items, manual subset, separate socket requirements and 58 assignments. Keep the manual parts off the SMT line. |
 | U1-spacer.svg, mechanical.md | Top-view spacer template, dimensional limits and open sample checks. |
 | HOLD-quote.csv | Subset of the SMT BOM for separate quotes. Includes unverified inventory and shortages. |
 | build-list.csv, J1-guide.scad | Off-board equipment and key geometry. Exclude from SMT placements. |
 | power.md, power-budget.csv | Lot requirements, interlock, harness and rail calculations. Indicators are in the fitted BOM. |
+| management.md | JP3 operation, reset qualification, open bench checks and planned storage features. |
 | qualification.md, component-limits.csv | Parts decisions and electrical screening calculations. |
 | schematic.pdf, board.pdf, placement.pdf | Schematic, four copper layers and front/back assembly views. Back view mirrored for visual inspection only. |
 | erc.rpt, drc.json, screen.json | Project checks and separate screening violations with coordinates. |
@@ -92,7 +93,7 @@ The results do not cover every supplier rule.
 
 ### Via edges and paste
 
-`make jlc-review` checks both paste layers against the 2,505 through
+`make jlc-review` checks both paste layers against the 2,557 through
 vias. For each axis-aligned rectangle, rounded rectangle or oval, measure
 the shortest signed distance from the via centre to the nominal stencil
 boundary. Subtract the 0.075 mm drill radius or the 0.150 mm land radius.
@@ -219,8 +220,10 @@ order quantity even where the snapshot covers one board.
 
 [Step 14C](qualification.md#procurement) found six more exact codes
 covering 14 placements. Blank stock with a code means **unverified**.
-Six placements remain unmatched. The quote subset includes both groups
-and all ten C7625 placements. Keep the [build list](../hardware/build-list.csv)
+The [management revision](management.md) adds C8545 without an inventory
+count, unmatched U204 and a third C141308 against two in the snapshot.
+Seven SMT placements remain unmatched. Quote all 35 flagged placements
+including the ten C7625 and three C141308. Keep the [build list](../hardware/build-list.csv)
 separate from SMT and socket procurement.
 
 ## Release checklist in dependency order
@@ -292,13 +295,17 @@ and actual driver models before accepting the edges. Review the
 [signal gaps](layout.md#return-paths-across-the-board) and the
 [AUX and VCC changes](power.md#routed-distribution) together.
 
-**Assembly.** All 318 placements match PCB side, origin and angle.
+**Assembly.** All 337 placements match PCB side, origin and angle.
 In the Y-up CPL frame LED1–4 cathodes are 0.70 mm left of centre.
 U4 at 180° has pin 1 at (+4.8965, −3.8) mm relative to its origin.
-Review the carrier orientation and the 75 bounding-box offsets before
+Review the carrier orientation and the 77 bounding-box offsets before
 any supplier correction. `registration.csv` combines both surfaces
 and both aperture types into 849 unique via locations with nonpositive
 reserve under the assumed tolerances. No nominal overlap was found.
+
+**Remote reset.** Include the [JP3 and reset fault checks](management.md#bench-checks-open).
+Review U4.39 escape, RP_READY and RP_RUN loading and the 3V3 neck.
+Ship with the reset shunt removed. Keep U3 externally programmed.
 
 **Before release**, require zero
 opens, parity errors and production DRC violations, vendor DFM approval,
@@ -332,7 +339,7 @@ captures and software hashes.
 
 | Procedure and probes | Required result |
 | --- | --- |
-| Power off, gauge every socket and plug. Fit JP2, leave JP1 open. Use a protected sequenced supply and monitor TP2–4, TP104, U4.61 and U187.6 through power cycles. | No forced fit or interference. [Rail sequence and limits](schematic.md#bench-checks--open), VCC 4.75–5.25 V, AUX 3.135–3.465 V, 3V3 3.25–3.465 V, AVREG 3.135–3.63 V and DVDD 1.05–1.16 V with no back-power. |
+| Power off, gauge every socket and plug. Fit JP2, leave JP1 and JP3 open. Use a protected sequenced supply and monitor TP2–4, TP104, U4.61 and U187.6 through power cycles. | No forced fit or interference. [Rail sequence and limits](schematic.md#bench-checks--open), VCC 4.75–5.25 V, AUX 3.135–3.465 V, 3V3 3.25–3.465 V, AVREG 3.135–3.63 V and DVDD 1.05–1.16 V with no back-power. |
 | Start at 16 MHz. Deskew active probes at TP21–24, U1.E1 and receiving logic. Capture TP10/11, TP30–35, TP92/93/95 and U3 at cold boot. | [Clock and reset limits](layout.md#bench-checks--open), ≤0.5 ns receiver skew, ≥520 valid reset clocks, [correct vectors and overlay release](bringup.md#bench-checks--open), two error-free RAM passes and steady success LED from DRAM with RP held. |
 | Exercise both banks and alternating transfers. Capture U117/118, SIMM MA and WE#, U1.L1/G2/F1 and U124.2/.3. | [Timing limits](timing.md#bench-checks--open) including MA ≤25 ns, WE# ≤30 ns, CIIN# setup/hold ≥2/8 ns, DSACK skew ≤7 ns and no contention. |
 | With power off remove JP2, program via J3, restart and stress USB, SD and IRQs. Capture GP25/26/28, TP99/100 and U144.17. Boot a known SD payload. | [Service checks](firmware.md#bench-checks--open) ≤280 clocks and ACK stable ≥5 ns before edge 61. [Monitor](monitor.md#bench-checks--open) loads the correct image and rejects corrupt media. |

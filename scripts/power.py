@@ -10,7 +10,7 @@ STATIC = {
     "AS27D": 17.1, "AS32DR": 26.6, "F08DR": 12.9, "F112DR": 19,
     "F161ADR": 55, "F21DR": 7.3, "F260DR": 9.5, "F30DR": 4,
     "F521DWR": 32, "F74DR": 16, "F86DR": 28, "LS07DR": 45,
-    "ABT273PWR": 30, "ACT244PWR": .08,
+    "HCT221M96": .16, "ABT273PWR": 30, "ACT244PWR": .08,
 }
 
 
@@ -21,7 +21,7 @@ def clock(mhz, ppm, duty_min, jitter_ns=.10, distortion_ns=.50):
     return short, long, short * duty_min - distortion_ns, long * (1-duty_min) + distortion_ns
 
 
-def budget(netlist, routing, mhz=25, slew=1):
+def budget(netlist, routing, mhz=25, slew=None):
     """mA, uF, MHz, V/ms. Include local regulator caps in 3V3 startup."""
     tree = ElementTree.parse(netlist)
     parts = {p.get("ref"): p.findtext("value") for p in tree.findall(".//comp")}
@@ -37,9 +37,9 @@ def budget(netlist, routing, mhz=25, slew=1):
                 value = part.split()[0]
                 rail = "3V3" if name.startswith("/IO/") else name
                 caps[rail] += float(value[:-1]) * {"u": 1, "n": .001}[value[-1]]
-            if name == "VCC" and node.get("pintype") == "power_in" and part.startswith("SN74"):
+            if name == "VCC" and node.get("pintype") == "power_in" and part.startswith(("SN74", "CD74")):
                 logic[part[4:]] += 1
-            if (part.startswith(("SN74AHCT", "SN74ACT", "SN74ABT"))
+            if (part.startswith(("SN74AHCT", "SN74ACT", "SN74ABT", "CD74HCT"))
                     and name not in ("GND", "VCC") and "unconnected" not in name
                     and node.get("pintype") in ("input", "bidirectional")):
                 inputs += 1
@@ -53,7 +53,8 @@ def budget(netlist, routing, mhz=25, slew=1):
         ("AUX", 200, 0, 100),
         ("3V3", 2200, 100, 600 + 6 * 25 + 600 + 250 + 10 + 50 + 40),
     ):
-        start = (1.5 * caps[rail] + extra) * slew
+        ramp = (.70 if rail == "VCC" else 1) if slew is None else slew
+        start = (1.5 * caps[rail] + extra) * ramp
         yield rail, round(caps[rail], 3), round(run, 3), round(start, 3), limit, round(limit-run-start, 3)
 
 

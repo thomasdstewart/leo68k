@@ -17,7 +17,8 @@ The physical timing and peripheral checks remain open.
   An SD timeout leaves the CPU register path available. The register
   block never waits for an external device.
 - The [independent boot](bringup.md) still runs with JP2 fitted.
-  No firmware signal controls the 68030 clock, reset, overlay or refresh.
+  The 68030 clock, overlay and refresh run independently. Only the
+  [qualified management command](management.md#remote-reset) with JP3 fitted can request a board reset from U4.
   The [monitor heartbeat](board-review.md#monitor-heartbeat) belongs to the
   68030 monitor. Keep the local LED and startup independent of RP service.
 - The card driver reads SDHC and SDXC blocks in SPI mode. Standard
@@ -68,7 +69,7 @@ Reconcile FIFO and command state before retrying.
 
 | Interface | Firmware choices |
 | --- | --- |
-| USB | GP47 senses VBUS. CDC 0 carries console bytes when DTR is set. Send `?` to CDC 1 for READY, media presence and peak observed service interval in core clocks. Management traffic never enters the console. |
+| USB | GP47 senses VBUS. CDC 0 carries console bytes when DTR is set. Send `?` to CDC 1 for READY, media presence and peak observed service interval in core clocks. Send `RESET 68030` and LF on CDC 1 with DTR asserted and JP3 fitted for a board restart. Management never uses CDC 0. |
 | UART1 | GP36 TX and GP37 RX use 115200 bit/s, 8N1. GP45 enables the ESP. Link indicates a received byte within 30 seconds. PPP peer detection belongs to Step 18. |
 | Interrupts | Level 2, active while any enabled source is pending. Mask starts at zero. Local IACK returns vector 26. Clear or mask individual sources. |
 | Timer and panel | A 1 ms software tick drives one-shot or periodic expiration and eight-sample switch debounce. The most significant byte snapshots the wrapping tick count. J8 switches pull low when pressed and read as set bits in PANEL_IN. Lamps reflect the low two output bits. |

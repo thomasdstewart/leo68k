@@ -5,7 +5,7 @@ passes KiCad connectivity, DRC and schematic parity on four copper layers.
 **Do not fabricate.** See the [release checklist](fabrication.md) for
 remaining mechanical, sourcing, process and electrical checks.
 
-[Revision C](power.md) keeps logic placement and adds 30 vias over
+[Revision C](power.md) keeps logic placement and adds 82 vias over
 Revision B. LED2–4 share LED1's front row, 4 mm from the south edge.
 The [branch checks](board-review.md#indicator-load-check) use the
 new lengths. Preserve the [window](board-review.md#visibility-and-placement).
@@ -15,29 +15,37 @@ new lengths. Preserve the [window](board-review.md#visibility-and-placement).
 | KiCad board measurement | Original at 97c35b0 | Revision C |
 | --- | ---: | ---: |
 | Outline, mm | 160 × 100 | 200 × 135 |
-| Through vias | 4,543 | 2,505 |
-| Signal vias including controls | 3,674 | 1,673 |
-| Supply and ground vias | 869 | 832 |
+| Through vias | 4,543 | 2,557 |
+| Signal vias including controls | 3,674 | 1,702 |
+| Supply and ground vias | 869 | 855 |
 | Via centres inside SMD pads | 907 | 0 |
-| Routed segments | 31,393 | 14,837 |
-| Total track length excluding pours | 32.06 m | 27.10 m |
+| Routed segments | 31,393 | 15,101 |
+| Total track length excluding pours | 32.06 m | 27.64 m |
 | Tracks on In2 | 0.30 m | 1.95 m |
 
-Board area grew 68.75%. Via count fell 44.9% and signal vias fell
-54.5%. Of the remaining supply vias, 455 serve GND, 324 VCC, 43 3V3,
+Board area grew 68.75%. Via count fell 43.7% and signal vias fell
+53.7%. Of the remaining supply vias, 468 serve GND, 334 VCC, 43 3V3,
 six 1V1 and four AUX. Preserve short bypass and return connections.
-There are 444 footprints, 219 front and 225 back including 98 probe
+There are 464 footprints, 235 front and 229 back including 98 probe
 pads. Both sides require factory assembly. The 68030 still has an
-independent [boot path](rom.md) with JP2 fitted and JP1 open.
+independent [boot path](rom.md) with JP2 fitted and JP1 and JP3 open.
 The northbridge remains standard logic. The [Step 14G power changes](power.md#routed-distribution)
 add 14 VCC vias for a back-layer bridge and widen the AUX feed.
-Signal routing and component placement stay fixed.
+[Remote reset](management.md#remote-reset) adds 20 footprints and 52
+vias to that layout without moving earlier parts. The front JP3 beside
+SW1 is marked FIT TO ARM. Q1 goes to pin 1, MR# to pin 2. U202 and U204
+are on the front and U201 and U203 on the back. The two timing networks
+sit beside U204. The four new VCC bypass distances are 2.34–2.67 mm.
+In2 extends VCC from X 215 to 228 over Y 74–110 in absolute KiCad mm.
+Inspect the narrower 3V3 path to U4 and the new In2 escape beside U4.39.
+The added READY, RUN and request lines all traverse both supply regions.
+The original bus timing cases do not qualify these new branches.
 
 ## Assembly legends
 
 Step 14F keeps four layers and the existing logic placement. R44 moves
 2.30 mm east and R47 moves 0.34 mm west for USB routing.
-Each IC has a label on its own side, 54 on the front and 51 on the back.
+Each IC has a label on its own side, 56 on the front and 53 on the back.
 Individual labels keep the circuit role visible when the same part occurs
 in several blocks. The [parts table](../README.md#parts) groups identical
 schematic values and lists every reference. Use the first page of each
@@ -46,24 +54,25 @@ connections for its role on this board.
 
 | Mark | Meaning |
 | --- | --- |
+| RST | Optional hardware-qualified management reset on Power. |
 | DRAM, REF, CTRL, I/O | DRAM controller, refresh, local control and peripheral interface sheets. U127–128 isolate refresh on the DRAM sheet. |
 | U143 CTRL · 74AHCT14 · HEX ST INV | Six Schmitt-trigger inverters. Two condition supply good. [TI SCLS246T p. 1](https://www.ti.com/lit/ds/symlink/sn74ahct14.pdf) |
 | U101 DRAM · 74AHCT273 · OCTAL D FF | Eight D-type flip-flops with clear. U101 holds sequencer stages Q0–7. [TI SCLS375G p. 1](https://www.ti.com/lit/ds/symlink/sn74ahct273.pdf) |
 | 4x2, OC, SIPO, XCVR | Four 2-input gates, open collector, serial-in parallel-out, transceiver |
 
 U2, U129, U136 and U177 have room for the reference and block only.
-The other 101 show the part family, with a function where space permits.
+The other 105 show the part family, with a function where space permits.
 Both faces use 0.8 mm lettering and 0.15 mm strokes for the new marks.
-J1–8, JP1–2, SW1–2, X1 and Y1 are labelled too. Test the final
+J1–8, JP1–3, SW1–2, X1 and Y1 are labelled too. Test the final
 silkscreen after mask clipping and assembly. Keep the four LED legends
 and cathode marks clear.
 
 ### Resistors and capacitors
 
-Each of the 51 resistors and 150 capacitors has its reference on the
+Each of the 58 resistors and 157 capacitors has its reference on the
 component side. The larger text beside the part is the silkscreen.
 The small reference inside the outline appears only on the assembly
-drawing. **182** also show their value. Look up the other 19 by reference
+drawing. **196** also show their value. Look up the other 19 by reference
 in the BOM or schematic. These are R1, R14, R17, R27, R39, C8, C9, C32,
 C33, C39, C41, C101, C102, C106, C134, C172, C177, C183 and C188.
 
@@ -132,7 +141,7 @@ The [Git copies](../hardware/README.md#github-actions) include all three
 review PDFs. Under `build/review/`, `board.pdf` has one page per copper layer.
 The BOM and XML netlist come from the schematic. Under `layout/`,
 `placement.pdf` shows front and mirrored back assembly views with references and silkscreen.
-`positions.csv` contains 346 components in absolute KiCad coordinates
+`positions.csv` contains 366 components in absolute KiCad coordinates
 with Y up and excludes probe pads. `drc.json` includes schematic parity.
 `bypass.csv`, `spans.csv` and `routing.csv` report bypass placement,
 pad-centre tree estimates and actual track geometry respectively.
@@ -227,7 +236,7 @@ tracks onto In1 to locate ground gaps, even though the 1.2612 mm core
 separates them. Treat each projection as a clearance screen. It cannot
 establish a low-inductance return or account for a split beside the trace.
 
-`transitions.csv` lists all 1,673 signal vias, the closest GND via
+`transitions.csv` lists all 1,702 signal vias, the closest GND via
 and one capacitor per plane rail. Select the capacitor with the smallest
 distance to its farther pad from the signal via. For the 11 clock and
 D24–25 vias the largest GND distance is 3.068 mm at CLK.3 (178.1, 99.4).
@@ -238,8 +247,8 @@ cannot transfer return current between GND and a supply. Check isolation
 before adding any bypass across rails.
 
 **Step 14G geometry.** `build/verification/returns.csv` summarises
-511 signal nets and locates the longest single sampled gap per net.
-The 28 nets sampling both supplies include FD0 at the U189 branch.
+534 signal nets and locates the longest single sampled gap per net.
+The 35 nets sampling both supplies include FD0 at the U189 branch.
 These lengths include stubs. Adjacent gaps can span more than one
 track segment. Use the individual spans to inspect continuity.
 
@@ -282,7 +291,7 @@ and coupon for 90 Ω ±10% before accepting this geometry.
 
 ## Checks and simulation
 
-Layout tests check all 2,657 schematic pins across 666 named
+Layout tests check all 2,748 schematic pins across 691 named
 nets including individual NC nets, socket orientation, service envelopes,
 placement and routing rules, ground connectivity, bypass distances,
 trace estimates and exports. `make parity` runs the same strict KiCad
@@ -297,7 +306,7 @@ Field extraction and signal integrity simulation remain open.
 
 Compared the four copper plots, PTH and NPTH drill maps and both assembly
 views with the mask, paste and legends. The Gerbonara readback of
-`make plots` found 2,939 plated features and three non-plated locators.
+`make plots` found 2,993 plated features and three non-plated locators.
 It warned about the KiCad absolute-coordinate G90 after the drill header.
 Verify the origin and the two J4 slots again on the final panel files.
 At 20 pixels/mm the nominal mask and legend images had no overlapping
@@ -342,7 +351,7 @@ and tolerances with each result.
 
 | Procedure | Pass limits |
 | --- | --- |
-| With power off, inspect both populated faces under magnification against the assembly PDF. Read each legend and check orientation, LED windows and probe access with the harness fitted. | All 105 IC references and 14 connector, jumper, switch and clock labels legible on the correct side. All 201 R/C references and 18 network labels readable. Each pack dot matches the pin 1 mark. No ink on exposed pads, clipped characters, reversed marks or blocked service points. |
+| With power off, inspect both populated faces under magnification against the assembly PDF. Read each legend and check orientation, LED windows and probe access with the harness fitted. | All 109 IC references and 15 connector, jumper, switch and clock labels legible on the correct side. All 215 R/C references and 18 network labels readable. Each pack dot matches the pin 1 mark. No ink on exposed pads, clipped characters, reversed marks or blocked service points. |
 | With power off, gauge U1, J2 and U3 against their approved drawings. Seat and remove each with adjacent parts fitted. Mate all plugs, operate both switches and jumpers, cycle the card and check J6 against the antenna template. | Every pin and locator aligns, zero forced contacts, collisions or interference through the full travel. All latches engage. No host material enters the specified antenna clearance. |
 | With power disconnected, use the test point CSV on each face. Check TP2 against J1.1 and J1.3, TP3 against J1.5, TP4 against J1.7, TP25 against J1.2 and TP104 against C26.1. Check each remaining pad against its schematic net. Check access with the intended probe and fitted hardware. | All 98 labels uniquely identify the correct pad. No missing or mirrored numbers, obscured marks, probe slips or contact with adjacent copper. Verify continuity to an independent node on each accessible net. |
 | Check rails at TP2–4 and TP104 against local grounds using the [power sequence](schematic.md#bench-checks--open). Fit JP2. Deskew active probes at TP21–24, U1.E1, U188.1/.13, U129.2, U2.7, U134–136.11, U144.11 and U179.11. Repeat at both clock targets. | Meet all rail limits, period 40–80 ns, phases 19–61 ns, edges ≤4 ns and receiver skew ≤0.5 ns. |
