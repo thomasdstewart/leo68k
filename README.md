@@ -18,6 +18,8 @@ RESET, HALT and CPU status. [Step 14D](docs/power.md) adds USB protection,
 revises regulator feedback and specifies the sequenced supply. Check the
 [socket drawings](docs/mechanical.md) and [parts restrictions](docs/qualification.md)
 before release. The [monitor heartbeat](docs/monitor.md#status-heartbeat) shows when the prompt is active.
+[Step 14G](docs/fabrication.md#5--close-design-verification) revises the power routing and tests
+concurrent I/O. Fabrication remains on hold.
 
 ## Design choices
 

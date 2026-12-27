@@ -25,7 +25,8 @@ static void output(unsigned pin, bool high) {
 }
 
 // Core 1 owns the register image and both PIO FIFOs. No device waits or IRQs.
-static void __attribute__((optimize("Os"))) bus_core(void) {
+// Preserve unique timing labels and keep the polling gap within the linked budget.
+static void __attribute__((optimize("O1"))) bus_core(void) {
     save_and_disable_interrupts();
     unsigned offset = pio_add_program(pio0, &leo_io_program);
     pio_sm_config c = leo_io_program_get_default_config(offset);
@@ -75,7 +76,7 @@ static void __attribute__((optimize("Os"))) bus_core(void) {
             tick -= (REG(CLOCK_MHZ) * 1000u);
             bridge_timer(&bridge);
             panel_due = true;
-        } else if (phase == 4) {
+        } else if (phase == BRIDGE_PHASES) {
             gpio_put(IRQ, bridge_irq(&bridge) != 0);
             phase = 0;
         } else {

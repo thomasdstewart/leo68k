@@ -122,8 +122,8 @@ See the [schematic](schematic.md#programming-and-io) for the regulator,
 ADC supply and bypass network. Never tie the RP reset jumper to F12.
 U197.9 senses CPU RESET# and U197.8 drives PERIPH_OK. The [indicator
 review](board-review.md#indicator-load-check) selects this buffered
-output to feed U145.5. The 33.844 pF candidate estimate includes U192
-and U196. Recheck both paths with the actual routing in Step 14G.
+output to feed U145.5. The routed estimate including U192, U196 and
+2 pF reserve is 31.821 pF. Step 14G repeated both branch checks.
 U192 sends P_RESET# to
 GP27 and RUN. External reset and the CPU RESET instruction both
 restart the peripheral. Only external initialization restores the

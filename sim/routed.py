@@ -30,7 +30,7 @@ def delay_increment(net, pf, level):
 
 def sweep(traces, dest):
     rows = list(loads(traces))
-    results = []
+    results, margins = [], []
     for mhz in (16, 25):
         for case in CASES:
             reverse = case.endswith("b")
@@ -48,5 +48,8 @@ def sweep(traces, dest):
                 results.append((mhz, case, "FAIL", str(err)))
             else:
                 results.append((mhz, case, "PASS", ""))
+                for key, value in sorted(b.s.margins.items()):
+                    margins.append((mhz, case, key, "pF" if key.endswith("(pF)") else "ns", value))
+    save_csv(Path(dest) / "routed-margins.csv", [("MHz", "corner", "margin", "unit", "value"), *margins])
     save_csv(Path(dest) / "routed-timing.csv", [("MHz", "corner", "result", "first_failure"), *results])
     return [f"{mhz} {case}" for mhz, case, status, _ in results if status == "FAIL"]

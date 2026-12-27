@@ -29,7 +29,7 @@ class FirmwareTests(unittest.TestCase):
         ], check=True)
         cls.dev = ctypes.CDLL(str(library))
         for name in ("reset_fixture", "sample", "set_ticks", "rtc_online", "rtc_reg",
-                     "poll_bus", "devices", "link_up", "media", "advance", "inject", "pump_serial", "usb"):
+                     "block_token", "poll_bus", "devices", "link_up", "media", "advance", "inject", "pump_serial", "usb"):
             getattr(cls.dev, name).restype = None
 
     def setUp(self):
@@ -163,6 +163,55 @@ class FirmwareTests(unittest.TestCase):
         self.dev.poll_bus()
         self.assertEqual((self.access(0x11), self.access(0x21)), (2, 2))
 
+    def test_bus_during_concurrent_sd_and_serial(self):
+        # ctypes releases the GIL for the real C worker. Keep the token
+        # pending through the bus burst so overlap is deterministic.
+        import threading
+        import time
+
+        self.dev.usb(3)
+        self.dev.media(1)
+        self.dev.rtc_online(0)
+        self.access(0x41, 0x7f)
+        self.access(0x31, 1)
+        self.access(0x32, 3)
+        self.set32(0x64, 258)
+        for port in (0x10, 0x20):
+            self.access(port+2, 1)
+        for block in range(64):
+            self.dev.inject(0, block)
+            self.dev.inject(1, 255-block)
+            self.access(0x10, block)
+            self.access(0x20, 255-block)
+            self.access(0x50, 1)  # Absent RTC, still complete the request.
+            self.access(0x60, 1)
+            self.dev.block_token(1)
+            worker = threading.Thread(target=self.dev.devices)
+            worker.start()
+            try:
+                limit = time.monotonic() + 5
+                while not self.dev.token_pending():
+                    self.assertTrue(worker.is_alive() and time.monotonic() < limit)
+                    time.sleep(.0001)
+                for i in range(128):
+                    self.dev.sample((i >> 3) & 3)
+                    self.dev.poll_bus()
+                    self.access(3, i ^ block)
+                    self.assertEqual(self.access(3), i ^ block)
+                    self.assertEqual(self.access(0x61) & 0x11, 1)
+                    self.assertEqual(self.access(0x42), self.dev.irq())
+                self.assertEqual(self.access(0x42) & 0x2f, 0x2f)
+                self.assertEqual((self.access(0x10), self.access(0x20)), (block, 255-block))
+            finally:
+                self.dev.block_token(0)
+                worker.join(5)
+                self.assertFalse(worker.is_alive())
+            self.dev.poll_bus()
+            self.assertEqual(self.access(0x61), 26)
+            self.assertEqual(bytes(self.access(0x63) for _ in range(512)), bytes(range(256))*2)
+            self.assertEqual([self.dev.output_byte(i, block) for i in (0, 1)], [block, 255-block])
+            self.assertEqual(self.access(0xa0), 0)
+
     def test_grounded_panel_switches(self):
         # J8 open, SW1 to ground, both grounded, then both open.
         for pins, pressed, changed in [(3, 0, 0), (1, 2, 2), (0, 3, 1), (3, 0, 3)]:
@@ -171,6 +220,25 @@ class FirmwareTests(unittest.TestCase):
             self.assertEqual(self.access(0x80), pressed)
             self.assertEqual(self.access(0x82), changed)
             self.access(0x82, 3)
+
+    def test_interleaved_debounce(self):
+        # Every eight-sample pattern on one input while the other settles.
+        state = 0
+        history = [0] * 8
+        for pattern in range(256):
+            for bit in range(8):
+                pressed = ((pattern >> bit) & 1) | ((pattern & 1) << 1)
+                history = history[1:] + [pressed]
+                old = state
+                for mask in (1, 2):
+                    if all(sample & mask for sample in history):
+                        state |= mask
+                    if not any(sample & mask for sample in history):
+                        state &= ~mask
+                self.dev.sample(3 ^ pressed)
+                self.assertEqual(self.access(0x80), state)
+                self.assertEqual(self.access(0x82), old ^ state)
+                self.access(0x82, 3)
 
     def test_tick_snapshot_and_panel(self):
         self.access(0x41, 0x24)
@@ -268,6 +336,27 @@ class FirmwareTests(unittest.TestCase):
         self.assertEqual(self.access(0x62), 5)
         self.access(0x68, 1)
         self.assertEqual((self.access(0x61), self.access(0x62)), (8, 0))
+
+    def test_event_interrupt_lifetime(self):
+        self.access(0x41, 0x7f)
+        self.access(0x31, 1)
+        self.access(0x32, 3)
+        for _ in range(8):
+            self.dev.sample(0)
+        self.access(0x50, 255)
+        self.access(0x60, 2)
+        self.assertEqual(self.access(0x40), 0x7c)
+        self.access(0x33, 1)  # MISSED still set
+        self.access(0x82, 1)  # Other switch still latched
+        self.assertEqual(self.access(0x42), 0x7c)
+        self.access(0x33, 2)
+        self.access(0x82, 2)
+        self.access(0x51, 2)  # ERROR still set
+        self.assertEqual(self.dev.irq(), 0x58)
+        self.access(0x50, 1)
+        self.access(0x68, 1)
+        self.access(0xa0, 0xff)
+        self.assertEqual(self.dev.irq(), 0)
 
     def test_sd_errors(self):
         for mode, lba, error in [(0,0,1), (1,1024,2), (2,258,4), (3,258,3), (4,258,4)]:

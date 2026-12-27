@@ -5,18 +5,24 @@ enum { RX = 1, SPACE = 2, LINK = 4, OVERRUN = 8 };
 enum { EMPTY_READ = 1, FULL_WRITE = 2, BAD_COMMAND = 4, CANCELLED = 8 };
 enum { RUN = 1, PERIODIC = 2, EXPIRED = 1, MISSED = 2 };
 
-static bool put(fifo_t *q, uint8_t byte) {
+// Report the resulting queue state from the same snapshot as the transfer.
+// A concurrent change from the other core is picked up on the next poll.
+static bool put(fifo_t *q, uint8_t byte, bool *space) {
     unsigned h = atomic_load_explicit(&q->head, memory_order_relaxed);
-    if (h - atomic_load_explicit(&q->tail, memory_order_acquire) == REG(FIFO_BYTES))
+    unsigned used = h - atomic_load_explicit(&q->tail, memory_order_acquire);
+    if (space) *space = used < REG(FIFO_BYTES) - 1;
+    if (used == REG(FIFO_BYTES))
         return false;
     q->bytes[h % REG(FIFO_BYTES)] = byte;
     atomic_store_explicit(&q->head, h + 1, memory_order_release);
     return true;
 }
 
-static bool get(fifo_t *q, uint8_t *byte) {
+static bool get(fifo_t *q, uint8_t *byte, bool *more) {
     unsigned t = atomic_load_explicit(&q->tail, memory_order_relaxed);
-    if (t == atomic_load_explicit(&q->head, memory_order_acquire))
+    unsigned used = atomic_load_explicit(&q->head, memory_order_acquire) - t;
+    if (more) *more = used > 1;
+    if (!used)
         return false;
     *byte = q->bytes[t % REG(FIFO_BYTES)];
     atomic_store_explicit(&q->tail, t + 1, memory_order_release);
@@ -24,13 +30,13 @@ static bool get(fifo_t *q, uint8_t *byte) {
 }
 
 bool serial_receive(serial_t *s, uint8_t byte) {
-    if (put(&s->rx, byte)) return true;
+    if (put(&s->rx, byte, NULL)) return true;
     atomic_fetch_add_explicit(&s->dropped, 1, memory_order_relaxed);
     return false;
 }
 
 bool serial_transmit(serial_t *s, uint8_t *byte) {
-    return get(&s->tx, byte);
+    return get(&s->tx, byte, NULL);
 }
 
 static uint32_t load_be(const uint8_t *p) {
@@ -55,13 +61,12 @@ static bool serial_irq(const uint8_t *port) {
     return (port[1] | ((port[1] & OVERRUN) >> 3)) & port[2] & (RX | SPACE);
 }
 
+// Only the bus core changes status. Maintain the four event bits at
+// their sources, leaving FIFO conditions and diagnostics live at readout.
 static uint8_t pending(const uint8_t *r) {
     return (serial_irq(r + REG(CONSOLE_DATA)) ? REG(IRQ_CONSOLE) : 0)
          | (serial_irq(r + REG(NETWORK_DATA)) ? REG(IRQ_NETWORK) : 0)
-         | (r[REG(TIMER_STATUS)] ? REG(IRQ_TIMER) : 0)
-         | (r[REG(RTC_STATUS)] & (DONE | ERROR) ? REG(IRQ_RTC) : 0)
-         | (r[REG(SD_STATUS)] & (DONE | ERROR) ? REG(IRQ_SD) : 0)
-         | (r[REG(PANEL_CHANGE)] ? REG(IRQ_PANEL) : 0)
+         | r[REG(IRQ_PENDING)]
          | (r[REG(DIAG_FLAGS)] ? REG(IRQ_DIAG) : 0);
 }
 
@@ -69,62 +74,84 @@ uint8_t bridge_irq(const bridge_t *b) {
     return b->reg[REG(IRQ_MASK)] & pending(b->reg);
 }
 
-static void refresh_port(bridge_t *b, unsigned port) {
+static inline __attribute__((always_inline)) void refresh_port(bridge_t *b, unsigned port) {
+    serial_t *s = &b->serial[port];
+    uint8_t *status = &b->reg[port ? REG(NETWORK_STATUS) : REG(CONSOLE_STATUS)];
+    *status = (*status & (LINK | OVERRUN)) | (s->rx.head != s->rx.tail ? RX : 0)
+            | (s->tx.head - s->tx.tail < REG(FIFO_BYTES) ? SPACE : 0);
+}
+
+// A separate poll for less urgent link changes and sticky overflow flags.
+static void refresh_link(bridge_t *b, unsigned port) {
     serial_t *s = &b->serial[port];
     uint8_t *status = &b->reg[port ? REG(NETWORK_STATUS) : REG(CONSOLE_STATUS)];
     unsigned dropped = atomic_load(&s->dropped);
-    if (s->seen != dropped) *status |= OVERRUN;
+    *status = (*status & ~LINK) | (s->link ? LINK : 0) | (s->seen != dropped ? OVERRUN : 0);
     s->seen = dropped;
-    *status = (*status & OVERRUN) | (s->rx.head != s->rx.tail ? RX : 0)
-            | (s->tx.head - s->tx.tail < REG(FIFO_BYTES) ? SPACE : 0)
-            | (s->link ? LINK : 0);
 }
 
 // Interleave a FIFO check between peripheral updates on the PIO core.
 void bridge_poll(bridge_t *b, unsigned phase) {
     uint8_t *r = b->reg;
     if (phase < 2) {
-        refresh_port(b, phase);
+        if (phase == 0) refresh_port(b, CONSOLE);
+        else refresh_port(b, NETWORK);
+        return;
+    }
+    if (phase == 6) {
+        r[REG(SD_STATUS)] = (r[REG(SD_STATUS)] & ~MEDIA) | (b->present ? MEDIA : 0);
+        return;
+    }
+    if (phase >= 4) {
+        refresh_link(b, phase - 4);
         return;
     }
     if (phase == 2 && b->rtc.state == COMPLETE) {
         if (!b->rtc.error) store_be(r + REG(RTC_TIME_3), b->rtc.argument);
         r[REG(RTC_STATUS)] = b->rtc.error ? ERROR : DONE;
         b->rtc.state = IDLE;
+        r[REG(IRQ_PENDING)] |= REG(IRQ_RTC);
     }
     if (phase == 2) return;
     if (b->sd.state == COMPLETE) {
         r[REG(SD_ERROR)] = b->sd.error;
-        r[REG(SD_STATUS)] = b->sd.error ? ERROR : DONE | DATA_READY;
+        r[REG(SD_STATUS)] = (r[REG(SD_STATUS)] & MEDIA) | (b->sd.error ? ERROR : DONE | DATA_READY);
         b->cursor = 0;
         b->sd.state = IDLE;
+        r[REG(IRQ_PENDING)] |= REG(IRQ_SD);
     }
-    r[REG(SD_STATUS)] = (r[REG(SD_STATUS)] & ~MEDIA) | (b->present ? MEDIA : 0);
 }
 
 void bridge_timer(bridge_t *b) {
     uint8_t *r = b->reg;
-    if ((r[REG(TIMER_CONTROL)] & RUN) && --b->remaining == 0) {
+    if (!(r[REG(TIMER_CONTROL)] & RUN)) return;
+    if (b->remaining == 1) {
         ++b->ticks;
         if (r[REG(TIMER_STATUS)] & EXPIRED) r[REG(TIMER_STATUS)] |= MISSED;
         r[REG(TIMER_STATUS)] |= EXPIRED;
-        if (r[REG(TIMER_CONTROL)] & PERIODIC) b->remaining = b->divisor;
-        else r[REG(TIMER_CONTROL)] &= ~RUN;
+        r[REG(IRQ_PENDING)] |= REG(IRQ_TIMER);
+        b->remaining = b->divisor;
+        if (!(r[REG(TIMER_CONTROL)] & PERIODIC)) r[REG(TIMER_CONTROL)] &= ~RUN;
+    } else {
+        --b->remaining;
     }
 }
 
 void bridge_panel(bridge_t *b, unsigned pin_levels) {
     uint8_t *r = b->reg;
     // J8 shorts the pulled-up switch inputs to ground when pressed.
-    unsigned switches = ~pin_levels & 3;
-    for (unsigned i = 0; i < 2; ++i) {
-        unsigned bit = 1u << i;
-        b->samples[i] = (uint8_t)((b->samples[i] << 1) | !!(switches & bit));
-        if ((b->samples[i] == 0xff && !(r[REG(PANEL_IN)] & bit)) ||
-            (b->samples[i] == 0 && (r[REG(PANEL_IN)] & bit))) {
-            r[REG(PANEL_IN)] ^= bit;
-            r[REG(PANEL_CHANGE)] |= bit;
-        }
+    // Keep eight samples of both inputs interleaved. A bit can
+    // change only if all eight samples disagree with its current level.
+    b->samples = (b->samples << 2) | (~pin_levels & 3);
+    unsigned changed = b->samples ^ (r[REG(PANEL_IN)] * 0x5555u);
+    changed &= changed >> 8;
+    changed &= changed >> 4;
+    changed &= changed >> 2;
+    changed &= 3;
+    if (changed) {
+        r[REG(PANEL_IN)] ^= changed;
+        r[REG(PANEL_CHANGE)] |= changed;
+        r[REG(IRQ_PENDING)] |= REG(IRQ_PANEL);
     }
 }
 
@@ -134,12 +161,14 @@ static inline __attribute__((always_inline)) uint8_t port_access(bridge_t *b, un
     uint8_t result = 0;
     if (offset == 0) {
         if (read) {
-            if (!get(&s->rx, &result)) b->reg[REG(DIAG_FLAGS)] |= EMPTY_READ;
-            if (s->rx.head == s->rx.tail) port[1] &= ~RX;
+            bool more;
+            if (!get(&s->rx, &result, &more)) b->reg[REG(DIAG_FLAGS)] |= EMPTY_READ;
+            if (!more) port[1] &= ~RX;
             else port[1] |= RX;
         } else {
-            if (!put(&s->tx, value)) b->reg[REG(DIAG_FLAGS)] |= FULL_WRITE;
-            if (s->tx.head - s->tx.tail == REG(FIFO_BYTES)) port[1] &= ~SPACE;
+            bool space;
+            if (!put(&s->tx, value, &space)) b->reg[REG(DIAG_FLAGS)] |= FULL_WRITE;
+            if (!space) port[1] &= ~SPACE;
             else port[1] |= SPACE;
         }
     } else if (read) {
@@ -160,6 +189,7 @@ static void submit(job_t *job, unsigned command, const uint8_t *argument) {
 
 static void protocol_error(uint8_t *r) {
     r[REG(SD_STATUS)] = (r[REG(SD_STATUS)] & (MEDIA | DATA_READY)) | ERROR;
+    r[REG(IRQ_PENDING)] |= REG(IRQ_SD);
     r[REG(SD_ERROR)] = SD_PROTOCOL;
     r[REG(DIAG_FLAGS)] |= BAD_COMMAND;
 }
@@ -176,11 +206,6 @@ uint8_t bridge_access(bridge_t *b, uint32_t request, bool offered) {
     if (read && a == REG(IRQ_PENDING)) return pending(r);
     if (read && a == REG(IRQ_ACTIVE)) return bridge_irq(b);
     if (a >= sizeof b->reg) return 0; // The northbridge faults these offsets.
-    if (a >= REG(CONSOLE_DATA) && a <= REG(CONSOLE_CLEAR))
-        return port_access(b, CONSOLE, a - REG(CONSOLE_DATA), read, value);
-    if (a >= REG(NETWORK_DATA) && a <= REG(NETWORK_CLEAR))
-        return port_access(b, NETWORK, a - REG(NETWORK_DATA), read, value);
-
     bool rtc = a >= REG(RTC_COMMAND) && a <= REG(RTC_TIME_0);
     bool sd = a >= REG(SD_COMMAND) && a <= REG(SD_RESET);
     if ((!read || a == REG(SD_DATA)) &&
@@ -188,6 +213,34 @@ uint8_t bridge_access(bridge_t *b, uint32_t request, bool offered) {
         r[REG(DIAG_FLAGS)] |= BAD_COMMAND;
         return 0;
     }
+    if (!read && a == REG(RTC_COMMAND)) {
+        if (value != 1 && value != 2) {
+            r[REG(DIAG_FLAGS)] |= BAD_COMMAND;
+            r[REG(RTC_STATUS)] = ERROR;
+            r[REG(IRQ_PENDING)] |= REG(IRQ_RTC);
+        } else {
+            r[REG(RTC_STATUS)] = BUSY;
+            r[REG(IRQ_PENDING)] &= ~REG(IRQ_RTC);
+            submit(&b->rtc, value, r + REG(RTC_TIME_3));
+        }
+        return 0;
+    }
+    if (!read && a == REG(SD_COMMAND)) {
+        if (value != 1 || (r[REG(SD_STATUS)] & DATA_READY)) {
+            protocol_error(r);
+        } else {
+            r[REG(SD_ERROR)] = 0;
+            r[REG(SD_STATUS)] = (r[REG(SD_STATUS)] & MEDIA) | BUSY;
+            r[REG(IRQ_PENDING)] &= ~REG(IRQ_SD);
+            submit(&b->sd, value, r + REG(SD_LBA_3));
+        }
+        return 0;
+    }
+    if (a >= REG(CONSOLE_DATA) && a <= REG(CONSOLE_CLEAR))
+        return port_access(b, CONSOLE, a - REG(CONSOLE_DATA), read, value);
+    if (a >= REG(NETWORK_DATA) && a <= REG(NETWORK_CLEAR))
+        return port_access(b, NETWORK, a - REG(NETWORK_DATA), read, value);
+
     if (read) {
         switch (a) {
         case REG(TIMER_TICK_3): store_be(r + a, b->ticks); break;
@@ -211,8 +264,14 @@ uint8_t bridge_access(bridge_t *b, uint32_t request, bool offered) {
     case REG(PANEL_OUT): b->lamps = r[a] = value & REG(PANEL_OUT_WRITE_MASK); break;
     case REG(TIMER_STATUS): case REG(PANEL_CHANGE): case REG(DIAG_FLAGS):
         r[a] &= ~value;
+        if (!r[a] && a == REG(TIMER_STATUS)) r[REG(IRQ_PENDING)] &= ~REG(IRQ_TIMER);
+        if (!r[a] && a == REG(PANEL_CHANGE)) r[REG(IRQ_PENDING)] &= ~REG(IRQ_PANEL);
         break;
-    case REG(SD_STATUS): case REG(RTC_STATUS): r[a] &= ~(value & (DONE | ERROR)); break;
+    case REG(SD_STATUS): case REG(RTC_STATUS):
+        r[a] &= ~(value & (DONE | ERROR));
+        if (!(r[a] & (DONE | ERROR)))
+            r[REG(IRQ_PENDING)] &= ~(a == REG(SD_STATUS) ? REG(IRQ_SD) : REG(IRQ_RTC));
+        break;
     case REG(TIMER_DIV_LO):
         r[a] = value;
         b->remaining = b->divisor = (r[REG(TIMER_DIV_HI)] << 8) | value;
@@ -223,29 +282,12 @@ uint8_t bridge_access(bridge_t *b, uint32_t request, bool offered) {
         if ((value & RUN) && !(r[a] & RUN)) b->remaining = b->divisor;
         r[a] = value & REG(TIMER_CONTROL_WRITE_MASK);
         break;
-    case REG(RTC_COMMAND):
-        if (value != 1 && value != 2) {
-            r[REG(DIAG_FLAGS)] |= BAD_COMMAND;
-            r[REG(RTC_STATUS)] = ERROR;
-        } else {
-            r[REG(RTC_STATUS)] = BUSY;
-            submit(&b->rtc, value, r + REG(RTC_TIME_3));
-        }
-        break;
-    case REG(SD_COMMAND):
-        if (value != 1 || (r[REG(SD_STATUS)] & DATA_READY)) {
-            protocol_error(r);
-        } else {
-            r[REG(SD_ERROR)] = 0;
-            r[REG(SD_STATUS)] = (r[REG(SD_STATUS)] & MEDIA) | BUSY;
-            submit(&b->sd, value, r + REG(SD_LBA_3));
-        }
-        break;
     case REG(SD_DATA): protocol_error(r); break; // Writes are Step 17.
     case REG(SD_RESET):
         if (value & 1) {
             r[REG(SD_ERROR)] = 0;
             r[REG(SD_STATUS)] &= MEDIA;
+            r[REG(IRQ_PENDING)] &= ~REG(IRQ_SD);
             b->cursor = 0;
         }
         break;

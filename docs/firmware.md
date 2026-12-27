@@ -6,9 +6,10 @@ The physical timing and peripheral checks remain open.
 
 ## Key findings
 
-- The longest modeled service path is **279 cycles at 144 MHz**.
-  The original 160-cycle estimate was too small. The revised allocation
-  leaves 82 ns at 25 MHz and 1,342 ns at 16 MHz with the same northbridge.
+- The base model gives **222 cycles at 144 MHz**. Two additional waits
+  per memory instruction use all 280 allocated cycles. Three waits
+  exceed the allocation and miss the 25 MHz ACK deadline. Qualify
+  arbitration and memory timing before release.
 - The linked Cortex-M33 code returns ID `4C`, ABI `01` and features `7F`.
   All 192 decoded offsets match the [Step 8 reset image](southbridge.md#register-contract).
   Scratch at `03` and diagnostic scratch at `A1` are independent.
@@ -49,7 +50,8 @@ flash. Use A3 or later silicon. The build uses the generated register
 header and assembles the same eight instructions as Step 8.
 
 The review artifact under `build/review/firmware/` includes
-`leo_io.elf` for SWD, `leo_io.bin`, `leo_io.dis` `instructions.csv` and `service.csv`.
+`leo_io.elf` for SWD, `leo_io.bin`, `leo_io.dis`, `instructions.csv`, `service.csv`
+and `contention.csv`.
 This build omits picotool and UF2 generation. Use the ELF only on a
 qualified target. The USB identifiers `CAFE:4001` are for development.
 Obtain an allocated pair before distribution.
@@ -104,14 +106,22 @@ the build. Jump tables are disabled for this code.
 
 | Path | Modeled maximum cycles |
 | --- | ---: |
-| Empty poll through the next poll, including one background operation | 137 |
-| FIFO submission through the next poll, including IRQ and peak accounting | 115 |
-| Poll with a request through the TX FIFO store | 142 |
+| Empty poll through the next poll, including one background operation | 99 |
+| FIFO submission through the next poll, including IRQ and peak accounting | 93 |
+| Poll with a request through the TX FIFO store | 123 |
 
 The four-phase handshake allows one outstanding word. The worst arrival
 just misses a poll or follows the previous reply. Take the larger of
-137 and 115, then add 142, giving 279. Split timer and panel updates
-across polls. Core 1 uses local SysTick for both 1 ms scheduling and
+99 and 93, then add 123, giving 222. Core 1 interleaves FIFO
+checks with seven background phases for RX/TX state on each port,
+RTC, SD, link and overrun on each port, and media detection.
+Timer, panel and IRQ updates also run in separate polls. The bus
+core records timer, panel, SD and RTC interrupt bits at the source.
+Clearing the last event or starting a new job clears its bit. Serial
+and diagnostic causes are evaluated when read. Each queue operation
+uses one snapshot of its producer and consumer indices.
+
+Core 1 uses local SysTick for both 1 ms scheduling and
 peak interval reporting, avoiding APB waits. A full wrap takes about
 116.5 ms. Core 1 masks normal interrupts and receives exclusive high
 bus priority before READY. Core 0 and USB retain low priority. No
@@ -119,7 +129,7 @@ debugger traffic, DMA, NMI, faults, clock changes or flash fetches
 on the service path are assumed.
 
 The cycle model charges one for simple instructions, three for single
-loads, stores, acquire/release, GPIO coprocessor operations and MLA,
+loads, stores, acquire/release, GPIO coprocessor operations, MUL and MLA,
 four for doubleword transfers and taken branches, and one for untaken
 branches. Register lists cost two plus the register count, with three
 extra for a PC reload. The memory charges assume zero-wait AHB and
@@ -130,25 +140,51 @@ on these costs, SRAM residency and the clock assumptions. Check actual
 FIFO and pin latency under simultaneous USB, SD, timer and UART load.
 At 115200 bit/s a 64-byte 8N1 queue covers about 5.56 ms.
 
+### Contention sensitivity
+
+`contention.csv` recomputes the longest paths with extra cycles
+on each memory instruction, including PUSH and POP. Each row charges
+per instruction, including one charge per multiple transfer. Add
+(280 − cycles) / 144 MHz to the ACK margin at allocation. The required
+5 ns setup is already deducted.
+
+| Added waits | Service cycles | Spare cycles | ACK spare at 16 MHz, ns | ACK spare at 25 MHz, ns |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 222 | 58 | 1744.74 | 484.74 |
+| 1 | 250 | 30 | 1550.30 | 290.30 |
+| 2 | 280 | 0 | 1341.97 | 81.97 |
+| 3 | 310 | −30 | 1133.63 | −126.37 |
+
+These values use Arm GNU 14.2.1 with the bus loop compiled at `-O1`.
+The candidate check requires the first three rows to meet both limits.
+The last row demonstrates a failure boundary. Actual fetch stalls,
+arbitration and peripheral waits are unbounded by this experiment.
+Recheck after any compiler, SDK, optimisation or source change.
+
 ## Simulation
 
-Ten host tests compile the same register, serial and device C sources.
+Thirteen host tests compile the same register, serial and device C sources.
 They check the reset table, holes, masks, scratch, both OFFER samples,
 reset with work outstanding, FIFO overflow, underflow, wrap, IRQ
 masking, timer snapshot and rollover, and panel debounce. The PIO peer
 uses the C handler against the local and interface gates at both CPU
 clock rates, including a reply drained during a later request. The
 peer supplies the full 280-cycle delay. The separate Unicorn instruction
-check sampled up to 58 instructions in a handler. It omits elapsed time.
+check sampled up to 57 instructions in a handler. It omits elapsed time.
 
 The device fixtures exercise RTC leap dates and limits, invalid BCD,
 oscillator stop and an absent RTC. The SPI fixture supplies CSD and
 block packets with independently generated CRCs, rejects a wrong LBA,
 and injects no card, range, data corruption, initialization and token
 timeouts. Simulated USB console, management and UART exchange distinct
-bytes during an SD timeout. The host tests run the two cores serially.
-They omit TinyUSB enumeration, electrical timing, concurrent scheduling,
-physical media and real oscillator drift. The Arm test calls linked
+bytes during an SD timeout. A threaded host
+test holds the SPI token pending during 128 bus iterations for each
+of 64 blocks. It checks scratch data, busy state, concurrent timer
+and panel interrupts, absent RTC, both serial streams and every byte
+of each 512-byte read. Separate tests check interrupt lifetime and all
+256 eight-sample patterns on one switch while the other settles.
+The fixtures omit TinyUSB enumeration, electrical timing, physical
+media, real arbitration and oscillator drift. The Arm test calls linked
 handlers directly and does not emulate the complete RP2354B.
 
 ## Bench checks — open
@@ -177,7 +213,8 @@ load, probe skew and captures. No measurements exist.
   and 16–17 (seven-bit address 1101000 and register transfers).
   UTC and the 2000–2099 range are firmware conventions.
 - The [SD Physical Layer Simplified Specification](https://www.sdcard.org/downloads/pls/)
-  needs page-level verification in [Step 14G](../PLAN.md#before-fabrication).
+  v9.10 requires agreement to the SD Association download terms.
+  Page-level verification remains open for an authorised copy.
   Verify SPI initialization, addressing, CRC and timeouts for the read path.
   Step 17 must also cover write completion and flush. Keep SD protocol
   assumptions provisional until checked.

@@ -190,8 +190,9 @@ propagation before relying on these margins.
 
 The [separate Revision C sweep](fabrication.md#simulation-and-software-review)
 uses estimated routed loads. All twelve cases pass for the existing board.
-Repeat both sweeps with the [revised indicator loads](board-review.md#indicator-load-check)
-in Step 14G. Preserve the 50 pF limit on F12 and H2.
+Step 14G repeated both sweeps and the separate
+[revised indicator checks](board-review.md#indicator-load-check).
+Preserve the 50 pF limit on F12 and H2.
 
 ## Bench checks — open
 

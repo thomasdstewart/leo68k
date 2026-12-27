@@ -159,3 +159,10 @@ site: layout render node_modules/.install-stamp
 .PHONY: jlc-review
 jlc-review: check-schematic erc drc layout
 	HOME="$(CURDIR)/build/home" /usr/bin/python3 -m scripts.jlcpcb
+
+# Local engineering evidence only. The DC mesh additionally needs SciPy and Pillow.
+.PHONY: verify-candidate
+verify-candidate: check timing bringup pico-sdk firmware jlc-review site
+	cd build/jlcpcb && sha256sum --quiet -c SHA256SUMS
+	HOME="$(CURDIR)/build/home" OPENBLAS_NUM_THREADS=1 /usr/bin/python3 -m scripts.distribution
+	/usr/bin/python3 -m scripts.candidate

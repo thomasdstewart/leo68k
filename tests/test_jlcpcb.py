@@ -4,6 +4,20 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from scripts import jlcpcb as j
+from scripts.candidate import response
+
+
+class StepResponseTests(unittest.TestCase):
+    def test_damping(self):
+        # L = 10 nH, C = 25 pF, critical resistance = 40 ohms.
+        under, critical, over = (response(200, 25, r) for r in (20, 40, 80))
+        self.assertAlmostEqual(under[0], 16.303, places=3)
+        self.assertEqual(critical[0], 0)
+        self.assertAlmostEqual(critical[1], 1.679, places=3)
+        self.assertEqual(over[0], 0)
+        self.assertLess(under[1], critical[1])
+        self.assertLess(critical[1], over[1])
+        self.assertLess(over[1], response(200, 50, 80)[1])
 
 
 class ReviewTests(unittest.TestCase):
@@ -53,6 +67,19 @@ class ReviewTests(unittest.TestCase):
             for axis in "XY":
                 self.assertEqual(row["Mid " + axis], pos["Pos" + axis] + "mm")
             self.assertEqual(float(row["Rotation"]), float(pos["Rot"]) % 360)
+
+    def test_pickup_check_rejects_rotated_part(self):
+        import pcbnew
+        self.export()
+        board = pcbnew.LoadBoard(str(j.PCB))
+        self.assertEqual(j.check_pickups(board, self.dest), 318)
+        path = self.dest / "HOLD-CPL.csv"
+        rows = j.read(path)
+        row = next(r for r in rows if r["Designator"] == "U101")
+        row["Rotation"] = "180"
+        j.write(path, rows[0].keys(), (r.values() for r in rows))
+        with self.assertRaisesRegex(ValueError, "U101"):
+            j.check_pickups(board, self.dest)
 
     def test_no_silent_substitutions(self):
         self.export()

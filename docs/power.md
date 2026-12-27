@@ -15,6 +15,9 @@ below apply with the interface fitted, even when U4 is absent.
 - The calculated VCC demand including startup allowance is 4.705 A at
   16 MHz and 5.194 A at the 25 MHz stress corner. The latter leaves
   **106 mA** to the proposed limit. Do not power an unkeyed board.
+- [Step 14G](#routed-distribution) widens AUX and bridges VCC across
+  the 3V3 strip. Worst modelled AUX startup drop is 17.99 mV with
+  the proposed 35 µm copper on all four layers.
 - **Open before release.** Require evidence for each screened lot, the
   mating harness, sequencer and cooling. Obtain written fine-pitch,
   mask and stencil approval from JLCPCB. No supplier approval or
@@ -46,7 +49,7 @@ covers LX and extends under both L1 lands. Fit the dot at pad 2.
 The U4.65 trace runs directly to C26.1. The 1V1 distribution now
 leaves that capacitor on a separate 0.28 mm branch to a via and
 0.25 mm inner track. Recheck impedance, current density, loop area
-and coupling under load in 14G. These 0805 capacitors take more
+and coupling under load before release. These 0805 capacitors take more
 space than the reference layout.
 
 Use [U4 Fig. 150 p. 1327](../datasheets/rp2350-release-9.pdf),
@@ -164,16 +167,51 @@ air if necessary. Check the [U145 estimate](board-review.md#electrical-estimates
 
 ### Routed distribution
 
-The preceding floors assume the 20 mV allocation holds. **AUX exceeds it
-in the following calculation.** From J1.7 follow the front copper via
-the C6 and C8 taps to X1.4. At 35 µm and 1.72 × 10⁻⁸ Ω m, sum
-ρL/(wt) over 77.83 mm of track of varying width. The result is 0.284 Ω,
-or 28.4 mV at the full 100 mA running allocation, before return, heat
-or the U2 extension. At 70 °C with 0.00393/°C relative to 20 °C this
-becomes 34.0 mV. Do not rely on the 3.246 V projection. For 14G,
-widen or parallel the feed and verify the full loop at startup and
-steady load. If revising the budget, requalify the sequencing, contact,
-ripple and clock limits together. Require 3.135–3.465 V at X1 and U2.
+**Calculation.** The old J1.7 to X1.4 feed alone dropped 34.0 mV
+at 100 mA and 70 °C. Step 14G widens the main feed past C8. The
+remaining 0.10 mm sections serve the TP4 branch. Trace each connected
+segment from J1.7 and sum ρL/(wt) for 35 µm copper, 1.72 × 10⁻⁸ Ω m
+at 20 °C and 0.00393/°C. At 70 °C the 78.45 mm path to X1.4 gives
+72.01 mΩ. The 97.20 mm route to U2.6 gives 109.39 mΩ including two
+1.6 mm barrels with assumed 0.15 mm diameter and 20 µm plating.
+Charge each local return for 1 mm of 0.25 mm track and a full barrel.
+
+The VCC feed from J1.1 now crosses the 3V3 strip on the back. A 7 mm
+wide bridge at X 194 links two rows of seven vias at Y 65 and 76.8.
+This supplies the lower pour without sending all its current around
+the strip. The KiCad stack calls for **35 µm on all four layers**.
+Do not substitute thinner inner copper without repeating this analysis.
+
+**DC simulation.** `scripts/distribution.py` solves the filled planes
+at 70 °C on two square grids. Each cell has four neighbours and uses
+sheet resistance. Rasterise clearances at four times the grid density
+and retain cells with at least half copper. Use equipotential J1 contacts
+within 0.7 mm, two equipotential bridge rows, 0.15 mm via depth to In2
+and the actual feed widths. Check current balance at the inlets.
+
+Apply 5.3 A on VCC with 548 mA at U1, 1.048 A at J2, 25 mA at U3
+and the balance shared by logic. Apply 2.2 A on 3V3 with 600 mA at J6,
+250 mA at J5, 10 mA at J7, 25 mA per other logic package and the
+remainder at U4. Divide loads equally among each package's supply pins
+and among its returns. Add 116.8 mA at the U2 return in both cases.
+For each AUX endpoint charge the entire run or startup current to that
+feed and local return, then add its simulated ground shift.
+
+| Cells/mm | Worst GND / VCC / 3V3 sheet drop, mV | X1 run / start, mV | U2 run / start, mV |
+| ---: | ---: | ---: | ---: |
+| 4 | 5.333 / 12.800 / 7.636 | 12.11 / 13.42 | 16.06 / 17.99 |
+| 6 | 5.271 / 13.049 / 7.542 | 12.07 / 13.37 | 16.01 / 17.94 |
+
+AUX has about 2 mV spare against 20 mV. Adding the largest supply
+and ground drops across both grids gives 18.38 mV for VCC and 12.97 mV
+for 3V3 before local connections. Verify the remaining 1.62 mV on VCC
+with actual contact sharing and escape geometry. Combined sheet loss is about
+105 mW. Treat this as a sensitivity check. Grid spacing can erase
+narrow paths. The solver projects pins onto the nearest connected cell
+(see `snap_mm` in `plane-dc.csv`) and omits same-net drill voids,
+VCC and 3V3 local tracks and barrels, joints, transients, copper
+tolerance and self-heating. Check these separately before accepting
+any rail floor. Require 3.135–3.465 V at X1 and U2.
 
 `make jlc-review` reconstructs holes in each filled KiCad polygon, then
 insets all edges by half the trial width with rounded corners and 5 µm
@@ -185,7 +223,7 @@ It estimates neither current capacity nor voltage drop.
 | Plane | Vias | 0.20 mm path | 0.50 mm path |
 | --- | ---: | ---: | ---: |
 | In1 GND | 455 | 455 | 419 |
-| In2 VCC | 310 | 298 | 237 |
+| In2 VCC | 324 | 312 | 251 |
 | In2 3V3 | 43 | 42 | 37 |
 
 Widening the 3V3 entry around J1.6 to Y 56.53–59.63 mm restored
@@ -193,7 +231,7 @@ Widening the 3V3 entry around J1.6 to Y 56.53–59.63 mm restored
 exceptions are the U189 pair and four taps near U4. U189's second via
 uses the 0.20 mm wide front link. Check the narrow VCC taps, the
 3V3 entry at 2.2 A, both VCC contacts at 5.3 A combined and the
-return at every load with the proposed 15.2 µm inner copper.
+return at every load with the proposed 35 µm inner copper.
 For U4, C27.1 to U4.64 and C27.2 to U4.62 each span 2.22 mm
 centre to centre. Inspect the local return at (228.15, 170.66)
 and (228.15, 171.16) and the separate sense path to C26. Those
@@ -253,6 +291,6 @@ probe capacitance. Start on dummy loads and repeat on the assembled board.
 | Power off, gauge J1 both ways and shifted. Ring out each contact. Exercise latch, missing return and reversed cable on a protected fixture. | Only keyed alignment can make contact. Any missing permit keeps supplies off and J1.9 asserted. |
 | Scope J1.9, TP2–4, TP21–24, U1.E1, TP8/10/11 and U4.61 through ramps, interrupted starts and shutdown. Inject clock loss and undervoltage. | Sequence above, clock before 4.75 V, 40–80 ns period, 19–61 ns phases, ≤4 ns edges and ≤0.5 ns skew. Fault latches, no bus drive after isolation. Repeat [independent boot](bringup.md#bench-checks--open). |
 | Load each rail through startup and worst coincident activity including radio TX, SD writes and all LED branches. Measure each J1 lead, U1.C6/C5, SIMM, X1.4 and R35. Thermal soak to equilibrium. | Meet rail, current, sharing, ripple and temperature limits above. Repeat [biased impedance, L1 current, DVDD and supervisor checks](qualification.md#bench-checks--open). |
-| Kelvin measure J1.7 to X1.4 and U2.2/.6, including local return to the J1 grounds. Ramp AUX and repeat at 100 mA after thermal soak. Probe TP4 for comparison. | Total distribution drop ≤20 mV under the current allocation, 3.135–3.465 V at each load throughout operation and valid startup. Keep open pending feed correction or an approved revised budget. |
+| Kelvin measure J1.7 to X1.4 and U2.2/.6, including local return to the J1 grounds. Ramp AUX at 116.8 mA and repeat at 100 mA after thermal soak with VCC and 3V3 simultaneously loaded. Probe TP4 for comparison. | Total distribution drop ≤20 mV under the current allocation, 3.135–3.465 V at each load throughout operation and valid startup. |
 | Inspect U4, U187, D1–3 with paste inspection, microscope and X-ray. Verify L1 mark, continuity and feedback at C26. | Approved openings and transfer limits, all joints continuous, no bridges, exposed pad bonded within agreed void limit. Keep open until supplier defines acceptance. |
 | Cycle J4 with each power state. Probe J4.1–3, U5.2, GP47, 3V3 and the USB pins. On a qualified fixture apply both polarities to the shell, target ±8 kV contact and ±15 kV air at the enclosure. | No off-rail powering, unintended reset, damage or latch-up. U5 input within ratings on hot plug, GP47 ≤0.8 V absent and ≥2.0 V present when powered. Re-enumerate and transfer without errors after each test. |

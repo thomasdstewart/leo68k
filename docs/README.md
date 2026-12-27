@@ -16,8 +16,9 @@ checks sourcing. [Step 14D](power.md) implements the four indicators,
 USB protection and regulator changes. The [monitor heartbeat](monitor.md#status-heartbeat) is tested in simulation.
 [Step 14F](layout.md#assembly-legends) adds both legends and checks
 the [parts list](../README.md#parts). The [routing review](layout.md#plane-coverage) removes
-both D25 rail crossings and shortens the clock gaps. AUX voltage drop,
-return paths and via registration still block release.
+both D25 rail crossings and shortens the clock gaps. The revised
+[AUX feed](power.md#routed-distribution) passes the DC model. RP service
+under contention, return paths and via registration still block release.
 The [datasheet library](../datasheets/README.md) collects the references.
 
 ## Design progress
@@ -36,7 +37,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 10 · [Test ROM](rom.md) | Cross-build, image and disassembly checks, 32 MiB CPU test, DRAM execution and LED fault codes | [Open](rom.md#bench-checks--open) |
 | 11 · [Layout](layout.md) | Four-layer routing, connectivity, parity and trace calculations. Release checks open | [Open](layout.md#bench-checks--open) |
 | 12 · [Core bring-up](bringup.md) | Board-model boot, two full RAM passes, ten injected faults and dual-clock bus replay | [Open](bringup.md#bench-checks--open) |
-| 13 · [I/O firmware](firmware.md) | RP2354B cross-build, register and peripheral tests. Modeled maximum 279 cycles | [Open](firmware.md#bench-checks--open) |
+| 13 · [I/O firmware](firmware.md) | RP2354B cross-build, register and peripheral tests. 222 cycles in the base model | [Open](firmware.md#bench-checks--open) |
 | 14 · [ROM monitor](monitor.md) | Console commands, protected memory, ELF validation and SD boot in simulation | [Open](monitor.md#bench-checks--open) |
 | 14A · [Indicators](board-review.md) | Buffered sensing, load, release and placement checks with `make indicators` | [Open](board-review.md#verification) |
 | 14B · [Mechanical](mechanical.md) | Drawings, socket drills, service access and spacer with `make mechanical` and `make jlc-review` | [Open](mechanical.md#bench-checks--open) |
@@ -44,6 +45,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 14D · [Power and protection](power.md) | Sequencing, rail budgets, stencil, USB clamps and routed indicators | [Open](power.md#bench-checks--open) |
 | 14E · [Prompt heartbeat](monitor.md#status-heartbeat) | Linked monitor, rollover, input, faults and handoff with `make monitor-test rom-test` | [Open](monitor.md#bench-checks--open) |
 | 14F · [Layout review](layout.md#plane-coverage) | Four-layer routing reviewed. [98 probe labels](layout.md#finding-a-test-point), [USB geometry](layout.md#usb-pair) and [via tolerances](fabrication.md#via-edges-and-paste) checked. Supplier qualification open | [Open](layout.md#bench-checks--open) |
+| 14G · [Candidate verification](fabrication.md#5--close-design-verification) | Hot DC model, return paths, timing, placements and concurrent I/O reviewed. Three extra waits exceed the service budget | [Open](fabrication.md#bench-results--open) |
 
 ## Board review and first article
 

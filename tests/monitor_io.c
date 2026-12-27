@@ -19,7 +19,7 @@ int output_byte(void) {
 }
 
 int access_register(unsigned request) {
-    for (unsigned i = 0; i < 4; ++i) bridge_poll(&bus, i);
+    for (unsigned i = 0; i < BRIDGE_PHASES; ++i) bridge_poll(&bus, i);
     return bridge_access(&bus, request | (1u << 25), true);
 }
 

@@ -61,6 +61,7 @@ and keeps CLI preferences under build/home.
 | make check-schematic | Verify the committed sheets and symbol library against the source tables |
 | make review | Schematic and four-page copper PDFs, XML netlist and CSV BOM |
 | make layout | Review exports plus assembly drawings, positions, routed lengths, spans and bypass distances in layout/ |
+| make verify-candidate | [Step 14G verification](../docs/fabrication.md#reproduce-the-review) including DC meshes, contention and checksummed evidence under `build/verification/`. Requires SciPy and Pillow in the KiCad Python environment, both cross toolchains and the site tools. |
 | make jlc-review | Local engineering archive under `build/jlcpcb/`, including routed loads and timing, return paths, supply necks, USB and via registration screens. Never submit the HOLD archive. |
 | make mechanical | Check the 56 footprint assignments, contact geometry, locator drills, switch and support clearances |
 | make indicators | Print routed load and timing estimates and test the fitted indicators and viewing window against the current layout |

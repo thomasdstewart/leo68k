@@ -26,7 +26,7 @@ def decode(elf):
     return names, code
 
 
-def analyze(names, code):
+def analyze(names, code, extra_wait=0):
     poll, tx = names['bus_poll'], names['bus_tx']
     active = set()
 
@@ -42,10 +42,13 @@ def analyze(names, code):
             raise ValueError(f"Loop or fetch outside SRAM at {pc:x}")
         active.add(pc)
         nxt, op, args = code[pc]
-        if args.startswith("pc,") or (op == "bx" and args != "lr"):
+        pop_pc = op == "ldr" and args == "pc, [sp], #4" and bool(stack)
+        if (args.startswith("pc,") and not pop_pc) or (op == "bx" and args != "lr"):
             raise ValueError(f"Indirect transfer at {pc:x}")
         edges = []
-        if op in ('b', 'bl', 'cbz', 'cbnz') or op[0:1] == 'b' and op[1:] in COND:
+        if pop_pc:
+            edges.append((stack[-1], stack[:-1], 6))  # POP {pc} using post-indexed LDR
+        elif op in ('b', 'bl', 'cbz', 'cbnz') or op[0:1] == 'b' and op[1:] in COND:
             target = int(args.split(',')[-1].split()[0], 16)
             edges.append((target, stack+(nxt,) if op == 'bl' else stack, 4))
             if op not in ('b', 'bl'):
@@ -61,7 +64,7 @@ def analyze(names, code):
         else:
             if op[-2:] in COND and op not in ('lsls','bics','adcs','sbcs','movs','teq'):
                 op = op[:-2]
-            if op in ('ldr','ldrb','ldrh','str','strb','strh','lda','stl','mcrr','mrrc','mla'):
+            if op in ('ldr','ldrb','ldrsb','ldrh','str','strb','strh','lda','stl','mcrr','mrrc','mul','mla'):
                 cycles = 3
             elif op in ('ldrd','strd'):
                 cycles = 4
@@ -72,6 +75,8 @@ def analyze(names, code):
             else:
                 raise ValueError(f'Unmodelled instruction at {pc:x}: {code[pc]}')
             edges.append((nxt, stack, cycles))
+        if op.startswith(("ld", "st", "push", "pop")):
+            edges = [(dest, frames, cost + extra_wait) for dest, frames, cost in edges]
         result = {}
         for dest, frames, cost in edges:
             for end, (cycles, path) in walk(dest, frames).items():
@@ -109,6 +114,16 @@ def main():
                 _, op, args = code[pc]
                 writer.writerow([label, f'{pc:08x}', op, args, cycles])
     bound = check(paths, PIO["service_cycles"])
+    with (OUT / 'contention.csv').open('w') as stream:
+        writer = csv.writer(stream)
+        writer.writerow(['MHz', 'extra_wait_per_memory_instruction', 'cycles', 'spare_cycles', 'ACK_spare_ns'])
+        for wait in (0, 1, 2, 3):
+            stressed = analyze(names, code, wait)
+            cycles = max(stressed['idle'][0], stressed['tail'][0]) + stressed['request'][0]
+            spare = PIO['service_cycles'] - cycles
+            for mhz in (16, 25):
+                ack = margins(mhz)['ACK setup'] + spare * 1000 / PIO['clock_mhz']
+                writer.writerow([mhz, wait, cycles, spare, round(ack, 3)])
     print(f"Service bound: {bound} cycles at {PIO['clock_mhz']} MHz")
     for mhz in (16, 25):
         spare = margins(mhz)

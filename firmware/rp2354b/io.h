@@ -41,11 +41,12 @@ typedef struct {
     uint8_t reg[LEO_IO_RESERVED_OFFSET];
     uint16_t divisor, remaining, cursor;
     uint32_t ticks;
-    uint8_t samples[2];
+    uint16_t samples;
 } bridge_t;
 
 void bridge_reset(bridge_t *b);
 uint8_t bridge_access(bridge_t *b, uint32_t request, bool offered);
+enum { BRIDGE_PHASES = 7 };
 void bridge_poll(bridge_t *b, unsigned phase);
 void bridge_timer(bridge_t *b);
 void bridge_panel(bridge_t *b, unsigned pin_levels);

@@ -1,6 +1,7 @@
 // Simulated pins and serial peripherals. The register and device code is
 // compiled unchanged for this host fixture and for RP2354B.
 #include <string.h>
+#include <threads.h>
 #include "devices.h"
 #include "serial.h"
 
@@ -17,6 +18,13 @@ static bool clock_online, selected;
 static unsigned mode, pos, cmd_len, sd_len, time_us;
 static uint8_t cmd[6];
 
+// Hold the SPI token off while the other host thread exercises the bus.
+// Only the worker touches peripheral state. Synchronise the fixture itself
+// independently of the real bridge's release/acquire protocol.
+static atomic_bool hold_token, waiting;
+void block_token(unsigned block) { hold_token = block; }
+unsigned token_pending(void) { return waiting; }
+
 void reset_fixture(void) {
     bridge_reset(&bus);
     card.sectors = 0;
@@ -32,7 +40,7 @@ void reset_fixture(void) {
 unsigned exchange(unsigned word, unsigned offered) { return bridge_access(&bus, word, offered); }
 unsigned irq(void) { return bridge_irq(&bus); }
 void poll_bus(void) {
-    for (unsigned phase = 0; phase < 4; ++phase) bridge_poll(&bus, phase);
+    for (unsigned phase = 0; phase < BRIDGE_PHASES; ++phase) bridge_poll(&bus, phase);
 }
 void devices(void) { devices_poll(&bus, &card); }
 void sample(unsigned inputs) { bridge_timer(&bus); bridge_panel(&bus, inputs); }
@@ -114,6 +122,15 @@ uint8_t card_byte(uint8_t tx) {
         break;
     }
     case 17: {
+        if (hold_token) {
+            pump_serial();
+            waiting = true;
+            while (hold_token) {
+                pump_serial();
+                thrd_yield();
+            }
+            waiting = false;
+        }
         if (cmd[1] || cmd[2] || cmd[3] != 1 || cmd[4] != 2) sd_input[0] = 0x20;
         if (mode == 2) break;
         uint8_t block[512];

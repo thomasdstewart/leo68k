@@ -191,7 +191,7 @@ def usb_pair(board):
                         for x, a, b in runs["USB_DM"] for u, c, d in runs["USB_DP"])
     if parallel <= 0 or gap <= 0:
         raise ValueError("Check USB parallel section")
-    # Bare microstrip approximation for JLC04161H-3313. No mask, pads or etch bias.
+    # Bare microstrip approximation for the proposed 0.0994 mm outer dielectric. No mask, pads or etch bias.
     h, t, er = .0994, .035, 4.1
     z0 = 87 / math.sqrt(er + 1.41) * math.log(5.98 * h / (.8 * width + t))
     zdiff = 2 * z0 * (1 - .48 * math.exp(-.96 * gap / h))

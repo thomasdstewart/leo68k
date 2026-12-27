@@ -353,6 +353,16 @@ class PlacementTests(unittest.TestCase):
         for net, length in totals.items():
             self.assertAlmostEqual(length, routes[net], delta=0.001, msg=net)
 
+    def test_hot_aux_and_vcc_bridge(self):
+        from scripts.distribution import aux_paths, bridge, BARREL, OUTER
+        # Reserve 5 mV of the allocation for the common plane at startup.
+        for ref, (r, length) in aux_paths(self.board).items():
+            self.assertLess(length, 100, ref)
+            self.assertLess(.1168 * (r + 4*OUTER + BARREL) + 5, 20, ref)
+        self.assertEqual(len(bridge(self.board)[0]), 14)
+        board = Path(PCB).read_text()
+        self.assertEqual(board.count('(type "copper")\n\t\t\t\t(thickness 0.035)'), 4)
+
     def test_return_paths(self):
         from scripts.layout import supply_paths, transitions
         from tempfile import TemporaryDirectory
@@ -364,9 +374,9 @@ class PlacementTests(unittest.TestCase):
                 rows = list(csv.DictReader(stream))
             with (dest / "supply-paths.csv").open() as stream:
                 taps = list(csv.DictReader(stream))
-        self.assertEqual(len(taps), 2 * (455 + 310 + 43))
-        for key, floor in {"GND_0.20mm": 455, "VCC_0.20mm": 298, "3V3_0.20mm": 42,
-                           "GND_0.50mm": 419, "VCC_0.50mm": 237, "3V3_0.50mm": 37}.items():
+        self.assertEqual(len(taps), 2 * (455 + 324 + 43))
+        for key, floor in {"GND_0.20mm": 455, "VCC_0.20mm": 312, "3V3_0.20mm": 42,
+                           "GND_0.50mm": 419, "VCC_0.50mm": 251, "3V3_0.50mm": 37}.items():
             self.assertGreaterEqual(reach[key], floor, key)
         self.assertEqual(len(rows), 1673)
         critical = [r for r in rows if r["net"].startswith("CLK.") or r["net"] in ("D24", "D25")]

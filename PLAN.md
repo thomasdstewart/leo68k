@@ -5,12 +5,11 @@
 replaced both trial socket patterns and reviewed all 50 assignments. No
 sample fit or boot has been measured.
 
-**Step 14F routing review complete. Qualification open.** Both sides have
-[component legends](docs/layout.md#assembly-legends) and all 98
-[test point numbers](docs/layout.md#finding-a-test-point). Step 14G
-starts with [AUX drop](docs/power.md#routed-distribution), the
-[remaining return paths](docs/layout.md#return-paths-across-the-board)
-and [via registration](docs/fabrication.md#via-edges-and-paste).
+**Step 14G engineering checks complete. Qualification open.** The
+[revised feeds](docs/power.md#routed-distribution) meet the AUX budget
+in the DC model. [Bus service](docs/firmware.md#linked-service-paths)
+meets its allocation with two extra waits per memory instruction and
+exceeds it with three. See the [release blockers](#before-fabrication).
 [Step 14D](docs/power.md)
 implemented the four indicators, USB clamps and regulator changes. Hold
 release for lot evidence, external supply tests and supplier approval.
@@ -43,18 +42,18 @@ and software milestones that follow.
 | Step | Completed work | Outstanding action |
 | --- | --- | --- |
 | 1 · [Parts](docs/parts.md) | RC25, FPM SIMM and flash pin tables, clock and loading calculations | 14F–H · Source matched parts and confirm socket tolerances. Qualify clock startup and total rail demand beyond the 1.621 A core estimate. |
-| 2 · [Bus](docs/bus.md) | Physical map, C and assembly constants, alias, cache policy, IACK and timeout tests | 14G · Replay ACK at clocks 63 and 64 and check recovery. Steps 15–16 must preserve uncached I/O and handle fault frames. |
-| 3 · [SIMM](docs/simm.md) | Both banks, all 16 byte masks, split and unaligned transfers | 14C, 14G · Check J2 sample fit and plating. Recheck lane order and guarded writes across bank and RAM boundaries. |
+| 2 · [Bus](docs/bus.md) | Physical map, C and assembly constants, alias, cache policy, IACK and timeout tests | First article · Capture ACK at clocks 63 and 64 and verify recovery. Steps 15–16 must preserve uncached I/O and handle fault frames. |
+| 3 · [SIMM](docs/simm.md) | Both banks, all 16 byte masks, split and unaligned transfers | First article · Check J2 sample fit and plating. Measure lane order and guarded writes across bank and RAM boundaries. |
 | 4 · [DRAM](docs/dram.md) | Buffered writes, revised strobes, gate assignments and pin simulation | 14F–G · Recheck loaded MA and WE#, data before ACK and precharge. Verify the 1.4 ns DSACK skew and 2.7 ns turnaround margins. |
-| 5 · [Refresh](docs/refresh.md) | Eight startup cycles, arbitration and rolling deadline proof under stalls and HALT | 14G · Recheck pending-register timing and both banks at clock extremes, including reset and continuous traffic. |
-| 6 · [Local bus](docs/local.md) | Reset sequencing, vectors, flash waits, sticky overlay, LED1 and response exclusion | 14G · Verify the buffered indicators and screened divider. Recheck peripheral RESET, HALT release and flash isolation. |
+| 5 · [Refresh](docs/refresh.md) | Eight startup cycles, arbitration and rolling deadline proof under stalls and HALT | First article · Measure pending-register timing and both banks at clock extremes, including reset and continuous traffic. |
+| 6 · [Local bus](docs/local.md) | Reset sequencing, vectors, flash waits, sticky overlay, LED1 and response exclusion | First article · Verify the buffered indicators and screened divider. Recheck peripheral RESET, HALT release and flash isolation. |
 | 7 · [Timing](docs/timing.md) | Revised buffers and clears, gate traces and six corners at each clock | 14F–G · Extract interconnect. Check ≤0.5 ns clock skew, hold and the 0.5 ns CIIN# setup margin at 25 MHz. Allow a later BERR# sample. |
 | 8 · [Southbridge](docs/southbridge.md) | Register contract, pinout, PIO, interrupt and stale-reply protection | 14C–G · Confirm RP stepping, D24/D25 loading, reset isolation, rearm and ACK deadlines with the actual interface. |
 | 9 · [Schematic](docs/schematic.md) | Five child sheets, service pads, ERC and netlist comparison | 14F–H · Confirm drawing suffixes, sample fit and qualify power, bypass and protection. |
-| 10 · [Test ROM](docs/rom.md) | 512 KiB image, vectors, disassembly, DRAM execution and all 14 LED fault codes | 14G · Preserve the standalone image and steady pass. Verify programmed flash and fault codes on the first article. |
+| 10 · [Test ROM](docs/rom.md) | 512 KiB image, vectors, disassembly, DRAM execution and all 14 LED fault codes | Standalone simulation repeated. Verify programmed flash and fault codes on the first article. |
 | 11 · [Layout](docs/layout.md) | Revision C routed, strict DRC and parity passed, review plots and assembly exports generated | 14B–H · Socket fit, return paths, stackup, supplier rules and manufacturing release remain open. |
-| 12 · [Core bring-up](docs/bringup.md) | Emulated independent boot, two 32 MiB sweeps, ten injected faults and timed replay at both clocks | 14G · Repeat after design changes. On the first article check retention, bus timing and boot with U4 held in reset, then absent. |
-| 13 · [I/O firmware](docs/firmware.md) | Arm build, simulated devices and linked service bound of 279 of 280 cycles at 144 MHz | 14G · Check contention and SD specification pages. Test physical USB, RTC and media on the first article. Writes and flush belong to Step 17. |
+| 12 · [Core bring-up](docs/bringup.md) | Emulated independent boot, two 32 MiB sweeps, ten injected faults and timed replay at both clocks | 14G replay passed. On the first article check retention, bus timing and boot with U4 held in reset, then absent. |
+| 13 · [I/O firmware](docs/firmware.md) | Arm build, simulated devices and linked service estimate of 222 of 280 cycles at 144 MHz | Bound contention and verify SD specification pages. Test physical USB, RTC and media on the first article. Writes and flush belong to Step 17. |
 | 14 · [Monitor](docs/monitor.md) | Six commands, protected memory, ELF checks and test payload handoff in simulation | 14E · Heartbeat, offline handler and media faults tested in simulation. Verify physical fault dispatch on the first article. Step 15 supplies the kernel. |
 
 ### Board review completed after Step 14
@@ -63,7 +62,7 @@ and software milestones that follow.
   All seven possible gate pairs cross functional blocks. Keep the 87
   northbridge and 12 interface packages in place. Revision C uses three spare gates.
 - [Routing and screening](docs/layout.md#key-findings). Via count fell from
-  4,543 to 2,491 with no via centres in SMD pads. All 386 estimated loads
+  4,543 to 2,505 with no via centres in SMD pads. All 386 estimated loads
   and 12 routed timing cases passed. CIIN# has just 0.091 pF spare in
   that model. These results apply to the existing circuit.
 - [Review package](docs/fabrication.md#reproduce-the-review). The local
@@ -185,23 +184,30 @@ or quotes. Never treat missing approval as a pass.
   [printed legends, fitted access and physical tests](docs/layout.md#bench-checks--open)
   open until measurements exist.
 
-### 14G · Verify the release candidate — open
+### 14G · Verify the release candidate — engineering run complete, release blocked
 
-- [ ] Resolve the [AUX drop](docs/power.md#routed-distribution) against
-  20 mV, check the VCC and 3V3 restrictions and extract the Q0, LOWROM,
-  A2, FD0, clock and data returns. Include the 0.083 pF CLK.3 wiring
-  margin, 28 signals sampling both supplies and all via registration
-  exceptions. Repeat 14F after copper, stack or manufacturing changes.
-- [ ] [Check 5](docs/fabrication.md#5--close-design-verification).
-  Require zero opens, parity errors and production rule violations.
-  Obtain vendor DFM acceptance. Check 90 Ω USB, power and thermal limits,
-  extracted loads, ringing, slew and timing at both targets. Resolve
-  failing paths before release. Check every pickup centre and rotation.
-- [ ] Run the [review commands](docs/fabrication.md#reproduce-the-review).
-  Save traces, margins and checksums from one revision. Repeat the
-  independent ROM, fault injections, refresh under stall, service timing
-  and monitor handoff. Stress RP service under concurrent peripheral load.
-  Verify the 280-cycle allocation, ACK setup and SD protocol sources. Keep unmeasured latency and physical checks open.
+- [x] Widen [AUX and bridge VCC](docs/power.md#routed-distribution).
+  Repeat the routing checks on four layers with 35 µm copper throughout.
+  Both DC meshes give less than 18 mV on AUX against 20 mV allowed.
+- [x] Run [Check 5](docs/fabrication.md#5--close-design-verification).
+  Save [return paths](docs/layout.md#return-paths-across-the-board)
+  including 28 signals over both supplies, the step response estimates,
+  386 loads, 12 timing cases, 318 placement checks and all 849
+  [via registration exceptions](docs/fabrication.md#via-edges-and-paste).
+  Project DRC, parity and connectivity pass.
+- [x] Repeat independent boot, RAM and fault injection, bus timeout,
+  refresh under stall, monitor handoff and concurrent RP peripheral
+  tests. Save traces, margins and checksums with
+  [`make verify-candidate`](docs/fabrication.md#reproduce-the-review).
+- [ ] Obtain supplier DFM, stack, 90 Ω USB, via treatment and placement
+  preview approval. Resolve return discontinuities and verify extracted
+  loads, ringing, slew and timing at both clocks, especially the
+  0.083 pF CLK.3 allowance. Qualify hot power and thermal margins.
+  Repeat 14F and 14G after copper, stack or manufacturing changes.
+- [ ] Establish a worst-case RP arbitration limit or revise the service
+  path. Three additional waits give 310 cycles and miss ACK at 25 MHz.
+  Verify [SD protocol pages](docs/firmware.md#sources-and-open-checks).
+  Physical tests below remain open until measured.
 
 ### 14H · Review and freeze first-article files — open
 

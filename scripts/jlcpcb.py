@@ -358,13 +358,40 @@ def bundle(dest, archive):
             output.write(path, path.name)
 
 
+def check_pickups(board, dest):
+    """Compare every CPL placement independently to the board, Y up, no vendor offsets."""
+    import pcbnew as k
+    cpl = unique(read(dest / "HOLD-CPL.csv"), lambda row: row["Designator"])
+    bom = [ref for row in read(dest / "HOLD-BOM.csv") for ref in row["Designator"].split(", ")]
+    if Counter(bom) != Counter(cpl.keys()):
+        raise ValueError("Duplicate or missing SMT reference")
+    rows = []
+    for ref, row in sorted(cpl.items()):
+        fp = board.FindFootprintByReference(ref)
+        x, y = k.ToMM(fp.GetPosition())
+        side = "Bottom" if fp.IsFlipped() else "Top"
+        angle = fp.GetOrientationDegrees() % 360
+        if (row["Layer"] != side or float(row["Rotation"]) != angle
+                or abs(float(row["Mid X"].removesuffix("mm")) - x) > 1e-5
+                or abs(float(row["Mid Y"].removesuffix("mm")) + y) > 1e-5):
+            raise ValueError(f"Check CPL transform for {ref}")
+        pin = "2" if ref == "L1" else "1"
+        mark = fp.FindPadByNumber(pin)
+        dx, dy = k.ToMM(mark.GetPosition() - fp.GetPosition())
+        rows.append((ref, side, x, -y, angle, pin, dx, -dy))
+    write(dest / "pickups.csv", ["ref", "side", "x_mm", "y_up_mm", "deg", "check_pad",
+                                 "pad_dx_mm", "pad_dy_up_mm"], rows)
+    return len(rows)
+
+
 def review_copper(dest):
     import pcbnew as k
     from scripts.layout import plane_coverage, supply_paths, transitions, usb_pair
     board = k.LoadBoard(str(PCB))
     plane_coverage(board, dest)
     transitions(board, dest)
-    return dict(usb_pair=usb_pair(board), reachable_vias=supply_paths(board, dest))
+    return dict(usb_pair=usb_pair(board), reachable_vias=supply_paths(board, dest),
+                checked_pickups=check_pickups(board, dest))
 
 
 def main():

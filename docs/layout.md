@@ -1,11 +1,11 @@
 # Routed board
 
-**Steps 11 and 14F · Revision C engineering layout.** The 200 × 135 mm board
+**Steps 11, 14F and 14G · Revision C engineering layout.** The 200 × 135 mm board
 passes KiCad connectivity, DRC and schematic parity on four copper layers.
 **Do not fabricate.** See the [release checklist](fabrication.md) for
 remaining mechanical, sourcing, process and electrical checks.
 
-[Revision C](power.md) keeps logic placement and adds 16 vias over
+[Revision C](power.md) keeps logic placement and adds 30 vias over
 Revision B. LED2–4 share LED1's front row, 4 mm from the south edge.
 The [branch checks](board-review.md#indicator-load-check) use the
 new lengths. Preserve the [window](board-review.md#visibility-and-placement).
@@ -15,21 +15,23 @@ new lengths. Preserve the [window](board-review.md#visibility-and-placement).
 | KiCad board measurement | Original at 97c35b0 | Revision C |
 | --- | ---: | ---: |
 | Outline, mm | 160 × 100 | 200 × 135 |
-| Through vias | 4,543 | 2,491 |
+| Through vias | 4,543 | 2,505 |
 | Signal vias including controls | 3,674 | 1,673 |
-| Supply and ground vias | 869 | 818 |
+| Supply and ground vias | 869 | 832 |
 | Via centres inside SMD pads | 907 | 0 |
-| Routed segments | 31,393 | 14,815 |
-| Total track length excluding pours | 32.06 m | 27.06 m |
+| Routed segments | 31,393 | 14,837 |
+| Total track length excluding pours | 32.06 m | 27.10 m |
 | Tracks on In2 | 0.30 m | 1.95 m |
 
-Board area grew 68.75%. Via count fell 45.2% and signal vias fell
-54.5%. Of the remaining supply vias, 455 serve GND, 310 VCC, 43 3V3,
+Board area grew 68.75%. Via count fell 44.9% and signal vias fell
+54.5%. Of the remaining supply vias, 455 serve GND, 324 VCC, 43 3V3,
 six 1V1 and four AUX. Preserve short bypass and return connections.
 There are 444 footprints, 219 front and 225 back including 98 probe
 pads. Both sides require factory assembly. The 68030 still has an
 independent [boot path](rom.md) with JP2 fitted and JP1 open.
-The northbridge remains standard logic.
+The northbridge remains standard logic. The [Step 14G power changes](power.md#routed-distribution)
+add 14 VCC vias for a back-layer bridge and widen the AUX feed.
+Signal routing and component placement stay fixed.
 
 ## Assembly legends
 
@@ -221,7 +223,7 @@ track segments. Adjacent spans can continue across a bend or a branch.
 Run `make jlc-review`. Inspect `all-planes.csv` and `all-plane-spans.csv`
 under `build/jlcpcb/`. The whole-board pass uses the same sampling for
 the ten nets above and at most 0.25 mm intervals elsewhere. Project In2
-tracks onto In1 to locate ground gaps, even though the 1.265 mm core
+tracks onto In1 to locate ground gaps, even though the 1.2612 mm core
 separates them. Treat each projection as a clearance screen. It cannot
 establish a low-inductance return or account for a split beside the trace.
 
@@ -235,19 +237,31 @@ loop through the planes, capacitor pads and vias. A GND stitch alone
 cannot transfer return current between GND and a supply. Check isolation
 before adding any bypass across rails.
 
-**14G priorities.** Extract the clock and data branches above, Q0 near
-(143.41, 148.71) to (148.30, 153.60), LOWROM at X 140 and A2 at X 139.6.
-Q0 alone has a 6.91 mm straight gap and 26.26 mm total over voids.
-Review all nets sampling both supplies, including FD0 at the U189 branch.
+**Step 14G geometry.** `build/verification/returns.csv` summarises
+511 signal nets and locates the longest single sampled gap per net.
+The 28 nets sampling both supplies include FD0 at the U189 branch.
+These lengths include stubs. Adjacent gaps can span more than one
+track segment. Use the individual spans to inspect continuity.
+
+| Signal | Total over gaps, mm | Longest segment over a gap, mm |
+| --- | ---: | ---: |
+| Q0 | 26.26 | 6.91 from (143.41, 148.71) to (148.30, 153.60) |
+| LOWROM | 9.43 | 4.15 at X 140 |
+| A2 | 18.18 | 4.06 at X 139.6 |
+| FD0 | 4.54 | 0.98 by (185.6, 76) |
+| CLK.0 / .1 / .2 / .3 | 1.18 / 1.50 / 2.48 / 3.09 | 0.30 / 0.30 / 0.60 / 0.49 |
+| D24 / D25 | 1.92 / 2.15 | 0.40 / 0.60 |
+
 Check skew, ringing and induced noise with simultaneous switching. Move
 failing sections to the front over In1 or restore the reference underneath,
 then repeat loading and timing. Preserve the intentional LX cutout.
 
 ### USB pair
 
-Use the proposed [JLC04161H-3313 stack](https://jlcpcb.com/impedance)
-with 0.0994 mm 3313 prepreg, relative permittivity 4.1, 0.035 mm outer
-copper and 0.0152 mm inner copper. Require confirmation of finished
+Request a [controlled stack](https://jlcpcb.com/impedance) matching
+the board file. Allow 0.0994 mm outer dielectrics, relative permittivity
+4.1, a 1.2612 mm core and 0.035 mm copper on all four layers for
+1.60 mm nominal. This is a custom proposal. Require confirmation of finished
 thickness, etch, mask, copper and controlled impedance on the quote.
 
 R44 now clears the pair. From U4.66/.67 through R46/R47 and D1/D2 to
@@ -283,7 +297,7 @@ Field extraction and signal integrity simulation remain open.
 
 Compared the four copper plots, PTH and NPTH drill maps and both assembly
 views with the mask, paste and legends. The Gerbonara readback of
-`make plots` found 2,925 plated features and three non-plated locators.
+`make plots` found 2,939 plated features and three non-plated locators.
 It warned about the KiCad absolute-coordinate G90 after the drill header.
 Verify the origin and the two J4 slots again on the final panel files.
 At 20 pixels/mm the nominal mask and legend images had no overlapping

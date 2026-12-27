@@ -17,7 +17,7 @@ The [build plan](../PLAN.md#before-fabrication) tracks the production routing re
 | --- | --- | --- |
 | Generated sheets, netlist, board | KiCad 9 project ERC, DRC, connectivity and schematic parity pass. 444 references, 98 probe pads. | Logical agreement only. Review manufacturer pin drawings independently. |
 | JLCPCB process | Zero markers in the KiCad rule subset. Minimum track and clearance 0.10 mm. | Obtain approval for the 0.22 mm QFN lands, drill process and stackup. |
-| Assembly | 2,491 vias, zero centres in SMD pads. [Placement comparison](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
+| Assembly | 2,505 vias, zero centres in SMD pads. [Placement comparison](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
 | Electrical | All 386 load estimates meet the model limits. Twelve routed timing cases pass. CIIN# has only 0.091 pF spare. | Extract return paths, timing, power and USB geometry before release. |
 | Sourcing | 318 SMT placements, 28 manual or socketed, 98 test pads. [Six SMT placements lack codes and 30 need quotes](qualification.md#procurement). | No approved purchasing BOM. |
 | Firmware and boot | ROM, monitor, RP firmware and 74-series simulations test separate layers. | No measured board boot or NetBSD kernel yet. |
@@ -26,14 +26,22 @@ The [build plan](../PLAN.md#before-fabrication) tracks the production routing re
 
 Use the [project toolchain](../hardware/README.md) including KiCad 9 with
 its Python bindings, m68k and Arm cross tools and the pinned Pico SDK.
+Install SciPy and Pillow for the same system Python as KiCad
+(`python3-scipy` and `python3-pil` on Debian).
 
 ```sh
-make -k check timing bringup
-make pico-sdk firmware
-make jlc-review
-make site
-(cd build/jlcpcb && sha256sum -c SHA256SUMS)
+make verify-candidate
+sha256sum --quiet -c build/verification/SHA256SUMS
 ```
+
+This runs `check`, `timing`, `bringup`, `pico-sdk`, `firmware`,
+`jlc-review` and `site`, verifies the JLC review checksums, solves the
+[DC model](power.md#routed-distribution) and writes
+`build/verification/HOLD-evidence.zip`. Run from the repository root.
+Keep this local archive with the corresponding Git revision. It contains
+the PCB, executable images, monitor log, traces, margins, registration
+exceptions and checksums. The summary retains failed sensitivity cases.
+**A successful run does not authorise manufacture.**
 
 `make jlc-review` regenerates the schematic and board **exports** after
 checking their sources. Success means the review files were created.
@@ -55,6 +63,7 @@ The following files are in `build/jlcpcb/leo68k-HOLD-review.zip`.
 | qualification.md, component-limits.csv | Parts decisions and electrical screening calculations. |
 | schematic.pdf, board.pdf, placement.pdf | Schematic, four copper layers and front/back assembly views. Back view mirrored for visual inspection only. |
 | erc.rpt, drc.json, screen.json | Project checks and separate screening violations with coordinates. |
+| pickups.csv | All SMT centres and angles checked against the PCB, with vectors to pad 1 or L1 pad 2. |
 | origin-review.csv | Footprint bounds whose centres differ from the CPL origin by at least 0.05 mm along either axis. Check pickup centres against drawings. Bounds include graphics and may include card travel. Do not apply these as offsets. |
 | vias.csv, via-in-pad.csv | All through vias and the subset centred in SMD pads. KiCad coordinates in mm, Y down. |
 | test-points.csv | Test pad centres from the top left of each face as viewed. Flip left to right to read the back. |
@@ -62,7 +71,7 @@ The following files are in `build/jlcpcb/leo68k-HOLD-review.zip`.
 | all-planes.csv, all-plane-spans.csv, transitions.csv | Whole-board [return review](layout.md#return-paths-across-the-board), signal via and bypass locations. |
 | supply-paths.csv | [Plane width screen](power.md#routed-distribution) from J1 to each supply and ground via. |
 | via-paste.csv, via-mask.csv | Signed drill and land edge gaps on both faces and remaining clearance under the assumed registration errors. |
-| loads.csv, routed-timing.csv | Load screen per modelled net and timing results by frequency and corner. |
+| loads.csv, routed-timing.csv, routed-margins.csv | Load screen per modelled net and timing results by frequency and corner. |
 
 ### Manufacturing calculations
 
@@ -83,7 +92,7 @@ The results do not cover every supplier rule.
 
 ### Via edges and paste
 
-`make jlc-review` checks both paste layers against the 2,491 through
+`make jlc-review` checks both paste layers against the 2,505 through
 vias. For each axis-aligned rectangle, rounded rectangle or oval, measure
 the shortest signed distance from the via centre to the nominal stencil
 boundary. Subtract the 0.075 mm drill radius or the 0.150 mm land radius.
@@ -127,9 +136,9 @@ area, solder wicking, bridges or unapproved land exposure.
   has 4.91 mΩ/mm resistance. An illustrative 50 mm run at 0.5 A drops
   123 mV. Nominal 3.30 V has only 50 mV to the lower limit at R35.
   The 3V3 tracks total 37.72 mm across branches plus its pour and 43 vias.
-  AUX has 48.03 mm of 0.10 mm track and 1V1 has 13.49 mm of that width.
+  1V1 has 13.49 mm of 0.10 mm track.
   These sums do not give point-to-point resistance. Check current sharing,
-  hot copper, contacts and ground return under peak load. The [AUX feed](power.md#routed-distribution) exceeds the initial 20 mV allocation at 100 mA.
+  hot copper, contacts and ground return under peak load. The [AUX feed](power.md#routed-distribution) now meets the 20 mV allocation in the hot DC model.
 - The R1/R2 candidates specify ±0.1% initial and ±25 ppm/°C. At 45°C
   from nominal, allow ±0.2125% before ageing. The [supervisor
   equations](local.md) give 4.8084 V falling minimum and 4.9848 V
@@ -179,10 +188,11 @@ vias, coupling and receiver paths. Check slew, ringing and setup/hold.
   in reset. Preserve this test after every change to clock, reset or I/O.
 - The [southbridge](southbridge.md) and [firmware](firmware.md) use
   separate PIO, host, linked instruction and service-path tests.
-  The linked model gives 279 of 280 cycles at 144 MHz, with allocated
-  ACK margins of 1,342 ns and 82 ns at 16 and 25 MHz. One spare cycle
-  warrants stress testing under contention. The estimate depends on
-  instruction, SRAM, arbitration and peripheral latency assumptions.
+  The [linked model](firmware.md#linked-service-paths) gives 222 of
+  280 cycles at 144 MHz. The full allocation leaves 1,342 ns and 82 ns
+  ACK margin at 16 and 25 MHz. Three extra waits per memory instruction
+  exceed the allocation and miss setup at 25 MHz. Bound actual arbitration
+  latency and repeat on the assembled board.
 - The [monitor](monitor.md) tests console, RAM loading and SD handoff.
   [Steps 15–19](../PLAN.md#netbsd-and-networking) still include the kernel
   port, MMU transition, interrupts, writable storage, networking and a
@@ -252,7 +262,7 @@ Confirm the actual J1 key, electrical limits, supply sequencing and
 at 200 × 135 mm. The [routing edits](layout.md#plane-coverage) remove the
 two D25 supply crossings and shorten both clock gaps. The [plot review](layout.md#plot-inspection)
 covers both faces. Require JLCPCB to confirm the proposed 1.6 mm FR-4
-JLC04161H-3313 construction, ENIG finish, copper, dielectrics, mask,
+[35 µm four-layer construction](layout.md#usb-pair), ENIG finish, dielectrics, mask,
 impedance, drill and stencil options. Keep checks 1–3 open for drawings,
 sample fit and lot data. Use continuous references, low-impedance supply pours and
 short bypass loops. Resolve In2 return discontinuities. Apply production
@@ -263,7 +273,34 @@ surcharge. Tenting alone cannot seal vias in paste areas.
 
 ### 5 · Close design verification
 
-**Step 14G.** Rerun all checks above, require zero
+**Step 14G engineering run complete. Qualification open.** KiCad found
+zero opens, parity errors or project rule violations. The extra process
+screen was clear. All 386 estimates and 12 routed cases pass. Review the
+672 individual margins in `routed-margins.csv`. The independent 68030
+ROM, fault injections, refresh under stall and monitor handoff passed
+in simulation. No RP response is needed for the independent boot.
+
+**Signal sensitivity.** For each modelled net use the full routed tree
+flight time τ and L = 50 Ω × τ with the estimated capacitance at the end.
+Solve a unit step into this series RLC circuit at 25, 50 and 75 Ω source
+resistance. `steps.csv` reports first 10–90% rise and overshoot. For
+CLK.3 (224.25 ps, 44.917 pF) the rises are 1.73, 4.44 and 7.07 ns and
+overshoot is 1.72%, 0% and 0%. The variation crosses the 4 ns clock
+edge limit. A lumped model omits branching, distributed return paths,
+coupling, clamps and driver nonlinearity. Obtain a coupled extraction
+and actual driver models before accepting the edges. Review the
+[signal gaps](layout.md#return-paths-across-the-board) and the
+[AUX and VCC changes](power.md#routed-distribution) together.
+
+**Assembly.** All 318 placements match PCB side, origin and angle.
+In the Y-up CPL frame LED1–4 cathodes are 0.70 mm left of centre.
+U4 at 180° has pin 1 at (+4.8965, −3.8) mm relative to its origin.
+Review the carrier orientation and the 75 bounding-box offsets before
+any supplier correction. `registration.csv` combines both surfaces
+and both aperture types into 849 unique via locations with nonpositive
+reserve under the assumed tolerances. No nominal overlap was found.
+
+**Before release**, require zero
 opens, parity errors and production DRC violations, vendor DFM approval,
 acceptable voltage drop and temperature, and positive worst-case margins
 with extracted loads. Check 90 Ω differential USB geometry with the

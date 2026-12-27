@@ -27,6 +27,19 @@ class ServiceTests(unittest.TestCase):
         paths['tail'] = (11, ())
         self.assertEqual(check(paths, 27), 27)
 
+    def test_post_indexed_stack_return_and_contention(self):
+        p = self.p
+        self.code[p+12] = (p+14, 'ldrsb', 'r1, [r0]')
+        self.code[p+14] = (p+16, 'ldr', 'pc, [sp], #4')
+        normal = analyze(self.names, self.code)
+        slow = analyze(self.names, self.code, extra_wait=1)
+        self.assertEqual(normal['request'][0], 20)
+        self.assertEqual(slow['request'][0], 24)
+        self.assertEqual(slow['idle'][0], 8)
+        self.code[p+12] = (p+14, 'mul', 'r3, r1, r3')
+        # Three cycles for multiply, with no additional memory wait.
+        self.assertEqual(analyze(self.names, self.code, extra_wait=2)['request'][0], 26)
+
     def test_unbounded_or_unknown(self):
         for op, args in [('bx', 'r2'), ('b', '10000000'), ('b', f'{self.p+12:x}'),
                          ('udiv', 'r0, r1, r2'), ('ldr', 'pc, [r0]')]:
