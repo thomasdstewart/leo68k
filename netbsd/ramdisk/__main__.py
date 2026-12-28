@@ -1,4 +1,4 @@
-"""Build the big-endian FFS volume for SHELL or SDROOT and package it for ROM."""
+"""Build the big-endian FFS volume for SHELL, SDROOT or NETWORK and package it for ROM."""
 import argparse
 from hashlib import sha256
 from pathlib import Path
@@ -25,19 +25,36 @@ def publish(out, tmp, names):
     print(hashes, end="")
 
 
-def filesystem(tmp, env, timestamp, sd):
+def filesystem(tmp, env, timestamp, sd, network):
     root = tmp/"root"
     for name in ("bin", "sbin", "dev", "tmp"):
         (root/name).mkdir(parents=True, mode=0o755)
     subprocess.run([CROSS+"strip", "-o", root/"bin/sh", SYSROOT/"bin/sh"], check=True)
     programs = [("bin", "check"), ("sbin", "init")]
-    manifest = FILES/"devices"
     if sd:
         programs.append(("bin", "persist"))
-        manifest = tmp/"devices"
-        manifest.write_text((FILES/"devices").read_text().replace(
-            "    bin\n", "    bin\n        persist type=file mode=0555\n").replace(
-            "    dev\n", "    dev\n        leosd0a type=block device=native,10,0 mode=0600\n"))
+    if network:
+        programs.append(("bin", "netcheck"))
+        shutil.copyfile(SOURCE.parent/"network/pppd", root/"bin/pppd")
+        (root/"etc/ppp").mkdir(parents=True)
+        shutil.copyfile(FILES/"ppp.options", root/"etc/ppp/options")
+        (root/"etc/resolv.conf").write_text("nameserver 1.1.1.1\n")
+    manifest = tmp/"devices"
+    with manifest.open("w") as mtree:
+        for line in (FILES/"devices").read_text().splitlines(keepends=True):
+            if network and line == "    sbin\n":
+                mtree.write((FILES/"network.devices").read_text())
+            mtree.write(line)
+            if line == "    bin\n":
+                if network:
+                    mtree.write("        pppd type=file mode=0555\n        netcheck type=file mode=0555\n")
+                if sd:
+                    mtree.write("        persist type=file mode=0555\n")
+            if line == "    dev\n":
+                if network:
+                    mtree.write("        ttyN0 type=char device=native,12,1 mode=0600\n")
+                if sd:
+                    mtree.write("        leosd0a type=block device=native,10,0 mode=0600\n")
     for directory, name in programs:
         subprocess.run([CROSS+"gcc", f"--sysroot={SYSROOT}", "-m68030", "-m68881", "-O2",
                         "-Wall", "-Wextra", "-Werror", "-static", "-s", "-o",
@@ -49,9 +66,14 @@ def filesystem(tmp, env, timestamp, sd):
     return disk
 
 
-def build(sd=False):
+def build(sd=False, network=False):
+    sd = sd or network
     out = SOURCE.parent / "sd" if sd else OUT
     pin = check_tools()
+    if network:
+        out = SOURCE.parent / "network"
+        if (out/"pppd.revision").read_text().strip() != pin:
+            raise SystemExit("Rebuild netbsd-pppd")
     if not (SYSROOT/"revision").exists() or (SYSROOT/"revision").read_text().strip() != pin:
         raise SystemExit("Run make netbsd-userland for the current pin")
     kernel = out/"kernel"
@@ -62,7 +84,7 @@ def build(sd=False):
     env = environment()
     with TemporaryDirectory(dir=out) as work:
         tmp = Path(work)
-        disk = filesystem(tmp, env, timestamp, sd)
+        disk = filesystem(tmp, env, timestamp, sd, network)
         image = tmp/"netbsd"
         if sd:
             boot = pack((kernel/"netbsd").read_bytes())
@@ -85,4 +107,6 @@ def build(sd=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--sd", action="store_true")
-    build(parser.parse_args().sd)
+    parser.add_argument("--network", action="store_true")
+    args = parser.parse_args()
+    build(args.sd, args.network)

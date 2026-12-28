@@ -16,7 +16,8 @@ and [board boot tests](docs/netbsd.md#15d-board-and-peripherals) pass in
 simulation. Run `make board-test` to boot the monitor and SD payload.
 The [single-user shell](docs/netbsd.md#16-single-user-shell) boots in
 simulation with either a 3 MiB RAM disk or an [8 MiB persistent SD
-root](docs/netbsd.md#17-persistent-sd-root). The [LEO68K
+root](docs/netbsd.md#17-persistent-sd-root). [PPP networking](docs/network.md)
+works in simulation on a second TTY. The [LEO68K
 diagnostic](docs/netbsd.md#15f-mmu-handoff) remains a separate test of
 MMU switching and fault recovery.
 
@@ -359,16 +360,17 @@ image. The standalone LED diagnostic remains available with `make rom`.
 - **SD update** — Park the monitor with `sd` on CDC 0. [Upload a boot image](docs/management.md#step-17-firmware-and-ownership) over CDC 1 to the inactive slot. The uploader leaves root alone. A mounted SD root blocks updates and remote reset.
 - **ROM update** — [Program the socketed flash](docs/management.md#rom-update) from the monitor through management CDC 1. Leave JP4 open for write protection. Keep an external programmer and a verified spare.
 - **USB management** — A second USB serial port talks to the RP2354B. Check status with `?`. With JP3 fitted, send [`RESET 68030`](docs/management.md#remote-reset) followed by a newline to restart the board. Leave JP3 open for independent boot. The local LED works with both USB ports offline.
-- **Planned network** — NetBSD `pppd` will use a separate UART. The RP2354B provides the UART. Step 18 adds the ESP32-C3 PPP peer and Wi-Fi routing. Test PPP first with a Linux peer over USB.
+- **[Network](docs/network.md)** — NetBSD `pppd` uses UART1 through the RP2354B. J6 accepts a 3.3 V USB serial adapter for a Linux peer or an ESP32-C3 Wi-Fi carrier. Both paths have virtual tests. Physical tests remain open.
 
 ## NetBSD boot target
 
 The `leo68k` machine port reuses [NetBSD/m68k][m68k] startup and MMU code. [virt68k][virt] is a reference with a different device map. Follow the [build instructions](docs/netbsd.md#build-and-repeat) to reproduce the boot.
 
 1. The ROM monitor reads an ELF kernel from microSD into DRAM.
-2. All three kernels print before and after enabling the MMU. The diagnostic checks remapping and fault recovery.
+2. All four kernels print before and after enabling the MMU. The diagnostic checks remapping and fault recovery.
 3. The [SHELL build](docs/netbsd.md#16-single-user-shell) mounts FFS on `md0a` and runs NetBSD `/bin/sh` on the USB console. Tests exercise the clock, processes, emulated floating point and shell restart.
-4. Run `make netbsd-sd` after the [build prerequisites](docs/netbsd.md#17-persistent-sd-root). SDROOT writes and syncs a file on `leosd0a`, then verifies it on a second cold boot. PPP follows in Step 18.
+4. Run `make netbsd-sd` after the [build prerequisites](docs/netbsd.md#17-persistent-sd-root). SDROOT writes and syncs a file on `leosd0a`, then verifies it on a second cold boot.
+5. Follow the [network build](docs/network.md#build-and-repeat) to run `make netbsd-network` and cross-build the gateway with `make esp32c3`. The console remains available during PPP loss and reconnection in simulation.
 
 [cpu]: datasheets/mc68030-1991.pdf
 [simm]: datasheets/simm/mt16d832.htm

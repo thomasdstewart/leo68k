@@ -1,0 +1,17 @@
+/dev/ttyN0
+115200
+local
+nocrtscts
+noauth
+nolock
+nodetach
+logfd 1
+10.68.0.2:10.68.0.1
+defaultroute
+novj
+noccp
+persist
+maxfail 0
+holdoff 1
+lcp-echo-interval 3
+lcp-echo-failure 3

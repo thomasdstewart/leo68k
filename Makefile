@@ -275,3 +275,45 @@ netbsd-sd-test: monitor
 netbsd-sd: netbsd-sd-kernel
 	$(MAKE) netbsd-sd-image
 	$(MAKE) netbsd-sd-test
+
+# Step 18. Keep the ESP-IDF and NetBSD builds outside the offline tests.
+ESP_OUT := build/esp32c3
+ESP_IDF_REV := ea1c174c1cbb7348bd8ba0ff1eb306246938dd80
+ESP_LWIP_REV := fd432e4ee2cfb7f7f1c7eb7227e0173412e7b84e
+.PHONY: esp-check esp32c3 esp-peer network-test netbsd-pppd netbsd-network-kernel
+.PHONY: netbsd-network-image netbsd-usb-test netbsd-network-test netbsd-network
+
+esp-check:
+	test -n "$(IDF_PATH)"
+	test "$$(git -C "$(IDF_PATH)" rev-parse HEAD)" = "$(ESP_IDF_REV)"
+	test "$$(git -C "$(IDF_PATH)/components/lwip/lwip" rev-parse HEAD)" = "$(ESP_LWIP_REV)"
+
+esp32c3: esp-check
+	cmake -G Ninja -B $(ESP_OUT) -S firmware/esp32c3 -DIDF_TARGET=esp32c3 -DPYTHON="$$(command -v python3)" $(ESP_CMAKE_ARGS)
+	cmake --build $(ESP_OUT) --parallel 3
+	cd $(ESP_OUT) && sha256sum bootloader/bootloader.bin partition_table/partition-table.bin leo_gateway.bin >SHA256SUMS
+
+esp-peer: esp-check
+	python3 -m sim.network.build
+
+network-test:
+	/usr/bin/python3 -m unittest discover -s tests -p test_network.py -v
+
+netbsd-pppd:
+	python3 -m netbsd.pppd
+
+netbsd-network-kernel: map
+	python3 -m netbsd.kernel NETWORK
+
+netbsd-network-image:
+	python3 -m netbsd.ramdisk --network
+
+netbsd-usb-test: monitor
+	python3 -m sim.network.boot --usb-only
+
+netbsd-network-test: monitor esp-peer
+	python3 -m sim.network.boot
+
+netbsd-network: netbsd-network-kernel netbsd-pppd
+	$(MAKE) netbsd-network-image
+	$(MAKE) netbsd-network-test

@@ -1,0 +1,6 @@
+    etc
+        resolv.conf type=file mode=0444
+        ppp
+            options type=file mode=0600
+        ..
+    ..

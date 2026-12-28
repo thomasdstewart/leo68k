@@ -56,6 +56,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 15F · [MMU handoff](netbsd.md#15f-mmu-handoff) | Mapped console, vectors, LWP0 stack, UVM reservations, two remaps and two recovered faults in the same simulated boot | [Open](netbsd.md#bench-checks-open) |
 | 16 · [Single-user shell](netbsd.md#16-single-user-shell) | Cold ROM boot to NetBSD on a 3 MiB RAM disk, user mode, 100 Hz clock, TTY, fork/wait, software FPU and shell restart in simulation | [Open](netbsd.md#bench-checks-open) |
 | 17 · [Persistent SD root](netbsd.md#17-persistent-sd-root) | Read-only mount, file write, sync, CDC 1 kernel update, cold boot and file readback on simulated media | [Open](netbsd.md#bench-checks-open) |
+| 18 · [PPP and Wi-Fi gateway](network.md) | Two cold boots, DNS, UDP loss and retry, address translation, live console and automatic reconnect in simulation. ESP32-C3 cross-build passes | [Open](network.md#bench-checks-open) |
 
 ## Board review and first article
 

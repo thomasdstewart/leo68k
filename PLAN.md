@@ -249,7 +249,7 @@ image hashes before any production decision.
 
 ## NetBSD and networking
 
-**Steps 15–17 are complete in simulation. Step 18 is next.** The board
+**Steps 15–18 are complete in simulation. Step 19 is next.** The board
 is paused at the engineering hold. Steps 15–19 can proceed without
 fabrication. Use the leo68k memory map and devices. Keep source pins,
 patches and cross-build scripts in `netbsd/`, and generated trees and
@@ -278,6 +278,8 @@ Work in order and update the [port record](docs/netbsd.md) at each step.
    - The [CDC 1 uploader](docs/management.md#step-17-firmware-and-ownership) requires an idle monitor grant. A mounted root locks out uploads and management reset. Publication follows a full readback and a separate commit. `make sd-test monitor-test` covers conflicts, interrupted writes, stale requests, damaged images and fallback.
    - Before release verify [SD protocol references](docs/firmware.md#sources-and-open-checks), physical timing, card durability and [power interruption recovery](docs/netbsd.md#bench-checks-open). Measure interrupt latency during polled writes. Provide filesystem repair and orderly shutdown before using persistent data of value.
 
-18. **Connect the network.** Add the second TTY. Run PPP to a Linux host over a virtual serial link modeling the USB path while the console stays active. Then implement and cross-build the UART PPP peer and Wi-Fi routing in `firmware/esp32c3/`. Exercise the peer with a virtual UART and a simulated uplink. Test DNS, packet loss and reconnection. Leave physical USB and radio tests open. Keep credentials outside the repository.
+18. **Connect the network · complete in simulation.** The [NETWORK kernel](docs/network.md) runs NetBSD `pppd` on a second TTY while the shell stays on the console. `make netbsd-network` tests a Linux userspace peer over a virtual USB serial link, then the ESP32-C3 gateway code and Espressif lwIP over a virtual UART. Both boots pass DNS and UDP retry. The gateway also passes address translation, outage and automatic reconnection checks.
+
+   - `make esp32c3` cross-builds the Wi-Fi station and PPP server. Keep credentials outside Git. Verify the carrier, USB adapter, real Linux PPP, RF, power, service latency and sustained simultaneous traffic in the [open bench checks](docs/network.md#bench-checks-open). Resolve the diagnostic root limitations before general use.
 
 19. **Verify the build.** Rebuild all images from a clean checkout. Record checksums, tool versions, board design revision, intended BOM and clock targets. Repeat the independent RAM test and full NetBSD boot from the rebuilt images in emulation. Rerun the timing and KiCad checks. Record the results in `docs/` and link them from the README with outstanding faults. Keep fitted parts, actual clock, measured timings and board boot results open until physical evidence exists.

@@ -1,12 +1,16 @@
 # NetBSD port
 
-**Steps 15–17 complete in simulation.** The [SHELL kernel](#16-single-user-shell)
+**Steps 15–18 complete in simulation.** The [SHELL kernel](#16-single-user-shell)
 boots via the ROM and SD loader to a single-user NetBSD shell. The separate
 [LEO68K diagnostic](#15f-mmu-handoff) recovers from two controlled faults.
-[SDROOT](#17-persistent-sd-root) boots a persistent SD volume. Hardware stays on hold.
+[SDROOT](#17-persistent-sd-root) boots a persistent SD volume. [NETWORK](network.md) adds PPP.
+Hardware stays on hold.
 
 ## Key findings
 
+- [Two simulated network boots](network.md#simulation-results) exercise
+  a Linux peer and the ESP32-C3 gateway. The shell remains usable
+  when the uplink drops and NetBSD reconnects without a reboot.
 - NetBSD [commit a0acf24867f7](https://github.com/NetBSD/src/commit/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd)
   lists both `virt68k` and `atari` as m68k machines. It has no `leo68k` target.
 - The default virt68k text address is `0x2000`. That is inside the
@@ -694,7 +698,8 @@ pp. 7-70 and 7-74, and [§8][exceptions], pp. 8-10–11.
 The [bridge driver][shelldriver] uses supervisor byte accesses through
 the cache-inhibited mapping and the [Step 8 ABI](southbridge.md#register-contract).
 
-- Local level 2 autovector 26 dispatches timer and console sources.
+- Local level 2 autovector 26 dispatches timer, console and
+  network sources.
   Acknowledge does not clear them. The driver services the timer first,
   clears expired and missed flags, then accounts for each elapsed tick
   using the wrapping counter. A read of the high byte snapshots all
@@ -705,7 +710,7 @@ the cache-inhibited mapping and the [Step 8 ABI](southbridge.md#register-contrac
   clock. Early `delay()` uses 25 NOPs per requested microsecond with
   caches off, assuming at least one CPU clock per NOP at up to 25 MHz.
   This conservative loop still needs calibration.
-- The kernel console polls the port. The TTY masks receive interrupts
+- The kernel console polls the port. Each TTY masks its own receive interrupt
   while a serial soft interrupt drains up to 64 bytes into the line
   discipline. Queued output retries after one tick if the FIFO fills.
   Minimal [PID 1][shellinit] opens a fresh controlling console for
@@ -719,7 +724,7 @@ the cache-inhibited mapping and the [Step 8 ABI](southbridge.md#register-contrac
 ### Shell memory budget
 
 Calculated from the linked ELF, with exclusive end addresses and 4 KiB
-pages. RX starts at 00010000 and spans 1,131,468 bytes. RW starts at
+pages. RX starts at 00010000 and spans 1,131,868 bytes. RW starts at
 00125000 with 3,215,748 file bytes plus 32,336 bytes of BSS. End
 0043DFD4 rounds to 0043E000. The 3 MiB disk occupies 768 pages
 **inside** RW. The three stripped static programs alone need about 2.3 MiB
@@ -748,15 +753,15 @@ input. It checks the handoff, SD read count, both 64 KiB monitor
 reservations, guest output, user instruction and exception counters.
 No shell output or process state is injected.
 
-One cold boot read 8,493 sectors, executed 841,149 user instructions
-and took 561 user syscall traps. There were 929 timer-bearing interrupts
+One cold boot read 8,494 sectors, executed 841,149 user instructions
+and took 561 user syscall traps. There were 934 timer-bearing interrupts
 and 24 user F-line traps after input began. Interrupt counts can vary with host input
 scheduling. The test accepted the
 following exchange, with unrelated kernel log lines omitted.
 
 ```text
 leo# check && echo OK
-clock 210 ms
+clock 220 ms
 fork pid=47 child=48 exit=37
 FPU 1.5 * 2.25 + 0.125 = 3.5
 OK
@@ -771,8 +776,8 @@ leo#
 | Artifact | SHA-256 |
 | --- | --- |
 | `md.img` | `1abf69ab0bb9fe3e79d4ecd83b6c24247567546c142f40e35837176becf7583f` |
-| `netbsd` | `44b82bf81361294abb735f90a77c524cf332ff1af2f27b04df0d5b38616fc191` |
-| `sd.img` | `153637eb0c7ef9fa67ff2866ff5684413a85b638088a641698ad22e89ea0a926` |
+| `netbsd` | `114b1d7fc77c17ecd4dc2a8058ecb580759e71432a47724e6b2bb87f8bad3a9a` |
+| `sd.img` | `ff77e1c015ef27a41eae1a21e436d3cbd571bf01a77e413296780fec16ef21ba` |
 
 The adapter advances one model millisecond per 2,048 instructions
 or idle step. It supplies autovectors and the CPU core raises F-line
@@ -815,10 +820,10 @@ and the 15F diagnostic.
 
 | Artifact | Purpose | SHA-256 for the simulated run |
 | --- | --- | --- |
-| `kernel/netbsd` | SDROOT ELF | `e3be4a68a4a79e3c6f074347fbb2323dd01885c65df61bcb2c52728ac747593b` |
-| `boot.img` | Padded boot image for CDC 1 | `4155fb1c4a6a819e20a893fe014a58a2569dedb177dbd6a88cc863127ace5e00` |
+| `kernel/netbsd` | SDROOT ELF | `57c05a0ed6a2ec5a34911fa1bd089ab93bd11293fc71fa778c2eb1a6fafbacb7` |
+| `boot.img` | Padded boot image for CDC 1 | `c53ed32a01adc5e601b2367dffe3c6a94c2dac21f3bb61f75540b123b126deee` |
 | `root.ffs` | Initial root volume | `098d821594dbdcc50194703a8031e71edfd5c8df23c6a9faf44979f6d458812f` |
-| `sd.img` | Full disk for initial provisioning | `15659d96f808985eeae37da70513a40fd5936aaeef901a92b57aba5cbdd8eda3` |
+| `sd.img` | Full disk for initial provisioning | `bce64e20c3cdad3279e7331d275aba0b4ce978885c5e96d0d229ffce8c69de22` |
 
 ### Calculations and driver limits
 

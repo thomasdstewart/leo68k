@@ -20,7 +20,7 @@ The [build plan](../PLAN.md#before-fabrication) tracks the production routing re
 | Assembly | 2,716 vias, zero centres in SMD pads. [Placement comparison](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
 | Electrical | All 399 load estimates meet the model limits. Twelve routed timing cases pass. CIIN# has only 0.091 pF spare. | Extract return paths, timing, power and USB geometry before release. |
 | Sourcing | 347 SMT placements, 30 manual or socketed, 98 test pads. [Eight SMT placements lack codes and 37 need quotes](qualification.md#procurement). | No approved purchasing BOM. |
-| Firmware and boot | ROM, monitor, RP firmware and 74-series simulations test separate layers. | No measured board boot or NetBSD kernel yet. |
+| Firmware and boot | ROM, monitor, RP firmware and 74-series simulations test separate layers. | NetBSD and PPP pass in simulation. Board boot and radio measurements remain open. |
 
 ## Reproduce the review
 
@@ -196,9 +196,10 @@ vias, coupling and receiver paths. Check slew, ringing and setup/hold.
   latency and repeat on the assembled board.
 - The [monitor](monitor.md) tests console, RAM loading and SD handoff.
   [NetBSD port](netbsd.md#17-persistent-sd-root) boots a shell from writable
-  SD in simulation. Networking and the clean rebuild remain in
-  [Steps 18–19](../PLAN.md#netbsd-and-networking). Board boot and card
-  recovery under power loss still need measurements.
+  SD in simulation. [PPP](network.md) recovered from a simulated Wi-Fi
+  outage. The [Step 19 clean rebuild](../PLAN.md#netbsd-and-networking)
+  remains open. Board boot, radio operation and card recovery under
+  power loss still need measurements.
 
 ## Sourcing
 

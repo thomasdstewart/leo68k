@@ -1,0 +1,4 @@
+include "arch/leo68k/conf/SDROOT"
+options INET
+pseudo-device loop
+pseudo-device ppp

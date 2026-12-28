@@ -19,6 +19,8 @@ static uint8_t low[65536], high[65536];
 static unsigned fline_at_input;
 static struct pollfd input = { .fd = STDIN_FILENO, .events = POLLIN };
 static FILE *card;
+static struct pollfd serial = { .fd = -1, .events = POLLIN };
+static unsigned net_tx, net_rx;
 static unsigned long long instructions;
 static unsigned writes;
 static unsigned ticks, iacks, user_ops, fline, faults, syscalls, reads, rx, timer_irqs;
@@ -67,6 +69,14 @@ static unsigned port_access(unsigned addr, int byte)
     int c;
     while ((c = transmit_byte(0)) >= 0)
         putchar(c);
+    if (serial.fd >= 0) {
+        while ((c = transmit_byte(1)) >= 0) {
+            uint8_t byte_out = c;
+            if (write(serial.fd, &byte_out, 1) != 1)
+                fail_board("serial output", c);
+            net_tx++;
+        }
+    }
     poll_bus();
     devices();
     return value;
@@ -138,6 +148,8 @@ static void stats(void)
     if (!launched || memcmp(low, ram, sizeof(low)) ||
         memcmp(high, ram + sizeof(ram) - sizeof(high), sizeof(high)))
         fail_board("monitor reservation changed", 0);
+    if (serial.fd >= 0)
+        fprintf(stderr, "network tx=%u rx=%u\n", net_tx, net_rx);
     fprintf(stderr, "instructions=%llu ms=%u iacks=%u timer=%u rx=%u "
             "user=%u fline=%u faults=%u syscalls=%u sectors=%u latch=%d new_fline=%u writes=%u flushes=%u\n",
             instructions, ticks, iacks, timer_irqs, rx, user_ops, fline,
@@ -158,6 +170,15 @@ static void step_board(void)
     do {
         ++ticks;
         sample(3);
+        /* Bound input bursts on the separate serial path. Let the host
+         * PPP process run while the CPU is stopped between timer IRQs. */
+        if (serial.fd >= 0 && user_ops && poll(&serial, 1, regs.stopped ? 1 : 0) > 0) {
+            uint8_t ch;
+            if (read(serial.fd, &ch, 1) != 1 || !receive_byte(1, ch))
+                fail_board("network disconnected or RX overflow", net_rx);
+            net_rx++;
+            link_up(1);
+        }
         if (user_ops && ticks % 8 == 0 && poll(&input, 1, 0) > 0) {
             unsigned char ch;
             int n = read(STDIN_FILENO, &ch, 1);
@@ -188,7 +209,12 @@ static void step_board(void)
 int main(int argc, char **argv)
 {
     bool writable = argc == 4 && !strcmp(argv[3], "--disposable");
-    if (argc != 3 && !writable) return 2;
+    if (argc == 5 && !strcmp(argv[3], "--serial-fd")) {
+        char *end;
+        long fd = strtol(argv[4], &end, 10);
+        if (*end || fd < 3 || fd > 0x7fffffff) return 2;
+        serial.fd = fd;
+    } else if (argc != 3 && !writable) return 2;
     setbuf(stdout,NULL);
     FILE *flash = fopen(argv[1],"rb");
     card = fopen(argv[2], writable ? "r+b" : "rb");

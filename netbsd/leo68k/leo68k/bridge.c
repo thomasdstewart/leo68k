@@ -13,8 +13,14 @@
 #include <machine/leo68k_map.h>
 
 extern volatile uint8_t *leo_io;
-static struct tty *port;
-static void *rx_soft;
+static struct tty *ports[2];
+static void *rx_soft[2];
+
+static unsigned
+base(const struct tty *tp)
+{
+    return tp == ports[0] ? LEO_SB_CONSOLE_DATA : LEO_SB_NETWORK_DATA;
+}
 static bool polling;
 void leo_bridge_attach(void);
 
@@ -48,7 +54,7 @@ static void
 poll_console(dev_t dev, int on)
 {
     polling = on;
-    leo_io[LEO_SB_CONSOLE_CONTROL] = !on && port && (port->t_state & TS_ISOPEN);
+    leo_io[LEO_SB_CONSOLE_CONTROL] = !on && ports[0] && (ports[0]->t_state & TS_ISOPEN);
 }
 
 static struct consdev console = {
@@ -62,6 +68,7 @@ consinit(void)
     leo_io[LEO_SB_IRQ_MASK] = 0;
     leo_io[LEO_SB_TIMER_CONTROL] = 0;
     leo_io[LEO_SB_CONSOLE_CONTROL] = 0;
+    leo_io[LEO_SB_NETWORK_CONTROL] = 0;
     cn_set_tab(&console);
 }
 
@@ -81,8 +88,9 @@ start_tx(struct tty *tp)
 {
     if (tp->t_state & (TS_BUSY | TS_TIMEOUT | TS_TTSTOP))
         return;
-    while (ttypull(tp) && (leo_io[LEO_SB_CONSOLE_STATUS] & TX_READY))
-        leo_io[LEO_SB_CONSOLE_DATA] = getc(&tp->t_outq);
+    unsigned reg = base(tp);
+    while (ttypull(tp) && (leo_io[reg+1] & TX_READY))
+        leo_io[reg] = getc(&tp->t_outq);
     if (ttypull(tp)) {
         tp->t_state |= TS_TIMEOUT;
         callout_schedule(&tp->t_rstrt_ch, 1);
@@ -92,9 +100,9 @@ start_tx(struct tty *tp)
 static int
 port_open(dev_t dev, int flag, int mode, struct lwp *l)
 {
-    struct tty *tp = port;
-    if (minor(dev) || !tp)
+    if (minor(dev) >= __arraycount(ports))
         return ENXIO;
+    struct tty *tp = ports[minor(dev)];
     if (kauth_authorize_device_tty(l->l_cred, KAUTH_DEVICE_TTY_OPEN, tp))
         return EBUSY;
     ttylock(tp);
@@ -115,7 +123,7 @@ port_open(dev_t dev, int flag, int mode, struct lwp *l)
         if (error)
             ttyclose(tp);
         else
-            leo_io[LEO_SB_CONSOLE_CONTROL] = 1;
+            leo_io[base(tp)+2] = 1;
     }
     return error;
 }
@@ -123,7 +131,8 @@ port_open(dev_t dev, int flag, int mode, struct lwp *l)
 static int
 port_close(dev_t dev, int flag, int mode, struct lwp *l)
 {
-    leo_io[LEO_SB_CONSOLE_CONTROL] = 0;
+    struct tty *port = ports[minor(dev)];
+    leo_io[base(port)+2] = 0;
     port->t_linesw->l_close(port, flag);
     ttyclose(port);
     return 0;
@@ -132,30 +141,34 @@ port_close(dev_t dev, int flag, int mode, struct lwp *l)
 static int
 port_read(dev_t dev, struct uio *uio, int flag)
 {
+    struct tty *port = ports[minor(dev)];
     return port->t_linesw->l_read(port, uio, flag);
 }
 
 static int
 port_write(dev_t dev, struct uio *uio, int flag)
 {
+    struct tty *port = ports[minor(dev)];
     return port->t_linesw->l_write(port, uio, flag);
 }
 
 static int
 port_poll(dev_t dev, int events, struct lwp *l)
 {
+    struct tty *port = ports[minor(dev)];
     return port->t_linesw->l_poll(port, events, l);
 }
 
 static struct tty *
 port_tty(dev_t dev)
 {
-    return minor(dev) == 0 ? port : NULL;
+    return minor(dev) < __arraycount(ports) ? ports[minor(dev)] : NULL;
 }
 
 static int
 port_ioctl(dev_t dev, u_long cmd, void *data, int flag, struct lwp *l)
 {
+    struct tty *port = ports[minor(dev)];
     int error = port->t_linesw->l_ioctl(port, cmd, data, flag, l);
     return error == EPASSTHROUGH ? ttioctl(port, cmd, data, flag, l) : error;
 }
@@ -171,14 +184,20 @@ const struct cdevsw leotty_cdevsw = {
 static void
 receive(void *arg)
 {
-    ttylock(port);
-    if (!polling && (port->t_state & TS_ISOPEN)) {
-        for (unsigned i = 0; i < 64 && (leo_io[LEO_SB_CONSOLE_STATUS] & RX_READY); i++)
-            port->t_linesw->l_rint(leo_io[LEO_SB_CONSOLE_DATA], port);
-        leo_io[LEO_SB_CONSOLE_CLEAR] = 1;
-        leo_io[LEO_SB_CONSOLE_CONTROL] = 1;
+    struct tty *tp = arg;
+    unsigned reg = base(tp);
+    ttylock(tp);
+    if ((tp != ports[0] || !polling) && (tp->t_state & TS_ISOPEN)) {
+        if (leo_io[reg+1] & 8) {
+            if (tp == ports[1])
+                tp->t_linesw->l_rint(TTY_FE, tp);
+            leo_io[reg+3] = 1;
+        }
+        for (unsigned i = 0; i < 64 && (leo_io[reg+1] & RX_READY); i++)
+            tp->t_linesw->l_rint(leo_io[reg], tp);
+        leo_io[reg+2] = 1;
     }
-    ttyunlock(port);
+    ttyunlock(tp);
 }
 
 /* Reading the high byte latches a snapshot. Exclude nested reads. */
@@ -215,7 +234,11 @@ bridge_intr(void *frame)
     }
     if (active & LEO_SB_IRQ_CONSOLE) {
         leo_io[LEO_SB_CONSOLE_CONTROL] = 0;
-        softint_schedule(rx_soft);
+        softint_schedule(rx_soft[0]);
+    }
+    if (active & LEO_SB_IRQ_NETWORK) {
+        leo_io[LEO_SB_NETWORK_CONTROL] = 0;
+        softint_schedule(rx_soft[1]);
     }
     return 1;
 }
@@ -223,13 +246,18 @@ bridge_intr(void *frame)
 void
 leo_bridge_attach(void)
 {
-    port = tty_alloc();
-    port->t_oproc = start_tx;
-    port->t_param = params;
-    port->t_dev = console.cn_dev = makedev(cdevsw_lookup_major(&leotty_cdevsw), 0);
-    tty_attach(port);
-    rx_soft = softint_establish(SOFTINT_SERIAL, receive, NULL);
-    if (!rx_soft || !m68k_intr_establish(bridge_intr, NULL, NULL, 0,
+    for (unsigned i = 0; i < __arraycount(ports); i++) {
+        struct tty *tp = ports[i] = tty_alloc();
+        tp->t_oproc = start_tx;
+        tp->t_param = params;
+        tp->t_dev = makedev(cdevsw_lookup_major(&leotty_cdevsw), i);
+        tty_attach(tp);
+        rx_soft[i] = softint_establish(SOFTINT_SERIAL, receive, tp);
+        if (!rx_soft[i])
+            panic("bridge serial interrupt");
+    }
+    console.cn_dev = ports[0]->t_dev;
+    if (!m68k_intr_establish(bridge_intr, NULL, NULL, 0,
             LEO_SB_IRQ_LEVEL, ISRPRI_TTY, 0))
         panic("bridge interrupt");
 }
@@ -243,7 +271,7 @@ cpu_initclocks(void)
     leo_io[LEO_SB_TIMER_DIV_HI] = 0;
     leo_io[LEO_SB_TIMER_DIV_LO] = 1000 / hz;
     leo_io[LEO_SB_TIMER_STATUS] = TIMER_CLEAR;
-    leo_io[LEO_SB_IRQ_MASK] = LEO_SB_IRQ_CONSOLE | LEO_SB_IRQ_TIMER;
+    leo_io[LEO_SB_IRQ_MASK] = LEO_SB_IRQ_CONSOLE | LEO_SB_IRQ_NETWORK | LEO_SB_IRQ_TIMER;
     last_tick = timer_count(&timer);
     leo_io[LEO_SB_TIMER_CONTROL] = RUN_PERIODIC;
     tc_init(&timer);
