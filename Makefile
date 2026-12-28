@@ -3,6 +3,8 @@ SCH := $(PROJECT).kicad_sch
 PCB := $(PROJECT).kicad_pcb
 OUT := build/review
 LAYOUT := $(OUT)/layout
+CROSS_COMPILE ?= m68k-linux-gnu-
+MMU := $(OUT)/mmu
 KICAD := HOME="$(CURDIR)/build/home" kicad-cli
 
 .PHONY: check setup erc drc parity review snapshot test schematic check-schematic render
@@ -143,7 +145,7 @@ monitor: map
 monitor-test: monitor
 	/usr/bin/python3 -m unittest discover -s tests -p test_monitor.py -v
 
-test: drc layout rom monitor
+test: drc layout rom monitor $(MMU)/supervisor.elf
 	HOME="$(CURDIR)/build/home" /usr/bin/python3 -m unittest discover -s tests -v
 
 .PHONY: site
@@ -185,3 +187,14 @@ netbsd-audit: netbsd-check monitor
 	grep -Fx "NetBSD/src $$(cat netbsd/revision)" build/netbsd/virt68k/versions.txt
 	cd build/netbsd/virt68k && sha256sum -c SHA256SUMS
 	LEO_TEST_GENERIC=1 PYTHONPATH="tests:$$PYTHONPATH" /usr/bin/python3 -m unittest -v test_monitor.MonitorTests.test_reserved_text
+
+# Freestanding linked supervisor test, independent of the full NetBSD tree.
+.PHONY: mmu-test
+$(MMU)/supervisor.elf: netbsd/mmu.s netbsd/mmu.ld
+	mkdir -p $(MMU)
+	$(CROSS_COMPILE)as --fatal-warnings -m68030 -o $(MMU)/supervisor.o $<
+	$(CROSS_COMPILE)ld --fatal-warnings -T netbsd/mmu.ld -o $@ $(MMU)/supervisor.o
+	$(CROSS_COMPILE)objdump -hd $@ > $(MMU)/supervisor.lst
+
+mmu-test: $(MMU)/supervisor.elf
+	/usr/bin/python3 -m unittest discover -s tests -p test_mmu.py -v

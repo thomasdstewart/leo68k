@@ -1,9 +1,10 @@
 # NetBSD port
 
-**Steps 15A and 15B complete.** The [reference kernel](#15b-reference-build)
+**Steps 15A–15C complete.** The [reference kernel](#15b-reference-build)
 builds. The monitor rejects its reserved load address as expected.
-The [plan](../PLAN.md#netbsd-and-networking) continues with 68030
-emulation in 15C. The leo68k kernel remains in 15E. Hardware stays on hold.
+[Supervisor translation and fault restart](#15c-supervisor-emulation)
+pass in simulation. The [plan](../PLAN.md#netbsd-and-networking)
+continues with board integration in 15D. Hardware stays on hold.
 
 ## Key findings
 
@@ -13,9 +14,10 @@ emulation in 15C. The leo68k kernel remains in 15E. Hardware stays on hold.
   monitor's reserved low memory. Start the new kernel at `0x10000` and
   check the **first loadable byte**, including any ELF headers the
   linker puts before the text. Keep the existing ROM checks intact.
-- The current emulator fails a supervisor write to the translation
-  control register. Step 15C needs a 68030 PMMU implementation before
-  a post-MMU console message can count as boot evidence.
+- The 68030 backend passed linked translation tests, including
+  recovery from invalid and write-protected pages. Check the [SRP
+  prototype](#calculations-and-port-assumptions) before using the
+  shared NetBSD bootstrap code.
 
 ## Source and reproducibility
 
@@ -184,27 +186,108 @@ Paths in this comparison refer to the pinned tree under `sys/arch/`.
   and Motorola [MC68030 User's Manual, pp. 8-8 and 8-28][exceptions]
   for bus faults and the saved status word.
 
-## Emulator probe
+## 15C supervisor emulation
 
-Run with the same Python and Unicorn installation as `make rom-test`.
+**Complete in simulation for the tested supervisor operations.** The
+[CPU adapter][backend] runs integer instructions in Unicorn's M68030
+core. Its [paged MMU][walker] translates fetches and data accesses into
+the same physical RAM. A first store requires a write permission check,
+even if the guest previously read the page. A flush drops both address
+translation cache (ATC) entries and the corresponding host mappings.
+The [linked program][supervisor] creates its own tables, sets VBR,
+handles vector 2, repairs descriptors, flushes and returns with `RTE`.
+The host loads the segments directly and checks the result. The ROM
+and board models join this backend in Step 15D.
+
+### Emulator probe
+
+Use the [ROM test toolchain](../hardware/README.md#local-checks).
+No NetBSD source download is needed for these checks.
 
 ```sh
-/usr/bin/python3 netbsd/probe.py
-make monitor-test rom-test
+/usr/bin/python3 -m netbsd.probe
+make mmu-test
+cat build/review/mmu/trace.txt
 ```
 
-On Unicorn 2.1.0, a supervisor `MOVE.L` copied the test word successfully.
-With identical addresses and SR 2700, `PMOVE (A0),TC` raised
-`UC_ERR_EXCEPTION` at PC 00010000 before the readback. The standalone
-probe exits nonzero on this limitation. A passing round trip alone would
-still leave table walks, protection faults, ATC invalidation and RTE
-untested. Step 15C must demonstrate those on the selected backend.
+The original 15A supervisor `MOVE.L` control and `PMOVE` TC round trip
+pass with the adapter. To reproduce the original failure separately,
+`/usr/bin/python3 -m netbsd.probe --native` exits nonzero on Unicorn
+2.1.0 at PC 00010000 with `UC_ERR_EXCEPTION` on the first `PMOVE`.
+The short probe keeps translation disabled. The linked test enables it.
 
-All 12 monitor and eight diagnostic tests passed. The monitor transcript
-in `build/review/monitor/console.log` ends with `entry 00010000`, `go`
-and `payload OK` from the existing test program. This verifies the
-pre-MMU handoff only. The source checks exercise Git and upstream machine
-selection without compiling a kernel.
+`make check` builds the same `supervisor.elf` and runs the ten
+[MMU tests][mmutests]. The review artifact includes the disassembly,
+ELF and trace with its checksum and both stack frames. Debian binutils
+2.44 and the Step 15B NetBSD toolchain produced identical flat images
+with `objcopy -O binary`. SHA-256 of those bytes was
+`11132688144ec514f59466bdb23a4ecb0623f2d8cadf3b27996e57fa0e493e70`.
+
+### Calculations and port assumptions
+
+Use supervisor program FC 6 and data FC 5. The 10/10/12 split above
+gives 1,024 four-byte descriptors per table. SRP is
+`80000002 00013000`, with a lower limit of zero and short descriptors.
+For logical 00803034 use root index 2 at 00013008, leaf index 3
+at 0001500C, then add offset 034. Only the leaf page base changes.
+See Motorola [MC68030UM §9][mmu], pp. 9-15–19 for ATC behaviour,
+9-21–26 and 9-41–44 for descriptors and history bits, 9-52–56 for SRP
+and TC, and 9-59–64 for PTEST status and flushing.
+
+**Step 15E must check the SRP prototype.** In the pinned GENERIC ELF,
+`protorp` at 00303B64 starts with 80000202. NetBSD's [shared
+definition][layout] includes the 68851 globally shared bit (bit 9).
+The 68030 lacks that feature and specifies zero for these unused bits
+(§9, pp. 9-51 and 9-53). Clear that bit for the new port before loading
+the register. The adapter rejects the reserved bit. No physical response
+to setting it has been measured.
+
+### Simulation results
+
+With TC 82C0AA00 the guest called logical 00806000 twice. Physical
+00024000 returned 42. After remapping and flushing, 00025000 returned 43.
+The data alias returned 12345678 after its descriptor changed and
+87654321 after `PFLUSHA`. With all 32 MiB present, disabling translation
+instead fetched the deliberately illegal instruction at physical
+00806000 and stopped the first call.
+The bridge and external bus timing play no role in this RAM-only test.
+
+Both data faults dispatched through VBR 00012000 plus offset 8.
+Values in the following table are hexadecimal except frame sizes.
+
+| Cause | Format and size | Stacked SR / PC | Format word / SSW | Fault address | PTEST status | Result after RTE |
+| --- | --- | --- | --- | --- | --- | --- |
+| Missing leaf during load | B, 92 bytes | 2711 / 00010134 | B008 / 0145 | 00804004 | 0402 | Retried load returned ABCDEF01 |
+| Protected store at instruction boundary | A, 32 bytes | 2718 / 00010150 | A008 / 0105 | 00805008 | 0802 | Buffered 89ABCDEF reached 00023008 |
+
+The load resumes at its original PC. The store resumes at the next PC.
+The handler clears D0, so the retry has to use the stacked output
+buffer. The protected page stayed unchanged until repair. Each handler
+ran once and SP returned to 00019000. Omitting either handler's flush
+caused repeated faults without stack growth. Malformed frames and
+unsupported control instructions stopped execution.
+
+For the saved status, DF, read/write and function code bits, see
+[MC68030UM §8][exceptions], pp. 8-8 and 8-28–31. Table 8-6 on p. 8-34
+defines both frame sizes and offsets. The special status word is at
+SP+0A, the data address at SP+10 and the output buffer at SP+18.
+
+### Model limits
+
+- This supervisor profile supports the selected two-level layout,
+  disabled transparent translation, `PFLUSHA`, register transfers and
+  PTEST levels 0 and 7. ATC capacity is 22 entries. Replacement uses
+  host refill order with recency updates on modeled accesses. It does
+  not reproduce the processor's internal history bits or cache timing.
+- Fault restart covers aligned, single-transfer `MOVE.L (An),Dn` and
+  `MOVE.L Dn,(An)` with DF set. The model chooses the in-progress read
+  and boundary write cases explicitly. Opaque pipeline words are zero.
+  It cannot predict which frame real silicon will select for a store.
+  Unsupported cycles, layouts and restart forms stop the run.
+- Step 15D needs reset and ROM execution, cache control, board bus
+  errors and interrupt entry. Cover additional operands and fault
+  paths encountered in 15E–F. User translation, full trap handling
+  and FPU emulation remain for Step 16. No kernel has run on leo68k.
 
 ## Bench checks open
 
@@ -218,6 +301,17 @@ Console transactions must be supervisor data bytes to E0000010/11,
 CIIN# low, with no BERR# or simultaneous responders. Confirm the
 controlled fault separately against the [bus limits](bus.md#bench-checks--open).
 
+For the 15C cases on a first article, use the 15F diagnostic with
+the handler logging SR, PC, SSW, fault address, SP and result on J4.
+Probe U1 AS#, FC2–0, R/W, address and data, TP35 BERR# and TP92
+ROM_OFF. Inhibit caches for the capture. Repeat the two remaps and
+data faults above. Require the two return values and data words in
+order, one vector 2 per fault, no external BERR# for an MMU violation,
+no write at 00023008 until repair, then a single successful store
+and the original SP. Decode the frame actually observed against
+Table 8-6. A valid in-progress store frame can differ from the
+simulated boundary case. Keep this check open until captures exist.
+
 [virt]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/virt68k/virt68k/locore.s#L85-L186
 [atari]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/atari/atari/locore.s#L380-L471
 [link]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/virt68k/conf/Makefile.virt68k#L68-L69
@@ -229,10 +323,15 @@ controlled fault separately against the [bus limits](bus.md#bench-checks--open).
 [vio]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/virt68k/include/pmap.h
 [fault]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/m68k/m68k/buserr_2030.s#L66-L103
 [devices]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/virt68k/conf/files.virt68k
-[layout]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/m68k/include/pmap_68k.h#L319-L355
+[layout]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/m68k/include/pmap_68k.h#L315-L355
 [fields]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/m68k/include/mmu_51.h#L213-L221
 [exceptions]: ../datasheets/mc68030um-10-section-08-exception-processing.pdf
 [generic]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/virt68k/conf/GENERIC
 [mach]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/m68k/include/linux_bootinfo.h#L116-L128
 [bootinfo]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/m68k/m68k/linux_bootinfo.c#L246-L295
 [script]: https://github.com/thomasdstewart/leo68k/blob/main/netbsd/reference.py
+[mmu]: ../datasheets/mc68030um-11-section-09-memory-management-unit.pdf
+[backend]: https://github.com/thomasdstewart/leo68k/blob/main/sim/m68030.py
+[walker]: https://github.com/thomasdstewart/leo68k/blob/main/sim/pmmu.py
+[supervisor]: https://github.com/thomasdstewart/leo68k/blob/main/netbsd/mmu.s
+[mmutests]: https://github.com/thomasdstewart/leo68k/blob/main/tests/test_mmu.py

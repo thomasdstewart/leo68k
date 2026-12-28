@@ -23,6 +23,8 @@ The electrical specifications and manual sections below come from the
 | [Reads and writes](mc68030ec-05-ac-electrical-specifications-read-write.pdf) | [§13 Electrical characteristics](mc68030um-15-section-13-electrical-characteristics.pdf) |
 | [Timing diagrams](mc68030ec-06-timing-diagrams.pdf) | [§14 Ordering, pinout and dimensions](mc68030um-16-section-14-ordering-info-and-mechanical-data.pdf) |
 
+See also [§9 Memory management unit](mc68030um-11-section-09-memory-management-unit.pdf).
+
 ## Memory and I/O
 
 - **J2** — [Micron MT8D432(X) and MT16D832(X)](simm/mt16d832.htm).
