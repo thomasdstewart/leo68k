@@ -149,7 +149,8 @@ static void step_board(void)
         if (user_ops && ticks % 8 == 0 && poll(&input, 1, 0) > 0) {
             unsigned char ch;
             int n = read(STDIN_FILENO, &ch, 1);
-            if (!n) {
+            /* In noncanonical terminal mode Ctrl-D arrives as a byte. */
+            if (!n || (n == 1 && ch == 4 && isatty(STDIN_FILENO))) {
                 stats();
                 exit(0);
             }

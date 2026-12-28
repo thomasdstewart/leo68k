@@ -251,4 +251,9 @@ netbsd-shell: netbsd-shell-kernel
 
 netbsd-shell-run: monitor
 	cd $(SHELL_OUT) && sha256sum -c SHA256SUMS
+	@if test -t 0; then \
+		saved=$$(stty -g) || exit 1; \
+		trap 'stty "$$saved"' EXIT HUP INT TERM; \
+		stty -echo -icanon min 1 time 0 || exit 1; \
+	fi; \
 	$(SHELL_CORE) $(OUT)/monitor/monitor.bin $(SHELL_OUT)/sd.img
