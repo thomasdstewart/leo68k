@@ -126,59 +126,73 @@ static void upload(void) {
     flash_run(image, crc);
 }
 
-struct segment {
-    word offset, address, filesz, memsz;
-};
+#include "card.h"
 
-/* LBA 0 is the envelope. All ELF metadata we trust fits in LBA 1.
-   Keep validated descriptors separate from the reusable sector buffer. */
+/* Copy only bytes from the same stream we hash. Even non-loadable ELF
+ * sections and final padding contribute to the digest. */
+static word load_slot(unsigned slot, const struct record *r) {
+    byte block[BLOCK];
+    struct layout layout;
+    struct sha256 hash;
+    unsigned base = slot_lba(slot);
+    if (!sector(base, block)) return 0;
+    unsigned size = envelope(block, r->blocks);
+    if (!size) return 0;
+    sha_start(&hash);
+    sha_sector(&hash, block);
+    for (unsigned i = 1; i < r->blocks; i++) {
+        if (!sector(base+i, block)) return 0;
+        if (i == 1 && !decode_elf(&layout, block, size)) return 0;
+        sha_sector(&hash, block);
+        unsigned pos = (i-1)*BLOCK;
+        if (pos+BLOCK > size && !zeros(block+(size-pos), pos+BLOCK-size)) return 0;
+        for (unsigned j = 0; j < layout.used; j++) {
+            struct segment *s = &layout.segments[j];
+            unsigned start = pos > s->offset ? pos : s->offset;
+            unsigned end = s->offset + s->filesz;
+            if (end > pos+BLOCK) end = pos+BLOCK;
+            for (unsigned k = start; k < end; k++)
+                ((byte *)s->address)[k-s->offset] = block[k-pos];
+        }
+    }
+    if (!sha_matches(&hash, r->blocks, r->digest)) return 0;
+    for (unsigned j = 0; j < layout.used; j++) {
+        struct segment *s = &layout.segments[j];
+        for (unsigned k = s->filesz; k < s->memsz; k++) ((byte *)s->address)[k] = 0;
+    }
+    return layout.entry;
+}
+
 static word load(void) {
     byte block[BLOCK];
-    struct segment segments[14];
-    unsigned used = 0;
-    int executable = 0;
+    struct layout layout;
+    word entry;
     if (!sector(0, block)) goto io_error;
+    if (provisioned(block)) {
+        struct record records[2];
+        for (unsigned i = 0; i < 2; i++) {
+            records[i].generation = 0;
+            if (sector(record_lba(i), block)) decode_record(&records[i], i, block);
+        }
+        unsigned first = records[1].generation > records[0].generation;
+        for (unsigned n = 0; n < 2; n++) {
+            unsigned i = first ^ n;
+            if (records[i].generation && (entry = load_slot(i, &records[i]))) {
+                print(i ? "slot B " : "slot A ");
+                goto loaded;
+            }
+        }
+        goto invalid;
+    }
+    /* Legacy v1 media are read-only and keep their original access order. */
     word size = be32(block + 8);
-    /* ASCII LEO68K01, then the unpadded file length. */
     if (be32(block) != 0x4c454f36 || be32(block+4) != 0x384b3031 ||
         size < 52 || size > LEO_DRAM_SIZE) goto invalid;
     if (!sector(1, block)) goto io_error;
-    word entry = be32(block+24);
-    unsigned count = (unsigned)block[44] << 8 | block[45];
-    /* ELF32, big-endian, ET_EXEC, EM_68K, 52-byte header and 32-byte entries. */
-    if (be32(block) != 0x7f454c46 || block[4] != 1 || block[5] != 2 ||
-        block[6] != 1 || be32(block+16) != 0x00020004 || be32(block+20) != 1 ||
-        be32(block+28) != 52 || be32(block+40) != 0x00340020 ||
-        !count || count > 14 || 52 + 32 * count > size || (entry & 1)) goto invalid;
-
-    for (unsigned i = 0; i < count; ++i) {
-        byte *p = block + 52 + 32 * i;
-        word type = be32(p);
-        /* Skip PT_NULL, NOTE, PHDR and GNU_STACK. Only PT_LOAD supplies bytes. */
-        if (type == 0 || type == 4 || type == 6 || type == 0x6474e551) continue;
-        if (type != 1) goto invalid;
-        struct segment *s = &segments[used];
-        s->offset = be32(p+4);
-        s->address = be32(p+8);
-        s->filesz = be32(p+16);
-        s->memsz = be32(p+20);
-        word flags = be32(p+24), align = be32(p+28);
-        if (s->address != be32(p+12) || !safe(s->address, s->memsz) ||
-            s->offset > size || s->filesz > size - s->offset ||
-            s->filesz > s->memsz || (flags & ~7ul) ||
-            (align > 1 && ((align & (align - 1)) ||
-                           ((s->offset ^ s->address) & (align - 1))))) goto invalid;
-        for (unsigned j = 0; j < used; ++j) {
-            struct segment *t = &segments[j];
-            if (s->address < t->address + t->memsz && t->address < s->address + s->memsz)
-                goto invalid;
-        }
-        if ((flags & 1) && entry >= s->address && s->filesz >= 2 &&
-            entry - s->address <= s->filesz - 2) executable = 1;
-        ++used;
-    }
-    if (!executable) goto invalid;
-
+    if (!decode_elf(&layout, block, size)) goto invalid;
+    entry = layout.entry;
+    unsigned used = layout.used;
+    struct segment *segments = layout.segments;
     for (unsigned i = 0; i < used; ++i) {
         struct segment *s = &segments[i];
         byte *dest = (byte *)s->address;
@@ -190,6 +204,7 @@ static word load(void) {
         }
         for (word j = s->filesz; j < s->memsz; ++j) dest[j] = 0;
     }
+loaded:
     print("entry ");
     hex(entry, 8);
     return entry;
@@ -231,20 +246,34 @@ static int number(const char *s, word *result) {
     return 1;
 }
 
-static void command(char *line, word *entry) {
+static void command(char *line, word *entry, byte *generation) {
     char *cmd = token(&line);
     if (!*cmd) return;
     char *a = token(&line), *b = token(&line);
+    if (IO(SD_OWNER)) {
+        *entry = 0;
+        print("SD busy");
+        return;
+    }
     if (!*a && equal(cmd, "help")) {
         print("hex: dump addr count | write addr byte | memtest addr count (destructive)\r\n"
-              "load | go | help | flash (management only)");
+              "load | go | sd | help | flash (management only)");
     } else if (!*a && equal(cmd, "flash")) {
         if (IO(CONSOLE_STATUS) & SERVICE) upload();
         print("management only");
+    } else if (!*a && equal(cmd, "sd")) {
+        *entry = 0;
+        if (!(IO(SD_STATUS) & 1)) {
+            IO(SD_RESET) = 1;
+            IO(SD_GRANT) = 1;
+        }
+        print(IO(SD_OWNER) == 1 ? "SD parked" : "SD busy");
     } else if (!*a && equal(cmd, "load")) {
+        *generation = IO(SD_GENERATION);
         *entry = load();
+        if (*generation != IO(SD_GENERATION)) *entry = 0;
     } else if (!*a && equal(cmd, "go")) {
-        if (*entry) {
+        if (*entry && *generation == IO(SD_GENERATION)) {
             IO(TIMER_CONTROL) = 0;
             IO(TIMER_STATUS) = 3;  /* Clear expired and missed before handoff. */
             launch(*entry);
@@ -299,6 +328,7 @@ void monitor(void) {
         offline();
     IO(IRQ_MASK) = 0;
     word entry = 0;
+    byte generation = 0;
     char line[80];
     unsigned n = 0;
     int discard = 0, after_cr = 0;
@@ -339,7 +369,7 @@ void monitor(void) {
             print("\r\n");
             line[n] = 0;
             if (discard) print("bad line");
-            else command(line, &entry);
+            else command(line, &entry, &generation);
             n = discard = 0;
             print("\r\n> ");
             start = milliseconds();

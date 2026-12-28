@@ -63,7 +63,7 @@ def build():
             subprocess.run(args, cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT, check=True)
         run("cc", "-O2", "-std=c11", "-Ibuild/include", "-Ifirmware/rp2354b",
             "-DCSD_CRC=0", "-DBLOCK_CRC=0", "-r", "-nostdlib", "tests/rp_fixture.c",
-            "firmware/rp2354b/io.c", "firmware/rp2354b/devices.c", "firmware/rp2354b/serial.c",
+            "firmware/rp2354b/io.c", "firmware/rp2354b/devices.c", "firmware/rp2354b/upload.c", "firmware/rp2354b/serial.c",
             "-o", OUT/"rp.o")
         run("cmake", "-S", src, "-B", obj, "-DCMAKE_BUILD_TYPE=Debug",
             "-DENABLE_SDL3=OFF", "-DENABLE_HATARI=ON")

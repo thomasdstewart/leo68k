@@ -53,7 +53,8 @@ invalid control byte or line over 79 characters discards the command.
 | `write 10000 AF` | Write one byte and check readback. |
 | `memtest 10000 100` | Destructively fill and verify 256 bytes twice, using the low offset byte XOR 55 then AA. Report the first failing address. |
 | `load` | Read the boot image from SD and report the validated entry address. |
-| `go` | Jump to the most recently loaded entry. A write, destructive test or failed load invalidates it. |
+| `sd` | Clear the entry and idle staging. Park for a [CDC 1 update](management.md#step-17-firmware-and-ownership). Commands return `SD busy` while parked or updating. |
+| `go` | Jump to the most recently loaded entry. A write, destructive test, media generation change, maintenance grant or failed load invalidates it. |
 
 Only `00010000–01FEFFFF` is available to the commands and loader.
 The low 64 KiB holds vectors, the DRAM test and scratch. The top
@@ -89,7 +90,16 @@ from entry and must initialise its own time base.
 
 ## Card layout and loader
 
-This remains the single-image read-only format. The [Step 17 proposal](management.md#interrupted-uploads-and-rom-changes) needs a new ROM reader before provisioning dual-slot media. CDC 1 reset is independent of the monitor. No flasher is present.
+The monitor accepts both legacy single-image cards and [dual-slot
+cards](management.md#interrupted-uploads-and-rom-changes). For v2 it reads
+both records, tries the newest valid generation first (A on a tie),
+then falls back to the other slot. Each contains the following image,
+with LBAs relative to its start. `load` reports the selected slot.
+It hashes the same bytes it loads, including headers, unused file
+sections and padding. A failed digest can leave partial writes in
+DRAM. Only a fully validated image can set the entry. A missing card
+or two bad slots return control to the prompt. After an update always
+use `load` again before `go`. The standalone test ROM is unchanged.
 
 Build an image with `python3 rom/mkimage.py input.elf output.img`.
 Use a fresh output file. This raw format occupies the start of a card,
@@ -150,18 +160,18 @@ payload owns the machine until external reset.
   descriptions stay on the stack while the sector buffer is reused.
 - Subtracting two 64 KiB reservations from 32 MiB leaves 33,423,360
   bytes. Check lengths against the remaining bytes before adding, so
-  wrapped end addresses cannot pass. GCC 14.2 reports 896 bytes for
-  the monitor function in this build. Callees and exception frames
-  consume additional space.
+  wrapped end addresses cannot pass. GCC reports 1,628 bytes for the monitor function
+  and 332 for the SHA-256 compression function. Allow additional
+  space for calls and exception frames.
 - The sample data segment contains 516 initialized bytes and 1,024
   BSS bytes. Its file data crosses a sector boundary.
 
 ## Simulation
 
-Eleven tests execute the cross-built monitor in Unicorn's M68030 model.
+Fourteen tests execute the cross-built monitor in Unicorn's M68030 model.
 The fixture links the Step 13 C register engine and connects its FIFOs
 to a simulated terminal. It supplies actual disk image sectors in place
-of the SPI worker. The boot transcript covers all six commands. Tests
+of the SPI worker. The tests include dual-slot fallback, parking and entry invalidation. Tests
 also check delayed console attachment, bad ID, RX overflow, injected
 readback faults, protected boundaries, invalid headers, overlapping
 segments, bad entries, absent or truncated media and stuck busy status.

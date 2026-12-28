@@ -6,6 +6,8 @@
           "iack": "local-autovector", "clear": "at-source"},
   "fifo_bytes": 64,
   "block_bytes": 512,
+  "sd_layout": {"record_a": 2048, "record_b": 4096, "slot_a": 8192, "slot_b": 81920,
+                "slot_blocks": 65537, "root": 196608, "root_blocks": 16384},
   "pio": {"block": 0, "sm": 0, "gpio_base": 0, "in_base": 0, "in_count": 26,
           "out_base": 16, "out_count": 8, "set_base": 28, "set_count": 1,
           "input_shift": "left", "output_shift": "right", "sync_bypass": false,

@@ -178,6 +178,20 @@ class BoardTests(unittest.TestCase):
         self.assertEqual(b.core.reg_read(SP), TOP)
         self.assertFalse(b.pending)
 
+    def test_monitor_frame_destination(self):
+        b = self.boot(card=b"")
+        start = 0x4000
+        # MOVE.B NETWORK_DATA,-4(A6). Only the source can touch I/O.
+        struct.pack_into(">HIh", b.ram, start, 0x1d79, IO+0x20, -4)
+        b.rp.receive(1, b"Z")
+        b.core.reg_write(PC, start)
+        b.core.reg_write(A0+6, IO+4)
+        with self.assertRaisesRegex(Unsupported, "device operand"):
+            b._resolve(IO, IO+0x20, 1, None, DATA)
+        b.core.reg_write(A0+6, TOP-4)
+        b.run(start, start+8)
+        self.assertEqual(b.ram[TOP-8], ord("Z"))
+
     def test_rejected_cycles(self):
         b = self.boot()
         struct.pack_into(">I", b.ram, 8, 0x4100)

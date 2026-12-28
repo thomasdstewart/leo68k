@@ -1,5 +1,5 @@
 #include "opt_m68k_arch.h"
-#include "opt_md.h"
+#include "opt_leo.h"
 #include "assym.h"
 #include <machine/asm.h>
 #include <m68k/m68k/locore_data.s>
@@ -25,7 +25,7 @@ Lmmuenabled:
         jbsr    _C_LABEL(pmap_bootstrap2)
         INIT_KSP(%a0)
         jbsr    _C_LABEL(leo_mapped)
-#ifdef MEMORY_DISK_IS_ROOT
+#ifdef LEOSYSTEM
         jra     _C_LABEL(main)
 #else
 ASGLOBAL(leo_wait)

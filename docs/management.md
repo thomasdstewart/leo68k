@@ -2,12 +2,12 @@
 
 **Revision C engineering design.** J4 exposes the 68030 console on CDC 0
 and RP2354B management on CDC 1. CDC 1 answers `?` and accepts `RESET 68030`.
-Flash programming uses a separate exclusive session. SD upload remains a Step 17 proposal. The [standalone diagnostic](rom.md) must still
+Flash programming uses a separate exclusive session. SD upload requires an explicit monitor grant. The [standalone diagnostic](rom.md) must still
 boot with U4 absent or JP2 fitted. Leave JP1, JP3 and JP4 open for this test.
 
 | Request | What the board supports today | Recommendation before fabrication |
 | --- | --- | --- |
-| [Upload a boot image](#sd-upload) | U4 already owns the complete SD bus | Keep the hardware. Develop the uploader and recovery format in Step 17. |
+| [Upload a boot image](#sd-upload) | U4 already owns the complete SD bus | Verify dual-slot recovery with disposable media. |
 | [Update the socketed ROM](#rom-update) | JP4 plus a software arm enables a RAM flasher over CDC 1 | Prove timing and external recovery on a sacrificial board. |
 | [Reset the CPU](#remote-reset) | GPIO31 drives a qualified pulse through JP3 to the supervisor | Leave JP3 open except for service. Qualify startup and reset on the first article. |
 
@@ -15,7 +15,7 @@ Use separate commands with explicit target, length, session and final
 confirmation. Keep `?` available outside exclusive sessions. Never parse binary payload bytes as
 commands. Reject a second destructive operation while one is active.
 Do not reset during a flash erase, SD write, flush or ownership change.
-The proposals assume a trusted operator with physical USB access.
+These operations assume a trusted operator with physical USB access.
 A checksum detects damage. It does not authorise an image or a reset.
 
 ## SD upload
@@ -48,97 +48,128 @@ protection against back-feeding the card through the signal pins.
 
 ### Step 17 firmware and ownership
 
-- **Firmware.** Extend `firmware/rp2354b/serial.c` with bounded CDC 1
-  framing and a host tool. A proposed `sd put` accepts a complete
-  [LEO68K01 boot image](monitor.md#card-layout-and-loader), length and
-  expected SHA-256. Reject malformed headers, capacity overflow, stale
-  sessions and out-of-order frames. Number 512-byte chunks, check a
-  frame CRC and acknowledge only completed blocks. A lost ACK can
-  retry the same verified block. Provide status, cancellation and a
-  final explicit commit. Never offer arbitrary physical-sector writes
-  on this command.
-- **One owner.** Core 1 in `io.c` arbitrates CPU and management requests
-  before publishing jobs. Core 0 in `devices.c` is the only SPI worker.
-  A USB callback may enqueue work but must never call back into the
-  device driver while it is pumping USB. Use separate buffers and an
-  atomic ownership handshake. Preserve bounded bus replies and CDC 0.
-- **Acquire.** Default to CPU access with management writes locked.
-  Require the monitor to enter maintenance with no load in progress,
-  or NetBSD to sync, unmount and relinquish the device. Boot from a
-  RAM disk if root is on the card. Stop new submissions, finish queued
-  writes, flush, wait for the card to leave busy and resolve unread
-  or partially staged blocks before granting a lease. Reject a request
-  when the CPU cannot quiesce. No activity timeout may steal a mount.
-  JP1 also resets U4, so it cannot be used to hold just the CPU here.
-- **While leased.** Return a defined ownership error promptly for CPU
-  SD commands, including SD_RESET and FIFO accesses. Keep other
-  registers working. A CPU byte must never enter the uploader buffer.
-  Specify owner, media generation and error semantics in
-  `spec/southbridge.csv` and the ABI before implementing them. Keep
-  ownership across the entire upload, verification and commit.
-- **Release.** On disconnect, timeout, reset or removal, revoke the
-  session, stop accepting data and settle the outstanding device
-  operation or mark the medium unavailable. Clear stale staging and
-  completions. Reinitialise and validate the card before regranting
-  access. Require fresh CPU media discovery and invalidate any old
-  monitor `go` target. A reconnect must obtain a new grant.
+**Implemented and tested in simulation.** Use a trusted host and the
+matching [monitor](monitor.md#card-layout-and-loader) and [RP firmware](firmware.md).
+Keep JP1–JP4 open for normal operation. Start with a disposable card
+provisioned offline from the [SDROOT build](netbsd.md#17-persistent-sd-root).
+Keep an independent backup. These commands replace only the boot image.
+They cannot initialise a card, change root or upload a whole disk.
+
+1. At the idle monitor prompt on CDC 0 type `sd` and wait for `SD parked`.
+   This discards the old entry and idle staging. Disconnect any other
+   management clients. Identify CDC 1 on the host. The example uses Linux.
+2. Within 60 seconds run **one** command below from the repository root.
+   The first checks the active image without writing. Park again before
+   using the second. Keep DTR asserted for the transfer.
+
+   ```sh
+   python3 -m scripts.sd /dev/ttyACM1 --status
+   python3 -m scripts.sd /dev/ttyACM1 --put build/netbsd/sd/boot.img
+   ```
+
+3. Check the reported slot and generation. On a new card expect A/1,
+   then B/2. At CDC 0 use `load` and check the slot and entry before
+   `go`. If uncertain, follow the recovery procedure below.
+
+**Exclusion.** Core 1 grants maintenance only with no SD operation,
+unread data, partial write or pending completion. Core 0 alone drives
+SPI and uses separate buffers. During a card operation it can pump USB
+without re-entering the worker. From parking through release the
+[register interface](southbridge.md#register-contract) rejects CPU
+card access with error 06. CDC 0 remains live. Reset and flash-link
+requests return `busy` during parking, management and mounted ownership.
+A mounted root never times out. Even a read-only mount requires a
+restart into the monitor before maintenance. Sync and restore read-only
+first. Do not remove power while writing or use JP1 to park the CPU.
+
+**CDC 1 wire format.** Use one request at a time. Send ASCII `SD`, then
+uppercase hexadecimal encoding of the following bytes, then LF alone.
+Lengths below refer to decoded bytes. All integers are unsigned big-endian.
+
+| Offset | Field |
+| --- | --- |
+| 0 | One ASCII operation byte |
+| 1–4 | Session token |
+| 5–8 | Sequence or block count |
+| 9 onward | Operation payload, 0, 32 or 512 bytes |
+| Last four | IEEE CRC32 of all preceding decoded bytes, as in zlib |
+
+Maximum line length is 2 + 2 × (9 + 512 + 4) + 1 = 1,053 bytes.
+Replies are ASCII `SD STATUS TTTTTTTT VVVVVVVV AAAAAAAA` followed
+by CRLF, with eight uppercase hex digits each for token, value and
+active slot (0 A, 1 B). A framing error gives `SD FRAME` and CRLF.
+Tokens correlate requests and provide no authentication.
+
+| Op | Sequence and payload | Completion |
+| --- | --- | --- |
+| Q | Token 0, sequence 0, empty | Claim the parked card, check capacity, CID, label and active image. READY returns a nonzero token and generation. A repeated query during transfer reports NEXT or VERIFIED with the block count received. |
+| B | Total blocks, 32 raw SHA-256 bytes | Invalidate the other record, flush and read back zeros. NEXT 0. |
+| D | Zero-based block index, 512 bytes | Write and wait for status. NEXT reports the next index. A duplicate of the last block must match a fresh read. |
+| V | Total blocks, empty | Flush and reread the entire declared image. Check length, envelope, ELF, padding and SHA-256. VERIFIED returns the count. |
+| C | Total blocks, same digest | Check the session and card again. Publish the new record, flush and reread it. COMMITTED returns the next generation and new active slot. |
+| X | 0, empty | CANCEL releases without publication. |
+
+Use the returned token after Q. BUSY means no grant. CRC, SESSION and
+ORDER reject bad data, stale tokens and invalid transitions. ABSENT
+and EXPIRED can accompany lost media and lease expiry. FAILED means
+card access or validation failed. A disconnect may give no reply.
+The host limits sending to 10 seconds per line, waits 5 seconds for
+D and 180 seconds for other responses. Only D gets one timeout retry.
+After failure, stop sending, close the port and let the worker settle.
+A 60-second idle timeout, USB loss or removal revokes maintenance.
+Release clears the session, increments media generation and forces
+fresh card initialisation on next use. Uncertain programming or flush
+completion requires physical removal or restart. Wait for the card
+to finish programming before doing either.
 
 ### Interrupted uploads and ROM changes
 
-The current single header and in-place ELF cannot preserve a previous
-image through a failed rewrite. Writing LBA 0 last would still overwrite
-the old payload. Use two independent slots on newly provisioned cards.
-One possible **physical** map uses 512-byte sectors and leaves room
-for the existing 32 MiB maximum ELF plus its header in each slot.
+The raw layout in `spec/southbridge.json` uses physical 512-byte sectors.
+There is no MBR. Keep old `LEO68K01` media for read-only boot. Update the
+monitor and firmware first. Provision a separate new file with
+`python3 -m rom.sdcard boot.img root.ffs NEW.img`, or use the generated
+`sd.img`. Copy the complete disk image to a spare card starting at
+sector zero with an offline imager and verify the copy. This destroys
+any previous partitions on the target. No in-place conversion is offered.
 
-| Region | Proposed LBAs inclusive |
+| Region | LBAs inclusive |
 | --- | --- |
-| Fixed format identifier, written during provisioning only | 0 |
+| Fixed label | 0 |
 | Commit record A / B | 2048 / 4096 |
 | Boot image A | 8192–73728 |
 | Boot image B | 81920–147456 |
-| NetBSD root area | 196608 onward |
+| FFS root | 196608–212991 |
 
-Reserve everything below root from ordinary OS writes. Keep the root
-offset in one shared image specification. This is a proposed raw format,
-not an MBR. Require explicit offline provisioning on disposable media.
-Old cards remain bootable read-only. Never silently convert a legacy
-card or accept an upload on an unknown layout.
+Each label and record ends with the big-endian IEEE CRC32 of bytes
+0–507 at offset 508. Zero all unused bytes. The label starts with
+`LEO68K02` followed by root LBA and root block count (two 32-bit words).
+A record starts with `LSD2`, three 32-bit words for slot, generation
+and length in sectors (2–65,537), then 32 digest bytes at offset 16.
+Hash exactly the declared `LEO68K01` image including its header and zero
+padding. Unused slot capacity is outside the digest. Generation starts
+at 1 and never wraps. Reprovision offline before exhaustion.
 
-1. Invalidate only the **inactive** slot's record, flush and read it
-   back. Write the new image to that slot, check SD data responses,
-   wait for write completion with timeouts and flush.
-2. Read every block back from the card using fresh SPI reads. Compare
-   the complete image digest, length, header, ELF bounds and padding.
-   Verify the card identity and session again before committing.
-3. Write only that slot's commit record last. Include format, slot,
-   increasing generation, length, digest and record CRC. Flush and
-   read it back before reporting success. Leave the old record and
-   image intact. On a lost final response query committed state.
-4. **ROM.** Update `rom/mkimage.py` and `rom/monitor.c` together.
-   For the new format, check both records, fixed bounds and full
-   content digests. Try the newest valid generation then the other.
-   Retain existing ELF validation, invalidate `go` on failure and
-   fall back to the prompt with no valid card. Keep the old loader
-   for legacy images. An old single-slot monitor needs an off-board
-   upgrade before using the new layout. No change to the test ROM.
+**Recovery.** ROM checks both records, tries the newest valid image
+first (A wins ties) and falls back to the other. The uploader refuses
+a legacy card, unknown layout, insufficient capacity, ambiguous I/O
+failure or two bad images. It validates the active copy before choosing
+the other and rechecks CID and label before changing either record.
+After interruption park again and run `--status`. A lost commit reply
+can mean the new copy is already active. Check generation and slot
+before retrying from the beginning. With neither copy valid, recover
+from an external image. Keep the original root backup separate.
+The design assumes a torn write leaves unrelated completed sectors
+intact. Two slots on one flash controller cannot guarantee this.
 
-A torn sector is possible. The design assumes the card preserves
-unrelated previously completed writes. Two slots on one flash
-controller cannot guarantee that. Keep an external recovery image.
-
-**Documentation and tests for Step 17.** Publish the exact framing,
-status codes, ownership transitions, SD source pages, host examples,
-card format and migration procedure in the [firmware](firmware.md),
-[southbridge](southbridge.md) and [monitor](monitor.md) guides.
-Inject power loss at each write, busy interval, flush and commit,
-including corrupted records, card swaps, duplicate frames, USB loss
-and RP restart. Race CPU reads, staged writes, reset and mounted-root
-traffic against acquisition and release. Require one owner, zero
-overlap with root, exact readback, boot of the old or fully verified
-new image, or a safe prompt if both are corrupt. Rerun service timing.
-The [SD specification review](firmware.md#sources-and-open-checks)
-remains open.
+**Simulation.** `make sd-test monitor-test` tests CPU conflicts, mounted
+ownership, reset exclusion, stale sessions, malformed lines, duplicate
+data, failed readback, disconnect, expiry, removal and legacy media.
+For every write to a test image, including both record writes, the
+fixture reboots with 0, 1, 32, 256 or 511 leading bytes applied. It also
+injects rejected data, stuck busy, bad status and lost replies. Recovery
+selects the old or fully verified new image. See the [two cold boots](netbsd.md#17-persistent-sd-root),
+[open SD specification review](firmware.md#sources-and-open-checks)
+and [physical interruption tests](#bench-checks-open).
 
 ## ROM update
 
@@ -290,10 +321,8 @@ Core 0 parses one byte per poll. A malformed line is discarded through
 LF. Loss of DTR clears partial input. The immediate status query remains
 independent. Unready or busy devices cannot initiate the pulse. At
 dispatch both SD and RTC jobs must be idle. An active job returns
-`busy` when output space permits. The current media path only reads.
-Step 17 must extend this exclusion across ownership changes, all writes
-and recovery. A one-time idle check cannot protect a future writable
-filesystem. No CPU-side register, CDC 0 byte, monitor escape or UART
+`busy` when output space permits. Parking, updating or
+mounting the card also blocks management reset. No CPU-side register, CDC 0 byte, monitor escape or UART
 command generates a reset.
 
 ### Hardware and failure modes
@@ -386,7 +415,7 @@ Leave every row open until measured.
 | JP3 open, send the command. Then power down and fit JP3. Test power-up with JP2 fitted, U4 absent, BOOTSEL held, RP-only reset and watchdog restart. Capture U4.39, U201.1/.13, U202.1, U204.5, TP7, TP10, TP106 and TP92. | No added MR# low or CPU restart after normal interlock release. Independent diagnostic and 32 MiB RAM test pass with JP2. RUN low ≤0.49 V at U201, high ≥2.1 V. KEY_IN low ≤0.49 V, high ≥2.1 V. Check READY ≤0.8 or ≥2.0 V and ≤20 ns/V at U202. |
 | JP3 fitted and JP2 open. Trigger on GP31. Capture KEY, FALL, U203.8, U204.13/.5, Q1 gate, TP7–11, TP106 and TP92. Send a valid key and stop the RP via SWD after each successive transition on repeat runs. Hold each state beyond 2 ms. | No trip before rise three. KEY low before PRIMED_N falls. Window 500–1000 µs on an incomplete request. One 500–1000 µs output pulse after acceptance, even through RP reset. TP7 ≤0.25 VCC for ≥100 µs then ≥0.70 VCC with other sinks open. TP8 low for ≥7.74 ms after release with CT discharged. HALT# releases before RESET# after ≥520 valid clocks. Overlay restored, vectors fetched and both ports return. |
 | Repeat bad lines, partial key, stuck high/low and reset during read traffic. Check U200.5, U202.1, TP109/110 and TP10. | No false CPU reset, stale ACK, double edge or contention. Repeat the [bus checks](southbridge.md#bench-checks--open) at both clocks. |
-| Step 17 only, disposable media. Log CDC 1 and CPU accesses, capture J5.2/.3/.5/.7/.9 and rail J5.4. Cut power and remove media at each phase. | Zero conflicting transactions, ≤250 mA card allocation, 3.25–3.465 V at J5, full byte-for-byte readback on success, prior or fully verified new image after interruption and unchanged root sentinels. |
+| Step 17, disposable media. Log CDC 1 and CPU accesses, capture J5.2/.3/.5/.7/.9 and rail J5.4. Cut power and remove media at each phase. | Zero conflicting transactions, ≤250 mA card allocation, 3.25–3.465 V at J5, full byte-for-byte readback on success, prior or fully verified new image after interruption and unchanged root sentinels. |
 | With JP4 open, attempt supervisor stores and unlock sequences before and after removing the alias. Repeat with JP4 fitted, software disarmed, wrong size and wrong FC. Probe TP93, U3.24/.31, U180.12, U182.1/.19 and D24–31. | Zero WE# pulses and unchanged dump. No fault on valid reads. No driver overlap. DS# to high impedance ≤25.3 ns. Independent boot with JP2 fitted and JP4 open. |
 | With a sacrificial U3 use the procedure above. Probe AS#, DS#, A0–18, U3.22/.24/.31, FD0–7, U179.9 and U207.5. Trigger on unlock, erase and byte writes. Repeat at 25 MHz only after clock qualification. | One WE# pulse per authorised byte, low ≥40 ns, high ≥30 ns. CE# low throughout. Address stable by falling edge with ≥30 ns hold. Data stable ≥40 ns before rising edge. OE# high throughout and ≥10 ns afterwards. WE# high before ACK. No contention or spurious writes. |
 | Inject bad CRC, unplug USB before and after commit, send reset bytes in payload, and interrupt power during erase and programming on separate runs. Use an external programmer for comparison. | No precommit changes or management reset. Every reported success matches all 524288 bytes. After a cut, recover externally and repeat cold boot with JP2 fitted. No guarantee of intact contents after a cut. |

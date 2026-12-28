@@ -11,6 +11,7 @@ from unicorn.m68k_const import UC_M68K_REG_A7, UC_M68K_REG_PC
 from netbsd import reference
 from netbsd.elf import problems
 from rom.mkimage import pack
+from rom.sdcard import LABEL, RECORDS, SLOTS, record
 from test_rom import Machine, PREFIX, TOP
 
 OUT = Path("build/review/monitor")
@@ -37,7 +38,7 @@ class MonitorTests(unittest.TestCase):
         cls.io.requested_sector.restype = ctypes.c_uint
         cls.io.complete_sector.argtypes = [ctypes.c_char_p]
         for name in ("init_bridge", "connect_console", "disconnect_console", "complete_sector",
-                     "seed_ticks", "advance_ms"):
+                     "seed_ticks", "advance_ms", "release_card"):
             getattr(cls.io, name).restype = None
 
     def setUp(self):
@@ -127,6 +128,40 @@ class MonitorTests(unittest.TestCase):
             self.assertTrue(result.endswith("\r\n> "), (hex(pc), result))
         self.assertFalse(self.input)
         return result
+
+    def test_dual_slot_rom_and_recovery(self):
+        class Sparse:
+            def __getitem__(self, sector):
+                return data.get(sector.start//512, bytes(512))
+
+        data = {0: LABEL}
+        for slot in (0, 1):
+            data[RECORDS[slot]] = record(self.disk, slot, slot+1)
+            for i in range(len(self.disk)//512):
+                data[SLOTS[slot]+i] = self.disk[i*512:i*512+512]
+        self.card = Sparse()
+        self.assertIn("slot B entry 00010000", self.run_console("load\r"))
+        self.assertEqual(self.cpu.mem_read(0x12000, 516), self.disk[1024:1540])
+        data[SLOTS[1]+2] = bytes(512)
+        self.assertIn("slot A entry 00010000", self.run_console("load\r"))
+        self.assertEqual(self.cpu.mem_read(0x12000, 516), self.disk[1024:1540])
+        data[RECORDS[0]] = data[RECORDS[0]][:30]+bytes(482)
+        self.assertIn("invalid image", self.run_console("load\r"))
+        self.assertIn("load first", self.run_console("go\r"))
+        self.assertIn("memtest", self.run_console("help\r"))
+
+    def test_monitor_ownership_invalidates_entry(self):
+        self.assertIn("entry 00010000", self.run_console("load\r"))
+        self.assertIn("SD parked", self.run_console("sd\r"))
+        self.assertIn("SD busy", self.run_console("go\r"))
+        self.io.release_card()
+        self.assertIn("load first", self.run_console("go\r"))
+        self.assertIn("entry 00010000", self.run_console("load\r"))
+        self.io.release_card()
+        self.assertIn("load first", self.run_console("go\r"))
+        self.card = b""
+        self.assertIn("SD error", self.run_console("load\r"))
+        self.assertIn("OK", self.run_console("write 10000 55\r"))
 
     def test_payload(self):
         self.assertEqual(problems((OUT / "payload.elf").read_bytes()), [])

@@ -64,7 +64,20 @@ win simultaneous clears. Reading status never clears it.
   and error while preserving media detection. Require reset before
   switching direction with a partial block. Reject underrun, overrun
   and invalid commands with protocol error. Flush waits for previous
-  accepted writes to reach media. Writes and flush are for Step 17.
+  accepted writes to finish programming and checks CMD13 status. See
+  [SPI limits](firmware.md#operation-and-assumptions). CPU writes require
+  a valid v2 label, mounted ownership and LBA 196608–212991.
+- **SD ownership.** ABI 01 adds SD_GRANT at 69, SD_OWNER at 6A and
+  SD_GENERATION at 6B. From CPU (00) write 01 to park or 03 to lock
+  the mount until reset. Confirm by reading the owner. BUSY, uncleared
+  completion or error, unread data or staged bytes prevent a grant.
+  In parked (01) or management (02) states SD_STATUS reports ERROR
+  plus MEDIA if present, SD_ERROR reads 06, FIFO reads return zero and
+  writes including SD_RESET are ignored. Other peripherals remain live.
+  Media changes and [lease release](management.md#step-17-firmware-and-ownership)
+  increment an eight-bit counter. Treat it as a change hint. A separate
+  sticky flag prevents reuse of a mounted card after removal even if
+  the counter wraps. Error 07 also covers uncertain write completion.
 - **Command completion.** A legal RTC or SD command snapshots its
   arguments, clears prior completion and error and sets busy. Complete
   with busy clear and exactly one of done or error. While busy ignore

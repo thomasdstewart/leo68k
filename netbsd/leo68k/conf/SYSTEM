@@ -1,0 +1,7 @@
+include "arch/leo68k/conf/LEO68K"
+
+options LEOSYSTEM
+options FPU_EMULATE
+options HZ=100
+options FFS_NO_SNAPSHOT
+file-system FFS

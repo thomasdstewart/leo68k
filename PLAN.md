@@ -53,7 +53,7 @@ and software milestones that follow.
 | 10 · [Test ROM](docs/rom.md) | 512 KiB image, vectors, disassembly, DRAM execution and all 14 LED fault codes | Standalone simulation repeated. Verify programmed flash and fault codes on the first article. |
 | 11 · [Layout](docs/layout.md) | Revision C routed, strict DRC and parity passed, review plots and assembly exports generated | 14B–H · Socket fit, return paths, stackup, supplier rules and manufacturing release remain open. |
 | 12 · [Core bring-up](docs/bringup.md) | Emulated independent boot, two 32 MiB sweeps, ten injected faults and timed replay at both clocks | 14G replay passed. On the first article check retention, bus timing and boot with U4 held in reset, then absent. |
-| 13 · [I/O firmware](docs/firmware.md) | Arm build, simulated devices and linked service estimate of 222 of 280 cycles at 144 MHz | Bound contention and verify SD specification pages. Test physical USB, RTC and media on the first article. Writes and flush belong to Step 17. |
+| 13 · [I/O firmware](docs/firmware.md) | Arm build, simulated devices and linked service estimate of 220 of 280 cycles at 144 MHz | Bound contention and verify SD specification pages. Test physical USB, RTC and media on the first article. |
 | 14 · [Monitor](docs/monitor.md) | Six commands, protected memory, ELF checks and test payload handoff in simulation | 14E · Heartbeat, offline handler and media faults tested in simulation. Verify physical fault dispatch on the first article. Step 15 verified the kernel handoff in simulation. |
 
 ### Board review completed after Step 14
@@ -205,7 +205,7 @@ or quotes. Never treat missing approval as a pass.
   0.083 pF CLK.3 allowance. Qualify hot power and thermal margins.
   Repeat 14F and 14G after copper, stack or manufacturing changes.
 - [ ] Establish a worst-case RP arbitration limit or revise the service
-  path. Three additional waits give 310 cycles and miss ACK at 25 MHz.
+  path. Three additional waits give 312 cycles and miss ACK at 25 MHz.
   Verify [SD protocol pages](docs/firmware.md#sources-and-open-checks).
   Physical tests below remain open until measured.
 
@@ -249,7 +249,7 @@ image hashes before any production decision.
 
 ## NetBSD and networking
 
-**Steps 15 and 16 are complete in simulation. Step 17 is next.** The board
+**Steps 15–17 are complete in simulation. Step 18 is next.** The board
 is paused at the engineering hold. Steps 15–19 can proceed without
 fabrication. Use the leo68k memory map and devices. Keep source pins,
 patches and cross-build scripts in `netbsd/`, and generated trees and
@@ -273,18 +273,10 @@ Work in order and update the [port record](docs/netbsd.md) at each step.
 
 16. **Reach a shell · complete in simulation.** The [SHELL kernel](docs/netbsd.md#16-single-user-shell) continues through NetBSD `main()`, uses the shared m68k trap and user MMU paths, and runs a static single-user shell from a 3 MiB FFS RAM disk. The bridge provides IPL2 dispatch, a 100 Hz clock and console TTY. A cache-off loop provides early delays. `make netbsd-shell` checks the 32 MiB budget, monotonic sleep, fork/wait, software FPU and shell restart. `make netbsd-kernel` retains the separate 15F diagnostic. [Physical timing and boot checks](docs/netbsd.md#bench-checks-open) remain open. Calibrate delays, add RTC and entropy support and replace the unauthenticated diagnostic init before general use.
 
-17. **Boot from SD.** Add block writes and flush support to the RP2354B. Write the NetBSD disk driver. Define the root partition location without overwriting the monitor header or ELF. Build a disposable SD image with the kernel and root filesystem. Mount read-only first. Test write, sync, reboot and readback. Check that the monitor remains usable with no card.
+17. **Boot from SD · complete in simulation.** The [SDROOT kernel](docs/netbsd.md#17-persistent-sd-root) mounts an 8 MiB FFS root read-only at LBA 196608. `make netbsd-sd` remounts it for a write, syncs, returns to read-only, installs the kernel in the other slot and cold boots again to verify the file. The monitor still handles legacy images and an empty socket.
 
-   - Implement [CDC 1 SD upload](docs/management.md#step-17-firmware-and-ownership)
-     and the host tool. Add explicit CPU quiesce, exclusive ownership,
-     media generation and BUSY responses. Refuse reset while updating.
-   - Provision two boot slots outside root. Update the ROM loader, driver
-     and image tools together. Flush and read the complete inactive slot
-     back from the card before publishing a checked commit record.
-   - Interrupt every stage, including commit. Test disconnects, timeouts,
-     removal, conflicting bus requests and recovery to the previous good
-     image. Verify legacy media, no card and a failed readback. Publish
-     protocol, limits, recovery instructions and test results.
+   - The [CDC 1 uploader](docs/management.md#step-17-firmware-and-ownership) requires an idle monitor grant. A mounted root locks out uploads and management reset. Publication follows a full readback and a separate commit. `make sd-test monitor-test` covers conflicts, interrupted writes, stale requests, damaged images and fallback.
+   - Before release verify [SD protocol references](docs/firmware.md#sources-and-open-checks), physical timing, card durability and [power interruption recovery](docs/netbsd.md#bench-checks-open). Measure interrupt latency during polled writes. Provide filesystem repair and orderly shutdown before using persistent data of value.
 
 18. **Connect the network.** Add the second TTY. Run PPP to a Linux host over a virtual serial link modeling the USB path while the console stays active. Then implement and cross-build the UART PPP peer and Wi-Fi routing in `firmware/esp32c3/`. Exercise the peer with a virtual UART and a simulated uplink. Test DNS, packet loss and reconnection. Leave physical USB and radio tests open. Keep credentials outside the repository.
 

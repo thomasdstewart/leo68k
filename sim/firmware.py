@@ -17,7 +17,7 @@ def host_firmware():
             "-fPIC", "-shared", "-Ibuild/include", "-Ifirmware/rp2354b",
             f"-DCSD_CRC={crc(bytes([0x40])+bytes(15), 0)}",
             f"-DBLOCK_CRC={crc(bytes(range(256))*2, 0)}",
-            "tests/rp_fixture.c", "firmware/rp2354b/serial.c", "firmware/rp2354b/io.c", "firmware/rp2354b/devices.c",
+            "tests/rp_fixture.c", "firmware/rp2354b/serial.c", "firmware/rp2354b/io.c", "firmware/rp2354b/devices.c", "firmware/rp2354b/upload.c",
             "-o", str(library),
         ], check=True)
         dev = ctypes.CDLL(str(library))

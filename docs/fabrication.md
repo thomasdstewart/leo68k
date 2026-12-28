@@ -189,16 +189,16 @@ vias, coupling and receiver paths. Check slew, ringing and setup/hold.
   in reset. Preserve this test after every change to clock, reset or I/O.
 - The [southbridge](southbridge.md) and [firmware](firmware.md) use
   separate PIO, host, linked instruction and service-path tests.
-  The [linked model](firmware.md#linked-service-paths) gives 222 of
+  The [linked model](firmware.md#linked-service-paths) gives 220 of
   280 cycles at 144 MHz. The full allocation leaves 1,342 ns and 82 ns
   ACK margin at 16 and 25 MHz. Three extra waits per memory instruction
   exceed the allocation and miss setup at 25 MHz. Bound actual arbitration
   latency and repeat on the assembled board.
 - The [monitor](monitor.md) tests console, RAM loading and SD handoff.
-  [Steps 15–19](../PLAN.md#netbsd-and-networking) still include the kernel
-  port, MMU transition, interrupts, writable storage, networking and a
-  reproducible full boot. Those are implementation work. No simulation
-  here demonstrates an entire physical machine running NetBSD.
+  [NetBSD port](netbsd.md#17-persistent-sd-root) boots a shell from writable
+  SD in simulation. Networking and the clean rebuild remain in
+  [Steps 18–19](../PLAN.md#netbsd-and-networking). Board boot and card
+  recovery under power loss still need measurements.
 
 ## Sourcing
 

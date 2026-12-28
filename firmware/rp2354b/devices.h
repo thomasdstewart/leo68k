@@ -12,6 +12,10 @@ uint8_t card_byte(uint8_t tx);
 uint32_t now_us(void);
 void pump_serial(void);
 
-typedef struct { uint64_t sectors; } card_t;
+typedef struct { uint64_t sectors; bool layout, changed, uncertain; } card_t;
+unsigned card_operation(card_t *card, unsigned cmd, uint32_t lba, uint8_t *block);
+void upload_poll(bridge_t *b, card_t *card);
+void clear_removal(void);
+uint32_t session_token(void);
 void devices_poll(bridge_t *b, card_t *card);
 #endif

@@ -1,5 +1,6 @@
 #include "serial.h"
 #include "pico/stdlib.h"
+#include "pico/rand.h"
 #include "pico/multicore.h"
 #include "hardware/clocks.h"
 #include "hardware/i2c.h"
@@ -87,7 +88,13 @@ static void __attribute__((optimize("O1"))) bus_core(void) {
 }
 
 uint32_t now_us(void) { return time_us_32(); }
-bool card_present(void) { return !gpio_get(CD_N); }
+uint32_t session_token(void) { return get_rand_32(); }
+// A removal edge stays latched even if a different card is already in J5.
+bool card_present(void) {
+    return !gpio_get(CD_N) &&
+        !(io_bank0_hw->intr[CD_N / 8] & (GPIO_IRQ_EDGE_RISE << (4 * (CD_N % 8))));
+}
+void clear_removal(void) { gpio_acknowledge_irq(CD_N, GPIO_IRQ_EDGE_RISE); }
 void card_select(bool active) { gpio_put(CS, !active); }
 void card_speed(unsigned hz) { spi_set_baudrate(spi0, hz); }
 uint8_t card_byte(uint8_t tx) {
@@ -141,6 +148,8 @@ void tud_cdc_line_state_cb(uint8_t itf, bool dtr, bool rts) {
     (void)rts;
     if (itf == 1 && !dtr) {
         clock_state.matched = 0;
+        bridge.upload.aborted = true;
+        if (!bridge.upload.pending) bridge.upload.chars = 0;
         tud_cdc_n_read_flush(itf);
     }
 }
@@ -192,6 +201,7 @@ int main(void) {
     gpio_set_function(ESP_RX, GPIO_FUNC_UART);
     gpio_set_function(ESP_TX, GPIO_FUNC_UART);
     output(ESP_EN, true);
+    clear_removal();
     bridge_reset(&bridge);
     multicore_launch_core1(bus_core);
     card_t card = {0};

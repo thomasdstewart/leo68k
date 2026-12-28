@@ -31,6 +31,8 @@ def constants():
         yield "sb_" + row["name"], offset
         yield "sb_" + row["name"] + "_reset_value", int(row["reset"], 16)
         yield "sb_" + row["name"] + "_write_mask", int(row["write_mask"], 16)
+    for name, value in CONTRACT["sd_layout"].items():
+        yield "sd_" + name, value
     yield "sb_clock_mhz", PIO["clock_mhz"]
     yield "sb_irq_level", IRQ["level"]
     for bit, name in enumerate(IRQ["sources"]):

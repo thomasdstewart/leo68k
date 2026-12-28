@@ -8,6 +8,8 @@ extern void reset_fixture(void), poll_bus(void), devices(void), sample(unsigned)
 extern void usb(unsigned), media(unsigned), link_up(unsigned);
 extern unsigned exchange(unsigned, unsigned), irq(void), receive_byte(unsigned, unsigned);
 extern int transmit_byte(unsigned);
+extern void mount_writer(int (*)(uint32_t, const uint8_t *));
+extern unsigned flush_count(void);
 extern void mount_image(int (*)(uint32_t, uint8_t *), const uint8_t *, uint16_t);
 
 static unsigned char ram[LEO_DRAM_SIZE], rom[LEO_ROM_SIZE];
@@ -18,6 +20,7 @@ static unsigned fline_at_input;
 static struct pollfd input = { .fd = STDIN_FILENO, .events = POLLIN };
 static FILE *card;
 static unsigned long long instructions;
+static unsigned writes;
 static unsigned ticks, iacks, user_ops, fline, faults, syscalls, reads, rx, timer_irqs;
 
 static uint16_t crc16(const unsigned char *data, size_t len)
@@ -37,6 +40,15 @@ static int sector(uint32_t lba, uint8_t *data)
         return -1;
     reads++;
     return crc16(data, 512);
+}
+
+static int write_sector(uint32_t lba, const uint8_t *data)
+{
+    if (lba - LEO_SD_ROOT >= LEO_SD_ROOT_BLOCKS ||
+        fseek(card, 512L*lba, SEEK_SET) || fwrite(data, 1, 512, card) != 512 || fflush(card))
+        return -1;
+    writes++;
+    return 0;
 }
 
 static void fail_board(const char *why, unsigned addr)
@@ -127,9 +139,9 @@ static void stats(void)
         memcmp(high, ram + sizeof(ram) - sizeof(high), sizeof(high)))
         fail_board("monitor reservation changed", 0);
     fprintf(stderr, "instructions=%llu ms=%u iacks=%u timer=%u rx=%u "
-            "user=%u fline=%u faults=%u syscalls=%u sectors=%u latch=%d new_fline=%u\n",
+            "user=%u fline=%u faults=%u syscalls=%u sectors=%u latch=%d new_fline=%u writes=%u flushes=%u\n",
             instructions, ticks, iacks, timer_irqs, rx, user_ops, fline,
-            faults, syscalls, reads, latch, fline - fline_at_input);
+            faults, syscalls, reads, latch, fline - fline_at_input, writes, flush_count());
 }
 
 static void step_board(void)
@@ -175,10 +187,11 @@ static void step_board(void)
 
 int main(int argc, char **argv)
 {
-    if (argc != 3) return 2;
+    bool writable = argc == 4 && !strcmp(argv[3], "--disposable");
+    if (argc != 3 && !writable) return 2;
     setbuf(stdout,NULL);
     FILE *flash = fopen(argv[1],"rb");
-    card = fopen(argv[2],"rb");
+    card = fopen(argv[2], writable ? "r+b" : "rb");
     if (!flash || !card || fread(rom,1,sizeof(rom),flash) != sizeof(rom))
         return 2;
     fclose(flash);
@@ -187,6 +200,7 @@ int main(int argc, char **argv)
     unsigned size = (ftell(card)-1)/(512*1024);
     uint8_t csd[16] = {0x40, [7]=size>>16, [8]=size>>8, [9]=size};
     mount_image(sector,csd,crc16(csd,16));
+    if (writable) mount_writer(write_sector);
     media(1);
     devices();
     usb(1);

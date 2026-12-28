@@ -8,7 +8,8 @@
 #define REG(name) LEO_SB_##name
 enum { CONSOLE, NETWORK };
 enum { BUSY = 1, DONE = 2, ERROR = 4, MEDIA = 8, DATA_READY = 16 };
-enum { SD_OK, SD_ABSENT, SD_RANGE, SD_TRANSPORT, SD_TIMEOUT, SD_PROTOCOL };
+enum { SD_OK, SD_ABSENT, SD_RANGE, SD_TRANSPORT, SD_TIMEOUT, SD_PROTOCOL, SD_OWNED, SD_CHANGED };
+enum { CPU, PARKED, MANAGEMENT_SD, MOUNTED };
 enum { IDLE, REQUEST, COMPLETE };
 
 // One producer and one consumer. A release publishes bytes before the index.
@@ -27,21 +28,31 @@ typedef struct {
 // until it publishes a completion. No partial block reaches a CPU reader.
 typedef struct {
     atomic_uint state;
-    uint8_t command, error;
+    uint8_t command, error, result;
     uint32_t argument;
 } job_t;
+
+// Core 0 only. A complete line stays immutable while SPI pumps USB.
+typedef struct {
+    uint8_t frame[525], block[512], digest[32], cid[16];
+    unsigned chars, token, active, generation, slot, blocks, next;
+    uint32_t last;
+    bool pending, connected, aborted, parked, verified, poisoned;
+} upload_t;
 
 typedef struct {
     serial_t serial[2];
     job_t rtc, sd;
     uint8_t block[REG(BLOCK_BYTES)];
-    atomic_uint present, lamps;
+    uint16_t cursor;
+    atomic_uint present, lamps, owner, generation;
 
-    // Only the bus core accesses the rest.
+    // The bus core owns registers. While BUSY the worker may read frozen LBA bytes.
     uint8_t reg[LEO_IO_RESERVED_OFFSET];
-    uint16_t divisor, remaining, cursor;
+    uint16_t divisor, remaining;
     uint32_t ticks;
     uint16_t samples;
+    upload_t upload; // core 0 only
 } bridge_t;
 
 void bridge_reset(bridge_t *b);

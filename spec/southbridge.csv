@@ -30,13 +30,16 @@ offset,name,access,reset,write_mask,meaning
 55,rtc_time_0,rw,00,FF,Unix seconds UTC bits 7..0
 60,sd_command,wo,00,FF,01 read or 02 write or 03 flush
 61,sd_status,w1c,00,06,Busy / done / error / media / data ready. Clear bits 1 and 2 only
-62,sd_error,ro,00,00,00 OK / 01 absent / 02 range / 03 transport / 04 timeout / 05 protocol
+62,sd_error,ro,00,00,00 OK / 01 absent / 02 range / 03 transport / 04 timeout / 05 protocol / 06 ownership / 07 media changed
 63,sd_data,fifo,00,FF,Read or stage sequential bytes of one 512-byte block
 64,sd_lba_3,rw,00,FF,Block number bits 31..24
 65,sd_lba_2,rw,00,FF,Block number bits 23..16
 66,sd_lba_1,rw,00,FF,Block number bits 15..8
 67,sd_lba_0,rw,00,FF,Block number bits 7..0
 68,sd_reset,wo,00,01,Bit 0 discards idle staging and status
+69,sd_grant,wo,00,FF,Write 01 from idle monitor to park or 03 to lock root until reset
+6A,sd_owner,ro,00,00,00 CPU / 01 parked / 02 management / 03 mounted
+6B,sd_generation,ro,00,00,Media change or lease release counter modulo 256
 80,panel_in,ro,00,00,Debounced active-high switches in bits 1..0
 81,panel_out,rw,00,03,Indicators in bits 1..0
 82,panel_change,w1c,00,03,Latched input changes in bits 1..0

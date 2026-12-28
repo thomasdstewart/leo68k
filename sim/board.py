@@ -12,7 +12,7 @@ from scripts.bus import Bus, FC, IACK, LATCH
 from scripts.southbridge import CONTRACT, IRQ
 from sim.bringup import IO, LOCAL, ROM, LAST, TOP, start_board
 from sim.firmware import host_firmware
-from sim.m68030 import CPU, PC, SP, SR
+from sim.m68030 import A0, CPU, PC, SP, SR
 from sim.pmmu import DATA, PROGRAM, MASK, PAGE, Fault, Unsupported
 
 
@@ -117,6 +117,7 @@ class Board(CPU):
     def _unmap_all(self):
         if self.flat:
             self.core.mem_unmap(0, TOP)
+            self.core.mem_unmap(ROM, len(self.image))
             self.flat = False
         super()._unmap_all()
 
@@ -129,6 +130,11 @@ class Board(CPU):
             raise Unsupported("unexpected state before cold RAM test")
         self._unmap_all()
         u.mem_map_ptr(0, TOP, uc.UC_PROT_ALL, self.base)
+        # The dual-slot loader spans multiple pages. Keep the fixed high
+        # ROM resident and executable until translation starts. Unicorn
+        # 2.1 can crash upgrading a page first read as data during MMIO.
+        u.mem_map_ptr(ROM, len(self.image), uc.UC_PROT_READ | uc.UC_PROT_EXEC,
+                      ctypes.addressof(self.flash))
         self.flat = True
         self._native(start, end, 10)
 
@@ -172,14 +178,11 @@ class Board(CPU):
         # Keep ROM resident throughout the native loop. Refilling the
         # executable mapping during MMIO can crash Unicorn 2.1.
         super()._unmap_all()
-        u.mem_map_ptr(ROM, len(self.image), uc.UC_PROT_READ | uc.UC_PROT_EXEC,
-                      ctypes.addressof(self.flash))
         u.mmio_map(IO, PAGE, read, None, write, None)
         try:
             self._native(self.sym["monitor_start"], self.sym["launch"], 180)
         finally:
             u.mem_unmap(IO, PAGE)
-            u.mem_unmap(ROM, len(self.image))
         self.run(self.sym["launch"], entry)
 
     def _physical(self, pos, size, value, fc):
@@ -222,12 +225,19 @@ class Board(CPU):
             self.cycles.append((pos, size, value, beat))
             raise Fault(pos, fc, value is not None)
         if fc == DATA and size == 1:
-            # No memory-to-memory or read/modify/write instructions through
-            # the transient port mapping. Those need multiple bus decisions.
+            # The transient mapping must service only one device operand.
+            # Reject read/modify/write and device-to-device transfers.
             pc = self.core.reg_read(PC)
             op = int.from_bytes(self.core.mem_read(pc, 2), "big")
             if value is None:
                 supported = op & 0xf1c0 == 0x1000 or op & 0xffc0 == 0x4a00
+                if op == 0x1d79 and self.flat:
+                    # MOVE.B abs.l,d16(A6) saves the media generation in
+                    # the monitor frame. Verify the destination is RAM
+                    # before allowing the device read to have side effects.
+                    disp = int.from_bytes(self.core.mem_read(pc+6, 2), "big", signed=True)
+                    dest = self.core.reg_read(A0+6) + disp
+                    supported = 0 <= dest < TOP
             else:
                 source = op & 0x3f
                 supported = (op >> 12 == 1 and (source < 8 or source == 0x3c)

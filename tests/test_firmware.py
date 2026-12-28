@@ -406,6 +406,6 @@ class FirmwareTests(unittest.TestCase):
             self.finish()
             self.assertEqual(self.access(0x61), 4 | (8 if mode else 0))
             self.assertEqual(self.access(0x62), error)
-        for cmd in (2, 3, 255):
+        for cmd in (2, 255):
             self.access(0x60, cmd)
             self.assertEqual(self.access(0x62), 5)

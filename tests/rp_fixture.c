@@ -27,6 +27,12 @@ static card_t card;
 // Optional raw image backend. Supply a sector and its wire CRC, or -1.
 typedef int (*sector_reader)(uint32_t, uint8_t *);
 static sector_reader read_sector;
+static int (*write_sector)(uint32_t, const uint8_t *);
+static unsigned write_pos, flushes;
+static uint8_t write_data[514];
+void mount_writer(int (*writer)(uint32_t, const uint8_t *)) { write_sector = writer; }
+unsigned flush_count(void) { return flushes; }
+void clear_output(unsigned id) { count[id] = 0; }
 static uint8_t image_csd[16];
 static uint16_t image_crc;
 void mount_image(sector_reader reader, const uint8_t *csd, uint16_t crc) {
@@ -48,8 +54,11 @@ unsigned token_pending(void) { return waiting; }
 
 void reset_fixture(void) {
     bridge_reset(&bus);
-    card.sectors = 0;
-    mode = 0;
+    clear_removal();
+    card = (card_t){0};
+    mode = flushes = 0;
+    write_sector = NULL;
+    read_sector = NULL;
     selected = false;
     time_us = usb_links = waveform = 0;
     clock_state = (serial_clock_t){0};
@@ -89,11 +98,18 @@ bool rtc_write(uint8_t reg, const uint8_t *data, unsigned len) {
 }
 
 // Modes 0 absent, 1 normal, 2 stall token, 3 corrupt CRC, 4 stall ACMD41.
-void media(unsigned value) { mode = value; }
-bool card_present(void) { return mode != 0; }
+static bool removed;
+void media(unsigned value) {
+    if (!value && mode) removed = true;
+    mode = value;
+}
+void clear_removal(void) { removed = false; }
+uint32_t session_token(void) { static uint32_t token; return ++token; }
+bool card_present(void) { return mode != 0 && !removed; }
 void card_select(bool active) {
+    if (active && selected) return;
     selected = active;
-    cmd_len = pos = sd_len = 0;
+    cmd_len = pos = sd_len = write_pos = 0;
 }
 void card_speed(unsigned hz) { (void)hz; }
 uint32_t now_us(void) { time_us += 100; return time_us; }
@@ -122,7 +138,33 @@ static void packet(const uint8_t *bytes, unsigned size, uint16_t crc) {
 
 uint8_t card_byte(uint8_t tx) {
     if (!selected) return 255;
-    if (cmd_len == 6) return pos < sd_len ? sd_input[pos++] : 255;
+    if (!cmd_len && tx == 255) return 255;
+    if (cmd_len == 6) {
+        if (pos < sd_len) return sd_input[pos++];
+        if ((cmd[0] & 63) != 24) return 255;
+        if (!write_pos) {
+            if (tx == 0xfe) write_pos = 1;
+            return 255;
+        }
+        if (write_pos <= sizeof write_data) {
+            write_data[write_pos++ - 1] = tx;
+            return 255;
+        }
+        if (write_pos++ == sizeof write_data + 1) {
+            uint32_t lba = 0;
+            for (unsigned i = 1; i <= 4; ++i) lba = (lba << 8) | cmd[i];
+            uint16_t crc = 0;
+            for (unsigned j = 0; j < 512; j++) {
+                crc ^= write_data[j] << 8;
+                for (int k = 0; k < 8; k++)
+                    crc = (crc << 1) ^ ((crc & 0x8000) ? 0x1021 : 0);
+            }
+            if (mode == 5 || write_data[512] != crc >> 8 || write_data[513] != (crc & 255))
+                return 11;
+            return write_sector && !write_sector(lba, write_data) ? 5 : 13;
+        }
+        return mode == 6 || write_pos < 520 ? 0 : 255;
+    }
     cmd[cmd_len++] = tx;
     if (cmd_len != 6) return 255;
     sd_input[sd_len++] = 0;
@@ -145,6 +187,13 @@ uint8_t card_byte(uint8_t tx) {
         else packet(csd, sizeof csd, CSD_CRC);
         break;
     }
+    case 10: {
+        const uint8_t cid[16] = {0};
+        packet(cid, 16, 0);
+        break;
+    }
+    case 13: flushes++; sd_input[sd_len++] = mode == 7 ? 1 : 0; break;
+    case 24: break;
     case 17: {
         if (hold_token) {
             pump_serial();
@@ -174,4 +223,17 @@ uint8_t card_byte(uint8_t tx) {
     default: sd_input[0] = 4;
     }
     return 255;
+}
+
+// Deliver one host frame through the ordinary CDC poll loop.
+int management_frame(const uint8_t *frame, unsigned len, uint8_t *reply) {
+    count[2] = 0;
+    for (unsigned i = 0; i < len; i++) {
+        inject(2, frame[i]);
+        pump_serial();
+    }
+    devices();
+    poll_bus();
+    memcpy(reply, outgoing[2], count[2]);
+    return count[2];
 }

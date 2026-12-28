@@ -1,4 +1,5 @@
-#include "opt_md.h"
+#include "leosd.h"
+#include "opt_leo.h"
 #include <sys/param.h>
 #include <sys/reboot.h>
 #include <sys/conf.h>
@@ -77,7 +78,7 @@ leo_boot(void)
     early_puts(") 68030 pre-MMU\r\n");
 }
 
-#ifndef MEMORY_DISK_IS_ROOT
+#ifndef LEOSYSTEM
 /* One nonidentity slot, backed only by private kernel pages. */
 uint32_t leo_pages[2][PAGE_SIZE / sizeof(uint32_t)] __aligned(PAGE_SIZE);
 
@@ -207,7 +208,7 @@ leo_mapped(void)
         leo_free_end != leo_ram - MONITOR_RESERVE - round_page(MSGBUFSIZE))
         for (;;) {}
     early_puts("NetBSD/" MACHINE " 68030 post-MMU\r\n");
-#ifdef MEMORY_DISK_IS_ROOT
+#ifdef LEOSYSTEM
     boothowto = RB_SINGLE;
     dumpspec = "none";
 #else
@@ -215,7 +216,7 @@ leo_mapped(void)
 #endif
 }
 
-#ifdef MEMORY_DISK_IS_ROOT
+#ifdef LEOSYSTEM
 void leo_bridge_attach(void);
 #endif
 
@@ -229,8 +230,13 @@ static void
 mainbus_attach(device_t parent, device_t self, void *aux)
 {
     aprint_normal("\n");
-#ifdef MEMORY_DISK_IS_ROOT
+#ifdef LEOSYSTEM
     leo_bridge_attach();
+#if NLEOSD > 0
+    booted_device = config_found(self, NULL, NULL, CFARGS_NONE);
+    if (!booted_device)
+        panic("missing SD root");
+#endif
 #endif
 }
 
@@ -268,7 +274,7 @@ machine_reboot(int howto, char *bootstr)
     machine_halt();
 }
 
-#ifndef MEMORY_DISK_IS_ROOT
+#ifndef LEOSYSTEM
 void
 consinit(void)
 {

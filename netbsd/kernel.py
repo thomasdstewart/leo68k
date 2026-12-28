@@ -68,7 +68,7 @@ def build(config="LEO68K"):
     jobs = int(os.getenv("NETBSD_JOBS", "5"))
     if jobs < 1:
         raise ValueError("NETBSD_JOBS must be positive")
-    out = SHELL_OUT / "kernel" if config == "SHELL" else OUT
+    out = {"LEO68K": OUT, "SHELL": SHELL_OUT / "kernel", "SDROOT": SOURCE.parent / "sd/kernel"}[config]
     kernel = out / "netbsd"
     out.mkdir(parents=True, exist_ok=True)
     manifest = out / "SHA256SUMS"
@@ -103,5 +103,5 @@ def build(config="LEO68K"):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("config", choices=("LEO68K", "SHELL"), nargs="?", default="LEO68K")
+    parser.add_argument("config", choices=("LEO68K", "SHELL", "SDROOT"), nargs="?", default="LEO68K")
     build(parser.parse_args().config)

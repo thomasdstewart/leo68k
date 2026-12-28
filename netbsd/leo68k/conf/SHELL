@@ -1,10 +1,5 @@
-include "arch/leo68k/conf/LEO68K"
-
-options FPU_EMULATE
-options HZ=100
+include "arch/leo68k/conf/SYSTEM"
 options MEMORY_DISK_HOOKS
 options MEMORY_DISK_IS_ROOT
 options MEMORY_DISK_ROOT_SIZE=6144
-options FFS_NO_SNAPSHOT
-file-system FFS
 pseudo-device md 1

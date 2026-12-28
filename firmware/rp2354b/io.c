@@ -93,6 +93,15 @@ static void refresh_link(bridge_t *b, unsigned port) {
 // Interleave a FIFO check between peripheral updates on the PIO core.
 void bridge_poll(bridge_t *b, unsigned phase) {
     uint8_t *r = b->reg;
+    if (phase == 3) {
+        if (b->sd.state == COMPLETE) {
+            r[REG(SD_ERROR)] = b->sd.error;
+            r[REG(SD_STATUS)] = b->sd.result;
+            b->sd.state = IDLE;
+            r[REG(IRQ_PENDING)] |= REG(IRQ_SD);
+        }
+        return;
+    }
     if (phase < 2) {
         if (phase == 0) refresh_port(b, CONSOLE);
         else refresh_port(b, NETWORK);
@@ -112,17 +121,9 @@ void bridge_poll(bridge_t *b, unsigned phase) {
         b->rtc.state = IDLE;
         r[REG(IRQ_PENDING)] |= REG(IRQ_RTC);
     }
-    if (phase == 2) return;
-    if (b->sd.state == COMPLETE) {
-        r[REG(SD_ERROR)] = b->sd.error;
-        r[REG(SD_STATUS)] = (r[REG(SD_STATUS)] & MEDIA) | (b->sd.error ? ERROR : DONE | DATA_READY);
-        b->cursor = 0;
-        b->sd.state = IDLE;
-        r[REG(IRQ_PENDING)] |= REG(IRQ_SD);
-    }
 }
 
-void bridge_timer(bridge_t *b) {
+void __attribute__((optimize("Os"))) bridge_timer(bridge_t *b) {
     uint8_t *r = b->reg;
     if (!(r[REG(TIMER_CONTROL)] & RUN)) return;
     if (b->remaining == 1) {
@@ -131,7 +132,7 @@ void bridge_timer(bridge_t *b) {
         r[REG(TIMER_STATUS)] |= EXPIRED;
         r[REG(IRQ_PENDING)] |= REG(IRQ_TIMER);
         b->remaining = b->divisor;
-        if (!(r[REG(TIMER_CONTROL)] & PERIODIC)) r[REG(TIMER_CONTROL)] &= ~RUN;
+        r[REG(TIMER_CONTROL)] = (r[REG(TIMER_CONTROL)] & PERIODIC) ? RUN | PERIODIC : 0;
     } else {
         --b->remaining;
     }
@@ -194,6 +195,87 @@ static void protocol_error(uint8_t *r) {
     r[REG(DIAG_FLAGS)] |= BAD_COMMAND;
 }
 
+static inline __attribute__((always_inline)) uint8_t
+sd_access(bridge_t *b, uint8_t a, bool read, uint8_t value) {
+    uint8_t *r = b->reg;
+    unsigned owner = b->owner;
+    if (a >= REG(SD_OWNER)) {
+        if (read && a == REG(SD_OWNER)) return owner;
+        return read && a == REG(SD_GENERATION) ? b->generation : 0;
+    }
+    if (owner == PARKED || owner == MANAGEMENT_SD) {
+        if (read && a == REG(SD_ERROR)) return SD_OWNED;
+        if (read && a == REG(SD_STATUS)) return ERROR | (r[a] & MEDIA);
+        return 0;
+    }
+    if (read && a != REG(SD_DATA)) {
+        if (a == REG(SD_ERROR) && (r[REG(SD_STATUS)] & BUSY)) return 0;
+        return r[a];
+    }
+    if (r[REG(SD_STATUS)] & BUSY) {
+        r[REG(DIAG_FLAGS)] |= BAD_COMMAND;
+        return 0;
+    }
+    if (read) {
+        if (!(r[REG(SD_STATUS)] & DATA_READY)) {
+            protocol_error(r);
+            return 0;
+        }
+        value = b->block[b->cursor++];
+        if (b->cursor == REG(BLOCK_BYTES)) {
+            b->cursor = 0;
+            r[REG(SD_STATUS)] &= ~DATA_READY;
+        }
+        return value;
+    }
+    if (a == REG(SD_DATA)) {
+        if (r[REG(SD_STATUS)] & DATA_READY) {
+            protocol_error(r);
+        } else if (b->cursor >= REG(BLOCK_BYTES)) {
+            b->cursor = REG(BLOCK_BYTES)+1; // reset required after overflow
+            protocol_error(r);
+        } else
+            b->block[b->cursor++] = value;
+        return 0;
+    }
+    if (a == REG(SD_COMMAND)) {
+        if (value < 1 || value > 3 || (r[REG(SD_STATUS)] & DATA_READY) ||
+            b->cursor != ((value & 1) ? 0 : REG(BLOCK_BYTES))) {
+            protocol_error(r);
+        } else {
+            r[REG(SD_STATUS)] = (r[REG(SD_STATUS)] & MEDIA) | BUSY;
+            r[REG(IRQ_PENDING)] &= ~REG(IRQ_SD);
+            // LBA writes are frozen until completion. The SPI worker
+            // snapshots the four bytes after acquiring this request.
+            b->sd.command = value;
+            b->sd.state = REQUEST;
+        }
+        return 0;
+    }
+    switch (a) {
+    case REG(SD_STATUS):
+        r[a] &= ~(value & (DONE | ERROR));
+        if (!(r[a] & (DONE | ERROR))) r[REG(IRQ_PENDING)] &= ~REG(IRQ_SD);
+        break;
+    case REG(SD_GRANT):
+        if (owner == CPU && (value == PARKED || value == MOUNTED) &&
+            !(r[REG(SD_STATUS)] & ~MEDIA) && !b->cursor)
+            b->owner = value;
+        break;
+    case REG(SD_RESET):
+        if (value & 1) {
+            r[REG(SD_ERROR)] = 0;
+            r[REG(SD_STATUS)] &= MEDIA;
+            r[REG(IRQ_PENDING)] &= ~REG(IRQ_SD);
+            b->cursor = 0;
+        }
+        break;
+    default:
+        if (a >= REG(SD_LBA_3) && a <= REG(SD_LBA_0)) r[a] = value;
+    }
+    return 0;
+}
+
 // A PIO push always consumes exactly one reply, even on cancellation.
 uint8_t bridge_access(bridge_t *b, uint32_t request, bool offered) {
     uint8_t *r = b->reg;
@@ -203,13 +285,13 @@ uint8_t bridge_access(bridge_t *b, uint32_t request, bool offered) {
         r[REG(DIAG_FLAGS)] |= CANCELLED;
         return 0;
     }
+    if ((a & 0xf0) == REG(SD_COMMAND))
+        return sd_access(b, a, read, value);
     if (read && a == REG(IRQ_PENDING)) return pending(r);
     if (read && a == REG(IRQ_ACTIVE)) return bridge_irq(b);
     if (a >= sizeof b->reg) return 0; // The northbridge faults these offsets.
-    bool rtc = a >= REG(RTC_COMMAND) && a <= REG(RTC_TIME_0);
-    bool sd = a >= REG(SD_COMMAND) && a <= REG(SD_RESET);
-    if ((!read || a == REG(SD_DATA)) &&
-        ((rtc && (r[REG(RTC_STATUS)] & BUSY)) || (sd && (r[REG(SD_STATUS)] & BUSY)))) {
+    if (!read && a >= REG(RTC_COMMAND) && a <= REG(RTC_TIME_0) &&
+        (r[REG(RTC_STATUS)] & BUSY)) {
         r[REG(DIAG_FLAGS)] |= BAD_COMMAND;
         return 0;
     }
@@ -225,17 +307,6 @@ uint8_t bridge_access(bridge_t *b, uint32_t request, bool offered) {
         }
         return 0;
     }
-    if (!read && a == REG(SD_COMMAND)) {
-        if (value != 1 || (r[REG(SD_STATUS)] & DATA_READY)) {
-            protocol_error(r);
-        } else {
-            r[REG(SD_ERROR)] = 0;
-            r[REG(SD_STATUS)] = (r[REG(SD_STATUS)] & MEDIA) | BUSY;
-            r[REG(IRQ_PENDING)] &= ~REG(IRQ_SD);
-            submit(&b->sd, value, r + REG(SD_LBA_3));
-        }
-        return 0;
-    }
     if (a >= REG(CONSOLE_DATA) && a <= REG(CONSOLE_CLEAR))
         return port_access(b, CONSOLE, a - REG(CONSOLE_DATA), read, value);
     if (a >= REG(NETWORK_DATA) && a <= REG(NETWORK_CLEAR))
@@ -244,14 +315,6 @@ uint8_t bridge_access(bridge_t *b, uint32_t request, bool offered) {
     if (read) {
         switch (a) {
         case REG(TIMER_TICK_3): store_be(r + a, b->ticks); break;
-        case REG(SD_DATA):
-            if (!(r[REG(SD_STATUS)] & DATA_READY)) {
-                protocol_error(r);
-                return 0;
-            }
-            value = b->block[b->cursor++];
-            if (b->cursor == REG(BLOCK_BYTES)) r[REG(SD_STATUS)] &= ~DATA_READY;
-            return value;
         }
         return r[a];
     }
@@ -267,10 +330,10 @@ uint8_t bridge_access(bridge_t *b, uint32_t request, bool offered) {
         if (!r[a] && a == REG(TIMER_STATUS)) r[REG(IRQ_PENDING)] &= ~REG(IRQ_TIMER);
         if (!r[a] && a == REG(PANEL_CHANGE)) r[REG(IRQ_PENDING)] &= ~REG(IRQ_PANEL);
         break;
-    case REG(SD_STATUS): case REG(RTC_STATUS):
+    case REG(RTC_STATUS):
         r[a] &= ~(value & (DONE | ERROR));
         if (!(r[a] & (DONE | ERROR)))
-            r[REG(IRQ_PENDING)] &= ~(a == REG(SD_STATUS) ? REG(IRQ_SD) : REG(IRQ_RTC));
+            r[REG(IRQ_PENDING)] &= ~REG(IRQ_RTC);
         break;
     case REG(TIMER_DIV_LO):
         r[a] = value;
@@ -282,18 +345,8 @@ uint8_t bridge_access(bridge_t *b, uint32_t request, bool offered) {
         if ((value & RUN) && !(r[a] & RUN)) b->remaining = b->divisor;
         r[a] = value & REG(TIMER_CONTROL_WRITE_MASK);
         break;
-    case REG(SD_DATA): protocol_error(r); break; // Writes are Step 17.
-    case REG(SD_RESET):
-        if (value & 1) {
-            r[REG(SD_ERROR)] = 0;
-            r[REG(SD_STATUS)] &= MEDIA;
-            r[REG(IRQ_PENDING)] &= ~REG(IRQ_SD);
-            b->cursor = 0;
-        }
-        break;
     default:
-        if ((a >= REG(RTC_TIME_3) && a <= REG(RTC_TIME_0)) ||
-            (a >= REG(SD_LBA_3) && a <= REG(SD_LBA_0))) r[a] = value;
+        if (a >= REG(RTC_TIME_3) && a <= REG(RTC_TIME_0)) r[a] = value;
     }
     return 0;
 }

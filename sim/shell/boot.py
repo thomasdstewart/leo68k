@@ -64,9 +64,9 @@ def verify(console, stats, sectors):
     return f"available={available[1]} KiB, sleep={clock[1]} ms, fork/wait, software FPU, shell restart OK"
 
 
-def interact(proc, log):
+def interact(proc, log, commands=COMMANDS):
     deadline = time.monotonic() + 600
-    for command in (*COMMANDS, None):
+    for command in (*commands, None):
         output = bytearray()
         while not output.endswith(PROMPT):
             remaining = deadline - time.monotonic()

@@ -1,9 +1,9 @@
 # NetBSD port
 
-**Steps 15 and 16 complete in simulation.** The [SHELL kernel](#16-single-user-shell)
+**Steps 15–17 complete in simulation.** The [SHELL kernel](#16-single-user-shell)
 boots via the ROM and SD loader to a single-user NetBSD shell. The separate
 [LEO68K diagnostic](#15f-mmu-handoff) recovers from two controlled faults.
-[Step 17](../PLAN.md#steps-1619) moves root to SD. Hardware stays on hold.
+[SDROOT](#17-persistent-sd-root) boots a persistent SD volume. Hardware stays on hold.
 
 ## Key findings
 
@@ -24,6 +24,8 @@ boots via the ROM and SD loader to a single-user NetBSD shell. The separate
   for a child, emulated floating-point arithmetic and restarted the shell.
   On hardware the missing coprocessor must cause BERR# on its own
   CPU-space cycles for software emulation to work.
+- SDROOT starts read-only. In simulation a file survived sync, a
+  verified USB boot-slot update and a cold boot from the new slot.
 
 ## Source and reproducibility
 
@@ -388,7 +390,7 @@ artifact contains the following files under `build/review/board/`.
 - Timer and panel samples are injected explicitly. The worker runs
   between bus accesses, exposing BUSY for one access. UART and USB
   end at the FIFOs. Since 15E the SPI fixture rounds capacity up
-  to groups of 1,024 sectors and rejects reads outside the supplied image. SD writes remain in Step 17.
+  to groups of 1,024 sectors and rejects reads outside the supplied image. The [Step 17 adapter](#17-persistent-sd-root) adds writable media.
 - Use [Step 12](bringup.md) for the timed replay and [Step 13](firmware.md)
   for service and cancellation tests. These runs give no physical
   timing, media reliability or USB enumeration results.
@@ -554,8 +556,8 @@ and continues through the general trap path into user mode.
 ### Memory budget
 
 All ranges are physical with an exclusive upper bound. The current RX
-load occupies 1,017,348 bytes. RW starts at 00109000 and contains
-68,996 file bytes plus 41,104 zero-filled bytes. The image ends at
+load occupies 1,017,356 bytes. RW starts at 00109000 and contains
+69,028 file bytes plus 41,072 zero-filled bytes. The image ends at
 00123E14. Rounding up to 4 KiB includes both diagnostic pages.
 
 | Use | Range | 4 KiB pages |
@@ -576,7 +578,7 @@ through the final loop.
 
 ### Simulated SD boot
 
-After the Step 16 changes the diagnostic issued 2,125 CMD17 reads
+With the Step 17 shared configuration the diagnostic issued 2,125 CMD17 reads
 through LBA 2,143. The additional read covers the longer RX segment.
 The console results are unchanged. The SSW check now masks internal
 restart bits with `0xF1F7`. The two CPU models saved 0145/0105 and
@@ -586,8 +588,8 @@ format, PC, fault address, transfer attributes and MMUSR.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `netbsd` | `90f7f29e6a0ab6091bba3df60b831fde1e58e6548bf2444605bff2e85f329c44` |
-| `sd.img` | `a3408a80decc523249d0aa4947b315ca78cc67645e60baed86c877f629e7dce1` |
+| `netbsd` | `1b24b5161dc3cadfbfbc361a0fd79fb2fc0504f974f0b5a2e16d4ccad36609b7` |
+| `sd.img` | `3a8889c8ad57050ccdba368fb5fdd2f093137f5720076e1927a036e06c4d3425` |
 
 ```text
 leo68k
@@ -712,14 +714,14 @@ the cache-inhibited mapping and the [Step 8 ABI](southbridge.md#register-contrac
 - The guest warns about limited entropy and uses filesystem time.
   The monotonic clock test establishes neither trustworthy wall time
   nor readiness for secure key generation. RTC, entropy collection,
-  normal login, shutdown and persistent storage remain open.
+  normal login and shutdown remain open. SHELL storage is volatile.
 
 ### Shell memory budget
 
 Calculated from the linked ELF, with exclusive end addresses and 4 KiB
-pages. RX starts at 00010000 and spans 1,131,460 bytes. RW starts at
-00125000 with 3,215,716 file bytes plus 32,304 bytes of BSS. End
-0043DF94 rounds to 0043E000. The 3 MiB disk occupies 768 pages
+pages. RX starts at 00010000 and spans 1,131,468 bytes. RW starts at
+00125000 with 3,215,748 file bytes plus 32,336 bytes of BSS. End
+0043DFD4 rounds to 0043E000. The 3 MiB disk occupies 768 pages
 **inside** RW. The three stripped static programs alone need about 2.3 MiB
 before filesystem overhead.
 
@@ -746,10 +748,9 @@ input. It checks the handoff, SD read count, both 64 KiB monitor
 reservations, guest output, user instruction and exception counters.
 No shell output or process state is injected.
 
-One cold boot read 8,493 sectors, executed 841,155 user instructions
-and took 561 user syscall traps. There were 934 timer-bearing interrupts
-and 24 user F-line traps after input began. The repeat build produced
-the same image hashes. Interrupt counts can vary with host input
+One cold boot read 8,493 sectors, executed 841,149 user instructions
+and took 561 user syscall traps. There were 929 timer-bearing interrupts
+and 24 user F-line traps after input began. Interrupt counts can vary with host input
 scheduling. The test accepted the
 following exchange, with unrelated kernel log lines omitted.
 
@@ -770,8 +771,8 @@ leo#
 | Artifact | SHA-256 |
 | --- | --- |
 | `md.img` | `1abf69ab0bb9fe3e79d4ecd83b6c24247567546c142f40e35837176becf7583f` |
-| `netbsd` | `c7aec08591fa1e676f9343182144a4bf2225600c4c64b230a63232853769a446` |
-| `sd.img` | `4d169c1b1127efb4b87cff9df79d13220f218490f772035de62751b66a11233a` |
+| `netbsd` | `44b82bf81361294abb735f90a77c524cf332ff1af2f27b04df0d5b38616fc191` |
+| `sd.img` | `153637eb0c7ef9fa67ff2866ff5684413a85b638088a641698ad22e89ea0a926` |
 
 The adapter advances one model millisecond per 2,048 instructions
 or idle step. It supplies autovectors and the CPU core raises F-line
@@ -782,7 +783,129 @@ normal user RAM read and a level 2 IACK. These checks complement the
 [15D bus tests](#15d-board-and-peripherals). They do not measure real
 time, USB transport, SPI electrical behaviour or exception timing.
 
+## 17 Persistent SD root
+
+**Complete in functional simulation.** SDROOT uses the Step 16 shell,
+TTY and clock with a separate FFS volume. Use expendable media only.
+The single-user root console is unauthenticated. The [management guide](management.md#step-17-firmware-and-ownership)
+covers offline provisioning, boot updates and recovery.
+
+### Reproduce the two cold boots
+
+Use the [Step 16 prerequisites](#build-and-boot). Reuse the pinned source,
+reference tools and userland if already built. Rebuild the emulator
+after changing firmware, register definitions or its board adapter.
+
+```sh
+make netbsd-source
+make netbsd-reference
+make netbsd-userland
+make netbsd-emulator
+make netbsd-sd
+make sd-test monitor-test firmware-test
+```
+
+`make netbsd-sd` runs `netbsd-sd-kernel`, `netbsd-sd-image` and
+`netbsd-sd-test` in sequence. Output is under `build/netbsd/sd/`.
+The kernel build uses a private overlay. The image builder makes a
+big-endian FFS1 filesystem with 4 KiB blocks and 512-byte fragments.
+Only the test copy `disposable.img` is opened for simulated writes.
+The separate SHELL and LEO68K targets still exercise RAM disk boot
+and the 15F diagnostic.
+
+| Artifact | Purpose | SHA-256 for the simulated run |
+| --- | --- | --- |
+| `kernel/netbsd` | SDROOT ELF | `e3be4a68a4a79e3c6f074347fbb2323dd01885c65df61bcb2c52728ac747593b` |
+| `boot.img` | Padded boot image for CDC 1 | `4155fb1c4a6a819e20a893fe014a58a2569dedb177dbd6a88cc863127ace5e00` |
+| `root.ffs` | Initial root volume | `098d821594dbdcc50194703a8031e71edfd5c8df23c6a9faf44979f6d458812f` |
+| `sd.img` | Full disk for initial provisioning | `15659d96f808985eeae37da70513a40fd5936aaeef901a92b57aba5cbdd8eda3` |
+
+### Calculations and driver limits
+
+- The [shared raw layout](management.md#interrupted-uploads-and-rom-changes)
+  reserves 196,608 × 512 bytes (96 MiB) before root. Root uses
+  16,384 sectors (8 MiB), giving a 104 MiB disk. Each boot slot
+  fits a 32 MiB ELF and one header sector. The ROM still enforces
+  both 64 KiB DRAM reservations on loadable segments.
+- RX starts at 00010000. RW starts at 00124000 and ends at 0013CFD4
+  exclusive. Rounding up to 0013D000 gives 1,204 KiB for the kernel
+  and alignment. After the two reservations, 31,436 KiB remain before
+  bootstrap and VM allocations.
+- [leosd](https://github.com/thomasdstewart/leo68k/blob/main/netbsd/leo68k/leo68k/leosd.c)
+  exposes only `/dev/leosd0a` (block major 10, minor 0). It takes the
+  mounted lock at attach, checks media generation and bounds, and
+  transfers one 512-byte sector at a time through the [bridge](southbridge.md#register-contract).
+  The firmware independently checks the label and root write range.
+  Each write buffer finishes with an explicit flush. The driver also
+  accepts `DIOCCACHESYNC`. A timeout after 2,000,000 status polls
+  takes the driver offline. Poll counts have no fixed wall time.
+- Synchronous polling at `splbio()` can delay level 2 clock and console
+  service during programming. Measure latency and dropped ticks before
+  relying on timekeeping or sustained traffic. There is no hot swap,
+  swap partition, filesystem repair tool or orderly shutdown utility.
+  Restore read-only before stopping. Removal invalidates the mount
+  until restart. Keep a backup outside the card.
+
+### Simulation results
+
+1. A new Hatari process starts at reset. ROM loads A and hands off at
+   00010000. NetBSD reports 32,768 KiB total and 30,836 KiB available,
+   mounts FFS on `leosd0a` and starts the shell. `persist write` checks
+   the read-only flag and a failed create with EROFS, remounts writable,
+   creates `/step17` exclusively and writes `leo68k persistent root`
+   including its terminating zero. It calls fsync, closes, syncs,
+   remounts read-only and checks the exact file and EOF. The test
+   verifies changes in root and byte-for-byte preservation before it.
+2. After stopping that guest, a fresh fixture issues the monitor grant
+   through the register interface. It runs the host installer against
+   the C firmware and SPI model on the same file. It uploads the same
+   2,878-sector kernel to B for a controlled comparison. The only
+   permitted writes are invalidation, image and commit in B. The test
+   compares the entire disk with the expected result. The linked ROM
+   command is tested separately. The fixture models CDC bytes directly.
+3. A second cold process loads B generation 2 and runs `persist read`.
+   It requires a read-only mount, exact contents through EOF and no
+   card writes. The disk must remain byte-identical across this boot.
+
+| Boot | CMD17 reads | CMD24 writes | CMD13 status checks |
+| --- | ---: | ---: | ---: |
+| A, write and sync | 5,043 | 46 | 59 |
+| B, readback | 5,039 | 0 | 0 |
+
+The first run includes 46 per-sector checks and 13 additional flushes.
+See `boot.txt`, `write.log`, `read.log`, `write.cpu` and `read.cpu` for
+hashes, transcripts and counters. These tests exercise software ordering
+and modelled media. Physical USB timing, internal card persistence and
+power-cut behaviour remain open.
+
 ## Bench checks open
+
+**17 remains unmeasured.** After hardware release repeat the independent
+JP2 test below first. Power down, open JP1–JP4 and begin at 16 MHz.
+Use the matched ROM, RP firmware and a disposable card. Log both J4
+ports, probe J5.2 CS#, .3 CMD, .4 supply, .5 SCK, .7 DAT0 and .9 detect.
+Capture TP99/100, TP33–35, U1 address, FC, AS#, D31–24 and CIIN#.
+
+1. With no card require a working prompt, failed `load` and no jump.
+   Repeat with a legacy rescue image and require its expected entry.
+   Insert the v2 card while powered down. Boot A, require the messages
+   and memory report above and run `persist write`. Require
+   `write fsync sync read-only OK` and `persistent data OK`. While
+   mounted attempt upload and management reset. Require BUSY, no
+   overlapping SPI writes and no reset pulse.
+2. Once read-only, power down and restart into the monitor. Park,
+   [install B](management.md#step-17-firmware-and-ownership), confirm
+   `go` alone cannot jump, then cold boot B and run `persist read`.
+   Require exact bytes through EOF, zero CMD24 on this boot and
+   unchanged root across the update. Repeat the [power interruption
+   tests](management.md#bench-checks-open) on sacrificial copies.
+3. Require J5.4 at 3.25–3.465 V and card current ≤250 mA. Screen for
+   initialisation within 1 s, data tokens within 100 ms and programming
+   busy within 500 ms. Require zero R2 errors on success, ≤280 service
+   clocks at 144 MHz and ACK stable ≥5 ns before edge 61. Record
+   interrupt delays, console loss and actual programming times. Require
+   the [interface checks](southbridge.md#bench-checks--open) before
+   repeating at 25 MHz. Keep these tests open until measured.
 
 **16 remains unmeasured.** After release, repeat the [independent JP2
 and monitor tests](monitor.md#bench-checks--open) at 16 MHz. With

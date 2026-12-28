@@ -6,7 +6,7 @@ The physical timing and peripheral checks remain open.
 
 ## Key findings
 
-- The base model gives **222 cycles at 144 MHz**. Two additional waits
+- The base model gives **220 cycles at 144 MHz**. Two additional waits
   per memory instruction use all 280 allocated cycles. Three waits
   exceed the allocation and miss the 25 MHz ACK deadline. Qualify
   arbitration and memory timing before release.
@@ -21,9 +21,9 @@ The physical timing and peripheral checks remain open.
   [qualified management command](management.md#remote-reset) with JP3 fitted can request a board reset from U4.
   The [monitor heartbeat](board-review.md#monitor-heartbeat) belongs to the
   68030 monitor. Keep the local LED and startup independent of RP service.
-- The card driver reads SDHC and SDXC blocks in SPI mode. Standard
-  capacity byte addressing is unsupported. Writes and flush return
-  protocol error until Step 17.
+- The SDHC/SDXC SPI driver reads sectors, writes a bounded root
+  volume and supports [verified USB updates](management.md#sd-upload).
+  Standard capacity byte addressing is unsupported.
 
 ## Build and check
 
@@ -37,7 +37,7 @@ apt-get install --no-install-recommends git cmake ninja-build g++ gcc-arm-none-e
 Run from the project root.
 
 ```sh
-make firmware-test
+make firmware-test sd-test
 make pico-sdk firmware
 make bringup
 ```
@@ -74,15 +74,26 @@ Reconcile FIFO and command state before retrying.
 | Interrupts | Level 2, active while any enabled source is pending. Mask starts at zero. Local IACK returns vector 26. Clear or mask individual sources. |
 | Timer and panel | A 1 ms software tick drives one-shot or periodic expiration and eight-sample switch debounce. The most significant byte snapshots the wrapping tick count. J8 switches pull low when pressed and read as set bits in PANEL_IN. Lamps reflect the low two output bits. |
 | RTC | DS3231 at `68` hex, 400 kHz, 1 ms timeout per I²C transfer. Fetch checks oscillator stop, BCD, date and 12/24-hour mode. Set writes UTC in 24-hour mode for 2000–2099 and clears oscillator stop. |
-| SD | Active-low detect GP44. Start at 400 kHz, request high capacity with CMD8/ACMD41, check OCR and CSD v2, then use 10 MHz nominal SPI. Allow 1 second for initialization and 100 ms per data token. CMD17 returns 512 bytes only after CRC16 passes. |
+| SD | Active-low detect GP44. Start at 400 kHz, request high capacity with CMD8/ACMD41, check OCR and CSD v2, then use 10 MHz nominal SPI. Allow 1 second for initialization and 100 ms per data token. CMD17 returns 512 bytes only after CRC16 passes. GP44 rising edges latch removal even across a rapid swap. |
 
 The two serial ports each have 64-byte RX and TX rings. One core
 publishes bytes before advancing each producer index. The other consumes
 in order. RTC and SD each have one outstanding command. The bus core
-snapshots arguments, publishes a request, then accepts results only
+freezes the SD LBA and staging buffer, publishes a request, then accepts results only
 after the worker publishes completion. The two devices share a worker,
 so a pending RTC operation can wait behind card initialization.
 SD polling services serial traffic. No RTOS or DMA is assumed.
+
+CMD24 sends a single 512-byte data packet with CRC16. Require an
+accepted token (low five bits 05), clock through programming busy
+(500 ms limit) and check both CMD13 status bytes for zero. Explicit
+flush repeats the ready and status checks. This is the completion
+boundary for this SPI implementation. It cannot guarantee that the
+card controller preserves unrelated sectors during a power failure.
+Treat uncertain write or flush completion as unavailable until removal
+or restart. A mounted root remains locked through media changes.
+Core 0 has a 4 KiB stack and core 1 has 2 KiB. Check stack high-water
+marks during simultaneous USB, hashing and SPI tests on hardware.
 
 ## Calculations and timing limits
 
@@ -107,13 +118,13 @@ the build. Jump tables are disabled for this code.
 
 | Path | Modeled maximum cycles |
 | --- | ---: |
-| Empty poll through the next poll, including one background operation | 99 |
+| Empty poll through the next poll, including one background operation | 97 |
 | FIFO submission through the next poll, including IRQ and peak accounting | 93 |
 | Poll with a request through the TX FIFO store | 123 |
 
 The four-phase handshake allows one outstanding word. The worst arrival
 just misses a poll or follows the previous reply. Take the larger of
-99 and 93, then add 123, giving 222. Core 1 interleaves FIFO
+97 and 93, then add 123, giving 220. Core 1 interleaves FIFO
 checks with seven background phases for RX/TX state on each port,
 RTC, SD, link and overrun on each port, and media detection.
 Timer, panel and IRQ updates also run in separate polls. The bus
@@ -151,10 +162,10 @@ per instruction, including one charge per multiple transfer. Add
 
 | Added waits | Service cycles | Spare cycles | ACK spare at 16 MHz, ns | ACK spare at 25 MHz, ns |
 | ---: | ---: | ---: | ---: | ---: |
-| 0 | 222 | 58 | 1744.74 | 484.74 |
+| 0 | 220 | 60 | 1758.63 | 498.63 |
 | 1 | 250 | 30 | 1550.30 | 290.30 |
 | 2 | 280 | 0 | 1341.97 | 81.97 |
-| 3 | 310 | −30 | 1133.63 | −126.37 |
+| 3 | 312 | −32 | 1119.74 | −140.26 |
 
 These values use Arm GNU 14.2.1 with the bus loop compiled at `-O1`.
 The candidate check requires the first three rows to meet both limits.
@@ -164,14 +175,18 @@ Recheck after any compiler, SDK, optimisation or source change.
 
 ## Simulation
 
-Thirteen host tests compile the same register, serial and device C sources.
+Fifteen host tests compile the same register, serial and device C sources.
 They check the reset table, holes, masks, scratch, both OFFER samples,
 reset with work outstanding, FIFO overflow, underflow, wrap, IRQ
 masking, timer snapshot and rollover, and panel debounce. The PIO peer
 uses the C handler against the local and interface gates at both CPU
 clock rates, including a reply drained during a later request. The
 peer supplies the full 280-cycle delay. The separate Unicorn instruction
-check sampled up to 57 instructions in a handler. It omits elapsed time.
+check sampled up to 49 instructions in a handler. It omits elapsed time.
+
+The [SD tests](management.md#interrupted-uploads-and-rom-changes)
+exercise ownership, write completion and publication failures. See the
+[separate two-boot test](netbsd.md#17-persistent-sd-root) for file persistence.
 
 The device fixtures exercise RTC leap dates and limits, invalid BCD,
 oscillator stop and an absent RTC. The SPI fixture supplies CSD and
@@ -216,6 +231,11 @@ load, probe skew and captures. No measurements exist.
 - The [SD Physical Layer Simplified Specification](https://www.sdcard.org/downloads/pls/)
   v9.10 requires agreement to the SD Association download terms.
   Page-level verification remains open for an authorised copy.
-  Verify SPI initialization, addressing, CRC and timeouts for the read path.
-  Step 17 must also cover write completion and flush. Keep SD protocol
-  assumptions provisional until checked.
+  Verify SPI initialization, addressing, CRC, programming busy, CMD13,
+  timeouts and flush semantics. Treat these limits as provisional.
+  The pinned [NetBSD command definitions](https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/dev/sdmmc/sdmmcreg.h#L32-L42)
+  and [SPI status definitions](https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/dev/sdmmc/sdmmcreg.h#L199)
+  provide a cross-check.
+- [RP2350 release 9](../datasheets/rp2350-release-9.pdf), p. 627,
+  table 795 gives the GP44 rising-edge latch at INTR5 bit 19. The
+  worker clears that event only after observing absence or at startup.

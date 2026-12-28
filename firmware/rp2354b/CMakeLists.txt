@@ -6,11 +6,13 @@ include($ENV{PICO_SDK_PATH}/external/pico_sdk_import.cmake)
 project(leo_io C CXX ASM)
 set(CMAKE_C_STANDARD 11)
 pico_sdk_init()
-add_executable(leo_io main.c io.c devices.c serial.c usb.c)
+add_executable(leo_io main.c io.c devices.c upload.c serial.c usb.c)
+# Core 0 pumps USB inside card transfers and validates complete images.
+target_compile_definitions(leo_io PRIVATE PICO_STACK_SIZE=4096 PICO_CORE1_STACK_SIZE=2048)
 set_target_properties(leo_io PROPERTIES LINKER_LANGUAGE C)
 target_include_directories(leo_io PRIVATE . ../../build/include)
 pico_generate_pio_header(leo_io ${CMAKE_CURRENT_SOURCE_DIR}/../../spec/southbridge.pio)
-target_link_libraries(leo_io pico_stdlib pico_multicore hardware_pio hardware_uart
+target_link_libraries(leo_io pico_stdlib pico_rand pico_multicore hardware_pio hardware_uart
                       hardware_i2c hardware_spi tinyusb_device)
 pico_set_binary_type(leo_io copy_to_ram)
 pico_add_extra_outputs(leo_io)

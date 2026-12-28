@@ -39,7 +39,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 10 · [Test ROM](rom.md) | Cross-build, image and disassembly checks, 32 MiB CPU test, DRAM execution and LED fault codes | [Open](rom.md#bench-checks--open) |
 | 11 · [Layout](layout.md) | Four-layer routing, connectivity, parity and trace calculations. Release checks open | [Open](layout.md#bench-checks--open) |
 | 12 · [Core bring-up](bringup.md) | Board-model boot, two full RAM passes, ten injected faults and dual-clock bus replay | [Open](bringup.md#bench-checks--open) |
-| 13 · [I/O firmware](firmware.md) | RP2354B cross-build, register and peripheral tests. 222 cycles in the base model | [Open](firmware.md#bench-checks--open) |
+| 13 · [I/O firmware](firmware.md) | RP2354B cross-build, register and peripheral tests. 220 cycles in the base model | [Open](firmware.md#bench-checks--open) |
 | 14 · [ROM monitor](monitor.md) | Console commands, protected memory, ELF validation and SD boot in simulation | [Open](monitor.md#bench-checks--open) |
 | 14A · [Indicators](board-review.md) | Buffered sensing, load, release and placement checks with `make indicators` | [Open](board-review.md#verification) |
 | 14B · [Mechanical](mechanical.md) | Drawings, socket drills, service access and spacer with `make mechanical` and `make jlc-review` | [Open](mechanical.md#bench-checks--open) |
@@ -55,6 +55,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 15E · [LEO68K kernel](netbsd.md#15e-leo68k-kernel) | NetBSD 11.99.12 reached its first polled message through the ROM and SD loader with translation off | [Open](netbsd.md#bench-checks-open) |
 | 15F · [MMU handoff](netbsd.md#15f-mmu-handoff) | Mapped console, vectors, LWP0 stack, UVM reservations, two remaps and two recovered faults in the same simulated boot | [Open](netbsd.md#bench-checks-open) |
 | 16 · [Single-user shell](netbsd.md#16-single-user-shell) | Cold ROM boot to NetBSD on a 3 MiB RAM disk, user mode, 100 Hz clock, TTY, fork/wait, software FPU and shell restart in simulation | [Open](netbsd.md#bench-checks-open) |
+| 17 · [Persistent SD root](netbsd.md#17-persistent-sd-root) | Read-only mount, file write, sync, CDC 1 kernel update, cold boot and file readback on simulated media | [Open](netbsd.md#bench-checks-open) |
 
 ## Board review and first article
 

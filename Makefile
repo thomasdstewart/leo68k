@@ -111,7 +111,7 @@ map:
 # SDK checkout stays outside the source tree. Pin TinyUSB via the SDK gitlink.
 PICO_SDK_PATH ?= $(CURDIR)/build/pico/sdk
 PICO_SDK_REV := a1438dff1d38bd9c65dbd693f0e5db4b9ae91779
-.PHONY: pico-sdk firmware firmware-test
+.PHONY: pico-sdk firmware firmware-test sd-test
 pico-sdk:
 	test -d "$(PICO_SDK_PATH)/.git" || git clone --depth 1 --branch 2.2.0 https://github.com/raspberrypi/pico-sdk.git "$(PICO_SDK_PATH)"
 	test "$$(git -C "$(PICO_SDK_PATH)" rev-parse HEAD)" = "$(PICO_SDK_REV)"
@@ -132,6 +132,9 @@ firmware-test: map
 .PHONY: rom rom-test bringup
 rom: map
 	$(MAKE) -C rom
+
+sd-test: monitor
+	/usr/bin/python3 -m unittest discover -s tests -p test_sd.py -v
 
 rom-test: rom
 	/usr/bin/python3 -m unittest discover -s tests -p test_rom.py -v
@@ -257,3 +260,18 @@ netbsd-shell-run: monitor
 		stty -echo -icanon min 1 time 0 || exit 1; \
 	fi; \
 	$(SHELL_CORE) $(OUT)/monitor/monitor.bin $(SHELL_OUT)/sd.img
+
+# Step 17. Only the simulator's disposable copy is writable.
+.PHONY: netbsd-sd-kernel netbsd-sd-image netbsd-sd-test netbsd-sd
+netbsd-sd-kernel: map
+	python3 -m netbsd.kernel SDROOT
+
+netbsd-sd-image:
+	python3 -m netbsd.ramdisk --sd
+
+netbsd-sd-test: monitor
+	python3 -m sim.shell.sd
+
+netbsd-sd: netbsd-sd-kernel
+	$(MAKE) netbsd-sd-image
+	$(MAKE) netbsd-sd-test
