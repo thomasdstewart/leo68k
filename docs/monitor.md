@@ -180,7 +180,9 @@ MMU circuitry, instruction timing, USB enumeration and SPI signalling.
 The tests check the installed vector addresses. The separate
 [Step 15D board tests](netbsd.md#15d-board-and-peripherals) exercise
 vector 2 dispatch, MMU translation and SPI commands in simulation.
-Physical boot and service measurements remain open.
+The [LEO68K kernel test](netbsd.md#15e-leo68k-kernel) also checks the
+entry registers, all loaded bytes and the zero-filled tail before the
+first kernel instruction. Physical boot and service measurements remain open.
 
 ## Bench checks — open
 

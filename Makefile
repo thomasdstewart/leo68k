@@ -212,3 +212,16 @@ $(BOARD)/sd.img: $(BOARD)/board.elf rom/mkimage.py
 
 board-test: rom monitor $(BOARD)/sd.img
 	/usr/bin/python3 -m unittest discover -s tests -p test_board.py -v
+
+# Step 15E uses the Step 15B cross tools. Keep downloads out of normal CI.
+LEO_KERNEL := build/netbsd/leo68k
+.PHONY: netbsd-kernel netbsd-boot
+netbsd-kernel: map
+	python3 -m netbsd.kernel
+	$(MAKE) netbsd-boot
+
+netbsd-boot: monitor
+	cd $(LEO_KERNEL) && sha256sum -c SHA256SUMS
+	python3 -m netbsd.elf $(LEO_KERNEL)/netbsd
+	python3 rom/mkimage.py $(LEO_KERNEL)/netbsd $(LEO_KERNEL)/sd.img
+	/usr/bin/python3 -m netbsd.boot

@@ -1,0 +1,8 @@
+/* One physical IRQ at IPL2. Mask it at both VM and scheduler priority. */
+#define MACHINE_PSL_IPL_SOFTCLOCK PSL_IPL1
+#define MACHINE_PSL_IPL_SOFTBIO PSL_IPL1
+#define MACHINE_PSL_IPL_SOFTNET PSL_IPL1
+#define MACHINE_PSL_IPL_SOFTSERIAL PSL_IPL1
+#define MACHINE_PSL_IPL_VM PSL_IPL2
+#define MACHINE_PSL_IPL_SCHED PSL_IPL2
+#include <m68k/intr.h>

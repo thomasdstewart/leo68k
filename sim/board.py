@@ -50,8 +50,14 @@ class Bridge:
                 return binascii.crc_hqx(data, 0)
 
             self.reader = sector  # Pin the callback while the card is mounted.
+            # CSD v2 advertises (C_SIZE + 1) groups of 1024 sectors.
+            c_size = max(0, (len(card) - 1) // (block * 1024))
+            if c_size >= 1 << 22:
+                raise ValueError("card too large for SDHC/SDXC")
+            csd = b"\x40" + bytes(6) + c_size.to_bytes(3, "big") + bytes(6)
             dev.mount_image.restype = None
-            dev.mount_image(sector)
+            dev.mount_image.argtypes = [type(sector), ctypes.c_char_p, ctypes.c_uint16]
+            dev.mount_image(sector, csd, binascii.crc_hqx(csd, 0))
             dev.media(1)
         dev.devices()
         dev.poll_bus()
@@ -124,15 +130,57 @@ class Board(CPU):
         self._unmap_all()
         u.mem_map_ptr(0, TOP, uc.UC_PROT_ALL, self.base)
         self.flat = True
+        self._native(start, end, 10)
+
+    def _native(self, start, end, seconds):
+        """Bounded execution of masked, untranslated ROM loops."""
+        u = self.core
         u.hook_del(self.code_hook)
         try:
             u.ctl_remove_cache(ROM, LAST)
-            u.emu_start(start, end, timeout=10_000_000)
+            u.emu_start(start, end, timeout=seconds * 1_000_000)
             if u.reg_read(PC) != end:
-                raise TimeoutError(f"DRAM sweep at {u.reg_read(PC):08x}")
+                raise TimeoutError(f"ROM at {u.reg_read(PC):08x}")
         finally:
             self.code_hook = u.hook_add(uc.UC_HOOK_CODE, self._instruction)
             u.ctl_remove_cache(ROM, LAST)
+
+    def load(self, entry):
+        """Run the monitor's load/go path for large, validated images.
+
+        Keep the CPU adapter for cold start and launch. Only the monitor
+        command loop uses native MMIO callbacks to avoid creating a host
+        mapping and a trace object for every byte of the image.
+        """
+        u = self.core
+        self.run(u.reg_read(PC), self.sym["monitor_start"])
+        if not self.flat or not self.rp or self.ready != 0 or self.mmu.tc or u.reg_read(SR) & 0x700 != 0x700:
+            raise Unsupported("monitor needs a responsive peer and masked interrupts")
+
+        def transfer(offset, size, value):
+            beat = self.bus.cycle(IO + offset, size=size, write=value)
+            if beat.target != "io" or not beat.inhibit:
+                raise Unsupported(f"bad monitor transfer at {offset:02x}")
+            return self.rp.transfer(beat.offset, value)
+
+        def read(cpu, offset, size, _):
+            return transfer(offset, size, None)
+
+        def write(cpu, offset, size, value, _):
+            transfer(offset, size, value)
+
+        # Keep ROM resident throughout the native loop. Refilling the
+        # executable mapping during MMIO can crash Unicorn 2.1.
+        super()._unmap_all()
+        u.mem_map_ptr(ROM, len(self.image), uc.UC_PROT_READ | uc.UC_PROT_EXEC,
+                      ctypes.addressof(self.flash))
+        u.mmio_map(IO, PAGE, read, None, write, None)
+        try:
+            self._native(self.sym["monitor_start"], self.sym["launch"], 180)
+        finally:
+            u.mem_unmap(IO, PAGE)
+            u.mem_unmap(ROM, len(self.image))
+        self.run(self.sym["launch"], entry)
 
     def _physical(self, pos, size, value, fc):
         # Control operands, exception frames and RTE's buffered store.

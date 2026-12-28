@@ -14,7 +14,8 @@ the calculations, simulations and unmeasured bench checks. The [NetBSD port](doc
 has a working m68k cross-build. [Supervisor MMU tests](docs/netbsd.md#15c-supervisor-emulation)
 and [board boot tests](docs/netbsd.md#15d-board-and-peripherals) pass in
 simulation. Run `make board-test` to boot the monitor and SD payload.
-The LEO68K kernel is next.
+The [LEO68K kernel](docs/netbsd.md#15e-leo68k-kernel) reaches its first
+console message in simulation. Enabling the MMU is next.
 
 **Revision C.** The [four indicators](docs/board-review.md) show 5V,
 RESET, HALT and CPU status. [Step 14D](docs/power.md) adds USB protection,

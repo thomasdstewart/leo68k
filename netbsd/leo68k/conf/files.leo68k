@@ -1,0 +1,20 @@
+maxpartitions 8
+
+device mainbus {}
+attach mainbus at root
+file arch/leo68k/leo68k/machdep.c
+file arch/m68k/m68k/bus_dma.c
+file arch/m68k/m68k/bus_space_simple.c
+file arch/m68k/m68k/dumpsys.c
+file arch/m68k/m68k/m68k_intr.c
+file arch/m68k/m68k/m68k_intr_stubs.s
+file dev/cons.c
+file kern/subr_disk_4bsd.c
+
+device-major cons char 0
+device-major ctty char 1
+device-major mem char 2
+device-major swap char 3 block 3 vmswap
+device-major log char 6
+device-major filedesc char 21
+device-major rnd char 35

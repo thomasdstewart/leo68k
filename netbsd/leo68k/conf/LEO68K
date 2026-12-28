@@ -1,0 +1,11 @@
+machine leo68k m68k
+include "conf/std"
+include "arch/m68k/conf/std.m68k"
+
+options M68030
+options __HAVE_NEW_PMAP_68K
+makeoptions COPTS="-O2 -fno-reorder-blocks"
+maxusers 4
+
+config netbsd root on ? type ?
+mainbus0 at root

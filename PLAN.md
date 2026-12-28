@@ -249,7 +249,7 @@ image hashes before any production decision.
 
 ## NetBSD and networking
 
-**Step 15 is in progress. 15A–15D are complete. 15E is next.** The board
+**Step 15 is in progress. 15A–15E are complete. 15F is next.** The board
 is paused at the engineering hold. Steps 15–19 can proceed without
 fabrication. Use the leo68k memory map and devices. Keep source pins,
 patches and cross-build scripts in `netbsd/`, and generated trees and
@@ -266,8 +266,8 @@ Work in order and update the [port record](docs/netbsd.md) at each step.
 | 15B · Cross-build baseline · complete | [NetBSD 11.99.12 GENERIC](docs/netbsd.md#15b-reference-build) built from the unmodified pin. The host checker and linked monitor reject its 00002000 load address. Reproduce with `make netbsd-reference`. |
 | 15C · 68030 emulation · complete in simulation | [Linked supervisor tests](docs/netbsd.md#15c-supervisor-emulation) pass for TC/SRP, code and data remapping, ATC flush, vector 2, A/B frames, saved status, restart and unsupported operations. See [model limits](docs/netbsd.md#model-limits). |
 | 15D · Board and peripherals · complete in simulation | [Board tests](docs/netbsd.md#15d-board-and-peripherals) pass for independent JP2 boot, cache clear, overlay, RAM and ROM, byte registers, timeout and level 2 autovector. The Step 14 payload boots from SD. A second payload exercises translated I/O with the Step 13 firmware. `make board-test` saves transcripts and hashes under `build/review/board/`. [Bench checks](docs/netbsd.md#bench-checks-open) remain open. |
-| 15E · LEO68K kernel · next | Extend the simulated card capacity for the kernel image and cover any new CPU operations needed at startup. Add the machine configuration, linker layout and startup using shared m68k code. Build a real `LEO68K` kernel without an FPU. Clear the reserved 68851 SG bit in the supervisor root pointer. Separate code and data. Save D0 and A1 before use, allocate LWP0 outside reserved RAM and replace Linux bootinfo. Check every ELF segment with `python3 -m netbsd.elf` and verify entry state, BSS and bootstrap allocations against the monitor reservations. Boot through `load` and `go` and capture the first polled console message with translation off. |
-| 15F · MMU handoff | Install vectors, stack, supervisor mappings and cache-inhibited device pages. Enable translation and capture a second message from the same kernel. Prove a nonidentity translation and a controlled fault, capture the [fault record](docs/netbsd.md#bench-checks-open) on the console, record the memory budget and rerun cold boot and missing-bridge tests. |
+| 15E · LEO68K kernel · complete through first message in simulation | [NetBSD 11.99.12](docs/netbsd.md#15e-leo68k-kernel) boots via `load` and `go` with no FPU. The build and boot checks verify RX/RW segments, register handoff, zero fill, LWP0, supervisor tables and reserved RAM. The polled console prints once with translation off. `make netbsd-kernel` records hashes and logs in `build/netbsd/leo68k/`. [Bench checks](docs/netbsd.md#bench-checks-open) remain open. |
+| 15F · MMU handoff · next | Continue from the 15E wait loop. Enable translation with the generated tables, switch to the cache-inhibited bridge VA and LWP0 stack, and install vectors. Keep both monitor reservations out of the free page list. Capture a second message from the same kernel. Prove a nonidentity translation and a controlled fault, capture the [fault record](docs/netbsd.md#bench-checks-open) on the console, record the memory budget and rerun cold boot and missing-bridge tests. |
 
 ### Steps 16–19
 

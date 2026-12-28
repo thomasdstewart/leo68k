@@ -1,0 +1,32 @@
+MACHINE_ARCH=m68k
+.include <bsd.own.mk>
+
+LEO68K= $S/arch/leo68k
+GENASSYM_CONF= $S/arch/m68k/m68k/genassym.cf
+CPPFLAGS+= -Dleo68k
+CMACHFLAGS= -m68030 -Wa,-mcpu=68030
+CFLAGS+= ${CMACHFLAGS} -msoft-float
+AFLAGS+= -x assembler-with-cpp
+
+OPT_MODULAR= %MODULAR%
+.include "$S/arch/m68k/conf/Makefile.kern.m68k.inc"
+# No 68881, even for the common FPU_NONE implementation.
+M68K_KERN_FPU= ${NORMAL_C}
+
+MD_OBJS= locore.o
+MD_SFILES= ${LEO68K}/leo68k/locore.s
+locore.o: ${LEO68K}/leo68k/locore.s assym.h
+	${NORMAL_S}
+
+LINKSCRIPT= -T ${LEO68K}/conf/kernel.ld
+locore.o pmap_68k.o sys_machdep.o trap.o: Makefile
+copy.o copypage.o lock_stubs.o: assym.h
+
+%INCLUDES
+%OBJS
+%CFILES
+%SFILES
+%LOAD
+%RULES
+.include "$S/conf/Makefile.kern.inc"
+%MAKEOPTIONSAPPEND

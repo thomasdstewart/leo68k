@@ -1,27 +1,22 @@
 # NetBSD port
 
-**Steps 15A–15D complete.** The [reference kernel](#15b-reference-build)
-builds. The monitor rejects its reserved load address as expected.
-[Supervisor translation and fault restart](#15c-supervisor-emulation)
-and [board boot](#15d-board-and-peripherals) pass in simulation.
-The [plan](../PLAN.md#netbsd-and-networking)
-continues with the LEO68K kernel in 15E. Hardware stays on hold.
+**Steps 15A–15E complete through the first kernel message in simulation.**
+The [LEO68K kernel](#15e-leo68k-kernel) boots from the monitor's SD
+image and builds its supervisor tables. The [plan](../PLAN.md#netbsd-and-networking)
+continues with the MMU handoff in 15F. Hardware stays on hold.
 
 ## Key findings
 
 - NetBSD [commit a0acf24867f7](https://github.com/NetBSD/src/commit/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd)
   lists both `virt68k` and `atari` as m68k machines. It has no `leo68k` target.
 - The default virt68k text address is `0x2000`. That is inside the
-  monitor's reserved low memory. Start the new kernel at `0x10000` and
-  check the **first loadable byte**, including any ELF headers the
-  linker puts before the text. Keep the existing ROM checks intact.
-- The 68030 backend passed linked translation tests, including
-  recovery from invalid and write-protected pages. Check the [SRP
-  prototype](#calculations-and-port-assumptions) before using the
-  shared NetBSD bootstrap code.
-- The unchanged monitor booted the Step 14 payload from simulated
-  SD. A second payload exercised translated I/O, a timer interrupt
-  and a bus fault. A NetBSD kernel has yet to boot on leo68k.
+  monitor's reserved low memory. LEO68K starts at 00010000 with
+  separate code and data segments. The ROM checks are unchanged.
+- Shared m68k startup assumptions needed two adjustments. LWP0 must
+  live above the image and the [SRP prototype](#calculations-and-port-assumptions)
+  must clear the 68851 SG bit on a 68030.
+- The kernel reached its first message after 2,121 sector reads and
+  a call to NetBSD's `pmap_bootstrap1`. Translation remains off.
 
 ## Source and reproducibility
 
@@ -41,8 +36,7 @@ is the full Git commit ID. The fetch checks out only that revision under
 run the upstream `build.sh -m MACHINE -a m68k list-arch` for both ports.
 Existing changes, extra files or another revision stop the check without
 overwriting work. For a pin update, preserve the old checkout elsewhere
-and rerun the fetch. Use separate worktrees and object directories for
-port patches and builds. Ordinary project tests use a local Git fixture
+and rerun the fetch. Keep port edits and objects outside the clean checkout. Ordinary project tests use a local Git fixture
 and require no NetBSD download.
 
 ## 15B reference build
@@ -123,8 +117,8 @@ loop. The entry is even, executable and backed by file bytes.
 
 **One loader rule fails.** The first 57,344 bytes of the segment
 overlap reserved RAM at 00002000–0000FFFF. The linker also warns about
-a writable executable segment. The ROM permits these flags. In 15E link
-at 00010000 or above and separate read-only code from writable data.
+a writable executable segment. The ROM permits these flags. LEO68K separates
+read-only code from writable data and starts at 00010000.
 Use `python3 -m netbsd.elf path/to/kernel` to check the
 [monitor rules](monitor.md#card-layout-and-loader) before packaging.
 It exits nonzero for GENERIC.
@@ -238,12 +232,11 @@ See Motorola [MC68030UM §9][mmu], pp. 9-15–19 for ATC behaviour,
 9-21–26 and 9-41–44 for descriptors and history bits, 9-52–56 for SRP
 and TC, and 9-59–64 for PTEST status and flushing.
 
-**Step 15E must check the SRP prototype.** In the pinned GENERIC ELF,
+**SRP prototype corrected in 15E.** In the pinned GENERIC ELF,
 `protorp` at 00303B64 starts with 80000202. NetBSD's [shared
 definition][layout] includes the 68851 globally shared bit (bit 9).
 The 68030 lacks that feature and specifies zero for these unused bits
-(§9, pp. 9-51 and 9-53). Clear that bit for the new port before loading
-the register. The adapter rejects the reserved bit. No physical response
+(§9, pp. 9-51 and 9-53). The new port clears it in the generated constants. The adapter rejects the reserved bit. No physical response
 to setting it has been measured.
 
 ### Simulation results
@@ -290,8 +283,8 @@ SP+0A, the data address at SP+10 and the output buffer at SP+18.
   It cannot predict which frame real silicon will select for a store.
   Unsupported cycles, layouts and restart forms stop the run.
 - Cover additional operands, cache settings and fault paths as
-  encountered in 15E–F. User translation, full trap handling
-  and FPU emulation remain for Step 16. No kernel has run on leo68k.
+  encountered in 15F. User translation, full trap handling
+  and FPU emulation remain for Step 16.
 
 ## 15D board and peripherals
 
@@ -387,16 +380,153 @@ artifact contains the following files under `build/review/board/`.
   caches, flash service and master-mode interrupts are outside this run.
 - Timer and panel samples are injected explicitly. The worker runs
   between bus accesses, exposing BUSY for one access. UART and USB
-  end at the FIFOs. The SPI fixture advertises 1024 sectors and
-  rejects reads outside the supplied image. Increase its capacity
-  for larger kernels in 15E. SD writes remain in Step 17.
+  end at the FIFOs. Since 15E the SPI fixture rounds capacity up
+  to groups of 1,024 sectors and rejects reads outside the supplied image. SD writes remain in Step 17.
 - Use [Step 12](bringup.md) for the timed replay and [Step 13](firmware.md)
   for service and cancellation tests. These runs give no physical
   timing, media reliability or USB enumeration results.
 
+## 15E LEO68K kernel
+
+**The kernel reached its first polled message in simulation.** The
+unchanged monitor read the NetBSD ELF from the simulated card. The
+kernel saved the monitor registers, ran the shared m68k page-table
+builder and wrote its release and configuration to the console.
+It waits at `leo_wait` with interrupts masked and translation off.
+Step 15F starts here. NetBSD `main()`, user processes and a shell have
+not run.
+
+### Build and repeat
+
+Start with the [15B dependencies](#reproduce). Run the first two
+commands once per NetBSD pin or toolchain change. Run the third after
+port edits. The fourth repeats the boot with the existing kernel.
+
+```sh
+make netbsd-source
+NETBSD_JOBS=5 make netbsd-reference
+NETBSD_JOBS=5 make netbsd-kernel
+make netbsd-boot
+```
+
+The [build script][leobuild] uses NetBSD's `nbconfig` and the 15B
+m68k cross tools. It overrides the make wrapper's machine with
+`MACHINE=leo68k`. Each build gets fresh source and object directories.
+The private source tree links to the verified pin, adds
+[sys/arch/leo68k][leoport] and reuses unchanged virt68k header wrappers.
+It removes the automatic `M68K_FPCOPROC` dependency of M68030 in its
+own copy of `files.m68k`. The kernel uses `-m68030 -msoft-float`,
+including for the common FPU code. The hardware FPU type is
+`FPU_NONE`. No Goldfish devices, Linux boot records or virt68k startup
+are required. The build checks the upstream checkout again on exit.
+
+Find the following local files under `build/netbsd/leo68k/`.
+
+| Files | Purpose |
+| --- | --- |
+| `netbsd`, `netbsd.map`, `elf.txt`, `SHA256SUMS` | Unstripped kernel, linker map, ELF inspection and kernel hash |
+| `kernel.log`, `versions.txt`, `assym.h`, `opt_m68k_arch.h` | Build output, source pin, tools, assembly constants and CPU options |
+| `sd.img`, `console.log`, `boot.txt` | Raw Step 14 image, captured console bytes, ROM/ELF/card hashes and boot checks |
+
+The build is opt-in. `make check` runs [offline tests][leotests] for the
+private source tree, rejection of writable executable segments and a
+large-offset load. The last test moves the Step 14 data past the old
+card limit and checks 262,148 zero-filled bytes, including a deliberate
+corruption of the last byte. The ROM clears the segment tail once.
+The kernel has no second clear loop with a 16-bit iteration count.
+
+### Layout and calculations
+
+The [linker script][leolink] starts the first file-backed instruction
+at 00010000. ELF headers stay outside the loaded ranges. Addresses and
+offsets are hexadecimal. Sizes below are decimal bytes.
+
+| Load | File offset | VA = PA | File size | Memory size | Zero fill |
+| --- | --- | --- | --- | --- | --- |
+| Read and execute | 00002000 | 00010000 | 1,015,380 | 1,015,380 | 0 |
+| Read and write | 000FA000 | 00108000 | 68,940 | 101,204 | 32,264 |
+
+The second segment ends at 00120B54 exclusive. Rounding up to 4 KiB
+gives 00121000. [Shared pmap][pmap] uses 15 more pages, or 60 KiB.
+LWP0 occupies two pages, the supervisor root one, the null table one
+and the leaf tables eleven. The next free physical address is
+00130000. The monitor reserves 00000000–0000FFFF and
+01FF0000–01FFFFFF. The kernel checks the upper bound before pmap
+clears its allocations. The 8,192-page physical count sizes the
+tables. Step 15F must keep the reservations out of the free page list.
+
+The new port's [pmap header][leopmap] overrides the shared SRP
+definition for both C and generated assembly constants. The observed
+first longword is 80000002. See [MC68030UM §9][mmu], pp. 9-51–56
+for the reserved SG bit and supervisor translation control. Both
+transparent translation registers start disabled.
+
+### Cold boot results
+
+`python3 -m netbsd.elf build/netbsd/leo68k/netbsd` accepted both
+segments. The [boot check][leoboot] verified the image against the
+ELF, then let the CPU execute both RAM sweeps and the monitor. The
+simulated CSD advertises 3,072 sectors for the 2,627-sector raw image.
+The firmware completed 2,121 CMD17 reads through LBA 2,135. The
+monitor only needs the headers and loadable bytes. Two clean builds
+produced identical boot records and SHA-256 hashes.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `netbsd` | `5a636751182ff52cc47ce368e0fce5625538c7f5a92054874b8c87e4f7ec6541` |
+| `sd.img` | `034fc93580068695ff8137181e0220d287bf7674434f1c0364bde06132bbebf3` |
+
+```text
+leo68k
+> load
+entry 00010000
+> go
+NetBSD/leo68k 11.99.12 (LEO68K) 68030 pre-MMU
+```
+
+- At entry PC and A0 were 00010000, A1 was E0000000, D0 and SP were
+  02000000, SR was 2700 and VBR and TC were zero. Every loaded byte
+  matched the ELF and the entire data tail was zero.
+- [Startup][leostart] saved D0 and A1 before reuse, switched to
+  the temporary stack at 00109000 and called the [board code][leomd].
+  It left LWP0 allocation to `pmap_bootstrap1`. Both monitor reservations
+  remained byte-for-byte identical from kernel entry to the wait loop.
+- The supervisor root at 00123000 describes write-protected text and
+  writable data. VA 00529000 points to E0000000 with cache inhibit.
+  These are checks of the generated tables in RAM. The kernel still
+  polled physical E0000011 and wrote E0000010 using byte transfers.
+  It reached PC 00010024 with no exceptions and TC still zero.
+
+### Limits and follow-up
+
+The large-image test suspends the Python instruction hook during
+the monitor command loop. Unicorn executes the linked instructions.
+Each byte still goes through the bus decoder, firmware and simulated
+peripherals. The hook resumes at `launch` before the kernel runs.
+Use the regular board tests for missing responders and fault injection.
+The simulated card capacity follows the firmware's CSD v2 calculation.
+Physical card conformance remains [open](firmware.md#sources-and-open-checks).
+
+Step 15F must activate the tables, switch to the mapped console and
+LWP0 stack, install vectors and prove a controlled fault. The kernel
+intentionally stops before those operations. The full console, clock
+and delay hooks fail explicitly if called before Step 16 supplies drivers.
+
 ## Bench checks open
 
-No measurements exist. After release, repeat the [independent boot and
+**15E remains unmeasured.** After board release, follow the
+[independent JP2 boot check](monitor.md#bench-checks--open) first.
+Power down, remove JP2 and keep JP1, JP3 and JP4 open. Use the verified
+monitor and a disposable card containing the 15E raw image at LBA 0.
+Start at 16 MHz. Assert DTR on J4 CDC 0, issue `load` and `go` and
+capture J5 GP32–35, U1 address, FC, AS#, R/W, D31–24, CIIN# and
+TP33–35. Require entry 00010000, one exact pre-MMU line as above,
+supervisor byte accesses only at E0000010/11 during output, CIIN#
+low on those cycles and no BERR#. With caches off, confirm repeated
+fetches at `leo_wait` and no further I/O. Repeat at the upper clock
+only after timing qualification.
+
+For 15F, repeat the [independent boot and
 monitor checks](monitor.md#bench-checks--open) at 16 MHz first. With
 power off remove JP2, leave JP1, JP3 and JP4 open, then boot the
 15F image over the monitor's SD path. Capture J4 CDC 0, TP99/100,
@@ -434,6 +564,14 @@ through 00012008 into the payload's fault loop. Compare addresses to
 against the [interface limits](southbridge.md#bench-checks--open).
 Repeat at the upper clock only after qualification.
 
+[leoport]: https://github.com/thomasdstewart/leo68k/tree/main/netbsd/leo68k
+[leobuild]: https://github.com/thomasdstewart/leo68k/blob/main/netbsd/kernel.py
+[leotests]: https://github.com/thomasdstewart/leo68k/blob/main/tests/test_kernel.py
+[leolink]: https://github.com/thomasdstewart/leo68k/blob/main/netbsd/leo68k/conf/kernel.ld
+[leopmap]: https://github.com/thomasdstewart/leo68k/blob/main/netbsd/leo68k/include/pmap.h
+[leoboot]: https://github.com/thomasdstewart/leo68k/blob/main/netbsd/boot.py
+[leostart]: https://github.com/thomasdstewart/leo68k/blob/main/netbsd/leo68k/leo68k/locore.s
+[leomd]: https://github.com/thomasdstewart/leo68k/blob/main/netbsd/leo68k/leo68k/machdep.c
 [cache]: ../datasheets/mc68030um-08-section-06-on-chip-cache-memories.pdf
 [buscycles]: ../datasheets/mc68030um-09-section-07-bus-operation.pdf
 [board]: https://github.com/thomasdstewart/leo68k/blob/main/sim/board.py
