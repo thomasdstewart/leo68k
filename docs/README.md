@@ -51,6 +51,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 15A · [NetBSD baseline](netbsd.md) | Pinned checkout, reference ports and monitor handoff reviewed. Unextended Unicorn 2.1.0 fails the PMOVE probe. See 15C | [Open](netbsd.md#bench-checks-open) |
 | 15B · [Cross-build](netbsd.md#15b-reference-build) | Built virt68k GENERIC. Host and ROM rejected its low address. No kernel boot yet | [Open](netbsd.md#bench-checks-open) |
 | 15C · [Supervisor MMU](netbsd.md#15c-supervisor-emulation) | Linked page walks, remapping, write protection and restart through both bus fault frame formats | [Open](netbsd.md#bench-checks-open) |
+| 15D · [Board and peripherals](netbsd.md#15d-board-and-peripherals) | Independent JP2 boot, SD handoff, translated firmware registers, timer autovector and bus errors in simulation | [Open](netbsd.md#bench-checks-open) |
 
 ## Board review and first article
 
@@ -76,6 +77,7 @@ the LED latch and external reset. This passes at the functional level.
 The test supplies the transactions and stores the patterns. For a separate
 32 MiB execution test with flat memory, run `make rom-test`. Run `make bringup`
 for the [integrated simulation](bringup.md) and timed replay.
+Run `make board-test` for the [ROM and firmware boot tests](netbsd.md#15d-board-and-peripherals).
 Signal quality remains open. Run `make refresh`
 and `python3 -m unittest discover -s tests -p test_refresh.py -v` for
 the separate refresh calculations and integrated control tests.

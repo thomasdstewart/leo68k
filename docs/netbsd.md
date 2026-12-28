@@ -1,10 +1,11 @@
 # NetBSD port
 
-**Steps 15A–15C complete.** The [reference kernel](#15b-reference-build)
+**Steps 15A–15D complete.** The [reference kernel](#15b-reference-build)
 builds. The monitor rejects its reserved load address as expected.
 [Supervisor translation and fault restart](#15c-supervisor-emulation)
-pass in simulation. The [plan](../PLAN.md#netbsd-and-networking)
-continues with board integration in 15D. Hardware stays on hold.
+and [board boot](#15d-board-and-peripherals) pass in simulation.
+The [plan](../PLAN.md#netbsd-and-networking)
+continues with the LEO68K kernel in 15E. Hardware stays on hold.
 
 ## Key findings
 
@@ -18,6 +19,9 @@ continues with board integration in 15D. Hardware stays on hold.
   recovery from invalid and write-protected pages. Check the [SRP
   prototype](#calculations-and-port-assumptions) before using the
   shared NetBSD bootstrap code.
+- The unchanged monitor booted the Step 14 payload from simulated
+  SD. A second payload exercised translated I/O, a timer interrupt
+  and a bus fault. A NetBSD kernel has yet to boot on leo68k.
 
 ## Source and reproducibility
 
@@ -196,8 +200,8 @@ even if the guest previously read the page. A flush drops both address
 translation cache (ATC) entries and the corresponding host mappings.
 The [linked program][supervisor] creates its own tables, sets VBR,
 handles vector 2, repairs descriptors, flushes and returns with `RTE`.
-The host loads the segments directly and checks the result. The ROM
-and board models join this backend in Step 15D.
+The host loads the segments directly and checks the result. For the ROM boot path see
+[15D board and peripherals](#15d-board-and-peripherals).
 
 ### Emulator probe
 
@@ -279,15 +283,116 @@ SP+0A, the data address at SP+10 and the output buffer at SP+18.
   PTEST levels 0 and 7. ATC capacity is 22 entries. Replacement uses
   host refill order with recency updates on modeled accesses. It does
   not reproduce the processor's internal history bits or cache timing.
-- Fault restart covers aligned, single-transfer `MOVE.L (An),Dn` and
-  `MOVE.L Dn,(An)` with DF set. The model chooses the in-progress read
+- Fault restart covers aligned, single-transfer byte, word and
+  longword MOVE between Dn and (An) or absolute long addresses with
+  DF set. The model chooses the in-progress read
   and boundary write cases explicitly. Opaque pipeline words are zero.
   It cannot predict which frame real silicon will select for a store.
   Unsupported cycles, layouts and restart forms stop the run.
-- Step 15D needs reset and ROM execution, cache control, board bus
-  errors and interrupt entry. Cover additional operands and fault
-  paths encountered in 15E–F. User translation, full trap handling
+- Cover additional operands, cache settings and fault paths as
+  encountered in 15E–F. User translation, full trap handling
   and FPU emulation remain for Step 16. No kernel has run on leo68k.
+
+## 15D board and peripherals
+
+**Complete in functional simulation.** The [board adapter][board] runs
+the original ROM images on the 15C CPU. The local gate model supplies
+the eight reset-vector bytes and four prefetch bytes. The CPU starts
+with SP 02000000 and PC F0000008. With JP2 fitted there is no RP
+instance. With JP2 open, the [host fixture][fixture] runs the same C
+register handlers and device workers as [Step 13](firmware.md).
+The [Step 8 contract](southbridge.md#register-contract) supplies the
+register offsets, block size and interrupt level.
+
+Run `make board-test` from the repository root with the
+[ROM toolchain](../hardware/README.md#local-checks). The nine
+[board tests][boardtests] also run under `make check`. The review
+artifact contains the following files under `build/review/board/`.
+
+| File | Evidence |
+| --- | --- |
+| `diagnostic.txt`, `offline.txt` | JP2 boot traces, ROM hashes and the offline fault frame |
+| `console.log`, `console.txt` | Step 14 console bytes, ROM and card hashes, SPI sector order and final CPU state |
+| `board.elf`, `board.lst`, `sd.img` | Second SD payload, its disassembly and boot image for the interrupt and fault tests |
+| `devices.log`, `devices.txt` | Second handoff, hashes, local IACK and exception frames |
+
+### Calculations and assumptions
+
+- The ROM writes CACR 00000808. Bits 11 and 3 clear the data and
+  instruction caches and read back as zero. Both enables remain clear.
+  See [MC68030UM §6][cache], pp. 6-21–23.
+- The [bus timeout](bus.md#interrupts-and-faults) is 64 clocks from
+  acceptance, or 4 µs at 16 MHz and 2.56 µs at 25 MHz. These are
+  decision times. Actual pin delays and sampling remain open.
+- Level 2 uses FC 7 at FFFFFFF5. Autovector 24 + 2 gives offset
+  26 × 4 = 0068 hex. VBR 00012000 therefore selects 00012068.
+  See [MC68030UM §7][buscycles], pp. 7-69–74 and
+  [§8][exceptions], pp. 8-19–20, 8-25 and 8-28–34 for masking,
+  interrupt entry and data fault frames.
+
+### Simulation results
+
+1. **Independent boot.** The ROM removed the low alias with latch
+   01, wrote and verified two complementary address patterns across
+   32 MiB and executed the copied RAM test. Latch 03 lit STATUS
+   before any RP access. A separate alias read showed the new DRAM
+   value even after a write of 00. With JP2 fitted the diagnostic
+   stayed in RAM. The monitor took vector 2 once at the ID read
+   E0000000 after 64 clocks (format B, SSW 0155). It reached the
+   offline loop with STATUS lit.
+2. **SD boot.** The SPI fixture served the Step 14 image to the C
+   card reader. CMD17 read sectors 0, 1, 1, 2, 3. The payload checked
+   its entry registers, initialized data and zeroed BSS. A separate
+   run with corrupt CRC returned `SD error` and refused `go`.
+   The successful transcript was
+
+   ```text
+   leo68k
+   > load
+   entry 00010000
+   > go
+   payload OK
+   ```
+
+3. **Translated I/O.** The [second payload][boardguest] installed its
+   own tables and mapped virtual 00081000 to physical E0000000 with
+   cache inhibit. It echoed a network byte, observed and cleared an
+   empty FIFO diagnostic, checked the scratch bytes and fetched
+   1709164800 UTC seconds from a simulated RTC set to 2024-02-29.
+   The panel output mask retained 03. Eight active-low samples
+   produced input and change bits 01.
+4. **Timer and interrupt.** The eighth 1 ms sample expired the
+   one-shot. The CPU held off service at mask 7, then took one local
+   autovector at mask 0. The eight-byte frame saved SR 2015, the
+   resume PC and offset 0068. The handler observed SR 2215 and
+   active bitmap 04 after IACK. Clearing the timer source released
+   IRQ. `RTE` restored SR 2015 and SP 00018000.
+5. **Bus errors.** A word read at 00081020 faulted at E0000020
+   without consuming the next byte. Vector 2 reported the logical
+   address and SSW 0165. Reads of the write-only latch, reserved
+   offset C0 and the first address above DRAM faulted, as did a ROM
+   write with JP4 open. The scratch register accepted service at
+   edge 63. In a forced pre-commit timeout at edge 64, the buffered
+   byte survived a change to D0 and reached scratch on `RTE`.
+   Real late writes can already have committed. Never infer that
+   retrying a FIFO write is safe from this test.
+
+### Board model limits
+
+- The ROM's fill and compare loops execute natively in Unicorn with
+  interrupts masked and translation off. Only the instruction hook
+  is suspended during these loops. PMOVE drops the flat DRAM mapping.
+  Normal RAM and ROM use host pages. Device bytes go through the
+  decoder per instruction. Multi-access I/O instructions, enabled
+  caches, flash service and master-mode interrupts are outside this run.
+- Timer and panel samples are injected explicitly. The worker runs
+  between bus accesses, exposing BUSY for one access. UART and USB
+  end at the FIFOs. The SPI fixture advertises 1024 sectors and
+  rejects reads outside the supplied image. Increase its capacity
+  for larger kernels in 15E. SD writes remain in Step 17.
+- Use [Step 12](bringup.md) for the timed replay and [Step 13](firmware.md)
+  for service and cancellation tests. These runs give no physical
+  timing, media reliability or USB enumeration results.
 
 ## Bench checks open
 
@@ -312,6 +417,29 @@ and the original SP. Decode the frame actually observed against
 Table 8-6. A valid in-progress store frame can differ from the
 simulated boundary case. Keep this check open until captures exist.
 
+For 15D, repeat the [JP2 and SD procedures](monitor.md#bench-checks--open)
+with the Step 14 image. Require latch 01 then 03, one offline fault
+with JP2 fitted and exactly one `payload OK` with JP2 open. Repeat
+the [edge 63/64 test](bus.md#bench-checks--open) using scratch only.
+Then use `build/review/board/sd.img` with the radio disconnected.
+Queue one Z on GP37 at 115200 8N1 before `go`, ground J8 pin 1,
+and use a known UTC clock at J7. Probe GP36/37, GP38/39, GP30,
+U1 G12/G13/H13, FC, A3–1, AVEC#, AS#, D31–24 and TP35 BERR#.
+Require one Z echo, the RTC fetch within one second, panel input 01,
+IPL 101, one FC 7 acknowledge with AVEC# alone and active byte 04
+until the timer clear. Require the resumed code to issue the deliberate
+word read at E0000020, one BERR# without a FIFO strobe and vector 2
+through 00012008 into the payload's fault loop. Compare addresses to
+`board.lst`. Capture bus traffic with caches off and check timings
+against the [interface limits](southbridge.md#bench-checks--open).
+Repeat at the upper clock only after qualification.
+
+[cache]: ../datasheets/mc68030um-08-section-06-on-chip-cache-memories.pdf
+[buscycles]: ../datasheets/mc68030um-09-section-07-bus-operation.pdf
+[board]: https://github.com/thomasdstewart/leo68k/blob/main/sim/board.py
+[fixture]: https://github.com/thomasdstewart/leo68k/blob/main/tests/rp_fixture.c
+[boardguest]: https://github.com/thomasdstewart/leo68k/blob/main/netbsd/board.s
+[boardtests]: https://github.com/thomasdstewart/leo68k/blob/main/tests/test_board.py
 [virt]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/virt68k/virt68k/locore.s#L85-L186
 [atari]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/atari/atari/locore.s#L380-L471
 [link]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/virt68k/conf/Makefile.virt68k#L68-L69

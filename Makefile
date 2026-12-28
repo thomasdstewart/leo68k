@@ -5,6 +5,7 @@ OUT := build/review
 LAYOUT := $(OUT)/layout
 CROSS_COMPILE ?= m68k-linux-gnu-
 MMU := $(OUT)/mmu
+BOARD := $(OUT)/board
 KICAD := HOME="$(CURDIR)/build/home" kicad-cli
 
 .PHONY: check setup erc drc parity review snapshot test schematic check-schematic render
@@ -145,7 +146,7 @@ monitor: map
 monitor-test: monitor
 	/usr/bin/python3 -m unittest discover -s tests -p test_monitor.py -v
 
-test: drc layout rom monitor $(MMU)/supervisor.elf
+test: drc layout rom monitor $(MMU)/supervisor.elf $(BOARD)/sd.img
 	HOME="$(CURDIR)/build/home" /usr/bin/python3 -m unittest discover -s tests -v
 
 .PHONY: site
@@ -198,3 +199,16 @@ $(MMU)/supervisor.elf: netbsd/mmu.s netbsd/mmu.ld
 
 mmu-test: $(MMU)/supervisor.elf
 	/usr/bin/python3 -m unittest discover -s tests -p test_mmu.py -v
+
+.PHONY: board-test
+$(BOARD)/board.elf: netbsd/board.s rom/payload.ld map
+	mkdir -p $(BOARD)
+	$(CROSS_COMPILE)as --fatal-warnings -m68030 -I build/include -o $(BOARD)/board.o $<
+	$(CROSS_COMPILE)ld --fatal-warnings -z max-page-size=0x100 -T rom/payload.ld -o $@ $(BOARD)/board.o
+	$(CROSS_COMPILE)objdump -hd $@ > $(BOARD)/board.lst
+
+$(BOARD)/sd.img: $(BOARD)/board.elf rom/mkimage.py
+	python3 rom/mkimage.py $< $@
+
+board-test: rom monitor $(BOARD)/sd.img
+	/usr/bin/python3 -m unittest discover -s tests -p test_board.py -v

@@ -12,7 +12,9 @@ The [build plan](PLAN.md) records completed design work for Steps 1–14 and
 the actions each step left open. The [design record](docs/README.md) links
 the calculations, simulations and unmeasured bench checks. The [NetBSD port](docs/netbsd.md)
 has a working m68k cross-build. [Supervisor MMU tests](docs/netbsd.md#15c-supervisor-emulation)
-pass in simulation. Board integration is next.
+and [board boot tests](docs/netbsd.md#15d-board-and-peripherals) pass in
+simulation. Run `make board-test` to boot the monitor and SD payload.
+The LEO68K kernel is next.
 
 **Revision C.** The [four indicators](docs/board-review.md) show 5V,
 RESET, HALT and CPU status. [Step 14D](docs/power.md) adds USB protection,

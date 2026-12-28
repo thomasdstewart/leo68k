@@ -174,11 +174,13 @@ the installed vector 2 restores STATUS. The test payload runs with the
 timer stopped and no subsequent latch writes. `make rom-test` separately
 checks all standalone diagnostic codes.
 
-The CPU model starts from the image vectors with flat RAM enabled on
+The `make monitor-test` fixture starts from the image vectors with flat RAM enabled on
 overlay removal. It omits physical reset sequencing, BERR stack frames,
 MMU circuitry, instruction timing, USB enumeration and SPI signalling.
-The tests check the installed vector addresses. Real fault dispatch,
-elapsed service time and physical boot remain open.
+The tests check the installed vector addresses. The separate
+[Step 15D board tests](netbsd.md#15d-board-and-peripherals) exercise
+vector 2 dispatch, MMU translation and SPI commands in simulation.
+Physical boot and service measurements remain open.
 
 ## Bench checks — open
 

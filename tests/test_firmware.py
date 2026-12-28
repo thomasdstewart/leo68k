@@ -1,11 +1,8 @@
 """Exercise the actual C bus and worker implementations with simulated devices."""
-import binascii
-import ctypes
 import datetime
-from pathlib import Path
-import subprocess
 import unittest
 
+from sim.firmware import host_firmware
 from scripts.southbridge import REGS, Registers
 
 OFFER = 1 << 25
@@ -15,22 +12,7 @@ READ = 1 << 24
 class FirmwareTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        out = Path("build/firmware-host")
-        out.mkdir(parents=True, exist_ok=True)
-        library = out / "host.so"
-        crc = binascii.crc_hqx
-        subprocess.run([
-            "cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-pedantic",
-            "-fPIC", "-shared", "-Ibuild/include", "-Ifirmware/rp2354b",
-            f"-DCSD_CRC={crc(bytes([0x40])+bytes(15), 0)}",
-            f"-DBLOCK_CRC={crc(bytes(range(256))*2, 0)}",
-            "tests/rp_fixture.c", "firmware/rp2354b/serial.c", "firmware/rp2354b/io.c", "firmware/rp2354b/devices.c",
-            "-o", str(library),
-        ], check=True)
-        cls.dev = ctypes.CDLL(str(library))
-        for name in ("reset_fixture", "reset_conditions", "sample", "set_ticks", "rtc_online", "rtc_reg",
-                     "block_token", "poll_bus", "devices", "link_up", "media", "advance", "inject", "pump_serial", "usb"):
-            getattr(cls.dev, name).restype = None
+        cls.dev = host_firmware()
 
     def setUp(self):
         self.dev.reset_fixture()

@@ -24,6 +24,10 @@ static unsigned count[3];
 static uint8_t outgoing[3][64];
 
 static card_t card;
+// Optional raw image backend. Supply a sector and its wire CRC, or -1.
+typedef int (*sector_reader)(uint32_t, uint8_t *);
+static sector_reader read_sector;
+void mount_image(sector_reader reader) { read_sector = reader; }
 static uint8_t clock_regs[16], sd_input[600];
 static bool clock_online, selected;
 static unsigned mode, pos, cmd_len, sd_len, time_us;
@@ -143,6 +147,15 @@ uint8_t card_byte(uint8_t tx) {
                 thrd_yield();
             }
             waiting = false;
+        }
+        if (read_sector) {
+            uint32_t lba = 0;
+            for (unsigned i = 1; i <= 4; ++i) lba = (lba << 8) | cmd[i];
+            uint8_t data[512];
+            int crc = read_sector(lba, data);
+            if (crc < 0) sd_input[0] = 0x20;
+            else packet(data, sizeof data, crc ^ (mode == 3));
+            break;
         }
         if (cmd[1] || cmd[2] || cmd[3] != 1 || cmd[4] != 2) sd_input[0] = 0x20;
         if (mode == 2) break;
