@@ -1,10 +1,10 @@
-"""Offline regressions for the Step 15E build and large-image boot path."""
+"""Offline regressions for the Step 15E/F build and large-image boot path."""
 from pathlib import Path
 import struct
 from tempfile import TemporaryDirectory
 import unittest
 
-from netbsd.boot import MONITOR, PROMPT, handoff, segments
+from netbsd.boot import MONITOR, PROMPT, budget, handoff, segments
 from netbsd.elf import HEADER, PROGRAM
 from netbsd.kernel import view
 from rom.mkimage import pack
@@ -41,6 +41,14 @@ class KernelTests(unittest.TestCase):
             (source / conf).write_text("unexpected change")
             with self.assertRaisesRegex(ValueError, "m68k options"):
                 view(base / "other", source, port, registers)
+
+    def test_uvm_reservations(self):
+        first, limit, buf = 0x124000, 0x133000, 0x1fee000
+        self.assertIn("UVM 7867", budget(first, limit, limit, buf, buf)[0])
+        for start, end in ((0, buf), (limit-4096, buf), (limit+1, buf),
+                           (limit, buf+4096), (limit, 0x2000000)):
+            with self.subTest(start=start, end=end), self.assertRaisesRegex(ValueError, "UVM"):
+                budget(first, limit, start, end, buf)
 
     def test_kernel_permissions(self):
         image = bytearray((MONITOR.parent / "payload.elf").read_bytes())

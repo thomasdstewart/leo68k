@@ -128,6 +128,55 @@ class SupervisorTests(unittest.TestCase):
         with self.assertRaisesRegex(Unsupported, "RTE frame"):
             cpu.run(self.sym["flush_read"], self.sym["passed"])
 
+    def test_kernel_control_registers(self):
+        cpu = CPU(0x20000)
+        code = bytes.fromhex(
+            "7009 4e7b 0000 700e 4e7b 0001 "  # SFC=1, DFC=6
+            "4e7a 1000 4e7a 2001 "            # read back into D1, D2
+            "207c 00012000 f010 4c00 f028 4e00 0008")  # load and save CRP
+        cpu.ram[0x10000:0x10000+len(code)] = code
+        cpu.ram[0x12000:0x12008] = bytes.fromhex("80000002 00013000")
+        cpu.run(0x10000, 0x10000+len(code))
+        self.assertEqual((cpu.core.reg_read(D0+1), cpu.core.reg_read(D0+2)), (1, 6))
+        self.assertEqual(cpu.mmu.crp, 0x8000000200013000)
+        self.assertEqual(cpu.mmu.srp, 0)
+        self.assertEqual(cpu.ram[0x12008:0x12010], cpu.ram[0x12000:0x12008])
+
+    def test_selective_flush(self):
+        cpu = self.load_guest()
+        cpu.run(self.sym["start"], self.sym["translated"])
+        for addr in (0x803000, 0x806000):
+            for fc in (DATA, PROGRAM):
+                cpu.mmu.translate(addr, fc)
+        pos = self.sym["translated"]
+        # Flush user entries only, then one supervisor page (both tags).
+        code = bytes.fromhex("f000 3091 207c 00803034 f010 3895")
+        cpu.ram[pos:pos+len(code)] = code
+        cpu.run(pos, pos+4)
+        for fc in (DATA, PROGRAM):
+            self.assertIn((fc, 0x803000), cpu.mmu.atc)
+        cpu.run(pos+4, pos+len(code))
+        for fc in (DATA, PROGRAM):
+            self.assertNotIn((fc, 0x803000), cpu.mmu.atc)
+            self.assertIn((fc, 0x806000), cpu.mmu.atc)
+
+    def test_execute_then_read_under_atc_pressure(self):
+        cpu = CPU(0x30000)
+        struct.pack_into(">I", cpu.ram, 0x1000, 0x2002)
+        for i in range(32):
+            struct.pack_into(">I", cpu.ram, 0x2000+4*i, 0x10001+i*4096)
+        cpu.mmu.load("srp", 0x8000000200001000)
+        cpu.mmu.load("tc", TC)
+        # Move between more executable pages than fit. Read the longword
+        # immediately following each jump from the same VA as the code.
+        for i in range(1, 31):
+            struct.pack_into(">HIHII", cpu.ram, 0x10000+i*4096,
+                             0x2039, i*4096+12, 0x4ef9, (i+1)*4096, 0x12340000+i)
+        cpu.run(4096, 31*4096)
+        self.assertEqual(cpu.core.reg_read(D0), 0x1234001e)
+        self.assertNotIn(4096, cpu.pages)
+        self.assertLessEqual(len(cpu.mmu.atc), 22)
+
     def test_original_pmove_probe(self):
         probe.run(probe.PMOVE)
 

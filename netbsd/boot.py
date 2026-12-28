@@ -1,14 +1,16 @@
-"""Verify the Step 15E kernel via cold ROM boot, without injecting guest state."""
+"""Verify the Step 15E/F kernel via cold ROM boot, without injecting guest state."""
 from hashlib import sha256
 from pathlib import Path
 import struct
+
+import unicorn as uc
 
 from netbsd.elf import HEADER, PROGRAM, RESERVE, problems
 from netbsd.kernel import OUT, KERNEL, CARD
 from rom.mkimage import pack
 from sim.board import Board, IO, TOP, symbols
 from sim.m68030 import A0, D0, PC, SP
-from sim.pmmu import MASK, PAGE, CI, WP
+from sim.pmmu import MASK, PAGE, CI, DATA, WP, TC
 
 MONITOR = Path("build/review/monitor/monitor")
 PROMPT = b"leo68k\r\n> load\r\nentry 00010000\r\n> go\r\n"
@@ -47,6 +49,12 @@ def handoff(b, image, loads):
     check(b.rp.reads == sectors, "unexpected CMD17 order")
 
 
+def leaf(ram, root, va):
+    table = struct.unpack_from(">I", ram, root + 4*(va >> 22))[0]
+    check(table & 3 == 2, "missing leaf table")
+    return struct.unpack_from(">I", ram, (table & MASK) + 4*(va >> 12 & 1023))[0]
+
+
 def allocations(ram, sym):
     """Check the tables made by shared pmap without enabling translation."""
     def word(addr):
@@ -72,18 +80,117 @@ def allocations(ram, sym):
             tables.append(desc & 0xfffffff0)
     check(sorted(tables) == list(range(root+2*PAGE, limit, PAGE)), "unexpected leaf pages")
 
-    def pte(va):
-        desc = word(root + (va >> 22) * 4)
-        return word((desc & MASK) + (va >> 12 & 1023) * 4) if desc else 0
-
     for va in range(RESERVE, root + PAGE, PAGE):
-        entry = pte(va)
+        entry = leaf(ram, root, va)
         check(entry & MASK == va and entry & 3 == 1, f"missing identity page {va:08x}")
         check(bool(entry & WP) == (va < sym["etext"]), f"write protection {va:08x}")
     port = value("leo_iova")
-    check(pte(port) & (MASK | CI | WP | 3) == IO | CI | 1, "bad bridge mapping")
+    check(leaf(ram, root, port) & (MASK | CI | WP | 3) == IO | CI | 1, "bad bridge mapping")
     return [f"LWP0 {first:08x} root {root:08x} leaf pages {len(tables)} next {limit:08x}",
             f"SRP prototype {value('protorp'):08x} I/O VA {port:08x} PA {IO:08x} CI"]
+
+
+def console_cycles(cycles, expected):
+    writes = bytearray()
+    for addr, size, value, beat in cycles:
+        check(beat.target == "io" and size == 1 and beat.inhibit and
+              addr == IO + (0x11 if value is None else 0x10), "unexpected kernel bus access")
+        if value is not None:
+            writes.append(value)
+    check(writes == expected, "missing polled kernel writes")
+
+
+def budget(first, nextpa, start, end, msgbuf):
+    """Check the single UVM segment against both reservations and the kernel."""
+    check(RESERVE < first < nextpa == start < end == msgbuf == TOP - RESERVE - 2*PAGE
+          and not (first | start) % PAGE, "bad UVM physical range")
+    return (f"Pages: monitor {2*RESERVE//PAGE}, image {(first-RESERVE)//PAGE}, "
+            f"bootstrap {(nextpa-first)//PAGE}, UVM {(end-start)//PAGE}, msgbuf 2",
+            f"UVM physical [{start:08x}, {end:08x}) {end-start} bytes")
+
+
+def mapped(b, sym):
+    """Observe the guest before each repair, then check the actual RTE results."""
+    def word(addr):
+        return struct.unpack_from(">I", b.ram, addr)[0]
+
+    def value(name):
+        return word(sym[name])
+
+    root = value("Sysseg_pa")
+
+    def pte(va):
+        return leaf(b.ram, root, va)
+
+    before = len(b.cycles)
+    slot, pages = value("leo_probe_va"), sym["leo_pages"]
+    check(not (slot | pages) % PAGE and slot >= value("leo_nextpa") and not pte(slot)
+          and RESERVE <= pages < pages+2*PAGE <= value("lwp0upa"), "unsafe probe mapping")
+    b.run(sym["leo_handoff"], sym["leo_mapped"], budget=100000)
+    sp = b.core.reg_read(SP) + 4  # return PC pushed by jbsr
+    check(sp == root - 76 and word(sp-4) == sym["leo_wait"], "bad LWP0 trapframe")
+    check(b.mmu.tc == TC and b.mmu.srp == 0x8000000200000000 | root and
+          b.mmu.crp == 0x8000000200000000 | value("null_segtab_pa"), "wrong roots or TC")
+    check(b.sfc == b.dfc == 1 and b.vbr == sym["vectab"] and
+          word(b.vbr+8) == sym["buserr2030"], "bad function codes or vectors")
+    trace = [f"TC {TC:08x} SRP {b.mmu.srp:016x} CRP {b.mmu.crp:016x} VBR {b.vbr:08x}"]
+    expected = "NetBSD/leo68k 68030 post-MMU\r\n"
+    for i, data in enumerate((0x12345678, 0x87654321)):
+        expected += f"VA={slot:08x} PA={pages+i*PAGE:08x} code={42+i} data={data:08x}\r\n"
+
+    fetches = []
+
+    def observe_alias(cpu, addr, size, arg):
+        fetches.append((b.pages[addr][0], pte(addr) & (MASK | WP | 3)))
+
+    b.core.hook_add(uc.UC_HOOK_CODE, observe_alias, begin=slot, end=slot)
+    pc = sym["leo_mapped"]
+    for name, sr, label, fmt, ssw, offset, status, result in (
+        ("read", 0x2711, "leo_read_fault", 0xb008, 0x145, 4, 0x402, 0xabcdef01),
+        ("write", 0x2718, "leo_write_done", 0xa008, 0x105, 8, 0x802, 0x89abcdef),
+    ):
+        handler = sym["leo_buserr"]
+        b.run(pc, handler, budget=100000)
+        pc = handler
+        frame_sp = b.core.reg_read(SP)
+        addr, saved = slot + offset, sym[label]
+        check(word(b.vbr+8) == handler and len(b.pending) == 1, "wrong fault handler")
+        frame = b.frames[-1]
+        check(value("lwp0upa") <= frame_sp <= sp-len(frame) and
+              b.ram[frame_sp:frame_sp+len(frame)] == frame, "wrong exception stack")
+        check(struct.unpack_from(">HIH2xH4xI", frame) == (sr, saved, fmt, ssw, addr),
+              f"unexpected {name} frame")
+        if name == "read":
+            check(fetches == [(pa, pa | WP | 1) for pa in (pages, pages+PAGE)],
+                  "wrong executable aliases")
+            check(not pte(slot), "read page already mapped")
+            pc = sym["leo_write_fault"]
+            b.run(handler, pc, budget=100000)
+        else:
+            check(pte(slot) & (MASK | WP | 3) == (pages+PAGE) | WP | 1 and
+                  word(pages+PAGE+8) == 0 and struct.unpack_from(">I", frame, 24)[0] == result,
+                  "protected store or output buffer")
+        trace.append(f"{name} frame {frame.hex(' ', 2)}")
+        expected += (f"{name} SR={sr:04x} PC={saved:08x} FMT={fmt:04x} SSW={ssw:04x} "
+                     f"VA={addr:08x} SP={frame_sp:08x} MMUSR={status:04x} result={result:08x}\r\n")
+
+    b.run(pc, sym["leo_wait"], budget=100000)
+    check(len(b.frames) == 2 and not b.pending and b.core.reg_read(SP) == sp and
+          word(b.vbr+8) == sym["buserr2030"] and not pte(slot), "incomplete fault recovery")
+    check(word(pages+PAGE+8) == 0x89abcdef, "store did not reach physical RAM")
+    port = value("leo_io")
+    tag = b.mmu.atc.get((DATA, port))
+    check(tag and tag.inhibit and tag.base == IO, "missing cache-inhibited console translation")
+    check(port == value("leo_iova") != IO and pte(port) & (MASK | CI | WP | 3) == IO | CI | 1,
+          "console did not switch to the CI alias")
+    check(b.mmu.tc == TC and b.cache_commands == [0x808]*3 and b._status() & 0xff00 == 0x2700,
+          "unexpected final TC, caches or supervisor state")
+    console_cycles(b.cycles[before:], expected.encode())
+    check(b.rp.console == PROMPT + MESSAGE + expected.encode(), "wrong mapped transcript")
+    trace.extend(budget(value("lwp0upa"), value("leo_nextpa"), value("leo_free_start"),
+                        value("leo_free_end"), value("msgbufpa")))
+    trace.append(f"PC {b.core.reg_read(PC):08x} LWP0 SP {sp:08x} TC {b.mmu.tc:08x}")
+    return trace
 
 
 def boot():
@@ -111,7 +218,7 @@ def boot():
     b.run(sym["start"], sym["pmap_bootstrap1"])
     check(b.core.reg_read(PC) == sym["pmap_bootstrap1"] and b.mmu.tc == 0,
           "did not enter shared pmap with translation disabled")
-    b.run(sym["pmap_bootstrap1"], sym["leo_wait"], budget=500000)
+    b.run(sym["pmap_bootstrap1"], sym["leo_handoff"], budget=500000)
     check(not b.frames and b.mmu.tc == b.vbr == 0, "early exception or MMU transition")
     check(b.core.reg_read(SP) == sym["tmpstk"] == sym["cpu_info_primary"] + PAGE,
           "unexpected bootstrap stack")
@@ -120,13 +227,7 @@ def boot():
                            ("cputype", 1), ("mmutype", 0xffffffff), ("fputype", 0)):
         check(struct.unpack_from(">I", b.ram, sym[name])[0] == expected, f"bad {name}")
     layout = allocations(b.ram, sym)
-    writes = bytearray()
-    for addr, size, value, beat in b.cycles[before:]:
-        check(beat.target == "io" and size == 1 and beat.inhibit and
-              addr == IO + (0x11 if value is None else 0x10), "unexpected kernel bus access")
-        if value is not None:
-            writes.append(value)
-    check(writes == MESSAGE, "missing polled kernel writes")
+    console_cycles(b.cycles[before:], MESSAGE)
     check(b.rp.console == PROMPT + MESSAGE, "wrong kernel console bytes")
     trace = [f"{label} SHA256 {sha256(data).hexdigest()}"
              for label, data in (("ROM", b.image), ("ELF", image), ("SD", card))]
@@ -136,6 +237,8 @@ def boot():
         trace.append(f"PT_LOAD flags {flags} offset {offset:08x} address {addr:08x} "
                      f"file {filesz} memory {memsz} zero tail {memsz-filesz}")
     trace += layout + [f"PC {b.core.reg_read(PC):08x} SP {b.core.reg_read(SP):08x} TC 0"]
+    trace.extend(mapped(b, sym))
+    check(b.ram[:RESERVE] == low and b.ram[-RESERVE:] == high, "mapped boot changed reserved RAM")
     (OUT / "console.log").write_bytes(b.rp.console)
     (OUT / "boot.txt").write_text("\n".join(trace) + "\n")
     print(*trace, sep="\n")

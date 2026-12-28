@@ -54,7 +54,7 @@ and software milestones that follow.
 | 11 · [Layout](docs/layout.md) | Revision C routed, strict DRC and parity passed, review plots and assembly exports generated | 14B–H · Socket fit, return paths, stackup, supplier rules and manufacturing release remain open. |
 | 12 · [Core bring-up](docs/bringup.md) | Emulated independent boot, two 32 MiB sweeps, ten injected faults and timed replay at both clocks | 14G replay passed. On the first article check retention, bus timing and boot with U4 held in reset, then absent. |
 | 13 · [I/O firmware](docs/firmware.md) | Arm build, simulated devices and linked service estimate of 222 of 280 cycles at 144 MHz | Bound contention and verify SD specification pages. Test physical USB, RTC and media on the first article. Writes and flush belong to Step 17. |
-| 14 · [Monitor](docs/monitor.md) | Six commands, protected memory, ELF checks and test payload handoff in simulation | 14E · Heartbeat, offline handler and media faults tested in simulation. Verify physical fault dispatch on the first article. Step 15 supplies the kernel. |
+| 14 · [Monitor](docs/monitor.md) | Six commands, protected memory, ELF checks and test payload handoff in simulation | 14E · Heartbeat, offline handler and media faults tested in simulation. Verify physical fault dispatch on the first article. Step 15 verified the kernel handoff in simulation. |
 
 ### Board review completed after Step 14
 
@@ -249,7 +249,7 @@ image hashes before any production decision.
 
 ## NetBSD and networking
 
-**Step 15 is in progress. 15A–15E are complete. 15F is next.** The board
+**Step 15 is complete in simulation. Step 16 is next.** The board
 is paused at the engineering hold. Steps 15–19 can proceed without
 fabrication. Use the leo68k memory map and devices. Keep source pins,
 patches and cross-build scripts in `netbsd/`, and generated trees and
@@ -267,11 +267,11 @@ Work in order and update the [port record](docs/netbsd.md) at each step.
 | 15C · 68030 emulation · complete in simulation | [Linked supervisor tests](docs/netbsd.md#15c-supervisor-emulation) pass for TC/SRP, code and data remapping, ATC flush, vector 2, A/B frames, saved status, restart and unsupported operations. See [model limits](docs/netbsd.md#model-limits). |
 | 15D · Board and peripherals · complete in simulation | [Board tests](docs/netbsd.md#15d-board-and-peripherals) pass for independent JP2 boot, cache clear, overlay, RAM and ROM, byte registers, timeout and level 2 autovector. The Step 14 payload boots from SD. A second payload exercises translated I/O with the Step 13 firmware. `make board-test` saves transcripts and hashes under `build/review/board/`. [Bench checks](docs/netbsd.md#bench-checks-open) remain open. |
 | 15E · LEO68K kernel · complete through first message in simulation | [NetBSD 11.99.12](docs/netbsd.md#15e-leo68k-kernel) boots via `load` and `go` with no FPU. The build and boot checks verify RX/RW segments, register handoff, zero fill, LWP0, supervisor tables and reserved RAM. The polled console prints once with translation off. `make netbsd-kernel` records hashes and logs in `build/netbsd/leo68k/`. [Bench checks](docs/netbsd.md#bench-checks-open) remain open. |
-| 15F · MMU handoff · next | Continue from the 15E wait loop. Enable translation with the generated tables, switch to the cache-inhibited bridge VA and LWP0 stack, and install vectors. Keep both monitor reservations out of the free page list. Capture a second message from the same kernel. Prove a nonidentity translation and a controlled fault, capture the [fault record](docs/netbsd.md#bench-checks-open) on the console, record the memory budget and rerun cold boot and missing-bridge tests. |
+| 15F · MMU handoff · complete in simulation | [The same kernel](docs/netbsd.md#15f-mmu-handoff) prints on both sides of the MMU switch, installs vectors, uses the cache-inhibited console and LWP0 stack, remaps code and data and logs two recovered faults. [UVM receives 7,867 pages](docs/netbsd.md#memory-budget) with both monitor regions protected. Cold boot, independent JP2 boot and missing-bridge tests pass. [Bench checks](docs/netbsd.md#bench-checks-open) remain open. |
 
 ### Steps 16–19
 
-16. **Reach a shell.** Add exception handling, interrupt dispatch, the system clock and console TTY. Enable software FPU emulation. Build a small RAM disk. Check the memory budget against 32 MiB. Boot single-user and test the clock, process creation and floating-point arithmetic.
+16. **Reach a shell.** Continue from the [15F diagnostic](docs/netbsd.md#15f-mmu-handoff) into NetBSD `main()`. Retain the diagnostic as a separate boot test. Add general traps, user-mode translation and execution, interrupt dispatch, a delay source, the system clock and console TTY. Enable software FPU emulation. Build a small RAM disk. Check the memory budget against 32 MiB. Boot single-user and test the clock, process creation and floating-point arithmetic.
 
 17. **Boot from SD.** Add block writes and flush support to the RP2354B. Write the NetBSD disk driver. Define the root partition location without overwriting the monitor header or ELF. Build a disposable SD image with the kernel and root filesystem. Mount read-only first. Test write, sync, reboot and readback. Check that the monitor remains usable with no card.
 

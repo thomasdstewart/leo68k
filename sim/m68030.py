@@ -27,11 +27,13 @@ class CPU:
         self.core = u = uc.Uc(uc.UC_ARCH_M68K, uc.UC_MODE_BIG_ENDIAN)
         u.ctl_set_cpu_model(UC_CPU_M68K_M68030)
         u.reg_write(SR, 0x2700)
-        self.vbr = self.level = 0
+        self.vbr = self.level = self.sfc = self.dfc = 0
         self.cache_commands = []
         self.frames = []
         self.pending = []
         self.pages = {}
+        self.evicted = set()
+        self.in_miss = False
         self.mmu = PMMU(self.ram, self._invalidate)
         self.helper = False
         u.hook_add(uc.UC_HOOK_MEM_INVALID, self._miss)
@@ -41,6 +43,9 @@ class CPU:
         # Dropping both host permissions is safe. A later refill consults
         # the remaining FC-specific ATC entry before looking at descriptors.
         if page in self.pages:
+            if self.in_miss:
+                self.evicted.add(page)
+                return
             self.core.mem_unmap(page, PAGE)
             del self.pages[page]
 
@@ -50,7 +55,18 @@ class CPU:
         fc = PROGRAM if fetch else DATA
         page = addr & MASK
         try:
-            pos = self.mmu.translate(addr, fc, write)
+            # Unicorn cannot safely unmap a victim inside a memory
+            # fault callback. Drain it at the next instruction boundary.
+            self.in_miss = True
+            try:
+                pos = self.mmu.translate(addr, fc, write)
+                # Unicorn 2.1 can return corrupt data on the first read
+                # of an execute-only mapping. Refill both supervisor tags
+                # for code and require the same backing before granting R.
+                if fetch and self.mmu.translate(addr, DATA) != pos:
+                    raise Unsupported("split code and data translation")
+            finally:
+                self.in_miss = False
             pointer = self._resolve(page, pos, size, value if write else None, fc)
             physical = pos & MASK
         except Fault:
@@ -58,7 +74,7 @@ class CPU:
             return False
         # Never grant a write on a read miss. The first store must check
         # protection and set M even if the CPU already has read permission.
-        perm = uc.UC_PROT_EXEC if fetch else uc.UC_PROT_READ
+        perm = uc.UC_PROT_READ | (uc.UC_PROT_EXEC if fetch else 0)
         if write:
             perm |= uc.UC_PROT_WRITE
         if page in self.pages:
@@ -97,6 +113,10 @@ class CPU:
     def _instruction(self, u, pc, size, _):
         if self.helper:
             return
+        if self.evicted:
+            for page in self.evicted - {pc & MASK}:
+                self._invalidate(DATA, page)
+                self.evicted.remove(page)
         sr = u.reg_read(SR)
         if not sr & 0x2000:
             raise Unsupported("user mode")
@@ -241,10 +261,16 @@ class CPU:
             self._rte()
             return
         ext = self._access(pc + 2, 2, fc=PROGRAM)
-        if op in (0x4e7a, 0x4e7b) and ext & 0xfff in (2, 0x801):
+        if op in (0x4e7a, 0x4e7b) and ext & 0xfff in (0, 1, 2, 0x801):
             reg = (A0 if ext & 0x8000 else D0) + (ext >> 12 & 7)
-            if ext & 0xfff == 2:
-                # The ROM only clears caches. CI and CD always read as zero.
+            if ext & 0xfff in (0, 1):
+                name = "dfc" if ext & 1 else "sfc"
+                if op == 0x4e7b:
+                    setattr(self, name, u.reg_read(reg) & 7)
+                else:
+                    u.reg_write(reg, getattr(self, name))
+            elif ext & 0xfff == 2:
+                # The ROM and diagnostic only clear caches. CI and CD always read as zero.
                 if op == 0x4e7a:
                     u.reg_write(reg, 0)
                 else:
@@ -258,6 +284,11 @@ class CPU:
                 u.reg_write(reg, self.vbr)
         elif (op, ext) == (0xf000, 0x2400):
             self.mmu.flush()
+        elif (op == 0xf000 and ext & 0xff18 == 0x3010 or
+              op & 0xfff8 == 0xf010 and ext & 0xff18 == 0x3810):
+            # PFLUSH #fc,#mask[, (An)] compares the selected FC bits.
+            addr = u.reg_read(A0 + (op & 7)) if op != 0xf000 else None
+            self.mmu.flush(ext & 7, ext >> 5 & 7, addr)
         elif op & 0xfff8 in (0xf010, 0xf028):
             addr = u.reg_read(A0 + (op & 7))
             if op & 0x20:
@@ -265,7 +296,7 @@ class CPU:
                 addr = (addr + (disp ^ 0x8000) - 0x8000) & 0xffffffff
                 pc += 2
             regs = {0x4000: ("tc", 4), 0x4800: ("srp", 8), 0x6000: ("mmusr", 2),
-                    0x0800: ("tt0", 4), 0x0c00: ("tt1", 4)}
+                    0x4c00: ("crp", 8), 0x0800: ("tt0", 4), 0x0c00: ("tt1", 4)}
             if (ext & ~0x200) in regs:
                 name, size = regs[ext & ~0x200]
                 if ext & 0x200:

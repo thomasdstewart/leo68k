@@ -33,24 +33,26 @@ class PMMU:
     def __init__(self, ram, invalidate=lambda fc, va: None):
         self.ram = ram
         self.invalidate = invalidate
-        self.tc = self.srp = self.mmusr = 0
+        self.tc = self.srp = self.crp = self.mmusr = 0
         self.atc = OrderedDict()
         self.walks = 0
 
-    def flush(self):
-        for key in self.atc:
-            self.invalidate(*key)
-        self.atc.clear()
+    def flush(self, fc=0, mask=0, addr=None):
+        for tag, page in list(self.atc):
+            if (tag ^ fc) & mask or (addr is not None and page != addr & MASK):
+                continue
+            del self.atc[tag, page]
+            self.invalidate(tag, page)
 
     def load(self, name, value):
         if name == "tc":
             if value & 0x80000000 and value != TC:
                 raise Unsupported(f"TC {value:08x}, expected {TC:08x}")
             self.tc = value
-        elif name == "srp":
+        elif name in ("srp", "crp"):
             if (value >> 32) & 0xffff != 2:
-                raise Unsupported(f"SRP descriptor {value:016x}")
-            self.srp = value & ~15  # low address bits ignored, MC68030UM p. 9-53
+                raise Unsupported(f"{name.upper()} descriptor {value:016x}")
+            setattr(self, name, value & ~15)  # low address bits ignored, MC68030UM p. 9-53
         elif name not in ("tt0", "tt1") or value:
             raise Unsupported(f"PMOVE to {name} with {value:x}")
         self.flush()

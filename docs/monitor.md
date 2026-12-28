@@ -182,7 +182,9 @@ The tests check the installed vector addresses. The separate
 vector 2 dispatch, MMU translation and SPI commands in simulation.
 The [LEO68K kernel test](netbsd.md#15e-leo68k-kernel) also checks the
 entry registers, all loaded bytes and the zero-filled tail before the
-first kernel instruction. Physical boot and service measurements remain open.
+first kernel instruction. It verifies both monitor reservations again
+after the [MMU handoff and fault tests](netbsd.md#15f-mmu-handoff).
+Physical boot and service measurements remain open.
 
 ## Bench checks — open
 

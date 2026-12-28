@@ -213,7 +213,7 @@ $(BOARD)/sd.img: $(BOARD)/board.elf rom/mkimage.py
 board-test: rom monitor $(BOARD)/sd.img
 	/usr/bin/python3 -m unittest discover -s tests -p test_board.py -v
 
-# Step 15E uses the Step 15B cross tools. Keep downloads out of normal CI.
+# Steps 15E and 15F use the Step 15B cross tools. Keep downloads out of normal CI.
 LEO_KERNEL := build/netbsd/leo68k
 .PHONY: netbsd-kernel netbsd-boot
 netbsd-kernel: map

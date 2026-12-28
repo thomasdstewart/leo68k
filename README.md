@@ -14,8 +14,9 @@ the calculations, simulations and unmeasured bench checks. The [NetBSD port](doc
 has a working m68k cross-build. [Supervisor MMU tests](docs/netbsd.md#15c-supervisor-emulation)
 and [board boot tests](docs/netbsd.md#15d-board-and-peripherals) pass in
 simulation. Run `make board-test` to boot the monitor and SD payload.
-The [LEO68K kernel](docs/netbsd.md#15e-leo68k-kernel) reaches its first
-console message in simulation. Enabling the MMU is next.
+The [LEO68K kernel](docs/netbsd.md#15f-mmu-handoff) boots from SD in
+simulation, enables the MMU and logs two recovered faults. It stops
+before NetBSD `main()`. Step 16 targets a single-user shell.
 
 **Revision C.** The [four indicators](docs/board-review.md) show 5V,
 RESET, HALT and CPU status. [Step 14D](docs/power.md) adds USB protection,
@@ -352,18 +353,18 @@ Run `make monitor-test` to boot the [ROM monitor](docs/monitor.md) in
 simulation, exercise its commands and start a test ELF from a raw SD
 image. The standalone LED diagnostic remains available with `make rom`.
 
-- **USB console** — The ROM monitor runs on the 68030. Use it to test RAM, inspect memory, load an image and start it. The planned NetBSD port will use the same console.
+- **USB console** — The ROM monitor runs on the 68030. Use it to test RAM, inspect memory, load an image and start it. The NetBSD diagnostic polls the same console.
 - **ROM update** — [Program the socketed flash](docs/management.md#rom-update) from the monitor through management CDC 1. Leave JP4 open for write protection. Keep an external programmer and a verified spare.
 - **USB management** — A second USB serial port talks to the RP2354B. Check status with `?`. With JP3 fitted, send [`RESET 68030`](docs/management.md#remote-reset) followed by a newline to restart the board. Leave JP3 open for independent boot. The local LED works with both USB ports offline.
 - **Planned network** — NetBSD `pppd` will use a separate UART. The RP2354B provides the UART. Step 18 adds the ESP32-C3 PPP peer and Wi-Fi routing. Test PPP first with a Linux peer over USB.
 
 ## NetBSD boot target
 
-Build a new `leo68k` machine port. Reuse [NetBSD/m68k][m68k] for the CPU, MMU and floating-point emulation. Use [virt68k][virt] as a reference. Its device map differs from this board.
+The `leo68k` machine port reuses [NetBSD/m68k][m68k] startup and MMU code. [virt68k][virt] is a reference with a different device map. Follow the [build instructions](docs/netbsd.md#build-and-repeat) to reproduce the boot.
 
 1. The ROM monitor reads an ELF kernel from microSD into DRAM.
-2. The kernel starts the console, sets up the MMU and enables timer interrupts.
-3. Boot to a single-user shell on a RAM disk. Then boot with root on microSD and start PPP.
+2. The kernel prints before and after enabling the MMU, checks remapping and exercises fault recovery.
+3. Next, enable timer interrupts and boot to a single-user shell on a RAM disk. Then boot with root on microSD and start PPP.
 
 [cpu]: datasheets/mc68030-1991.pdf
 [simm]: datasheets/simm/mt16d832.htm

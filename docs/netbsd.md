@@ -1,9 +1,8 @@
 # NetBSD port
 
-**Steps 15A–15E complete through the first kernel message in simulation.**
-The [LEO68K kernel](#15e-leo68k-kernel) boots from the monitor's SD
-image and builds its supervisor tables. The [plan](../PLAN.md#netbsd-and-networking)
-continues with the MMU handoff in 15F. Hardware stays on hold.
+**Step 15 complete in simulation.** The [LEO68K kernel](#15f-mmu-handoff)
+boots from SD, enables translation and recovers from two controlled faults.
+[Step 16](../PLAN.md#steps-1619) targets a single-user shell. Hardware stays on hold.
 
 ## Key findings
 
@@ -15,8 +14,10 @@ continues with the MMU handoff in 15F. Hardware stays on hold.
 - Shared m68k startup assumptions needed two adjustments. LWP0 must
   live above the image and the [SRP prototype](#calculations-and-port-assumptions)
   must clear the 68851 SG bit on a 68030.
-- The kernel reached its first message after 2,121 sector reads and
-  a call to NetBSD's `pmap_bootstrap1`. Translation remains off.
+- The same kernel prints before and after enabling the MMU, executes
+  code through two mappings of one VA and logs both fault recoveries.
+  [UVM receives 7,867 pages](#memory-budget) after both monitor
+  reservations, the image, bootstrap allocations and message buffer.
 
 ## Source and reproducibility
 
@@ -171,12 +172,13 @@ Paths in this comparison refer to the pinned tree under `sys/arch/`.
 - With 4 KiB pages, 32 MiB gives 8,192 pages. The low and high 64 KiB
   reservations occupy 16 pages each. That leaves **8,160 pages** for
   loading, from 00010000 up to but excluding 01FF0000. Kernel image,
-  bootstrap tables, stack and allocator needs must fit. Check the ELF
-  against [all loader rules](monitor.md#card-layout-and-loader) in 15E.
+  bootstrap tables, stack and allocator needs must fit. The build checks
+  the ELF against [all loader rules](monitor.md#card-layout-and-loader).
 - The [shared two-level layout][layout] uses 10 root bits, 10 leaf
   bits and 12 offset bits. With the [TC fields][fields], supervisor
   root enabled and translation off give `0x02c0aa00`. Setting bit 31
-  gives `0x82c0aa00`. The probe uses only the disabled value.
+  gives `0x82c0aa00`. The original probe uses the disabled value.
+  The kernel loads the enabled value in 15F.
 - One page covers physical E0000000–E0000FFF. Hardware accepts only
   supervisor data bytes at offsets 00–BF. Preserve faults on all other
   offsets and avoid wider or speculative accesses. Keep devices
@@ -282,9 +284,8 @@ SP+0A, the data address at SP+10 and the output buffer at SP+18.
   and boundary write cases explicitly. Opaque pipeline words are zero.
   It cannot predict which frame real silicon will select for a store.
   Unsupported cycles, layouts and restart forms stop the run.
-- Cover additional operands, cache settings and fault paths as
-  encountered in 15F. User translation, full trap handling
-  and FPU emulation remain for Step 16.
+- [15F](#15f-mmu-handoff) extends the supervisor operations. User
+  translation, full trap handling and FPU emulation remain for Step 16.
 
 ## 15D board and peripherals
 
@@ -392,9 +393,9 @@ artifact contains the following files under `build/review/board/`.
 unchanged monitor read the NetBSD ELF from the simulated card. The
 kernel saved the monitor registers, ran the shared m68k page-table
 builder and wrote its release and configuration to the console.
-It waits at `leo_wait` with interrupts masked and translation off.
-Step 15F starts here. NetBSD `main()`, user processes and a shell have
-not run.
+The 15E build (commit `d5eca61`) waited at `leo_wait` with translation
+off. Its layout, hashes and results below are historical. The commands
+now build [15F](#15f-mmu-handoff) and check both milestones in one boot.
 
 ### Build and repeat
 
@@ -453,7 +454,7 @@ and the leaf tables eleven. The next free physical address is
 00130000. The monitor reserves 00000000–0000FFFF and
 01FF0000–01FFFFFF. The kernel checks the upper bound before pmap
 clears its allocations. The 8,192-page physical count sizes the
-tables. Step 15F must keep the reservations out of the free page list.
+tables. The [current memory budget](#memory-budget) excludes both reservations from UVM.
 
 The new port's [pmap header][leopmap] overrides the shared SRP
 definition for both C and generated assembly constants. The observed
@@ -507,10 +508,114 @@ Use the regular board tests for missing responders and fault injection.
 The simulated card capacity follows the firmware's CSD v2 calculation.
 Physical card conformance remains [open](firmware.md#sources-and-open-checks).
 
-Step 15F must activate the tables, switch to the mapped console and
-LWP0 stack, install vectors and prove a controlled fault. The kernel
-intentionally stops before those operations. The full console, clock
-and delay hooks fail explicitly if called before Step 16 supplies drivers.
+## 15F MMU handoff
+
+**Complete in functional simulation.** Reuse the [build commands](#build-and-repeat).
+The current kernel continues from `leo_handoff` after the first message.
+It stops at `leo_wait` with translation on, interrupts masked and caches
+off. The full console, clock and delay hooks still fail explicitly.
+Step 16 needs those drivers, general traps, user translation, software
+floating point and a RAM disk before it can reach a shell.
+
+### Handoff and assumptions
+
+1. [Startup][leostart] uses NetBSD's [MMU enable sequence][enable] on
+   the identity-mapped kernel and stack. It loads the generated supervisor
+   root, disables transparent translation and writes TC 82C0AA00.
+   The port selects dynamic CACR values so clearing the caches during
+   the switch and later CRP load leaves them disabled. See
+   [MC68030UM §6][cache], pp. 6-21–23 and [§9][mmu], pp. 9-51–56.
+2. `vec_init` moves VBR to the kernel table. [pmap_bootstrap2][pmap2]
+   loads the null user root, sets SFC and DFC to 1 and returns the
+   LWP0 stack pointer below a 76-byte trap frame. [Board code][leomd]
+   selects the cache-inhibited bridge VA and gives [machine_init_common][physload]
+   one physical segment with an explicit available range. It checks the
+   resulting UVM segment through the kernel's physical segment API.
+3. A reserved VA maps two private kernel pages in turn. Each holds a
+   `MOVEQ` and `RTS` followed by data. The kernel uses `pmap_kenter_pa`,
+   `pmap_kremove` and `pmap_update` for each change. The [boot check][leoboot]
+   observes both instruction fetches and verifies the mapped physical
+   pages, returned values and data words.
+4. Vector 2 temporarily points to a diagnostic handler. An aligned long
+   read from a missing leaf and a long write to a read-only page each
+   cause one fault. The handler checks the PC, format, SSW, address and
+   level-7 PTEST result before repairing the mapping. Unexpected faults
+   halt the diagnostic. `RTE` uses the original frame. After each return
+   the console reports the stacked state and actual result. The kernel
+   removes the alias and restores `buserr2030`. See [MC68030UM §8][exceptions],
+   pp. 8-28–34 and [§9][mmu], pp. 9-59–64.
+
+### Memory budget
+
+All ranges are physical with an exclusive upper bound. The current RX
+load occupies 1,017,324 bytes. RW starts at 00109000 and contains
+68,940 file bytes plus 41,160 zero-filled bytes. The image ends at
+00123E14. Rounding up to 4 KiB includes both diagnostic pages.
+
+| Use | Range | 4 KiB pages |
+| --- | --- | ---: |
+| Monitor low RAM and vectors | 00000000–00010000 | 16 |
+| Kernel including alignment | 00010000–00124000 | 276 |
+| LWP0 | 00124000–00126000 | 2 |
+| Supervisor root, null root and 11 leaf tables | 00126000–00133000 | 13 |
+| Registered with UVM | 00133000–01FEE000 | 7,867 |
+| Kernel message buffer | 01FEE000–01FF0000 | 2 |
+| Monitor high RAM and stack | 01FF0000–02000000 | 16 |
+| Total | 00000000–02000000 | 8,192 |
+
+UVM receives 32,223,232 bytes (30.73 MiB) before general VM startup.
+Recalculate after Step 16 adds page metadata, drivers and a RAM disk.
+Both monitor regions remained byte-for-byte unchanged from entry
+through the final loop.
+
+### Simulated SD boot
+
+The monitor issued 2,124 CMD17 reads through LBA 2,143. Two clean
+builds and a repeat boot gave identical console logs, traces and
+SHA-256 hashes.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `netbsd` | `d293d0c4ff55d7fc66cc6b2c6f807d4e2de9a92a719e637d7cd8125613b6e813` |
+| `sd.img` | `184768034b4c9a927edd7e92ca41486770cbad7ff327b18030eae455a1c5f63d` |
+
+```text
+leo68k
+> load
+entry 00010000
+> go
+NetBSD/leo68k 11.99.12 (LEO68K) 68030 pre-MMU
+NetBSD/leo68k 68030 post-MMU
+VA=0052d000 PA=0011a000 code=42 data=12345678
+VA=0052d000 PA=0011b000 code=43 data=87654321
+read SR=2711 PC=000100ac FMT=b008 SSW=0145 VA=0052d004 SP=00125ec8 MMUSR=0402 result=abcdef01
+write SR=2718 PC=000100c0 FMT=a008 SSW=0105 VA=0052d008 SP=00125f0c MMUSR=0802 result=89abcdef
+```
+
+- The temporary SP was 0010A000. With VBR 0010AB54, SRP
+  80000002 00126000 and CRP 80000002 00127000, the mapped console
+  used VA 0052C000. The supervisor data ATC entry was cache-inhibited.
+  All console cycles remained byte transfers at physical E0000010/11.
+- The frame SP values above are after stacking. The simulated read used
+  format B, the store format A. The checker inspected both frames in
+  LWP0 RAM before repair. The protected physical word was zero with
+  89ABCDEF in the output buffer. It held 89ABCDEF after restart.
+  The final PC was 000100A2 and SP returned to 00125FB4.
+- `make board-test` passed the independent JP2 diagnostic without the
+  bridge. The monitor's first bridge read with JP2 fitted timed out at
+  64 clocks and dispatched once to the offline handler. No kernel or
+  working SD path is required for these checks.
+
+The [adapter][backend] now handles the CRP transfer, SFC/DFC and
+immediate function-code `PFLUSH`, including a page operand. Unicorn
+2.1 returned incorrect data on a read from an execute-only host page.
+Code refills now check both supervisor tags and grant read access only
+with matching backing. This can change ATC replacement order. Victim
+unmapping waits for an instruction boundary outside the victim page
+to avoid invalidating live host code during a memory callback.
+[Offline tests][mmutests] exercise these paths beyond 22 tags. The
+[model limits](#model-limits) still apply. There is no user execution,
+cache timing or physical fault measurement.
 
 ## Bench checks open
 
@@ -526,12 +631,13 @@ low on those cycles and no BERR#. With caches off, confirm repeated
 fetches at `leo_wait` and no further I/O. Repeat at the upper clock
 only after timing qualification.
 
-For 15F, repeat the [independent boot and
+**15F remains unmeasured.** Repeat the [independent boot and
 monitor checks](monitor.md#bench-checks--open) at 16 MHz first. With
 power off remove JP2, leave JP1, JP3 and JP4 open, then boot the
 15F image over the monitor's SD path. Capture J4 CDC 0, TP99/100,
 TP33–35, U1 FC2–0, CIIN#, address and D31–24. Require exactly one
-pre-MMU and one post-MMU message in order, matching the emulated log.
+pre-MMU and one post-MMU message in order, matching the
+[simulated SD boot](#simulated-sd-boot).
 Console transactions must be supervisor data bytes to E0000010/11,
 CIIN# low, with no BERR# or simultaneous responders. Confirm the
 controlled fault separately against the [bus limits](bus.md#bench-checks--open).
@@ -542,10 +648,15 @@ Probe U1 AS#, FC2–0, R/W, address and data, TP35 BERR# and TP92
 ROM_OFF. Inhibit caches for the capture. Repeat the two remaps and
 data faults above. Require the two return values and data words in
 order, one vector 2 per fault, no external BERR# for an MMU violation,
-no write at 00023008 until repair, then a single successful store
-and the original SP. Decode the frame actually observed against
-Table 8-6. A valid in-progress store frame can differ from the
-simulated boundary case. Keep this check open until captures exist.
+no write to 0011B008 during the protected access, then a single
+successful store of 89ABCDEF after repair. The standalone 15C address
+00023008 falls in kernel text here. Use the physical page addresses
+in the 15F transcript. Check MMUSR 0402 then 0802 and results ABCDEF01
+then 89ABCDEF. Decode the actual frames against Table 8-6. A format B
+store can save PC 000100BE instead of the format A boundary PC 000100C0.
+Require the final return from the LWP0 stack at 00125FB0 to the loop at
+000100A2, with SP restored to 00125FB4 and no further I/O. Keep these
+checks open until captures exist.
 
 For 15D, repeat the [JP2 and SD procedures](monitor.md#bench-checks--open)
 with the Step 14 image. Require latch 01 then 03, one offline fault
@@ -585,6 +696,8 @@ Repeat at the upper clock only after qualification.
 [atparam]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/atari/include/param.h
 [param]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/virt68k/include/param.h
 [pmap]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/m68k/m68k/pmap_68k.c#L5484-L5505
+[pmap2]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/m68k/m68k/pmap_68k.c#L6091-L6128
+[physload]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/m68k/m68k/m68k_machdep.c#L151-L267
 [enable]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/m68k/m68k/mmu_enable.s#L93-L119
 [vio]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/virt68k/include/pmap.h
 [fault]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/m68k/m68k/buserr_2030.s#L66-L103

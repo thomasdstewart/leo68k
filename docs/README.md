@@ -53,6 +53,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 15C · [Supervisor MMU](netbsd.md#15c-supervisor-emulation) | Linked page walks, remapping, write protection and restart through both bus fault frame formats | [Open](netbsd.md#bench-checks-open) |
 | 15D · [Board and peripherals](netbsd.md#15d-board-and-peripherals) | Independent JP2 boot, SD handoff, translated firmware registers, timer autovector and bus errors in simulation | [Open](netbsd.md#bench-checks-open) |
 | 15E · [LEO68K kernel](netbsd.md#15e-leo68k-kernel) | NetBSD 11.99.12 reached its first polled message through the ROM and SD loader with translation off | [Open](netbsd.md#bench-checks-open) |
+| 15F · [MMU handoff](netbsd.md#15f-mmu-handoff) | Mapped console, vectors, LWP0 stack, UVM reservations, two remaps and two recovered faults in the same simulated boot | [Open](netbsd.md#bench-checks-open) |
 
 ## Board review and first article
 
