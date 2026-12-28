@@ -75,13 +75,21 @@ application, ELF and `SHA256SUMS`. It never flashes a device. Use a
 fresh build directory when changing SDK or configuration defaults.
 
 **Build environment exception.** The vendor Python constraints download
-from `dl.espressif.com` returned HTTP 403 here. The recorded build used
-Python 3.12 in a separate environment, the SDK core requirements with
-`esptool<5`, `esp-idf-kconfig<3` and `setuptools<81`, and the SDK's
-`idf_tools.py` installations of `riscv32-esp-elf` and `esp32ulp-elf`.
-With those tools on PATH it used
-`IDF_COMPONENT_MANAGER=0 make esp32c3 ESP_CMAKE_ARGS=-DPYTHON_DEPS_CHECKED=1`.
-Repeat with the standard dependency check for the Step 19 clean build.
+from `dl.espressif.com` returned HTTP 403 here. The verified build used
+Python 3.12.14 in a separate environment, the SDK core requirements
+with `esptool==4.14.0`, `esp-idf-kconfig==2.6.0`,
+`idf-component-manager==3.1.3` and `setuptools==80.10.2`, and the SDK's
+`idf_tools.py` installations of `riscv32-esp-elf` (esp-14.2.0_20250730)
+and `esp32ulp-elf`. With those tools on PATH the following command
+checks the core requirements using locally managed package versions.
+
+```sh
+IDF_COMPONENT_MANAGER=0 IDF_PYTHON_CHECK_CONSTRAINTS=no make esp32c3
+```
+
+A fresh output directory reproduced the bootloader, partition table
+and application hashes from the initial cross-build. Repeat with the
+vendor constraints for the Step 19 clean build.
 
 ## Connection and operating limits
 
@@ -160,7 +168,8 @@ umask 077
 python3 "$IDF_PATH/components/nvs_flash/nvs_partition_generator/nvs_partition_gen.py" generate leo.csv leo.bin 0x6000
 ```
 
-NVS contains plaintext credentials. This build uses bootloader at
+The example placeholders produced a 24,576-byte image in the offline
+generator test. NVS contains plaintext credentials. This build uses bootloader at
 0x0000, table at 0x8000, NVS at 0x9000 and app at 0x10000.
 Before any programming, verify the actual table and flash arguments,
 back up the module and use a dedicated carrier programmer with the
@@ -183,7 +192,7 @@ There is no automatic erase or open-network fallback.
   before bootstrap and VM allocations. The simulated guest reported
   30,668 KiB available at startup. Peak use under load remains open.
 - The ESP32-C3 app occupies 0xC7D40 bytes of 0x100000, leaving
-  0x382C0 bytes (22% rounded down). The linked RISC-V ELF includes
+  0x382C0 bytes (21.94%). The linked RISC-V ELF includes
   `ppp_listen`, `pppos_input_tcpip` and `ip_napt_forward`.
 
 ## Simulation results
