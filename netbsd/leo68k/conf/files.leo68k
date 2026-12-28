@@ -18,3 +18,8 @@ device-major swap char 3 block 3 vmswap
 device-major log char 6
 device-major filedesc char 21
 device-major rnd char 35
+
+file dev/md_root.c memory_disk_hooks
+file arch/leo68k/leo68k/bridge.c memory_disk_is_root
+device-major md char 32 block 9 md
+device-major leotty char 12 memory_disk_is_root

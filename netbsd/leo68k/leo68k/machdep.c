@@ -1,4 +1,6 @@
+#include "opt_md.h"
 #include <sys/param.h>
+#include <sys/reboot.h>
 #include <sys/conf.h>
 #include <sys/systm.h>
 #include <sys/cpu.h>
@@ -75,6 +77,7 @@ leo_boot(void)
     early_puts(") 68030 pre-MMU\r\n");
 }
 
+#ifndef MEMORY_DISK_IS_ROOT
 /* One nonidentity slot, backed only by private kernel pages. */
 uint32_t leo_pages[2][PAGE_SIZE / sizeof(uint32_t)] __aligned(PAGE_SIZE);
 
@@ -122,7 +125,9 @@ leo_repair(const struct fault_frame *frame, unsigned mmusr)
 
     if (expected == IDLE || (frame->format != 0xb008 && !(store && boundary)) ||
         frame->pc != pc || frame->address != leo_probe_va + (store ? 8 : 4) ||
-        frame->ssw != (store ? 0x105 : 0x145) || mmusr != (store ? 0x802 : 0x402))
+        /* Ignore internal restart bits, MC68030UM pp. 8-28 to 8-31. */
+        (frame->ssw & 0xf1f7) != (store ? 0x105 : 0x145) ||
+        mmusr != (store ? 0x802 : 0x402))
         for (;;) {}
     expected = IDLE;
     record = *frame;
@@ -181,6 +186,8 @@ probe_mmu(void)
     vec_set_entry(VECI_BUSERR, saved);
 }
 
+#endif
+
 void
 leo_mapped(void)
 {
@@ -200,10 +207,18 @@ leo_mapped(void)
         leo_free_end != leo_ram - MONITOR_RESERVE - round_page(MSGBUFSIZE))
         for (;;) {}
     early_puts("NetBSD/" MACHINE " 68030 post-MMU\r\n");
+#ifdef MEMORY_DISK_IS_ROOT
+    boothowto = RB_SINGLE;
+    dumpspec = "none";
+#else
     probe_mmu();
+#endif
 }
 
-/* Machine hooks for the linked kernel. Step 15F stops before main(). */
+#ifdef MEMORY_DISK_IS_ROOT
+void leo_bridge_attach(void);
+#endif
+
 static int
 mainbus_match(device_t parent, cfdata_t cf, void *aux)
 {
@@ -214,6 +229,9 @@ static void
 mainbus_attach(device_t parent, device_t self, void *aux)
 {
     aprint_normal("\n");
+#ifdef MEMORY_DISK_IS_ROOT
+    leo_bridge_attach();
+#endif
 }
 
 CFATTACH_DECL_NEW(mainbus, 0, mainbus_match, mainbus_attach, NULL, NULL);
@@ -224,6 +242,7 @@ cpu_configure(void)
     m68k_intr_init(NULL);
     if (config_rootfound("mainbus", NULL) == NULL)
         panic("no mainbus");
+    spl0();
 }
 
 void
@@ -249,7 +268,7 @@ machine_reboot(int howto, char *bootstr)
     machine_halt();
 }
 
-/* Keep unsupported services explicit until the Step 16 drivers exist. */
+#ifndef MEMORY_DISK_IS_ROOT
 void
 consinit(void)
 {
@@ -267,6 +286,8 @@ delay(unsigned int us)
 {
     panic("leo68k delay clock unavailable");
 }
+
+#endif
 
 void
 setstatclockrate(int rate)

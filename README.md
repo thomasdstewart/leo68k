@@ -14,9 +14,10 @@ the calculations, simulations and unmeasured bench checks. The [NetBSD port](doc
 has a working m68k cross-build. [Supervisor MMU tests](docs/netbsd.md#15c-supervisor-emulation)
 and [board boot tests](docs/netbsd.md#15d-board-and-peripherals) pass in
 simulation. Run `make board-test` to boot the monitor and SD payload.
-The [LEO68K kernel](docs/netbsd.md#15f-mmu-handoff) boots from SD in
-simulation, enables the MMU and logs two recovered faults. It stops
-before NetBSD `main()`. Step 16 targets a single-user shell.
+The [single-user shell](docs/netbsd.md#16-single-user-shell) boots in
+simulation from a kernel on SD with a 3 MiB RAM disk. The [LEO68K
+diagnostic](docs/netbsd.md#15f-mmu-handoff) remains a separate test of
+MMU switching and fault recovery.
 
 **Revision C.** The [four indicators](docs/board-review.md) show 5V,
 RESET, HALT and CPU status. [Step 14D](docs/power.md) adds USB protection,
@@ -363,8 +364,9 @@ image. The standalone LED diagnostic remains available with `make rom`.
 The `leo68k` machine port reuses [NetBSD/m68k][m68k] startup and MMU code. [virt68k][virt] is a reference with a different device map. Follow the [build instructions](docs/netbsd.md#build-and-repeat) to reproduce the boot.
 
 1. The ROM monitor reads an ELF kernel from microSD into DRAM.
-2. The kernel prints before and after enabling the MMU, checks remapping and exercises fault recovery.
-3. Next, enable timer interrupts and boot to a single-user shell on a RAM disk. Then boot with root on microSD and start PPP.
+2. Both kernels print before and after enabling the MMU. The diagnostic checks remapping and fault recovery.
+3. The [SHELL build](docs/netbsd.md#16-single-user-shell) mounts FFS on `md0a` and runs NetBSD `/bin/sh` on the USB console. Tests exercise the clock, processes, emulated floating point and shell restart.
+4. Step 17 moves root to microSD. PPP follows in Step 18.
 
 [cpu]: datasheets/mc68030-1991.pdf
 [simm]: datasheets/simm/mt16d832.htm

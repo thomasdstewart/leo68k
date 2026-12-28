@@ -249,7 +249,7 @@ image hashes before any production decision.
 
 ## NetBSD and networking
 
-**Step 15 is complete in simulation. Step 16 is next.** The board
+**Steps 15 and 16 are complete in simulation. Step 17 is next.** The board
 is paused at the engineering hold. Steps 15–19 can proceed without
 fabrication. Use the leo68k memory map and devices. Keep source pins,
 patches and cross-build scripts in `netbsd/`, and generated trees and
@@ -271,7 +271,7 @@ Work in order and update the [port record](docs/netbsd.md) at each step.
 
 ### Steps 16–19
 
-16. **Reach a shell.** Continue from the [15F diagnostic](docs/netbsd.md#15f-mmu-handoff) into NetBSD `main()`. Retain the diagnostic as a separate boot test. Add general traps, user-mode translation and execution, interrupt dispatch, a delay source, the system clock and console TTY. Enable software FPU emulation. Build a small RAM disk. Check the memory budget against 32 MiB. Boot single-user and test the clock, process creation and floating-point arithmetic.
+16. **Reach a shell · complete in simulation.** The [SHELL kernel](docs/netbsd.md#16-single-user-shell) continues through NetBSD `main()`, uses the shared m68k trap and user MMU paths, and runs a static single-user shell from a 3 MiB FFS RAM disk. The bridge provides IPL2 dispatch, a 100 Hz clock and console TTY. A cache-off loop provides early delays. `make netbsd-shell` checks the 32 MiB budget, monotonic sleep, fork/wait, software FPU and shell restart. `make netbsd-kernel` retains the separate 15F diagnostic. [Physical timing and boot checks](docs/netbsd.md#bench-checks-open) remain open. Calibrate delays, add RTC and entropy support and replace the unauthenticated diagnostic init before general use.
 
 17. **Boot from SD.** Add block writes and flush support to the RP2354B. Write the NetBSD disk driver. Define the root partition location without overwriting the monitor header or ELF. Build a disposable SD image with the kernel and root filesystem. Mount read-only first. Test write, sync, reboot and readback. Check that the monitor remains usable with no card.
 

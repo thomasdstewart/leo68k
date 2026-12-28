@@ -1,8 +1,9 @@
 # NetBSD port
 
-**Step 15 complete in simulation.** The [LEO68K kernel](#15f-mmu-handoff)
-boots from SD, enables translation and recovers from two controlled faults.
-[Step 16](../PLAN.md#steps-1619) targets a single-user shell. Hardware stays on hold.
+**Steps 15 and 16 complete in simulation.** The [SHELL kernel](#16-single-user-shell)
+boots via the ROM and SD loader to a single-user NetBSD shell. The separate
+[LEO68K diagnostic](#15f-mmu-handoff) recovers from two controlled faults.
+[Step 17](../PLAN.md#steps-1619) moves root to SD. Hardware stays on hold.
 
 ## Key findings
 
@@ -14,10 +15,15 @@ boots from SD, enables translation and recovers from two controlled faults.
 - Shared m68k startup assumptions needed two adjustments. LWP0 must
   live above the image and the [SRP prototype](#calculations-and-port-assumptions)
   must clear the 68851 SG bit on a 68030.
-- The same kernel prints before and after enabling the MMU, executes
+- The diagnostic prints before and after enabling the MMU, executes
   code through two mappings of one VA and logs both fault recoveries.
   [UVM receives 7,867 pages](#memory-budget) after both monitor
   reservations, the image, bootstrap allocations and message buffer.
+- The SHELL build reports 27,804 KiB available at startup with the
+  3 MiB RAM disk already included. The guest ran `/bin/check`, waited
+  for a child, emulated floating-point arithmetic and restarted the shell.
+  On hardware the missing coprocessor must cause BERR# on its own
+  CPU-space cycles for software emulation to work.
 
 ## Source and reproducibility
 
@@ -163,7 +169,7 @@ Paths in this comparison refer to the pinned tree under `sys/arch/`.
 | --- | --- | --- |
 | Loader | [virt68k startup][virt] reads Linux boot records after the image. [Atari startup][atari] gets a machine ID and separate RAM sizes in registers and copies the kernel toward address zero. | Save the [monitor registers](monitor.md#entry-contract) before using D0 or A1 as scratch. Use D0 as the contiguous DRAM size. No boot records follow the ELF. Preserve low RAM while the monitor owns its vectors. |
 | Link and stack | [Makefile.virt68k][link] sets TEXTADDR to 2000. Startup computes relocation in A5, switches stacks and clears BSS with a bounded DBRA loop. | Link virtual and physical addresses equal. Test BSS larger than 256 KiB. The monitor already zeroes segment tails. Switch to a kernel stack and install vectors before enabling interrupts. |
-| CPU and memory | [Atari][init] loads the 68030 supervisor root and TC. Its [page size][atparam] is 8 KiB. [virt68k][param] uses 4 KiB pages and reserves at least 16 MiB of kernel malloc **virtual space** for its device mix. | Select M68030 only. Begin with 4 KiB pages, no physical FPU and soft-float kernel code. Review the virtual arena separately from physical memory. Defer user FPU emulation to Step 16. |
+| CPU and memory | [Atari][init] loads the 68030 supervisor root and TC. Its [page size][atparam] is 8 KiB. [virt68k][param] uses 4 KiB pages and reserves at least 16 MiB of kernel malloc **virtual space** for its device mix. | Select M68030 only. Begin with 4 KiB pages, no physical FPU and soft-float kernel code. Review the virtual arena separately from physical memory. The SHELL build enables software FPU emulation. |
 | MMU transition | [Shared pmap][pmap] builds tables in two phases. [mmu_enable.s][enable] loads SRP, TT registers, TC and cache control. [virt68k I/O][vio] uses transparent translation at FF000000. | Reuse the two phases with zero relocation. Start with TT disabled. Use `PMBM_F_CI` and a kernel VA allocated by pmap for the bridge. Switch the console pointer at the transition. A fixed VA needs preallocated page tables. |
 | Faults and devices | [buserr_2030.s][fault] examines the format, status and fault address. [virt68k][devices] attaches Goldfish and virtio devices. | Reuse the m68k fault path. Model both format A and B, including the status word at offset 0xA. Use the [Step 8 registers](southbridge.md#register-contract) and local level 2 autovector. |
 
@@ -285,7 +291,7 @@ SP+0A, the data address at SP+10 and the output buffer at SP+18.
   It cannot predict which frame real silicon will select for a store.
   Unsupported cycles, layouts and restart forms stop the run.
 - [15F](#15f-mmu-handoff) extends the supervisor operations. User
-  translation, full trap handling and FPU emulation remain for Step 16.
+  translation and general trap handling use the [Step 16 model](#16-single-user-shell).
 
 ## 15D board and peripherals
 
@@ -514,8 +520,8 @@ Physical card conformance remains [open](firmware.md#sources-and-open-checks).
 The current kernel continues from `leo_handoff` after the first message.
 It stops at `leo_wait` with translation on, interrupts masked and caches
 off. The full console, clock and delay hooks still fail explicitly.
-Step 16 needs those drivers, general traps, user translation, software
-floating point and a RAM disk before it can reach a shell.
+The [SHELL configuration](#16-single-user-shell) supplies those drivers
+and continues through the general trap path into user mode.
 
 ### Handoff and assumptions
 
@@ -548,8 +554,8 @@ floating point and a RAM disk before it can reach a shell.
 ### Memory budget
 
 All ranges are physical with an exclusive upper bound. The current RX
-load occupies 1,017,324 bytes. RW starts at 00109000 and contains
-68,940 file bytes plus 41,160 zero-filled bytes. The image ends at
+load occupies 1,017,348 bytes. RW starts at 00109000 and contains
+68,996 file bytes plus 41,104 zero-filled bytes. The image ends at
 00123E14. Rounding up to 4 KiB includes both diagnostic pages.
 
 | Use | Range | 4 KiB pages |
@@ -564,20 +570,24 @@ load occupies 1,017,324 bytes. RW starts at 00109000 and contains
 | Total | 00000000–02000000 | 8,192 |
 
 UVM receives 32,223,232 bytes (30.73 MiB) before general VM startup.
-Recalculate after Step 16 adds page metadata, drivers and a RAM disk.
+See the [shell budget](#shell-memory-budget) for the larger image.
 Both monitor regions remained byte-for-byte unchanged from entry
 through the final loop.
 
 ### Simulated SD boot
 
-The monitor issued 2,124 CMD17 reads through LBA 2,143. Two clean
-builds and a repeat boot gave identical console logs, traces and
-SHA-256 hashes.
+After the Step 16 changes the diagnostic issued 2,125 CMD17 reads
+through LBA 2,143. The additional read covers the longer RX segment.
+The console results are unchanged. The SSW check now masks internal
+restart bits with `0xF1F7`. The two CPU models saved 0145/0105 and
+0345/0305 respectively. Both pairs describe the same data cycles
+([MC68030UM §8][exceptions], pp. 8-28–31). The handler still checks
+format, PC, fault address, transfer attributes and MMUSR.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `netbsd` | `d293d0c4ff55d7fc66cc6b2c6f807d4e2de9a92a719e637d7cd8125613b6e813` |
-| `sd.img` | `184768034b4c9a927edd7e92ca41486770cbad7ff327b18030eae455a1c5f63d` |
+| `netbsd` | `90f7f29e6a0ab6091bba3df60b831fde1e58e6548bf2444605bff2e85f329c44` |
+| `sd.img` | `a3408a80decc523249d0aa4947b315ca78cc67645e60baed86c877f629e7dce1` |
 
 ```text
 leo68k
@@ -614,10 +624,191 @@ with matching backing. This can change ATC replacement order. Victim
 unmapping waits for an instruction boundary outside the victim page
 to avoid invalidating live host code during a memory callback.
 [Offline tests][mmutests] exercise these paths beyond 22 tags. The
-[model limits](#model-limits) still apply. There is no user execution,
-cache timing or physical fault measurement.
+[model limits](#model-limits) still apply. This diagnostic model omits user
+execution and cache timing. Physical fault measurements remain open.
+
+## 16 Single-user shell
+
+**Complete in functional simulation.** The ROM boots NetBSD 11.99.12
+from the simulated card. After the post-MMU message, the
+[SHELL kernel][shellconf] enters `main()` with `RB_SINGLE`, mounts an
+embedded FFS root and starts a real NetBSD `/bin/sh` on CDC 0. Only
+the boot image comes from SD. The RAM disk is volatile. Keep this
+unauthenticated root console on an isolated development system.
+
+### Build and boot
+
+Use the [15B prerequisites](#reproduce) plus CMake 3.12 or later,
+pkg-config and SDL2 development headers (`libsdl2-dev` on Debian).
+Use the same checkout path for all stages. Skip the first two commands
+if the pinned NetBSD checkout and reference tools are already present.
+
+```sh
+make netbsd-source
+make netbsd-reference
+make netbsd-userland
+make netbsd-emulator
+make netbsd-shell
+```
+
+- [Userland][shelluser] builds the m68k headers, startup objects,
+  libraries and static shell in a disposable local clone. It uses
+  the reference tools with private source, object and destination
+  directories. Rebuild after a NetBSD or toolchain change.
+- [The emulator build][shellbuild] fetches [Hatari at 7deb4ff4c41b][hatari]
+  and checks the pin. It adapts a private copy under `build/netbsd/hatari`
+  and links the host fixture with the project's RP2354B register,
+  serial and device code. Rebuild after adapter, firmware or map
+  changes. SDL2 is a build dependency. The test runs headless.
+  The GPL CPU build stays local. Neither upstream tree is modified.
+- `make netbsd-shell` runs `netbsd-shell-kernel`, `netbsd-shell-image`
+  and `netbsd-shell-test` in order. The [image builder][shellroot] uses
+  `nbmakefs` for big-endian FFS1, 4 KiB blocks and 512-byte fragments.
+  It sets the source commit time, installs the disk using `mdsetimage`,
+  checks the ELF load window and packs the monitor's raw SD format.
+  Rerun the image and test stages for changes confined to the RAM disk.
+- Use `make netbsd-shell-run` for a live session. Wait for `leo# `,
+  type `check` and press Enter. `exit` restarts the guest shell.
+  Host EOF (Ctrl-D on an empty line) stops the emulator. Use
+  `make netbsd-kernel` to rebuild and boot the separate 15F diagnostic.
+- Under `build/netbsd/shell/`, see `userland.log`, `kernel/kernel.log`,
+  `kernel/elf.txt`, `md.img`, `netbsd`, `sd.img`, `SHA256SUMS`,
+  `console.log`, `cpu.log` and `boot.txt`. Only `sd.img` is a complete
+  monitor image. The test checks its contents against the ELF and
+  disk before starting. The large builds are opt-in. `make check`
+  includes offline tests of the transcript, counters and bus decode.
+
+### Drivers and assumptions
+
+The shared m68k vector table, bus-error and trap handlers, process
+page maps, context switches and syscall path handle user execution.
+The kernel uses soft-float code throughout. `FPU_EMULATE` handles
+user F-line traps. The [guest test][shellcheck] uses volatile operands
+and `-m68881`. The compiler emitted `fmul.x`, `fadd.d` and `fcmp.d`.
+On the board, FC 7 with CPU-space type 2 and coprocessor ID 1 must
+receive BERR# alone to enter vector 11. See [MC68030UM §7][buscycles],
+pp. 7-70 and 7-74, and [§8][exceptions], pp. 8-10–11.
+
+The [bridge driver][shelldriver] uses supervisor byte accesses through
+the cache-inhibited mapping and the [Step 8 ABI](southbridge.md#register-contract).
+
+- Local level 2 autovector 26 dispatches timer and console sources.
+  Acknowledge does not clear them. The driver services the timer first,
+  clears expired and missed flags, then accounts for each elapsed tick
+  using the wrapping counter. A read of the high byte snapshots all
+  four bytes. Interrupt exclusion protects the read sequence.
+- A 1 ms firmware interval and divisor 10 give `hz=100` and a 10 ms
+  timecounter resolution. The same source drives `hardclock`. This
+  assumes a continuously running bridge. There is no separate statistics
+  clock. Early `delay()` uses 25 NOPs per requested microsecond with
+  caches off, assuming at least one CPU clock per NOP at up to 25 MHz.
+  This conservative loop still needs calibration.
+- The kernel console polls the port. The TTY masks receive interrupts
+  while a serial soft interrupt drains up to 64 bytes into the line
+  discipline. Queued output retries after one tick if the FIFO fills.
+  Minimal [PID 1][shellinit] opens a fresh controlling console for
+  each shell, reaps children and waits one second before restarting.
+  NetBSD revokes the old controlling terminal on session leader exit.
+- The guest warns about limited entropy and uses filesystem time.
+  The monotonic clock test establishes neither trustworthy wall time
+  nor readiness for secure key generation. RTC, entropy collection,
+  normal login, shutdown and persistent storage remain open.
+
+### Shell memory budget
+
+Calculated from the linked ELF, with exclusive end addresses and 4 KiB
+pages. RX starts at 00010000 and spans 1,131,460 bytes. RW starts at
+00125000 with 3,215,716 file bytes plus 32,304 bytes of BSS. End
+0043DF94 rounds to 0043E000. The 3 MiB disk occupies 768 pages
+**inside** RW. The three stripped static programs alone need about 2.3 MiB
+before filesystem overhead.
+
+| Use | KiB | Pages |
+| --- | ---: | ---: |
+| Physical DRAM | 32,768 | 8,192 |
+| Both monitor reservations | 128 | 32 |
+| Kernel, embedded disk and alignment | 4,280 | 1,070 |
+| Remaining before bootstrap and VM allocations | 28,360 | 7,090 |
+| Difference through the startup memory report | 556 | 139 |
+| Available at startup in simulation | 27,804 | 6,951 |
+
+The final two rows use the guest's `uvm_availmem(false)` report.
+Availability is sampled before mounting root and starting processes.
+It is not a peak working-set measurement.
+
+### Shell simulation results
+
+The [board adapter][shellcpu] uses Hatari's 68030 interpreter and PMMU
+with the FPU disabled. It starts at the ROM reset vectors with the
+overlay active. The only initial console input is `load` then `go`.
+The [boot test][shellboot] waits for each prompt before sending more
+input. It checks the handoff, SD read count, both 64 KiB monitor
+reservations, guest output, user instruction and exception counters.
+No shell output or process state is injected.
+
+One cold boot read 8,493 sectors, executed 841,155 user instructions
+and took 561 user syscall traps. There were 934 timer-bearing interrupts
+and 24 user F-line traps after input began. The repeat build produced
+the same image hashes. Interrupt counts can vary with host input
+scheduling. The test accepted the
+following exchange, with unrelated kernel log lines omitted.
+
+```text
+leo# check && echo OK
+clock 210 ms
+fork pid=47 child=48 exit=37
+FPU 1.5 * 2.25 + 0.125 = 3.5
+OK
+leo# echo $((6*7))
+42
+leo# exit
+leo# echo $((20+3))
+23
+leo#
+```
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `md.img` | `1abf69ab0bb9fe3e79d4ecd83b6c24247567546c142f40e35837176becf7583f` |
+| `netbsd` | `c7aec08591fa1e676f9343182144a4bf2225600c4c64b230a63232853769a446` |
+| `sd.img` | `4d169c1b1127efb4b87cff9df79d13220f218490f772035de62751b66a11233a` |
+
+The adapter advances one model millisecond per 2,048 instructions
+or idle step. It supplies autovectors and the CPU core raises F-line
+exceptions directly. Unsupported physical accesses stop the simulation.
+The separate [pin test][localtest] checked BERR# alone for reads and
+writes at all 16 word offsets in the absent 68881 interface, then a
+normal user RAM read and a level 2 IACK. These checks complement the
+[15D bus tests](#15d-board-and-peripherals). They do not measure real
+time, USB transport, SPI electrical behaviour or exception timing.
 
 ## Bench checks open
+
+**16 remains unmeasured.** After release, repeat the [independent JP2
+and monitor tests](monitor.md#bench-checks--open) at 16 MHz. With
+power off leave JP1–JP4 open. Use the verified monitor, Step 13
+firmware and a disposable card with the SHELL `sd.img` at LBA 0.
+Connect J4 CDC 0 with DTR asserted. Capture J5 GP32–35, TP99/100,
+TP33–35, GP30, U1 G12/G13/H13, FC, address, AS#, R/W, D31–24,
+CIIN# and AVEC#. Record hashes, clock and traces.
+
+1. Issue `load` and `go`. Require entry 00010000, both MMU messages,
+   32,768 KiB total, FFS on md0a and an interactive prompt. Verify
+   supervisor byte transfers at E0000010–13, E0000030–37 and
+   E0000041–42 with CIIN# low and no BERR# on these transfers.
+2. Trigger on GP30. Require IPL 101, FC 7 read FFFFFFF5 with AVEC#
+   alone and no bridge request. With no console input, time 100 timer
+   periods between like edges. Use 0.99–1.01 s as a provisional screen.
+   For delay calibration bracket `delay(1000)` with two scratch writes
+   in an instrumented kernel at high IPL. Require at least 1 ms between
+   writes and record the excess at each qualified clock.
+3. Repeat the shell exchange above. Require 200–1,000 ms guest sleep,
+   distinct process IDs above 1, child exit 37, exact result 3.5,
+   `OK`, 42 and 23 after restart. On FC 7 type 2, ID 1, require
+   BERR# alone, no other responder and successful emulation. Reject
+   stray bus faults, hangs or lost console bytes. Check the
+   [interface limits](southbridge.md#bench-checks--open) before any
+   higher clock trial. Keep all measurements open until captures exist.
 
 **15E remains unmeasured.** After board release, follow the
 [independent JP2 boot check](monitor.md#bench-checks--open) first.
@@ -714,3 +905,14 @@ Repeat at the upper clock only after qualification.
 [walker]: https://github.com/thomasdstewart/leo68k/blob/main/sim/pmmu.py
 [supervisor]: https://github.com/thomasdstewart/leo68k/blob/main/netbsd/mmu.s
 [mmutests]: https://github.com/thomasdstewart/leo68k/blob/main/tests/test_mmu.py
+[hatari]: https://github.com/hatari/hatari/tree/7deb4ff4c41bfafcf0cd5f0da0281d5e10269ef1
+[shellconf]: https://github.com/thomasdstewart/leo68k/blob/main/netbsd/leo68k/conf/SHELL
+[shelluser]: https://github.com/thomasdstewart/leo68k/blob/main/netbsd/userland.py
+[shellbuild]: https://github.com/thomasdstewart/leo68k/blob/main/sim/shell/build.py
+[shellroot]: https://github.com/thomasdstewart/leo68k/blob/main/netbsd/ramdisk/__main__.py
+[shellcheck]: https://github.com/thomasdstewart/leo68k/blob/main/netbsd/ramdisk/check.c
+[shelldriver]: https://github.com/thomasdstewart/leo68k/blob/main/netbsd/leo68k/leo68k/bridge.c
+[shellinit]: https://github.com/thomasdstewart/leo68k/blob/main/netbsd/ramdisk/init.c
+[shellcpu]: https://github.com/thomasdstewart/leo68k/blob/main/sim/shell/leo.c
+[shellboot]: https://github.com/thomasdstewart/leo68k/blob/main/sim/shell/boot.py
+[localtest]: https://github.com/thomasdstewart/leo68k/blob/main/tests/test_local.py

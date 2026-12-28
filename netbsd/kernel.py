@@ -1,4 +1,5 @@
-"""Cross-build LEO68K with the pinned Step 15B tools and a private source view."""
+"""Cross-build a leo68k kernel with the pinned tools and a private source view."""
+import argparse
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -11,6 +12,7 @@ from netbsd.reference import OUT as REFERENCE
 
 PORT = Path(__file__).resolve().with_name("leo68k")
 OUT = SOURCE.parent / "leo68k"
+SHELL_OUT = SOURCE.parent / "shell"
 TOOLS = REFERENCE / "tools/bin"
 KERNEL = OUT / "netbsd"
 CARD = OUT / "sd.img"
@@ -45,26 +47,36 @@ def view(tree, source, port, registers):
             (inc / header.name).symlink_to(header)
 
 
-def build():
-    revision = PIN.read_text().strip()
-    verify(SOURCE, revision)
-    jobs = int(os.getenv("NETBSD_JOBS", "5"))
-    if jobs < 1:
-        raise ValueError("NETBSD_JOBS must be positive")
+def check_tools():
+    pin = PIN.read_text().strip()
+    verify(SOURCE, pin)
     versions = REFERENCE / "versions.txt"
-    if not versions.exists() or versions.read_text().splitlines()[0] != f"NetBSD/src {revision}":
+    if not versions.exists() or versions.read_text().splitlines()[0] != f"NetBSD/src {pin}":
         raise SystemExit("Run make netbsd-reference for the pinned m68k tools first")
+    return pin
 
-    OUT.mkdir(exist_ok=True)
-    manifest = OUT / "SHA256SUMS"
-    manifest.unlink(missing_ok=True)
+
+def environment():
     env = dict(os.environ, LC_ALL="C", TZ="UTC", MAKECONF="/dev/null")
     for name in ("MAKEFLAGS", "MAKELEVEL", "MFLAGS", "CROSS_COMPILE"):
         env.pop(name, None)
+    return env
 
-    log = OUT / "kernel.log"
-    print(f"Building LEO68K at {revision}, see {log}", flush=True)
-    with TemporaryDirectory(dir=OUT) as work, log.open("w") as stream:
+
+def build(config="LEO68K"):
+    revision = check_tools()
+    jobs = int(os.getenv("NETBSD_JOBS", "5"))
+    if jobs < 1:
+        raise ValueError("NETBSD_JOBS must be positive")
+    out = SHELL_OUT / "kernel" if config == "SHELL" else OUT
+    kernel = out / "netbsd"
+    out.mkdir(parents=True, exist_ok=True)
+    manifest = out / "SHA256SUMS"
+    manifest.unlink(missing_ok=True)
+    env = environment()
+    log = out / "kernel.log"
+    print(f"Building {config} at {revision}, see {log}", flush=True)
+    with TemporaryDirectory(dir=out) as work, log.open("w") as stream:
         tree, obj = Path(work) / "src", Path(work) / "obj"
         view(tree, SOURCE, PORT, SOURCE.parents[1] / "include/leo68k_map.h")
         obj.mkdir()
@@ -72,22 +84,24 @@ def build():
         # on the make command line, including for recursive library builds.
         make = [TOOLS / "nbmake-virt68k", "MACHINE=leo68k", "MAKEWRAPPERMACHINE=leo68k",
                 f"NETBSDSRCDIR={tree}", "-j", str(jobs)]
-        config = [TOOLS / "nbconfig", "-b", obj, "-s", tree / "sys",
-                  tree / "sys/arch/leo68k/conf/LEO68K"]
-        for cmd in (config, [*make, "depend"], [*make, "all"]):
+        configure = [TOOLS / "nbconfig", "-b", obj, "-s", tree / "sys",
+                     tree / "sys/arch/leo68k/conf" / config]
+        for cmd in (configure, [*make, "depend"], [*make, "all"]):
             result = subprocess.run(cmd, env=env, cwd=obj, stdout=stream, stderr=subprocess.STDOUT)
             if result.returncode:
-                raise SystemExit(f"LEO68K build failed, see {log}")
+                raise SystemExit(f"{config} build failed, see {log}")
         for name in ("netbsd", "netbsd.map", "assym.h", "opt_m68k_arch.h"):
-            shutil.copyfile(obj / name, OUT / name)
+            shutil.copyfile(obj / name, out / name)
 
     verify(SOURCE, revision)
-    shutil.copyfile(versions, OUT / "versions.txt")
-    with (OUT / "elf.txt").open("w") as stream:
-        subprocess.run([TOOLS / "m68k--netbsdelf-readelf", "-Whl", KERNEL], check=True, stdout=stream)
-    manifest.write_text(f"{sha256(KERNEL.read_bytes()).hexdigest()}  netbsd\n")
+    shutil.copyfile(REFERENCE / "versions.txt", out / "versions.txt")
+    with (out / "elf.txt").open("w") as stream:
+        subprocess.run([TOOLS / "m68k--netbsdelf-readelf", "-Whl", kernel], check=True, stdout=stream)
+    manifest.write_text(f"{sha256(kernel.read_bytes()).hexdigest()}  netbsd\n")
     print(manifest.read_text(), end="")
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("config", choices=("LEO68K", "SHELL"), nargs="?", default="LEO68K")
+    build(parser.parse_args().config)

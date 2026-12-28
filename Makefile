@@ -225,3 +225,30 @@ netbsd-boot: monitor
 	python3 -m netbsd.elf $(LEO_KERNEL)/netbsd
 	python3 rom/mkimage.py $(LEO_KERNEL)/netbsd $(LEO_KERNEL)/sd.img
 	/usr/bin/python3 -m netbsd.boot
+
+# Step 16. Explicit opt-in for the cross sysroot and separate 68030 emulator.
+SHELL_OUT := build/netbsd/shell
+SHELL_CORE := build/netbsd/hatari/obj/src/hatari
+.PHONY: netbsd-userland netbsd-shell-kernel netbsd-emulator netbsd-shell-image netbsd-shell-test netbsd-shell netbsd-shell-run
+netbsd-userland:
+	python3 -m netbsd.userland
+
+netbsd-shell-kernel: map
+	python3 -m netbsd.kernel SHELL
+
+netbsd-emulator: map
+	python3 -m sim.shell.build
+
+netbsd-shell-image:
+	python3 -m netbsd.ramdisk
+
+netbsd-shell-test: monitor
+	python3 -m sim.shell.boot
+
+netbsd-shell: netbsd-shell-kernel
+	$(MAKE) netbsd-shell-image
+	$(MAKE) netbsd-shell-test
+
+netbsd-shell-run: monitor
+	cd $(SHELL_OUT) && sha256sum -c SHA256SUMS
+	$(SHELL_CORE) $(OUT)/monitor/monitor.bin $(SHELL_OUT)/sd.img

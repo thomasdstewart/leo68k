@@ -116,6 +116,15 @@ class LocalTests(unittest.TestCase):
                                  (hex(addr), fc, write, off))
         self.b.release()
 
+    def test_absent_68881_for_software_fpu(self):
+        # MC68030UM pp. 7-70, 7-74 and 8-10. An absent CpID 1 must
+        # produce BERR alone so the CPU can raise vector 11.
+        self.beat(0xD0000000, BYTE, write=3)
+        for reg, write in product(range(0, 32, 2), (None, 0)):
+            self.beat(0x22000 + reg, FAULT, fc=7, size=2, write=write)
+        self.beat(0x22000, RAM, fc=1, size=4)
+        self.beat(0xFFFFFFF5, VECTOR, fc=7)
+
     def test_space_size_direction_and_interrupts(self):
         bus = Bus()
         for addr, fc, size, write in product((0xD0000000, 0xE0000000, 0xFFFFFFFF,

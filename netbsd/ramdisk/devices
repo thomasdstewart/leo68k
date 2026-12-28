@@ -1,0 +1,17 @@
+/set uid=0 gid=0 type=dir mode=0755
+.
+    bin
+        sh type=file mode=0555
+        check type=file mode=0555
+    ..
+    dev
+        console type=char device=native,0,0 mode=0600
+        tty type=char device=native,1,0 mode=0666
+        null type=char device=native,2,2 mode=0666
+    ..
+    sbin
+        init type=file mode=0555
+    ..
+    tmp mode=01777
+    ..
+..
