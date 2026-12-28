@@ -174,3 +174,14 @@ netbsd-source:
 
 netbsd-check:
 	python3 netbsd/source.py
+
+# Opt-in full cross-build. The ordinary checks need no NetBSD checkout.
+.PHONY: netbsd-reference netbsd-audit
+netbsd-reference: netbsd-check
+	python3 -m netbsd.reference
+	$(MAKE) netbsd-audit
+
+netbsd-audit: netbsd-check monitor
+	grep -Fx "NetBSD/src $$(cat netbsd/revision)" build/netbsd/virt68k/versions.txt
+	cd build/netbsd/virt68k && sha256sum -c SHA256SUMS
+	LEO_TEST_GENERIC=1 PYTHONPATH="tests:$$PYTHONPATH" /usr/bin/python3 -m unittest -v test_monitor.MonitorTests.test_reserved_text

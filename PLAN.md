@@ -249,7 +249,7 @@ image hashes before any production decision.
 
 ## NetBSD and networking
 
-**Step 15 is in progress. 15A is complete and 15B is next.** The board
+**Step 15 is in progress. 15A and 15B are complete. 15C is next.** The board
 is paused at the engineering hold. Steps 15–19 can proceed without
 fabrication. Use the leo68k memory map and devices. Keep source pins,
 patches and cross-build scripts in `netbsd/`, and generated trees and
@@ -263,10 +263,10 @@ Work in order and update the [port record](docs/netbsd.md) at each step.
 | Step | Work and completion check |
 | --- | --- |
 | 15A · Source and boot contract · complete | Pin and verify a clean NetBSD checkout. Compare virt68k and Atari 68030 startup with the monitor. Record the [emulator probe](docs/netbsd.md#emulator-probe) and the missing PMMU support for 15C. |
-| 15B · Cross-build baseline · next | Script an unprivileged `build.sh` tools build for m68k and a clean `virt68k` GENERIC reference build. Record tool versions, build options, logs, checksum, machine ID and ELF program headers. Explain each incompatibility with the Step 14 loader. Keep the pinned source pristine. |
-| 15C · 68030 emulation | Select or extend a CPU backend. Execute linked supervisor tests for TC and SRP, page walks, nonidentity mappings, ATC flush, write protection and invalid pages. Check vector dispatch, short and long bus fault frames, saved status and restart through RTE. Reject unsupported instructions explicitly. |
+| 15B · Cross-build baseline · complete | [NetBSD 11.99.12 GENERIC](docs/netbsd.md#15b-reference-build) built from the unmodified pin. The host checker and linked monitor reject its 00002000 load address. Reproduce with `make netbsd-reference`. |
+| 15C · 68030 emulation · next | Select or extend a CPU backend. Execute linked supervisor tests for TC and SRP, page walks, nonidentity mappings, ATC flush, write protection and invalid pages. Check vector dispatch, short and long bus fault frames, saved status and restart through RTE. Reject unsupported instructions explicitly. |
 | 15D · Board and peripherals | Integrate the CPU backend with RAM, ROM, overlay, latch and bus errors. Reuse the Step 8 register contract and Step 13 firmware model for console, network, timer, IRQ, RTC, SD, GPIO and diagnostics. Verify byte access, timeout, level 2 autovector, independent JP2 boot and the Step 14 SD payload with a saved transcript. |
-| 15E · LEO68K kernel | Add the machine configuration, linker layout and startup using shared m68k code. Build a real `LEO68K` kernel without an FPU. Check every ELF segment, entry state, BSS and bootstrap allocation against the monitor reservations. Boot through `load` and `go` and capture the first polled console message with translation off. |
+| 15E · LEO68K kernel | Add the machine configuration, linker layout and startup using shared m68k code. Build a real `LEO68K` kernel without an FPU. Separate code and data. Save D0 and A1 before use, allocate LWP0 outside reserved RAM and replace Linux bootinfo. Check every ELF segment with `python3 -m netbsd.elf` and verify entry state, BSS and bootstrap allocations against the monitor reservations. Boot through `load` and `go` and capture the first polled console message with translation off. |
 | 15F · MMU handoff | Install vectors, stack, supervisor mappings and cache-inhibited device pages. Enable translation and capture a second message from the same kernel. Prove a nonidentity translation and a controlled fault, record the memory budget and rerun cold boot and missing-bridge tests. |
 
 ### Steps 16–19

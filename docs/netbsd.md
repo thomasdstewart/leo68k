@@ -1,8 +1,9 @@
 # NetBSD port
 
-**Step 15A complete.** The source baseline and entry requirements are
-verified. No leo68k kernel has been built or booted yet. The [plan](../PLAN.md#netbsd-and-networking)
-continues with a reference cross-build in 15B. Hardware remains on hold.
+**Steps 15A and 15B complete.** The [reference kernel](#15b-reference-build)
+builds. The monitor rejects its reserved load address as expected.
+The [plan](../PLAN.md#netbsd-and-networking) continues with 68030
+emulation in 15C. The leo68k kernel remains in 15E. Hardware stays on hold.
 
 ## Key findings
 
@@ -19,8 +20,8 @@ continues with a reference cross-build in 15B. Hardware remains on hold.
 ## Source and reproducibility
 
 Run from the project root with Git, a POSIX shell and Python 3.
-The first command downloads about 4.2 GiB of source and Git data
-on disk. Only the initial fetch needs GitHub access.
+The checkout uses about 4.2 GiB of disk space. Allow a further
+2 GiB for the reference tools and kernel. Only the initial fetch needs GitHub access.
 
 ```sh
 make netbsd-source
@@ -38,13 +39,128 @@ and rerun the fetch. Use separate worktrees and object directories for
 port patches and builds. Ordinary project tests use a local Git fixture
 and require no NetBSD download.
 
+## 15B reference build
+
+The unmodified [GENERIC configuration][generic] cross-builds for
+`MACHINE=virt68k`, `MACHINE_ARCH=m68k`. It includes 68030 and 68040
+support. This establishes that the pinned source and tools can produce
+a kernel. **Do not install this kernel on leo68k.**
+
+### Reproduce
+
+On Debian 13 x86-64 use Git, Python 3, a POSIX shell, `build-essential`
+and `zlib1g-dev`. For the monitor test also install the project's
+[ROM test dependencies](../hardware/README.md#local-checks). Use a path
+without spaces. Run as an ordinary user from the repository root.
+
+```sh
+make netbsd-source
+NETBSD_JOBS=5 make netbsd-reference
+```
+
+[The build script][script] verifies the checkout before and after the
+build. It runs `sh build.sh -U -m virt68k -a m68k -j 5` first with
+`tools` and then with `kernel=GENERIC`. Both stages clean by default.
+Object files, tools and the destination tree have separate `-O`, `-T`
+and `-D` paths under `build/netbsd/virt68k/`. No patch, target userland
+or root privileges are required. The script sets the following options.
+
+| Option | Reason |
+| --- | --- |
+| `MKREPRO=yes`, `MKREPRO_TIMESTAMP=1798362622` | Use the pinned commit time for the version string. |
+| `MAKECONF=/dev/null`, `LC_ALL=C`, `TZ=UTC` | Keep host make settings, locale and local time out of the build. |
+| `NOGCCISL=yes`, `MKCROSSGDB=no` | Omit optional loop optimisation support and the cross-debugger. |
+| `HOST_CXXFLAGS=-O0` | Reduce host tool build time. The kernel uses GENERIC's `-O2 -fno-reorder-blocks` and `-msoft-float`. |
+
+The target finishes with `make netbsd-audit`. Run that separately to
+verify the checksum and repeat the ROM rejection test without rebuilding
+NetBSD. The normal project suite uses a small synthetic image at the same
+address so CI needs no upstream checkout.
+
+### Build results
+
+The host C and C++ compilers were Debian GCC 14.2.0. The cross tools
+were `m68k--netbsdelf-gcc` 14.4.0 (NetBSD nb4 20260926) and GNU
+assembler, linker and readelf 2.46.0.20260210 (NetBSD Binutils nb1).
+Selected lines from the build logs follow.
+
+```text
+NetBSD 11.99.12 (GENERIC) #0: Sun Dec 27 09:10:22 UTC 2026
+   text    data     bss     dec     hex filename
+3131074  668704  100500 3900278  3b8376 netbsd
+```
+
+The final ELF is `build/netbsd/virt68k/obj/sys/arch/virt68k/compile/GENERIC/netbsd`.
+The build directory also contains `tools.log`, `kernel.log`, `versions.txt`,
+`elf.txt` (readelf -Whl), `SHA256SUMS` and the audit's `console.log`.
+These generated files stay local. Two clean builds in different output
+directories on this host produced byte-identical kernels (`cmp`).
+The 4,423,908-byte ELF has SHA-256
+`98fd3a897adbbe28e1a09ff76e340743aad2a97fe7bf46bc2c9a1e796f465c58`.
+
+### ELF and handoff review
+
+ELF32, big-endian, ET_EXEC, version 1. Machine **4** is EM_68K,
+printed as MC68000 by readelf. The ELF field identifies the family.
+The separate Linux bootinfo machine ID for [virt68k is 14][mach].
+Entry is `0x00002000`. The 52-byte ELF header and one 32-byte
+program header fit the monitor's first ELF sector.
+
+| Type | File offset | Virtual | Physical | File size | Memory size | Flags | Alignment |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| LOAD | 001000 | 00002000 | 00002000 | 003A2420 | 003BACD4 | RWE | 1000 |
+
+All table values are hexadecimal. The range ends at 003BCCD4 exclusive.
+The 100,532-byte zero-fill tail includes 32 bytes of alignment before
+100,500 bytes of BSS. This fits the reference startup's 256 KiB clear
+loop. The entry is even, executable and backed by file bytes.
+
+**One loader rule fails.** The first 57,344 bytes of the segment
+overlap reserved RAM at 00002000–0000FFFF. The linker also warns about
+a writable executable segment. The ROM permits these flags. In 15E link
+at 00010000 or above and separate read-only code from writable data.
+Use `python3 -m netbsd.elf path/to/kernel` to check the
+[monitor rules](monitor.md#card-layout-and-loader) before packaging.
+It exits nonzero for GENERIC.
+
+Changing the link address alone leaves three startup problems.
+
+- [virt68k startup][virt] overwrites D0 when clearing CACR and reuses A1.
+  It derives LWP0's 8 KiB area immediately below kernel text. At the
+  reference address that consumes the vector page. Even at 00010000 it
+  would still occupy reserved RAM. Save the monitor registers first and
+  allocate the area explicitly.
+- The [bootinfo parser][bootinfo] expects machine, CPU, MMU and memory
+  records after the image. The monitor supplies registers and no records.
+  Initialise the 68030 and RAM description from the board contract.
+- Goldfish console, clock, interrupt controller and virtio devices are
+  absent. Use the RP2354B byte interface, level 2 autovector and the
+  cache-inhibited mapping in the [startup review](#startup-review).
+
+### Monitor simulation
+
+The linked Step 14 monitor ran with the real GENERIC ELF packed by
+`rom/mkimage.py` and SD sectors supplied by the test fixture.
+
+```text
+leo68k
+> load
+invalid image
+> go
+load first
+```
+
+Only LBAs 0 and 1 were requested. The low 64 KiB compared byte-for-byte
+equal before and after `load`. The kernel never executed. A valid Step 14
+payload still loads and runs. The next CPU test is the [PMMU probe](#emulator-probe).
+
 ## Startup review
 
 Paths in this comparison refer to the pinned tree under `sys/arch/`.
 
 | Topic | Reference implementation | leo68k decision |
 | --- | --- | --- |
-| Loader | [virt68k startup][virt] reads Linux boot records after the image. [Atari startup][atari] gets a machine ID and separate RAM sizes in registers and copies the kernel toward address zero. | Save the [monitor registers](monitor.md#entry-contract) before using D0 or A1 as scratch. Use the contiguous DRAM range reported in D0. No boot records follow the ELF. Preserve low RAM while the monitor owns its vectors. |
+| Loader | [virt68k startup][virt] reads Linux boot records after the image. [Atari startup][atari] gets a machine ID and separate RAM sizes in registers and copies the kernel toward address zero. | Save the [monitor registers](monitor.md#entry-contract) before using D0 or A1 as scratch. Use D0 as the contiguous DRAM size. No boot records follow the ELF. Preserve low RAM while the monitor owns its vectors. |
 | Link and stack | [Makefile.virt68k][link] sets TEXTADDR to 2000. Startup computes relocation in A5, switches stacks and clears BSS with a bounded DBRA loop. | Link virtual and physical addresses equal. Test BSS larger than 256 KiB. The monitor already zeroes segment tails. Switch to a kernel stack and install vectors before enabling interrupts. |
 | CPU and memory | [Atari][init] loads the 68030 supervisor root and TC. Its [page size][atparam] is 8 KiB. [virt68k][param] uses 4 KiB pages and reserves at least 16 MiB of kernel malloc **virtual space** for its device mix. | Select M68030 only. Begin with 4 KiB pages, no physical FPU and soft-float kernel code. Review the virtual arena separately from physical memory. Defer user FPU emulation to Step 16. |
 | MMU transition | [Shared pmap][pmap] builds tables in two phases. [mmu_enable.s][enable] loads SRP, TT registers, TC and cache control. [virt68k I/O][vio] uses transparent translation at FF000000. | Reuse the two phases with zero relocation. Start with TT disabled. Use `PMBM_F_CI` and a kernel VA allocated by pmap for the bridge. Switch the console pointer at the transition. A fixed VA needs preallocated page tables. |
@@ -84,7 +200,7 @@ probe exits nonzero on this limitation. A passing round trip alone would
 still leave table walks, protection faults, ATC invalidation and RTE
 untested. Step 15C must demonstrate those on the selected backend.
 
-All 11 monitor and eight diagnostic tests passed. The monitor transcript
+All 12 monitor and eight diagnostic tests passed. The monitor transcript
 in `build/review/monitor/console.log` ends with `entry 00010000`, `go`
 and `payload OK` from the existing test program. This verifies the
 pre-MMU handoff only. The source checks exercise Git and upstream machine
@@ -116,3 +232,7 @@ controlled fault separately against the [bus limits](bus.md#bench-checks--open).
 [layout]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/m68k/include/pmap_68k.h#L319-L355
 [fields]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/m68k/include/mmu_51.h#L213-L221
 [exceptions]: ../datasheets/mc68030um-10-section-08-exception-processing.pdf
+[generic]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/virt68k/conf/GENERIC
+[mach]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/m68k/include/linux_bootinfo.h#L116-L128
+[bootinfo]: https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/arch/m68k/m68k/linux_bootinfo.c#L246-L295
+[script]: https://github.com/thomasdstewart/leo68k/blob/main/netbsd/reference.py

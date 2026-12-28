@@ -1,5 +1,6 @@
 """Drive the linked monitor through the Step 13 byte registers."""
 import ctypes
+import os
 from pathlib import Path
 import struct
 import subprocess
@@ -7,6 +8,9 @@ import unittest
 
 from unicorn import UC_HOOK_MEM_READ
 from unicorn.m68k_const import UC_M68K_REG_A7, UC_M68K_REG_PC
+from netbsd import reference
+from netbsd.elf import problems
+from rom.mkimage import pack
 from test_rom import Machine, PREFIX, TOP
 
 OUT = Path("build/review/monitor")
@@ -125,6 +129,7 @@ class MonitorTests(unittest.TestCase):
         return result
 
     def test_payload(self):
+        self.assertEqual(problems((OUT / "payload.elf").read_bytes()), [])
         self.assertEqual(len(self.rom), 524288)
         self.assertEqual(self.run_console(""), "leo68k\r\n> ")
         self.assertEqual(self.cpu.mem_read(0, 8), self.rom[:8])
@@ -245,6 +250,8 @@ class MonitorTests(unittest.TestCase):
         self.run_console("")
         self.assertIn("entry", self.run_console("load\r"))
         self.cpu.mem_write(0x10000, b"untouched")
+        # Run the same unpadded ELF mutations through the host checker and ROM.
+        size = struct.unpack_from(">I", self.disk, 8)[0]
         # File-relative field offsets, including both program headers.
         for offset, value in [
             (0, 0), (4, 0x01010100), (16, 0x00020003), (16, 0x00030004),
@@ -257,12 +264,14 @@ class MonitorTests(unittest.TestCase):
             with self.subTest(offset=offset, value=value):
                 self.card = bytearray(self.disk)
                 struct.pack_into(">I", self.card, 512 + offset, value)
+                self.assertTrue(problems(self.card[512:512 + size]))
                 self.assertIn("invalid image", self.run_console("load\r"))
                 self.assertEqual(self.cpu.mem_read(0x10000, 9), b"untouched")
         for address in (0, 8, 0xff00, 0x10000, 0x1fefe00, 0x1ff0000, 0x1fffffc, 0xffffff00):
             with self.subTest(address=address):
                 self.card = bytearray(self.disk)
                 struct.pack_into(">II", self.card, 512+84+8, address, address)
+                self.assertTrue(problems(self.card[512:512 + size]))
                 self.assertIn("invalid image", self.run_console("load\r"))
                 self.assertEqual(self.cpu.mem_read(0x10000, 9), b"untouched")
         for pos, value in [(0, 0), (8, 51), (8, 115), (8, 1027), (8, 0xffffffff)]:
@@ -270,6 +279,29 @@ class MonitorTests(unittest.TestCase):
             struct.pack_into(">I", self.card, pos, value)
             self.assertIn("invalid image", self.run_console("load\r"))
         self.assertIn("load first", self.run_console("go\r"))
+
+    def test_reserved_text(self):
+        # Exercise the actual kernel on demand. CI moves the small test payload
+        # to the same reserved address without downloading or building NetBSD.
+        generic = os.environ.get("LEO_TEST_GENERIC") == "1"
+        if generic:
+            elf = reference.KERNEL.read_bytes()
+        else:
+            elf = bytearray((OUT / "payload.elf").read_bytes())
+            struct.pack_into(">I", elf, 24, 0x2000)
+            struct.pack_into(">II", elf, 52 + 8, 0x2000, 0x2000)
+        self.assertEqual(struct.unpack_from(">I", elf, 24)[0], 0x2000)
+        self.assertEqual(struct.unpack_from(">II", elf, 52 + 8), (0x2000, 0x2000))
+        self.assertEqual(problems(elf), ["PH[0] outside the monitor load window"])
+        self.card = pack(elf)
+        self.run_console("")
+        before = self.cpu.mem_read(0, 0x10000)
+        self.assertIn("invalid image", self.run_console("load\r"))
+        self.assertEqual(self.reads, [0, 1])
+        self.assertEqual(self.cpu.mem_read(0, 0x10000), before)
+        self.assertIn("load first", self.run_console("go\r"))
+        if generic:
+            (reference.OUT / "console.log").write_bytes(self.output)
 
     def test_removed_card_and_entry_invalidation(self):
         self.run_console("")
