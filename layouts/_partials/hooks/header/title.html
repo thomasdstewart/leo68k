@@ -1,0 +1,5 @@
+{{- /* Section list pages already carry their own heading; skip the header title. */ -}}
+{{- if not (eq .page.Kind "section") -}}
+  {{- $title := .page.Title | compare.Default .page.Site.Title -}}
+  <h1 class="f2 f-subheadline-l fw2 light-silver mb0 lh-title">{{ $title }}</h1>
+{{- end -}}
