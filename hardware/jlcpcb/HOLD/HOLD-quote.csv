@@ -1,6 +1,15 @@
 refs,qty,mpn,package,lcsc,status,quote_url,boards,installed,loss,target,stock,preorder_min,presale,pack,manufacturer,catalogue_package,fit,checked_utc
-J5,1,DM3AT-SF-PEJM5,microSD_HC_Hirose_DM3AT-SF-PEJM5,C114218,preorder,https://jlcpcb.com/partdetail/C114218,5,5,1,7,3,7,0,1500,HRS(Hirose),SMD,smt,2026-12-29
-U4,1,RP2354B,RP2354B_QFN80,C39843328,HOLD for A3+ stepping evidence,https://jlcpcb.com/partdetail/C39843328,5,5,1,6,4001,6,3900,2500,Raspberry Pi,QFN-80-EP(10x10),smt,2026-12-29
+R308,1,,R_0603_1608Metric,,select and quote,,5,5,,,,,,,,,smt,2026-12-29
+"R300, R301",2,,R_2512_6332Metric,,select and quote,,5,10,,,,,,,,,smt,2026-12-29
+"C306, C307, C308, C309",4,,C_1210_3225Metric,,select and quote,,5,20,,,,,,,,,smt,2026-12-29
+R326,1,,R_0603_1608Metric,,select and quote,,5,5,,,,,,,,,smt,2026-12-29
+"C311, C312, C313",3,,CP_EIA-7343-31_Kemet-D,,select and quote,,5,15,,,,,,,,,smt,2026-12-29
+R315,1,,R_0603_1608Metric,,select and quote,,5,5,,,,,,,,,smt,2026-12-29
+R330,1,,R_0603_1608Metric,,select and quote,,5,5,,,,,,,,,smt,2026-12-29
+L300,1,IHLP1212BZER1R0M11,L_Vishay_IHLP-1212,C553992,preorder,https://jlcpcb.com/partdetail/C553992,5,5,1,6,0,4,0,3000,Vishay Intertech,"SMD,3x3mm",smt,2026-12-29
+U4,1,RP2354B,RP2354B_QFN80,C39843328,HOLD for A3+ stepping evidence,https://jlcpcb.com/partdetail/C39843328,5,5,1,6,3339,6,3238,2500,Raspberry Pi,QFN-80-EP(10x10),smt,2026-12-29
+R306,1,RT0603BRD07133KL,R_0603_1608Metric,C861111,preorder,https://jlcpcb.com/partdetail/C861111,5,5,9,674,0,674,0,5000,YAGEO,0603,smt,2026-12-29
+R312,1,RT0603BRD071K24L,R_0603_1608Metric,C861194,preorder,https://jlcpcb.com/partdetail/C861194,5,5,9,606,1,606,0,5000,YAGEO,0603,smt,2026-12-29
 U107,1,SN74AHCT02PWR,TSSOP-14_4.4x5mm_P0.65mm,C87964,preorder,https://jlcpcb.com/partdetail/C87964,5,5,2,78,0,78,0,2000,Texas Instruments,TSSOP-14,smt,2026-12-29
 "U143, U201",2,SN74AHCT14PWR,TSSOP-14_4.4x5mm_P0.65mm,C7481,preorder,https://jlcpcb.com/partdetail/C7481,5,10,1,22,2,22,0,2000,Texas Instruments,TSSOP-14,smt,2026-12-29
 "U131, U132, U133",3,SN74AHCT164PWR,TSSOP-14_4.4x5mm_P0.65mm,,customer supply,https://www.ti.com/product/SN74AHCT164/part-details/SN74AHCT164PWR,5,15,2,17,,,,,Texas Instruments,,smt,2026-12-29

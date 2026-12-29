@@ -1,0 +1,3 @@
+{{- /* The page title is its first markdown "# " heading, falling back to the front matter title. */ -}}
+{{- $m := findRESubmatch `(?m)^# (.+)$` .RawContent 1 -}}
+{{- with $m }}{{ index (index . 0) 1 }}{{ else }}{{ .Title | default .Site.Title }}{{ end -}}

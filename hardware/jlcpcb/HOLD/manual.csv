@@ -1,5 +1,4 @@
 refs,qty,status,value,package,fit,mpn,lcsc,manufacturer,catalogue_package,snapshot_qty,url,checked_utc,mode,library,preorder_min,presale,pack,loss,loss_rate,least_patch
 U1,1,manual,MC68030RC25,RC128_MillMax_1001,socket,MC68030RC25,,Motorola,,,https://jlcpcb.com/parts/componentSearch?searchTxt=MC68030RC25,2026-12-29,,,,,,,,
 J2,1,manual,MT16D832M-6,TE_5822021-4,socket,MT16D832M-6,,Micron,,,https://jlcpcb.com/parts/componentSearch?searchTxt=MT16D832M-6,2026-12-29,,,,,,,,
-J1,1,manual,PD LOOM,PD_Loom_2x05,hand,LEO-PD-01,,leo68k,Direct solder,,https://www.ti.com/tool/TPS25730EVM,2026-12-29,,,,,,,,
 U3,1,manual,SST39SF040-70-4C-PHE,DS1009-32AT1WX-0A2,socket,SST39SF040-70-4C-PHE,,Microchip,,,https://jlcpcb.com/parts/componentSearch?searchTxt=SST39SF040-70-4C-PHE,2026-12-29,,,,,,,,

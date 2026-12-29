@@ -18,7 +18,7 @@ pageRef = "hardware"
 weight = 2
 
 [[menu.main]]
-name = "Notes"
+name = "Documentation"
 pageRef = "docs"
 weight = 3
 

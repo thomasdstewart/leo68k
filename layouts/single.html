@@ -1,0 +1,11 @@
+{{ define "header" }}
+  {{ partials.Include "site-header.html" . }}
+{{ end }}
+
+{{ define "main" }}
+  <article class="page-{{ with .File }}{{ .ContentBaseName }}{{ end }} mw7 center ph3">
+    <div class="nested-copy-line-height lh-copy hyphenate serif f4 nested-links mid-gray w-100-l">
+      {{- .Content -}}
+    </div>
+  </article>
+{{ end }}
