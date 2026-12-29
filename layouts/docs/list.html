@@ -18,19 +18,18 @@
     "pages" (slice "qualification" "fabrication" "order")) -}}
 {{- $listed := slice -}}
 <article class="mw8 center ph3 pv3 lh-copy f4">
-  <h1>Documentation</h1>
   <p>The design record for leo68k, grouped by subject.</p>
   {{ range $sections }}
   <h2>{{ .title }}</h2>
   <p>{{ .intro }}</p>
   <ul>
-    {{ range .pages }}{{ with index $pages . }}{{ $listed = $listed | append . }}<li><a href="{{ .RelPermalink }}">{{ strings.TrimPrefix "# " (index (split .RawContent "\n") 0) }}</a></li>{{ end }}{{ end }}
+    {{ range .pages }}{{ with index $pages . }}{{ $listed = $listed | append . }}<li><a href="{{ .RelPermalink }}">{{ partial "page-title.html" . }}</a></li>{{ end }}{{ end }}
   </ul>
   {{ end }}
   {{ with complement $listed .RegularPages }}
   <h2>Other</h2>
   <ul>
-    {{ range . }}<li><a href="{{ .RelPermalink }}">{{ strings.TrimPrefix "# " (index (split .RawContent "\n") 0) }}</a></li>{{ end }}
+    {{ range . }}<li><a href="{{ .RelPermalink }}">{{ partial "page-title.html" . }}</a></li>{{ end }}
   </ul>
   {{ end }}
 </article>
