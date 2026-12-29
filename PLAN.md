@@ -346,21 +346,15 @@ or quotes. Never treat missing approval as a pass.
 > harness, instructions and tests. Run `make mechanical verify-candidate`.
 > Record any unmet margins and leave physical power checks open.
 
-### 14L · Choose the USB console and management arrangement — open
+### 14L · Choose the USB console and management arrangement — review complete
 
-- [ ] Document the existing design. Revision C uses one
-  **Micro-B** J4 with two simultaneous serial interfaces on U4.
-  [CDC 0](docs/management.md) carries the 68030 console and CDC 1
-  carries RP2354B management. No escape sequence is required.
-- [ ] Compare one composite data port, two physical data ports and one
-  serial stream with an escape sequence. Count the power connector from
-  14K separately. Prefer one data connector. Evaluate sharing it with
-  power where the host can supply the required contract. Explain how
-  to use an ordinary PC when a separate charger supplies power.
-- [ ] Cover hardware cost, USB controllers, host discovery, concurrent use,
-  reset and BOOTSEL recovery, binary transparency and accidental commands
-  during SD or ROM transfers. Record a recommendation and any decision
-  still needed before changing the interface.
+- [x] [Keep composite J4](docs/management.md#usb-port-choice) and the
+  separate USB-C PD supply. Documented discovery, the two alternatives,
+  connection and recovery. No routing or firmware changes.
+- [x] Checked CDC 0 console and CDC 1 management concurrently, disconnect,
+  embedded commands and exclusive reset, flash and SD behaviour.
+- [ ] Before release allocate production USB identifiers, test host
+  enumeration, DTR and [physical recovery](docs/management.md#limits-and-recovery).
 
 **Prompt**
 

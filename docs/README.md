@@ -51,6 +51,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 14I · [Error log](review-findings.md) | All 17 IDs reviewed. U4 and L1 qualification open | [Open](review-findings.md#bench-checks-open) |
 | 14J · [Controls and pinout](layout.md#external-controls-and-pin-legends) | Four six-pin headers, switches, jumpers and first-start legend checked in assembly views | [Open](layout.md#bench-checks--open) |
 | 14K · [USB-C supply](usb-power.md) | Panel sink, captive loom, independent controller and fault tests. Regulation and tray qualification open | [Open](usb-power.md#bench-checks-open) |
+| 14L · [USB roles](management.md#usb-port-choice) | Keep dual CDC on J4 and independent PD power | [Open](management.md#limits-and-recovery) |
 | 15A · [NetBSD baseline](netbsd.md) | Pinned checkout, reference ports and monitor handoff reviewed. Unextended Unicorn 2.1.0 fails the PMOVE probe. See 15C | [Open](netbsd.md#bench-checks-open) |
 | 15B · [Cross-build](netbsd.md#15b-reference-build) | Built virt68k GENERIC. Host and ROM rejected its low address | [Open](netbsd.md#bench-checks-open) |
 | 15C · [Supervisor MMU](netbsd.md#15c-supervisor-emulation) | Linked page walks, remapping, write protection and restart through both bus fault frame formats | [Open](netbsd.md#bench-checks-open) |

@@ -18,6 +18,91 @@ Do not reset during a flash erase, SD write, flush or ownership change.
 These operations assume a trusted operator with physical USB access.
 A checksum detects damage. It does not authorise an image or a reset.
 
+## USB port choice
+
+**14L decision. Keep J4 Micro-B for data and the separate panel
+USB-C inlet for power.** U4 uses a single USB controller and one
+D+/D− pair. J4 senses VBUS at GP47 via U5. A qualified [14K supply](usb-power.md)
+requires a fixed 20 V, 4 A PD contract and a marked 5 A cable.
+An ordinary PC can host J4 without supplying the rails. A suitable PD
+host could in principle do both over Type-C, but sharing would require
+PD and data role checks, new routing, protection and translation of
+VBUS sense. A charger alone has no console. Retain the independent
+16 MHz diagnostic with JP2 only and J4 unplugged.
+
+| Data option | Hardware and operation with the panel supply | Disconnect, binary traffic and recovery |
+| --- | --- | --- |
+| Composite J4, selected | One cable, existing U4 controller, two host ports. Open either or both. | Independent DTR and byte streams. Unplug loses both. Recover U4 at J4. |
+| Two data connectors | For simultaneous use add a second controller or USB–UART bridge, protection, routing and pins. UART0 and UART1 already serve other functions, so plan for a pin and firmware review. Open one device per cable. | Separate links simplify labelling but require two VBUS domains. Recover U4 over its native USB cable. A bridge alone cannot enter BOOTSEL. |
+| One serial stream | Existing connector, one host port. Both tools would need a mode protocol, quoting and a timeout to return to console. | No concurrent transparent console. Arbitrary binary can contain any escape. Reset mode on disconnect, recover by native USB. |
+
+### Find and open both ports
+
+After supply qualification, start the monitor with all shunts open
+and SW2 released. Connect the PC to J4 with a data cable. The self-powered
+descriptor in `firmware/rp2354b/usb.c` advertises development ID
+`cafe:4001`, no serial number and two CDC ACM functions. Reserve a
+production VID/PID and unique serial before distribution. Match the
+physical path if multiple boards share the ID. Device numbers can change
+after every reset.
+
+| Silk and TinyUSB instance | USB interfaces | Endpoints (notification, OUT, IN) | Client |
+| --- | --- | --- | --- |
+| 0 Console | 00 and 01 | 81, 02, 82 hex | 68030 monitor or NetBSD terminal |
+| 1 Management | 02 and 03 | 83, 04, 84 hex | RP commands, scripts.sd or scripts.flash |
+
+On Linux, use the USB interface number for the control interface.
+Look for 00 and 02 on the same device. Inspect `lsusb -v -d cafe:4001`
+if udev omits names. On Windows check the parent device and MI_00 /
+MI_02 in Device Manager. On macOS match USB location and interface in
+System Information or IORegistry to the two /dev/cu.usbmodem devices.
+
+```sh
+for dev in /dev/ttyACM*; do
+    echo "$dev"
+    udevadm info --query=property --name="$dev" | grep -E '^ID_(VENDOR_ID|MODEL_ID|USB_INTERFACE_NUM|PATH)='
+done
+```
+
+For example, if 00 maps to ttyACM0 and 02 to ttyACM1, run
+`picocom -b 115200 /dev/ttyACM0` and
+`picocom -b 115200 /dev/ttyACM1` in different terminals. Assert DTR,
+disable local echo and flow control. Baud is a host convention. Type
+`?` on management for a `leo68k ready=` response. No escape is needed.
+Close the management terminal before running a host tool. Never paste
+unframed binary into the management command parser.
+
+### Limits and recovery
+
+The 64-byte queues can overrun. Stream separation does not guarantee
+lossless flow under stalls. SD payloads use framed hex, CRC and the
+[monitor grant](#sd-upload). On disconnect recheck the published slot.
+The [flash link](#rom-update) needs CDC 0 closed and empty. Once entered,
+CDC 1 becomes the exclusive binary path until hardware restart, including
+after unplug. Never interrupt programming. Wait for completion before
+resetting. JP4 gates writes, JP3 gates the [remote reset](#remote-reset).
+Keep both open except for the corresponding service operation.
+
+For a normal restart use SW1, which resets both processors. For U4
+recovery with J4 attached and JP2 open, hold SW2 through SW1 release.
+Expect a boot volume instead of serial devices. Load trusted U4 firmware
+or release SW2 and reset. Rediscover both ports. See the [BOOTSEL
+checks](review-findings.md#bench-checks-open).
+
+**Simulation.** The host fixture exercises the C serial code with both
+links active, binary command strings, loss of one link mid-key and
+exclusive flash transport. SD and reset tests inject busy states, torn
+writes and stale sessions. Descriptor checks cover role and endpoint
+assignments. USB enumeration and real cable timing need hardware.
+
+**Bench open.** Observe J4.1, GP47, TP7, TP10, U3.31 and both host
+streams. With JP3 and JP4 open run a loopback payload containing every
+byte and command strings while polling status. Require exact echo,
+correct management replies, no reset or flash write and no port
+cross-talk. Drop management DTR mid-command, reopen and send the suffix.
+Require no reset. Unplug J4 during idle and recover both interfaces,
+then repeat BOOTSEL and the [service interruption tests](#bench-checks-open).
+
 ## SD upload
 
 ### Hardware review

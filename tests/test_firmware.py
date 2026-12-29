@@ -1,5 +1,6 @@
 """Exercise the actual C bus and worker implementations with simulated devices."""
 import datetime
+from pathlib import Path
 import unittest
 
 from sim.firmware import host_firmware
@@ -125,6 +126,33 @@ class FirmwareTests(unittest.TestCase):
         for byte in data:
             self.dev.inject(port, byte)
             self.dev.pump_serial()
+
+    def test_composite_roles(self):
+        # Bind the host discovery instructions to the actual TinyUSB declarations.
+        source = (Path("firmware/rp2354b") / "usb.c").read_text()
+        self.assertIn('TUD_CDC_DESCRIPTOR(0, 3, 0x81, 8, 0x02, 0x82, 64)', source)
+        self.assertIn('TUD_CDC_DESCRIPTOR(2, 4, 0x83, 8, 0x04, 0x84, 64)', source)
+        self.assertIn('"Console", "Management"', source)
+        self.assertIn('TUSB_DESC_CONFIG_ATT_SELF_POWERED', source)
+        self.dev.usb(3)
+        data = b"\x00\xff?\nRESET 68030\nFLASH 68030\nSD\n"
+        for i, byte in enumerate(data):
+            self.access(0x10, byte)
+            self.dev.inject(0, byte)
+            if i == 2:
+                self.dev.inject(2, ord("?"))
+            self.dev.pump_serial()
+        self.assertEqual(bytes(self.access(0x10) for _ in data), data)
+        self.assertEqual(bytes(self.dev.output_byte(0, i) for i in range(len(data))), data)
+        self.assertEqual(bytes(self.dev.output_byte(2, i) for i in range(7)), b"leo68k ")
+        self.send(b"RESET 68")
+        self.dev.usb(1)
+        self.send(b"ok", 0)
+        self.assertEqual(bytes(self.access(0x10) for _ in range(2)), b"ok")
+        self.dev.usb(3)
+        self.send(b"030\n")
+        self.assertEqual(self.dev.pulses(), 0)
+        self.assertFalse(self.access(0x11) & 0x10)
 
     def test_flash_transport(self):
         self.dev.usb(3)

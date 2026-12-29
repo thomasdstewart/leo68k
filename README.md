@@ -364,7 +364,7 @@ image. The standalone LED diagnostic remains available with `make rom`.
 - **USB console** — The ROM monitor runs on the 68030. Use it to test RAM, inspect memory, load an image and start it. The NetBSD diagnostic polls the same console.
 - **SD update** — Park the monitor with `sd` on CDC 0. [Upload a boot image](docs/management.md#step-17-firmware-and-ownership) over CDC 1 to the inactive slot. The uploader leaves root alone. A mounted SD root blocks updates and remote reset.
 - **ROM update** — [Program the socketed flash](docs/management.md#rom-update) from the monitor through management CDC 1. Leave JP4 open for write protection. Keep an external programmer and a verified spare.
-- **USB management** — A second USB serial port talks to the RP2354B. Check status with `?`. With JP3 fitted, send [`RESET 68030`](docs/management.md#remote-reset) followed by a newline to restart the board. Leave JP3 open for independent boot. The local LED works with both USB ports offline.
+- **USB management** — [CDC 1 on J4](docs/management.md#find-and-open-both-ports) talks to the RP2354B while CDC 0 carries the console. Check status with `?`. With JP3 fitted, send [`RESET 68030`](docs/management.md#remote-reset) followed by a newline to restart the board. Leave JP3 open for independent boot. The local LED works with both USB ports offline.
 - **[Network](docs/network.md)** — NetBSD `pppd` uses UART1 through the RP2354B. J6 accepts a 3.3 V USB serial adapter for a Linux peer or an ESP32-C3 Wi-Fi carrier. Both paths have virtual tests. Physical tests remain open.
 
 ## NetBSD boot target
