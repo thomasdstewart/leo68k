@@ -194,9 +194,11 @@ CLK.3 has only 5 − (30.976 × 0.12 + 4 × 0.30) = **0.083 pF**
 left in its wiring allowance. Include pad, barrel, package and probe
 effects in extraction. A passive probe can invalidate this budget.
 
-The longest straight supply-pin to bypass-pad distances are 4.409 mm
-on U1 and 2.500 mm on U101–200. Use 4.5 and 4 mm respectively as
-placement regression limits. These omit return length, vias and inductance.
+The 119 pairs in `bypass.csv` use the centres of the supply pads.
+The maximum is 4.409 mm on U1 and 3.212 mm on U101–208 (U206).
+U3.32 to C25.1 is 2.485 mm. Use a 4.5 mm placement limit for U1 and
+4 mm for the others. See the [pin audit](review-findings.md).
+These distances omit return length, vias and inductance.
 
 ### Plane coverage
 

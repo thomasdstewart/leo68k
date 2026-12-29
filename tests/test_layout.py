@@ -174,7 +174,11 @@ class PlacementTests(unittest.TestCase):
     def test_bypass(self):
         with (OUT / "bypass.csv").open() as f:
             pairs = list(csv.DictReader(f))
-        self.assertEqual(len(pairs), 118)
+        self.assertEqual(len(pairs), 119)
+        self.assertEqual({r["capacitor"] for r in pairs},
+                         {f"C{i}" for i in [*range(10, 20), 25, *range(101, 209)]})
+        flash, = [r for r in pairs if r["device"] == "U3"]
+        self.assertEqual((flash["supply_pad"], flash["capacitor"]), ("32", "C25"))
         for row in pairs:
             limit = 4.5 if row["device"] == "U1" else 4
             self.assertLessEqual(float(row["centre_distance_mm"]), limit, row)

@@ -12,14 +12,15 @@ and R55 for HALT. R51–55 sit on the back. [Step 14E](monitor.md#status-heartbe
 
 | Legend | Selected circuit | Meaning |
 | --- | --- | --- |
-| 5V | VCC → 1 kΩ → LED → GND | Rail present. Check voltage at TP2. |
+| 5V | VCC → R51 (1 kΩ) → LED2.2 → LED2.1 → GND | Rail present. Check voltage at TP2. |
 | RESET | U197.8 PERIPH_OK → U145.5, sink U145.6 | F12 low, including a processor RESET instruction. |
 | HALT | U144.2 HALT# → U185.9, U185.10 grounded, U185.8 HALT_LED# → U145.9, sink U145.8 | H2 low. The sequencer drives this input. It cannot diagnose a software hang. |
-| STATUS | Existing LED1, U180.5 → U170.6 → U145.4 | Independent 68030 diagnostic with JP2 fitted and no console. |
+| STATUS | LED1, D25 → U180.4/5 → U170.5/6 → U145.3/4 | Independent 68030 diagnostic with JP2 fitted and no console. |
 
+A local write latches D25. U1.STATUS at J12 is intentionally open.
 Revision C removes the ground ties at U145.5, U145.9 and U185.9. Keep
 U185.10 low so the OR gate passes HALT# without inversion. Connect each
-new LS07 sink to its own red LED cathode. Feed each anode from VCC
+new RESET or HALT LS07 sink to its own red LED cathode. Feed each anode from VCC
 through 1 kΩ and shunt each cathode to VCC with 4.7 kΩ as on
 [LED1](local.md#flash-and-local-outputs). Use ±1% resistors. This uses
 three spare outputs, leaving 31 of 176 independent channels free.

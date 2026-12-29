@@ -14,7 +14,7 @@ cannot select this SIMM while the flash overlay is active.
 | CPU address | Function | Connection |
 | --- | --- | --- |
 | A31–A25 | DRAM window | All zero, subject to function code and overlay |
-| A24 | Bank | 0 selects U1–U8, 1 selects U9–U16 |
+| A24 | Bank | 0 selects SIMM U1–U8, 1 selects SIMM U9–U16 |
 | A23–A13 | Row | SIMM A10–A0 at falling RAS# |
 | A12–A2 | Column | SIMM A10–A0 at falling CAS# |
 | A1–A0 | Starting byte | Combine with SIZ1–SIZ0 below |

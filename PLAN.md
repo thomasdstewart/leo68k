@@ -248,15 +248,21 @@ or quotes. Never treat missing approval as a pass.
 > Inventory the current candidate and record which claims need new evidence
 > after the planned changes. Keep the existing package on hold.
 
-### 14I · Resolve the board review findings — open
+### 14I · Resolve the board review findings — offline review complete
 
-- [ ] Work through [ERROR_LOG_CLEAN.md](https://github.com/thomasdstewart/leo68k/blob/main/ERROR_LOG_CLEAN.md)
+- [x] Work through [ERROR_LOG_CLEAN.md](https://github.com/thomasdstewart/leo68k/blob/main/ERROR_LOG_CLEAN.md)
   in order. Cover all five ERROR findings and six UNVERIFIED findings.
   Keep all 17 source IDs attached to their groups and preserve the original logs.
-- [ ] Track each finding in the design record with the affected revision,
+- [x] Track each finding in the design record with the affected revision,
   reproduction, evidence, correction and regression result. Distinguish
   fixed, disproved, already resolved and still open. Give each open item
   a next check and state whether it blocks release.
+
+- [x] [Recorded all 11 findings](docs/review-findings.md). Added U3 to
+  the bypass check, refreshed four verified TI pins and blocked automatic
+  U4 allocation. The quote now covers 38 placements.
+- [ ] Before release require A3+ evidence and L1 hot limits. Carry the
+  [physical checks](docs/review-findings.md#bench-checks-open) forward.
 
 **Prompt**
 

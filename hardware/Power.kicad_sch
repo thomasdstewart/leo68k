@@ -639,7 +639,7 @@
   (text "Fit JP1 for external reset. Fit JP2 on IO for independent CPU operation with RUN held low." (exclude_from_sim no) (at 21.59 200.66 0) (effects (font (size 1.4 1.4)) (justify left)) (uuid "1a7e3a25-63d7-5b1e-ba38-063a56be4395"))
   (text "Bring VCC above the AUX output swing before enabling AUX. Establish CLK before VCC reaches 4.75 V." (exclude_from_sim no) (at 21.59 210.82 0) (effects (font (size 1.4 1.4)) (justify left)) (uuid "9b421629-de1f-5dc9-9fed-526f290a6e1c"))
   (text "Keep all rails valid during operation. USB and SWD must never supply the board." (exclude_from_sim no) (at 21.59 220.98 0) (effects (font (size 1.4 1.4)) (justify left)) (uuid "01efe198-6b95-5f67-ad7e-9ebfa9d591bc"))
-  (text "C101 through C204 follow the matching package references on the functional sheets." (exclude_from_sim no) (at 21.59 231.14 0) (effects (font (size 1.4 1.4)) (justify left)) (uuid "9e8b0fa1-bc91-58fd-ad4e-6574f4fa8fc6"))
+  (text "C101 through C208 follow the matching package references on the functional sheets." (exclude_from_sim no) (at 21.59 231.14 0) (effects (font (size 1.4 1.4)) (justify left)) (uuid "9e8b0fa1-bc91-58fd-ad4e-6574f4fa8fc6"))
   (text "Remote reset   /   fit JP3 only for service with power off" (exclude_from_sim no) (at 21.59 247.65 0) (effects (font (size 2 2)) (justify left)) (uuid "ca6def53-1564-5000-8654-09c083a3449c"))
   (text "Three rises on GPIO31 inside KEY_WIN. PULSE completes even when RUN and READY fall." (exclude_from_sim no) (at 21.59 257.81 0) (effects (font (size 1.4 1.4)) (justify left)) (uuid "1b46a65d-2a80-56a2-a055-b97ce3c5c17b"))
   (symbol (lib_id "leo68k:SN74AHCT14PWR") (at 50.8 274.32 0) (unit 1)

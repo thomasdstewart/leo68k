@@ -183,7 +183,7 @@ SIMM
 
 - PRD1–4 at 67–70 should read open, ground, open, open. This pattern
   also occurs on the -6 X version. Verify FPM from the actual marking.
-- RAS0#/RAS2# select U1–U8 together. RAS1#/RAS3# select U9–U16
+- RAS0#/RAS2# select SIMM U1–U8 together. RAS1#/RAS3# select SIMM U9–U16
   together. Never enable both banks for a read.
 - CAS0#, CAS1#, CAS2# and CAS3# select DQ1–8, 9–16, 17–24 and 25–32
   respectively in either bank. See the [CPU byte lane mapping](simm.md#big-endian-data-wiring).

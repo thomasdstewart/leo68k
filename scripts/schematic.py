@@ -206,7 +206,7 @@ class Board(Drawing):
             17, 174, "Keep all rails valid during operation. USB and SWD must never supply the board."
         )
         self.note(
-            17, 182, "C101 through C204 follow the matching package references on the functional sheets."
+            17, 182, "C101 through C208 follow the matching package references on the functional sheets."
         )
 
         self.note(17, 195, "Remote reset   /   fit JP3 only for service with power off", 2)

@@ -10,7 +10,7 @@ Figures below include [Revision C changes](power.md) unless marked historical.
   sourcing. Fifteen more have newly verified codes without a quantity in
   the inventory snapshot. Ten registers had just one unit between them.
   U193, U194, U203 and U207 have only two parts between them.
-  Request all 37 together before accepting an assembly quote.
+  Add U4 for stepping evidence. Request all 38 together before accepting an assembly quote.
 - The old 4.7 µF C27 failed at initial tolerance alone. Revision C
   uses 10 µF. Require [lot evidence](power.md#regulator-and-reset)
   for both regulator capacitors, L1 and the divider.
@@ -30,6 +30,7 @@ for each exception. Never add those quantities a second time.
 
 | Order code | Per board | JLCPCB detail | Data sheet page |
 | --- | ---: | --- | ---: |
+| RP2354B | 1 | [C39843328](https://jlcpcb.com/partdetail/C39843328), A3+ lot evidence required. Withhold BOM code until approved | 1359–1360 |
 | [2N7002](../datasheets/jscj-2n7002.pdf) | 1 | [C8545](https://jlcpcb.com/partdetail/C8545), JSCJ | 1–3 |
 | [CD74HCT221M96](https://www.ti.com/product/CD74HCT221/part-details/CD74HCT221M96) | 1 | Customer supply U204 | 11 |
 | [SN74AHCT74PWR](https://www.ti.com/product/SN74AHCT74/part-details/SN74AHCT74PWR) | 4 | [C141308](https://jlcpcb.com/partdetail/C141308) | 14 |
@@ -201,6 +202,6 @@ and captures. Repeat across the agreed operating corners. Run the
 | With JP2 fitted and JP1, JP3 and JP4 open, ramp J1. Capture TP2, TP4, X1.1/.3, U2.1/.2, U1.E1 and the other [clock receivers](schematic.md#bench-checks--open). | X1 stable within 10 ms of valid AUX and before VCC reaches 4.75 V. CPU period 40–80 ns, phases 19–61 ns, edges ≤4 ns and skew ≤0.5 ns. |
 | Sweep TP2 and temperature, measure TP5 and TP8 on both ramps with MR# released. Check C7 at TP6. | With selected divider, falling ≥4.8166 V, rising ≤4.9763 V, CT 9–11 nF. Verify reset sequence per [local checks](local.md#bench-checks--open). |
 | Measure C26/27 on a biased impedance fixture over operating voltage and temperature. Capture TP3, TP104 and L1 current on load steps. | Meet capacitance, ESR, ESL and inductor limits above. DVDD 1.05–1.16 V, peak below guaranteed hot saturation, no excursion beyond 125 °C winding temperature. |
-| Inspect U4 lot label. With power off fit JP1 and remove JP2, then apply sequenced power and read CHIP_ID.REVISION and ROM byte 0x13 twice over J3. | Require [A3 or later](southbridge.md#pins-and-pio). Accept documented pairs (3,3) or (3,4) per RP pp. 1349–1350 and 1358–1359. Reject A2. Hold unknown pairs pending errata review. The [C39843328 listing](https://jlcpcb.com/partdetail/C39843328) alone gives no stepping guarantee. |
+| Inspect U4 lot label. With power off open JP1–4. Apply sequenced power, verify RUN high and read CHIP_ID.REVISION and ROM byte 0x13 twice over J3. | Require [A3 or later](southbridge.md#pins-and-pio). Accept documented pairs (3,3) or (3,4) per RP pp. 1349–1350 and 1358–1359. Reject A2. Hold unknown pairs pending errata review. The [C39843328 listing](https://jlcpcb.com/partdetail/C39843328) alone gives no stepping guarantee. |
 | With U4 running, use an independent counter on a buffered XOSC output or a de-embedded low-capacitance probe at Y1.3. Measure Y1 current with a calibrated low-loading fixture and calculate RMS current squared times motional ESR. | Reliable cold starts, 12 MHz within ±1,000 ppm against an independent reference, ≤200 µW drive and successful USB enumeration. |
 | Before fitting, probe each SIP from pin 1 to 2–9, check LED polarity and read U3 twice in the programmer. After fitting, continuity-check every harness end to end with supplies removed. | Each branch within ±5%, cathode on 1, both 512 KiB reads byte-identical to image. Harnesses match the table and netlist, no shorts, no VBAT charging. Repeat [indicator checks](board-review.md#verification) on the revised assembly. |

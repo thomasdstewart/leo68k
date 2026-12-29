@@ -131,18 +131,33 @@ class ReviewTests(unittest.TestCase):
         traces["CIIN#"]["trace_pF"] = "60"
         self.assertTrue(j.sweep(traces, self.dest))
 
+    def test_lot_and_inductor_controls(self):
+        self.export()
+        bom = {r["Designator"]: r for r in j.read(self.dest / "HOLD-BOM.csv")}
+        self.assertIn("A3+", bom["U4"]["Comment"])
+        self.assertEqual(bom["U4"]["LCSC Part #"], "")
+        self.assertEqual(bom["L1"]["Comment"], "AOTA-B201610S3R3-101-T")
+        self.assertEqual(bom["L1"]["LCSC Part #"], "C42411119")
+        next(p for p in self.catalog if p["value"] == "RP2354B")["mpn"] = "RP2350B"
+        with self.assertRaisesRegex(ValueError, "stacked flash"):
+            self.export()
+
     def test_exact_quote_and_accessories(self):
         counts = self.export()
-        self.assertEqual(counts["smt_quote"], 37)
+        self.assertEqual(counts["smt_quote"], 38)
         self.assertEqual(counts["smt_unmatched"], 8)
         quotes = j.read(self.dest / "HOLD-quote.csv")
         self.assertEqual({q["mpn"]: q["lcsc"] for q in quotes}, {
             "SN74AHCT02PWR": "C87964", "SN74AHCT164PWR": "", "SN74AHCT32PWR": "C129435",
             "SN74AHCT273PWR": "C7625", "SN74AS02DR": "C2878609", "SN74AS10DR": "C2871154",
-            "SN74AHCT74PWR": "C141308", "CD74HCT221M96": "", "2N7002": "C8545",
+            "SN74AHCT74PWR": "C141308", "CD74HCT221M96": "", "2N7002": "C8545", "RP2354B": "C39843328",
             "SN74AS27D": "", "SN74F08DR": "C2878688", "SN74F260DR": "C2869710"})
         for q in quotes:
             self.assertEqual(int(q["qty"]), len(q["refs"].split(", ")))
+            if q["mpn"] == "RP2354B":
+                self.assertEqual(q["refs"], "U4")
+                self.assertIn("A3+", q["status"])
+                continue
             if q["mpn"] == "2N7002":
                 self.assertEqual(q["quote_url"], "https://jlcpcb.com/partdetail/C8545")
                 continue
@@ -167,4 +182,4 @@ class ReviewTests(unittest.TestCase):
         for row in self.catalog:
             if row["lcsc"] == "C21190":
                 row["snapshot_qty"] = "3"
-        self.assertEqual(self.export()["smt_quote"], 45)
+        self.assertEqual(self.export()["smt_quote"], 46)

@@ -38,7 +38,7 @@ wire to find the corresponding column in the gate list.
 | Control | U129–142 startup and refresh, U143–186 and U188 local controller, U205–208, JP4 and R63–64 for flash service, U3 and C25, RN14 on FD, R31 on FLASH#, R32 on IO_ACK, R33–34, R51–55 and LED1–4. |
 | IO | U189–200 interface, U4 and local supplies, USB sense U5, D1–3, J3–8, JP2, SW2, Y1. |
 
-C101–200 are 100 nF ceramics, one per matching U reference including
+C101–208 are 108 separate 100 nF ceramics, one per matching U reference including
 U187. Fit near the supply pin with a short return. Unused
 pack ends, CPU outputs, unneeded SIMM presence contacts and stacked
 flash pins 70–74 are intentionally open. Never connect together pads

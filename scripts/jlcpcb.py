@@ -97,10 +97,19 @@ def assembly(dest, parts, bom, positions):
             flag = "unverified"
         else:
             flag = "short" if usage[code] > int(p["snapshot_qty"]) else "candidate"
+        # No catalogue code guarantees the Bank 0 leakage fix (RP2350-E9).
+        if "U4" in groups[key]:
+            if refs != "U4" or p["mpn"] != "RP2354B" or fit != "smt":
+                raise ValueError("U4 requires stacked flash and an approved RP2354B lot")
+            flag = "HOLD for A3+ stepping evidence"
         row = [refs, len(groups[key]), flag, *p.values()]
         sourcing.append(row)
         if fit == "smt":
-            materials[p["mpn"], p["package"], code].extend(groups[key])
+            if refs == "U4":
+                # Keep the lookup code in the quote only. Prevent automatic allocation.
+                materials["RP2354B A3+ lot approval required", p["package"], ""].append("U4")
+            else:
+                materials[p["mpn"], p["package"], code].extend(groups[key])
             if flag != "candidate":
                 family = ti_part(p)
                 url = (f"https://www.ti.com/product/{family}/part-details/{p['mpn']}"

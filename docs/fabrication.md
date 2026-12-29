@@ -19,7 +19,7 @@ The [build plan](../PLAN.md#before-fabrication) tracks the production routing re
 | JLCPCB process | Zero markers in the KiCad rule subset. Minimum track and clearance 0.10 mm. | Obtain approval for the 0.22 mm QFN lands, drill process and stackup. |
 | Assembly | 2,716 vias, zero centres in SMD pads. [Placement comparison](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
 | Electrical | All 399 load estimates meet the model limits. Twelve routed timing cases pass. CIIN# has only 0.091 pF spare. | Extract return paths, timing, power and USB geometry before release. |
-| Sourcing | 347 SMT placements, 30 manual or socketed, 98 test pads. [Eight SMT placements lack codes and 37 need quotes](qualification.md#procurement). | No approved purchasing BOM. |
+| Sourcing | 347 SMT placements, 30 manual or socketed, 98 test pads. [Eight SMT placements lack codes and 38 need quotes](qualification.md#procurement). | No approved purchasing BOM. |
 | Firmware and boot | ROM, monitor, RP firmware and 74-series simulations test separate layers. | NetBSD and PPP pass in simulation. Board boot and radio measurements remain open. |
 
 ## Reproduce the review
@@ -223,8 +223,9 @@ order quantity even where the snapshot covers one board.
 covering 14 placements. Blank stock with a code means **unverified**.
 The [management revision](management.md) adds C8545 without an inventory
 count, unmatched U204 and U208 and two more C141308 against two in the snapshot.
-Eight SMT placements remain unmatched. Quote all 37 flagged placements
-including the ten C7625 and four C141308. Keep the [build list](../hardware/build-list.csv)
+Eight SMT placements remain unmatched. Quote all 38 flagged placements
+including the ten C7625, four C141308 and U4. U4 has a lookup code
+but its assembly code is withheld until A3+ lot approval. Keep the [build list](../hardware/build-list.csv)
 separate from SMT and socket procurement.
 
 ## Release checklist in dependency order

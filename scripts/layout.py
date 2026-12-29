@@ -240,13 +240,14 @@ def reports(board):
         writer = csv.writer(f)
         writer.writerow(["device", "supply_pad", "capacitor", "centre_distance_mm", "cap_layer"])
         cpu = "C6 D4 D10 F2 F11 H3 H11 K4 K10 L6".split()
-        for number in [*range(10, 20), *range(101, 209)]:
-            ref = "U1" if number < 20 else f"U{number}"
-            pin = cpu[number - 10] if number < 20 else supplies[ref]
+        pairs = [("U1", pin, number) for number, pin in enumerate(cpu, 10)]
+        pairs.append(("U3", "32", 25))
+        pairs.extend((f"U{n}", supplies[f"U{n}"], n) for n in range(101, 209))
+        for ref, pin, number in pairs:
             source = footprints[ref].FindPadByNumber(pin)
             cap = footprints[f"C{number}"]
             pad = cap.FindPadByNumber("1")
-            if source.GetNetname() != pad.GetNetname():
+            if source.GetNetname() != pad.GetNetname() or cap.FindPadByNumber("2").GetNetname() != "GND":
                 raise ValueError(f"{ref}.{pin} and C{number}.1 disagree")
             distance = math.dist(location(source), location(pad))
             writer.writerow([ref, pin, cap.GetReference(), round(distance, 3), cap.GetLayerName()])

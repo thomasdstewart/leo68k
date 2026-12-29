@@ -55,6 +55,22 @@ class SchematicTests(unittest.TestCase):
                     sum(n.get("pintype") in ("output", "power_out") for n in group), 1, name
                 )
 
+    def test_review_findings(self):
+        self.assertEqual(self.pads["U1"]["J12"], "NC")
+        for ref, first, nets in (("U180", 4, ["D25", "LED"]), ("U170", 5, ["LED", "LED#"]),
+                                 ("U145", 3, ["LED#", "LED_K"])):
+            self.assertEqual([self.pads[ref][str(p)] for p in (first, first+1)], nets)
+        self.check_pins("R51", "VCC POWER_LED_A")
+        self.check_pins("LED2", "GND POWER_LED_A")
+        self.assertEqual(self.members["BOOT#"], {("R38", "1"), ("U4", "75")})
+        self.check_pins("R38", "BOOT# BS")
+        self.check_pins("SW2", "GND BS")
+        for ref, bus in (("RN15", "REPLY"), ("RN16", "WD")):
+            self.assertEqual(self.parts[ref].findtext("value"), "8x47k")
+            self.check_pins(ref, ["GND"] + [bus+str(i) for i in range(8)])
+        for n in range(101, 209):
+            self.assertEqual(self.parts[f"C{n}"].findtext("value"), "100n")
+
     def test_gate_list_and_bypass(self):
         counted = Counter()
         for filename, sheet in (
