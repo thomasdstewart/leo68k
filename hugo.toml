@@ -45,6 +45,10 @@ source = "hardware/README.md"
 target = "content/hardware.md"
 
 [[module.mounts]]
+source = "hardware/jlcpcb/README.md"
+target = "content/docs/order.md"
+
+[[module.mounts]]
 source = "docs"
 target = "content/docs"
 

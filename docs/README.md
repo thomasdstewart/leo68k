@@ -54,6 +54,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 14L · [USB roles](management.md#usb-port-choice) | Keep dual CDC on J4 and independent PD power | [Open](management.md#limits-and-recovery) |
 | 14M · [Mounting](mechanical.md#corner-mounting) | Four M3 NPTHs on a 210 × 125 mm grid. Service and copper clearances checked | [Open](mechanical.md#bench-checks--open) |
 | 14N · [Assembly mapping](qualification.md#procurement) | 374 proposed factory positions and three local. Five-board loss estimate | Supplier quote and lot approval open |
+| 14O · [Order worksheet](../hardware/jlcpcb/README.md) | Reproducible HOLD files and separate design BOM | CAM, assembly and supplier approval open |
 | 15A · [NetBSD baseline](netbsd.md) | Pinned checkout, reference ports and monitor handoff reviewed. Unextended Unicorn 2.1.0 fails the PMOVE probe. See 15C | [Open](netbsd.md#bench-checks-open) |
 | 15B · [Cross-build](netbsd.md#15b-reference-build) | Built virt68k GENERIC. Host and ROM rejected its low address | [Open](netbsd.md#bench-checks-open) |
 | 15C · [Supervisor MMU](netbsd.md#15c-supervisor-emulation) | Linked page walks, remapping, write protection and restart through both bus fault frame formats | [Open](netbsd.md#bench-checks-open) |

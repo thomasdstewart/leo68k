@@ -413,24 +413,20 @@ or quotes. Never treat missing approval as a pass.
 > parts. Run `make jlc-review check site` and test link generation, missing
 > codes, quantities, reference coverage and BOM/CPL agreement.
 
-### 14O · Prepare and version the JLCPCB order files — open
+### 14O · Prepare and version the JLCPCB order files — HOLD package prepared
 
-- [ ] Read JLCPCB’s [printed circuit board assembly guide](https://jlcpcb.com/blog/printed-circuit-board-assembly)
-  and [ordering instructions](https://jlcpcb.com/help/article/instructions-for-ordering).
-  Record access dates and map each applicable requirement to the board,
-  an order setting, a file or an unresolved action. Check current file
-  specifications and supplier limits for the chosen assembly service.
-- [ ] Track the complete candidate under `hardware/jlcpcb/`. Include the
-  Gerber ZIP with plated and non-plated drills and slots, assembly BOM,
-  component placement list (CPL), any required drawings, order settings,
-  assembly exceptions, revision, source commit and SHA-256 manifest.
-  Commit the full design BOM currently on Pages as a separate CSV.
-  Label both BOMs clearly so only the assembly BOM goes to JLCPCB.
-- [ ] Extend [GitHub Actions](hardware/README.md#github-actions) to refresh
-  changed files like the PDFs and renders. Use one export for Git and
-  Pages. Check reproducible archives, clean regeneration, matching hashes
-  and protection against stale commits. Keep HOLD files clearly separate
-  from any approved release.
+- [x] [Order worksheet](hardware/jlcpcb/README.md) maps both guides,
+  KiCad file specifications and Standard PCBA limits to Revision C.
+  See [the HOLD candidate](https://github.com/thomasdstewart/leo68k/tree/main/hardware/jlcpcb)
+  for the two distinct BOMs, Gerbers, drills and slots, CPL, settings,
+  exceptions, source identity and checksums. Reuse the tracked drawings.
+- [x] [Hardware Actions](hardware/README.md#github-actions) refresh
+  changed files from one export. Check repeat generation, hashes, stale
+  sources, missing files and the Pages BOM. Review the first hosted run.
+- [ ] Before release resolve the 740 short silk text items, three pairs
+  of opposing centres, 80 pickup offsets, U4 lands, 848 via risks,
+  sourcing, panel and stack approvals. Inspect supplier CAM and confirm
+  first-article inspection and testing under 14P. No upload or order.
 
 **Prompt**
 

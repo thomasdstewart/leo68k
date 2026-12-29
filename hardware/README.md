@@ -64,6 +64,8 @@ and keeps CLI preferences under build/home.
 | make review | Schematic and four-page copper PDFs, XML netlist and CSV BOM |
 | make layout | Review exports plus assembly drawings, positions, routed lengths, spans and bypass distances in layout/ |
 | make verify-candidate | [Step 14G verification](../docs/fabrication.md#reproduce-the-review) including DC meshes, contention and checksummed evidence under `build/verification/`. Requires SciPy and Pillow in the KiCad Python environment, both cross toolchains and the site tools. |
+| make order-snapshot | Refresh the drawings and [HOLD files](jlcpcb/README.md) after committing design inputs. Requires full Git history. |
+| make order-check | Compare a fresh review against the tracked candidate without updating it. |
 | make jlc-review | Local engineering archive under `build/jlcpcb/`, including routed loads and timing, return paths, supply necks, USB and via registration screens. Never submit the HOLD archive. |
 | make mechanical | Check the 56 footprint assignments, contact geometry, locator drills, switch and support clearances |
 | make indicators | Print routed load and timing estimates and test the fitted indicators and viewing window against the current layout |
@@ -87,7 +89,7 @@ Commit project settings and library tables. Keep intermediate exports under buil
 
 ## Editing the schematic
 
-The [footprint assignments](../hardware/footprints.csv) provide 50
+The [footprint assignments](../hardware/footprints.csv) provide 59
 part-specific choices to the generator. Project patterns live in
 `hardware/Leo.pretty`. Edit the mapping, board and
 [socket requirements](../hardware/sockets.csv) together. Distinguish
@@ -107,7 +109,7 @@ The XML tests compare the exported connectivity independently of the writer.
 
 Pushes, pull requests and manual runs regenerate the five child sheets
 and local symbol library with `make schematic` before running
-`make -k check site snapshot` in Debian 13. Only the root sheet is
+`make -k check site order-snapshot` in Debian 13. Only the root sheet is
 hand-edited. Update the generator for any child-sheet edits or the next
 build will replace them.
 
@@ -116,6 +118,7 @@ Git, the review artifact and Pages with identical contents.
 
 | Git file | Contents |
 | --- | --- |
+| [Design BOM](jlcpcb/design-bom.csv) | Full schematic, including probes. Never use as an assembly order. |
 | [Schematic](leo68k.pdf) | Root and five child sheets |
 | [Routed PCB](leo68k-board.pdf) | F.Cu, In1.Cu, In2.Cu and B.Cu, each with the board outline |
 | [Assembly](leo68k-assembly.pdf) | Front and mirrored back with component references |
@@ -128,7 +131,16 @@ content hash to each PDF and PNG link so a changed drawing gets a new URL.
 
 Only a successful build of the current `main` can write back. A separate
 job uses the Actions token to commit changed sheets, the library and all
-three PDFs, both renders and their shared board hash before deploying Pages.
+three PDFs, both renders, their shared board hash and the JLCPCB snapshot
+before deploying Pages. Only the full design BOM is shared with Pages.
+The [worksheet](jlcpcb/README.md) links to the review drawings.
+The order files stay in Git under `hardware/jlcpcb/HOLD/`.
+
+The source commit is the most recent change to design and procurement
+inputs listed in `scripts/order.py`. A generated-file sync alone leaves
+this ID unchanged. The manifest also binds the exact generated sheets,
+drawings and exporter sources by hash. Verify with
+`python3 -m scripts.order verify` in a full checkout.
 A repeat build with no changes skips the commit. Unrelated files stay untouched. Pull requests
 and other branches have read-only access. The bot push does not trigger
 another push workflow. If a branch rule rejects that push, check the

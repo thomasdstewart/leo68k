@@ -1,11 +1,12 @@
 {{- $url := .Destination -}}
 {{- $link := urls.Parse $url -}}
 {{- $exports := dict "leo68k.pdf" "schematic.pdf" "leo68k-board.pdf" "board.pdf" "leo68k-assembly.pdf" "layout/placement.pdf"
+  "jlcpcb/design-bom.csv" "bom.csv"
   "leo68k-3d-front.png" "board-3d-front.png" "leo68k-3d-back.png" "board-3d-back.png" -}}
 {{- $export := index $exports (strings.TrimPrefix "hardware/" (strings.TrimPrefix "../" $url)) -}}
 {{- if $export -}}
   {{- $url = partialCached "review-url.html" $export $export -}}
-{{- else if in (slice "../hardware/mounting.svg" "../hardware/pd-wiring.csv" "pd-wiring.csv" "../hardware/J1-guide.scad" "../hardware/jlcpcb.csv" "../hardware/sockets.csv" "../hardware/build-list.csv" "hardware/build-list.csv" "../hardware/footprints.csv" "hardware/footprints.csv") $url -}}
+{{- else if in (slice "../mounting.svg" "../pd-wiring.csv" "../J1-guide.scad" "../build-list.csv" "../sockets.csv" "../hardware/mounting.svg" "../hardware/pd-wiring.csv" "pd-wiring.csv" "../hardware/J1-guide.scad" "../hardware/jlcpcb.csv" "../hardware/sockets.csv" "../hardware/build-list.csv" "hardware/build-list.csv" "../hardware/footprints.csv" "hardware/footprints.csv") $url -}}
   {{- $url = relURL (path.Join "downloads" (path.Base $url)) -}}
 {{- else if hasPrefix $url "../firmware/power/" -}}
   {{- $url = printf "https://github.com/thomasdstewart/leo68k/blob/main/%s" (strings.TrimPrefix "../" $url) -}}

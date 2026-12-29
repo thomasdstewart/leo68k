@@ -218,3 +218,19 @@ class ReviewTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.export()
             part[key] = saved
+
+    def test_supplier_columns(self):
+        self.export()
+        j.check_materials(self.dest)
+        path = self.dest / "HOLD-BOM.csv"
+        for field, value in (("Quantity", "2"), ("MPN", "RP2354B"),
+                             ("LCSC Part #", "C39843328"), ("Type", "THT")):
+            rows = j.read(path)
+            item = next(row for row in rows if row["Designator"] == "U4")
+            saved = dict(item)
+            item[field] = value
+            j.write(path, rows[0], (row.values() for row in rows))
+            with self.assertRaises(ValueError):
+                j.check_materials(self.dest)
+            item.update(saved)
+            j.write(path, rows[0], (row.values() for row in rows))

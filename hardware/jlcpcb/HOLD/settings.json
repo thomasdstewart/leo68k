@@ -1,0 +1,98 @@
+{
+  "assembly": {
+    "dnp": 0,
+    "manual": 3,
+    "matched_codes": 71,
+    "probe_pads": 98,
+    "quote": 28,
+    "sides": {
+      "Bottom": 180,
+      "Top": 194
+    },
+    "smt": 347,
+    "sourcing": {
+      "HOLD for A3+ stepping evidence": 1,
+      "customer supply": 7,
+      "preorder": 20,
+      "stock": 346
+    },
+    "tht": 27
+  },
+  "inputs": {
+    "Makefile": "dd497d13529f2cff6efe46f24d703d835dc241c3f5cd3dc686ce1456a6b753ce",
+    "hardware/CPU.kicad_sch": "c0a4a79a541b69d13d0f35074df7f30bdfeb586296764e4efe40cc3558f8ec6b",
+    "hardware/Control.kicad_sch": "2d93802403ff217d3d1aa524154163a4817638f3a393222917003b0f08870182",
+    "hardware/DRAM.kicad_sch": "fe69c08d0d405bafe094af68db0c6f1d0e11fc0387731f01fd76e12ee03618e8",
+    "hardware/IO.kicad_sch": "2473c54d56826f9438e0cf6dc21b925d2261a556bb7a155fae073ae6f5ce9d3c",
+    "hardware/Power.kicad_sch": "b28044d888755836fbbd81cd504cad6599fb149bfb18a3e7e713c8762cdc8b01",
+    "hardware/build-list.csv": "a791f806d8c0f2b0fbccce7de717d0b91614000eab641b0156e1d0d03bc89c80",
+    "hardware/footprints.csv": "a626a401bac3ac64854cf2fd040fc37d418573bce17169b7f77a680014b8986f",
+    "hardware/jlcpcb.csv": "c976ba0428d091b58082fb9225eab1c54c760c4e1ef6ccc826581b3d305320e2",
+    "hardware/jlcpcb/README.md": "2cc080bf6abbb33cf12252aa463c2e8acf47eee378d6fb5f7a476c6b0877501e",
+    "hardware/leo68k-assembly.pdf": "954eba639eca784d371a428d9255a9fd70e9489952897b2ac63d147d773efd9f",
+    "hardware/leo68k-board.pdf": "0d496517a9468f5bad14d3538cbcfa829286a877202fd91d7387b3e505c45d61",
+    "hardware/leo68k.kicad_dru": "6118071b69b483d72208ae4bde66d0e79372eaa98e78cf84263cff7306b1864e",
+    "hardware/leo68k.kicad_pcb": "6a6fe8b914bdb471054a1f15b80a16e803a0cc7daab91e928005fa8ba1ee0a48",
+    "hardware/leo68k.kicad_pro": "08183c61325dfa131cf9a1732aafbe0448c48450a718f59e6df9be6fdf41d1d8",
+    "hardware/leo68k.kicad_sch": "62687701b1e68a84ca3a6e8d98e23b63c4e0e141c1723784e3d6bf281329ccba",
+    "hardware/leo68k.kicad_sym": "d43bfc07c532ab92f8076d0a8589f8c172f7d09298cca60c0a169d376997cf10",
+    "hardware/mounting.svg": "65bffe58bd7e63154399fb4acae9b9620bd714436869a83bc1434d9efe6732ea",
+    "hardware/sockets.csv": "996cee36f1f04ea2a1bebcab31c7aff64d9a9959838e6ff1818f6a29133d58f2",
+    "scripts/jlcpcb.py": "9952b1968d4072ee1383b9b2f1f26f540b73ed354147b947467408ef3568d01a",
+    "scripts/mechanical.py": "1c4385e522163b8091d49c08804d2bdfd68fa5c253fa5ebaeb759d01b14e9cc7",
+    "scripts/order.py": "283c556f6d74ac646b7e0c281d3d7350a07d2aa45d327e45e364be4b55b8a643"
+  },
+  "kicad": "9.0.2",
+  "order": {
+    "boards": 5,
+    "confirm_production_file": true,
+    "copper_um": [
+      35,
+      35,
+      35,
+      35
+    ],
+    "delivery": "Single PCB",
+    "designs": 1,
+    "faces": "Both",
+    "finish": "ENIG",
+    "mask": "green",
+    "material": "FR-4",
+    "rails_fiducials": "required on supplier panel",
+    "service": "Standard PCBA",
+    "silk": "white",
+    "size_mm": [
+      220,
+      135
+    ],
+    "thickness_mm": 1.6,
+    "via_mm": [
+      0.15,
+      0.3
+    ],
+    "via_treatment": "two-sided tenting pending CAM approval"
+  },
+  "revision": "C",
+  "source_commit": "87abe60a9d799b2d5ae312fad2bb269bdc55521c",
+  "spacing": {
+    "min_same_face_mm": 1.46,
+    "opposite_below_0_2_mm": [
+      [
+        "U165",
+        "U148",
+        0.0
+      ],
+      [
+        "U192",
+        "U191",
+        0.0
+      ],
+      [
+        "U200",
+        "U190",
+        0.0
+      ]
+    ]
+  },
+  "status": "HOLD"
+}

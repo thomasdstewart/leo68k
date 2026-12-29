@@ -166,6 +166,13 @@ site: layout render node_modules/.install-stamp
 jlc-review: check-schematic erc drc layout
 	HOME="$(CURDIR)/build/home" /usr/bin/python3 -m scripts.jlcpcb
 
+.PHONY: order-snapshot order-check
+order-snapshot: jlc-review snapshot
+	python3 -m scripts.order snapshot
+
+order-check: jlc-review
+	python3 -m scripts.order compare
+
 # Local engineering evidence only. The DC mesh additionally needs SciPy and Pillow.
 .PHONY: verify-candidate
 verify-candidate: power-controller check timing bringup pico-sdk firmware jlc-review site

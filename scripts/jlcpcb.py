@@ -10,7 +10,7 @@ import re
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 from scripts.mechanical import check_drills, spacer_svg
 from scripts.power import budget
@@ -185,7 +185,9 @@ def assembly(dest, parts, bom, positions):
         if refs == ["U4"]:
             comment, code = "RP2354B A3+ lot approval required", ""
         for i in range(0, len(refs), 200):
-            supplier.append([comment, ", ".join(refs[i:i+200]), p["package"], code])
+            batch = refs[i:i+200]
+            supplier.append([comment, ", ".join(batch), p["package"], code,
+                             len(batch), p["manufacturer"], "" if refs == ["U4"] else mpn, p["fit"].upper()])
 
     sourcing, hand = [], []
     for key, p in catalog.items():
@@ -204,7 +206,8 @@ def assembly(dest, parts, bom, positions):
     fields = ["refs", "qty", "status", *parts[0]]
     write(dest / "sourcing.csv", fields, sourcing)
     write(dest / "manual.csv", fields, hand)
-    write(dest / "HOLD-BOM.csv", ["Comment", "Designator", "Footprint", "LCSC Part #"], supplier)
+    write(dest / "HOLD-BOM.csv", ["Comment", "Designator", "Footprint", "LCSC Part #",
+                                  "Quantity", "Manufacturer", "MPN", "Type"], supplier)
     write(dest / "HOLD-CPL.csv", ["Designator", "Mid X", "Mid Y", "Layer", "Rotation"], cpl)
     return dict(probe_pads=len(probes), manual=len(pos)-len(cpl), smt=modes["smt"],
                 tht=modes["tht"], dnp=0, sourcing=dict(counts), matched_codes=len(codes),
@@ -219,6 +222,30 @@ def check_probe_plot(data, function, probes):
     actual = set(re.findall(r"%TO\.C,(TP[0-9]+)\*%", data))
     if actual != expected:
         raise ValueError(f"{function} probe mismatch: {sorted(actual ^ expected)}")
+
+
+def store_plot(archive, name, data):
+    """Omit only optional timestamps. Never rewrite coordinates or apertures."""
+    headers = (b"; #@! TF.CreationDate,", b"; DRILL file {KiCad ") if name.endswith(".drl") else (
+        b"%TF.CreationDate,", b"G04 Created by KiCad (PCBNEW ")
+    lines = data.splitlines(keepends=True)
+    for header in headers:
+        matches = [line for line in lines if line.startswith(header)]
+        if len(matches) != 1:
+            raise ValueError(f"Unexpected export headers in {name}")
+        lines.remove(matches[0])
+    entry = ZipInfo(name)  # fixed ZIP epoch, independent of file mtimes
+    entry.create_system = 3
+    entry.external_attr = 0o100644 << 16
+    archive.writestr(entry, b"".join(lines), compress_type=ZIP_DEFLATED, compresslevel=9)
+
+
+def check_profile(data):
+    outline = [line for line in data.splitlines() if line.startswith(b"X")]
+    if outline != [b"X50000000Y-50000000D02*", b"X270000000Y-50000000D01*",
+                   b"X270000000Y-185000000D01*", b"X50000000Y-185000000D01*",
+                   b"X50000000Y-50000000D01*"]:
+        raise ValueError("Check the single closed 220 x 135 mm profile")
 
 
 def plot(dest, tmp):
@@ -241,16 +268,25 @@ def plot(dest, tmp):
             if (f"TF.FileFunction,{function}".encode() not in data
                     or b"%MOMM*%" not in data or not data.rstrip().endswith(b"M02*")):
                 raise ValueError(f"Incomplete Gerber {path}")
+            if b"%FSLAX46Y46*%" not in data or b"%TF.SameCoordinates,Original*%" not in data:
+                raise ValueError(f"Check Gerber origin or precision {path}")
+            if suffix == "gm1":
+                check_profile(data)
+            elif not re.search(rb"^X-?\d+Y-?\d+D0[13]\*", data, re.M):
+                raise ValueError(f"No drawn or flashed features {path}")
             if function.startswith(("Soldermask,", "Legend,", "Paste,")):
                 check_probe_plot(data.decode(), function, read(LAYOUT / "test-points.csv"))
-            archive.write(path, path.name)
+            store_plot(archive, path.name, data)
         for kind in ("PTH", "NPTH"):
             path = tmp / f"leo68k-{kind}.drl"
             data = path.read_bytes()
             if b"METRIC" not in data or not data.rstrip().endswith(b"M30"):
                 raise ValueError(f"Incomplete drill file {path}")
             check_drills(kind, data)
-            archive.write(path, path.name)
+            if kind == "PTH" and (b"T2C0.500" not in data or
+                    b"T2\nX228.7Y-183.9G85X228.7Y-183.2\nG05\nX235.3Y-183.9G85X235.3Y-183.2" not in data):
+                raise ValueError("Check both 0.5 x 1.2 mm plated J4 slots")
+            store_plot(archive, path.name, data)
 
 
 def screen(dest, tmp):
@@ -428,9 +464,41 @@ def bundle(dest, archive):
             output.write(path, path.name)
 
 
+def check_materials(dest):
+    """Check the final upload columns against the aggregated order quantities."""
+    by_ref = {}
+    for part in read(dest / "purchasing.csv"):
+        refs = part["refs"].split(", ")
+        if int(part["qty"]) != len(refs) or int(part["installed"]) != LOT * len(refs):
+            raise ValueError(f"Check purchasing quantity {refs}")
+        for ref in refs:
+            if ref in by_ref:
+                raise ValueError(f"Duplicate order line {ref}")
+            by_ref[ref] = part
+    for part in read(dest / "HOLD-BOM.csv"):
+        refs = part["Designator"].split(", ")
+        if len(refs) != int(part["Quantity"]) or not 1 <= len(refs) <= 200:
+            raise ValueError(f"Check BOM quantity {refs}")
+        for ref in refs:
+            expected = by_ref.pop(ref, None)
+            if not expected or not re.fullmatch("[A-Z]+[0-9]+", ref):
+                raise ValueError(f"Unexpected BOM designator {ref}")
+            code, mpn = expected["lcsc"], expected["mpn"]
+            if ref == "U4":
+                code = mpn = ""
+            if (part["LCSC Part #"] != code or part["MPN"] != mpn
+                    or part["Manufacturer"] != expected["manufacturer"]
+                    or part["Footprint"] != expected["package"]
+                    or part["Type"] != expected["fit"].upper()):
+                raise ValueError(f"Check allocation {ref}")
+    if by_ref:
+        raise ValueError(f"Missing assembly parts {sorted(by_ref)}")
+
+
 def check_pickups(board, dest):
     """Compare every CPL placement independently to the board, Y up, no vendor offsets."""
     import pcbnew as k
+    check_materials(dest)
     cpl = unique(read(dest / "HOLD-CPL.csv"), lambda row: row["Designator"])
     bom = [ref for row in read(dest / "HOLD-BOM.csv") for ref in row["Designator"].split(", ")]
     if Counter(bom) != Counter(cpl.keys()):
@@ -458,6 +526,27 @@ def check_pickups(board, dest):
     return len(rows)
 
 
+def check_legends(board, dest):
+    """Report nominal visible text below the supplier's height or stroke guidance."""
+    import pcbnew as k
+    items = list(board.GetDrawings())
+    for fp in board.GetFootprints():
+        items.extend(fp.GraphicalItems())
+        items.extend(fp.GetFields())
+    flags = []
+    for item in items:
+        if (item.GetLayer() not in (k.F_SilkS, k.B_SilkS)
+                or not isinstance(item, k.PCB_TEXT) or not item.IsVisible()):
+            continue
+        height, stroke = k.ToMM(item.GetTextHeight()), k.ToMM(item.GetTextThickness())
+        if height < 1 or stroke < .15:
+            x, y = k.ToMM(item.GetPosition())
+            flags.append([item.GetLayerName(), x, y, item.GetShownText(False), height, stroke])
+    write(dest / "silk-review.csv", ["layer", "x_mm", "y_down_mm", "text", "height_mm",
+                                     "stroke_mm"], sorted(flags))
+    return len(flags)
+
+
 def review_copper(dest):
     import pcbnew as k
     from scripts.layout import plane_coverage, supply_paths, transitions, usb_pair
@@ -465,16 +554,17 @@ def review_copper(dest):
     plane_coverage(board, dest)
     transitions(board, dest)
     return dict(usb_pair=usb_pair(board), reachable_vias=supply_paths(board, dest),
-                checked_pickups=check_pickups(board, dest))
+                checked_pickups=check_pickups(board, dest), short_legends=check_legends(board, dest))
 
 
 def main():
+    from scripts.order import review_inputs
     OUT.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=OUT) as work:
         tmp = Path(work)
         dest = tmp / "review"
         dest.mkdir()
-        report = dict(status=HOLD, board_sha256=sha256(PCB.read_bytes()).hexdigest(),
+        report = dict(status=HOLD, review_inputs=review_inputs(), board_sha256=sha256(PCB.read_bytes()).hexdigest(),
                       kicad=(REVIEW / "kicad-version.txt").read_text().strip())
         report["assembly"] = assembly(dest, read(HW / "jlcpcb.csv"), read(REVIEW / "bom.csv"),
                                       read(LAYOUT / "positions.csv"))

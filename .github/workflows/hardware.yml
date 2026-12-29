@@ -12,7 +12,7 @@ jobs:
   kicad:
     runs-on: ubuntu-latest
     container: debian:stable
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - name: Install KiCad 9 and test dependencies
         run: |
@@ -26,6 +26,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
@@ -34,11 +35,15 @@ jobs:
       - name: Regenerate the child sheets and symbol library
         run: make schematic
       - name: Check hardware and build the PDFs and site from one export
-        run: make -k check site snapshot
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          make -k check site order-snapshot
+          python3 -m scripts.order verify
+          cmp hardware/jlcpcb/design-bom.csv build/site/downloads/bom.csv
         env:
           CROSS_COMPILE: m68k-linux-gnu-
       - run: pre-commit validate-config
-      - name: Save the checked schematic sources, PDFs and renders for Git
+      - name: Save the checked schematic sources, PDFs, renders and HOLD files for Git
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -56,6 +61,7 @@ jobs:
             hardware/leo68k-3d-front.png
             hardware/leo68k-3d-back.png
             hardware/leo68k-3d.sha256
+            hardware/jlcpcb/
           if-no-files-found: error
           retention-days: 1
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
@@ -81,6 +87,8 @@ jobs:
       current: ${{ steps.commit.outputs.current }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: hardware-snapshots
@@ -98,6 +106,9 @@ jobs:
             cp "$RUNNER_TEMP/hardware-snapshots/$file" "hardware/$file"
             git add -- "hardware/$file"
           done
+          cp -R "$RUNNER_TEMP/hardware-snapshots/jlcpcb/." hardware/jlcpcb/
+          python3 -m scripts.order verify
+          git add -- hardware/jlcpcb
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

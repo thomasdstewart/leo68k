@@ -1,0 +1,13 @@
+refs,qty,mpn,package,lcsc,status,quote_url,boards,installed,loss,target,stock,preorder_min,presale,pack,manufacturer,catalogue_package,fit,checked_utc
+J5,1,DM3AT-SF-PEJM5,microSD_HC_Hirose_DM3AT-SF-PEJM5,C114218,preorder,https://jlcpcb.com/partdetail/C114218,5,5,1,7,3,7,0,1500,HRS(Hirose),SMD,smt,2026-12-29
+U4,1,RP2354B,RP2354B_QFN80,C39843328,HOLD for A3+ stepping evidence,https://jlcpcb.com/partdetail/C39843328,5,5,1,6,4001,6,3900,2500,Raspberry Pi,QFN-80-EP(10x10),smt,2026-12-29
+U107,1,SN74AHCT02PWR,TSSOP-14_4.4x5mm_P0.65mm,C87964,preorder,https://jlcpcb.com/partdetail/C87964,5,5,2,78,0,78,0,2000,Texas Instruments,TSSOP-14,smt,2026-12-29
+"U143, U201",2,SN74AHCT14PWR,TSSOP-14_4.4x5mm_P0.65mm,C7481,preorder,https://jlcpcb.com/partdetail/C7481,5,10,1,22,2,22,0,2000,Texas Instruments,TSSOP-14,smt,2026-12-29
+"U131, U132, U133",3,SN74AHCT164PWR,TSSOP-14_4.4x5mm_P0.65mm,,customer supply,https://www.ti.com/product/SN74AHCT164/part-details/SN74AHCT164PWR,5,15,2,17,,,,,Texas Instruments,,smt,2026-12-29
+"U193, U194, U203, U207",4,SN74AHCT74PWR,TSSOP-14_4.4x5mm_P0.65mm,C141308,preorder,https://jlcpcb.com/partdetail/C141308,5,20,2,81,2,81,2,2000,Texas Instruments,TSSOP-14,smt,2026-12-29
+U169,1,SN74AS02DR,SOIC-14_3.9x8.7mm_P1.27mm,C2878609,preorder,https://jlcpcb.com/partdetail/C2878609,5,5,1,6,0,6,0,2500,Texas Instruments,SOIC-14,smt,2026-12-29
+"U148, U195",2,SN74AS10DR,SOIC-14_3.9x8.7mm_P1.27mm,C2871154,preorder,https://jlcpcb.com/partdetail/C2871154,5,10,1,11,0,11,0,2500,Texas Instruments,SOIC-14,smt,2026-12-29
+"U147, U181, U183, U208",4,SN74AS27D,SOIC-14_3.9x8.7mm_P1.27mm,,customer supply,https://www.ti.com/product/SN74AS27/part-details/SN74AS27D,5,20,2,22,,,,,Texas Instruments,,smt,2026-12-29
+"U125, U176, U185, U206",4,SN74AS32DR,SOIC-14_3.9x8.7mm_P1.27mm,C2865152,preorder,https://jlcpcb.com/partdetail/C2865152,5,20,1,21,4,5,4,2500,Texas Instruments,SOIC-14,smt,2026-12-29
+"U146, U160, U161, U168",4,SN74F260DR,SOIC-14_3.9x8.7mm_P1.27mm,C2869710,preorder,https://jlcpcb.com/partdetail/C2869710,5,20,1,21,0,17,0,2500,Texas Instruments,SOIC-14,smt,2026-12-29
+U5,1,SN74LVC1G17DBVR,DBV0005A,C7836,preorder,https://jlcpcb.com/partdetail/C7836,5,5,5,63,3,63,0,3000,Texas Instruments,SOT-23-5,smt,2026-12-29

@@ -9,6 +9,9 @@ Match the full board SHA-256 in
 `HOLD.json` before comparing results. The checklist is for a **16 MHz first
 article**. Keep the standard-logic northbridge and the independent CPU boot
 path. [Step 14D](power.md) adds the indicators and USB clamps.
+Start with the [JLCPCB order worksheet](../hardware/jlcpcb/README.md)
+for upload fields, supplier limits and the new 14O blockers. Keep
+the [design BOM](../hardware/jlcpcb/design-bom.csv) separate from PCBA.
 The [build plan](../PLAN.md#before-fabrication) tracks the production routing review and outstanding physical tests.
 
 ## Key findings
@@ -47,6 +50,10 @@ exceptions and checksums. The summary retains failed sensitivity cases.
 checking their sources. Success means the review files were created.
 There is no release target. Keep the archive local. After any failed run
 discard earlier outputs and correct the failure before using them.
+For a reproducible Git snapshot use `make order-snapshot` and check a
+second independent export with `make order-check`. Both require clean
+design inputs and full Git history. Use the same KiCad build for exact
+hash comparisons. The larger local diagnostics archive contains timestamps.
 The following files are in `build/jlcpcb/leo68k-HOLD-review.zip`.
 
 | File | Intended use |

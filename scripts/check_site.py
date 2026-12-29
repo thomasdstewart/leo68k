@@ -70,5 +70,7 @@ print(f"Verified {len(records)} archived reference files")
 for name in ("jlcpcb.csv", "sockets.csv", "footprints.csv", "build-list.csv", "pd-wiring.csv", "J1-guide.scad", "mounting.svg"):
     if (root / "downloads" / name).read_bytes() != (Path("hardware") / name).read_bytes():
         raise SystemExit(f"Stale sourcing file {name}")
-if any((root / "downloads").rglob("HOLD-*")) or any(root.rglob("leo68k-HOLD-review.zip")):
+private_files = {"settings.json", "purchasing.csv", "manual.csv", "pickups.csv",
+                 "origin-review.csv", "silk-review.csv", "U1-spacer.svg", "leo68k-HOLD-review.zip"}
+if any(p.name.startswith("HOLD-") or p.name in private_files for p in root.rglob("*")):
     raise SystemExit("Engineering hold files must stay out of the public site")
