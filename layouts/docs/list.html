@@ -1,6 +1,37 @@
 {{ define "main" }}
+{{- $pages := dict -}}
+{{- range .RegularPages }}{{ $pages = merge $pages (dict .File.TranslationBaseName .) }}{{ end -}}
+{{- $sections := slice
+  (dict "title" "Overview and status" "intro" "Start here for progress, open checks and review results."
+    "pages" (slice "README" "review-findings" "verification"))
+  (dict "title" "Architecture and logic" "intro" "Parts, bus contract, memory and the 74-series northbridge."
+    "pages" (slice "parts" "bus" "simm" "dram" "refresh" "local" "timing" "southbridge"))
+  (dict "title" "Software and firmware" "intro" "Boot ROM, I/O firmware, management and the NetBSD port."
+    "pages" (slice "rom" "monitor" "firmware" "management" "netbsd" "network"))
+  (dict "title" "Power" "intro" "Supply, protection and the Revision D onboard USB-C design."
+    "pages" (slice "power" "usb-power" "integrated-power"))
+  (dict "title" "Board design" "intro" "Schematic, routed layout, mechanical limits and indicators."
+    "pages" (slice "schematic" "layout" "rev-d-routing" "mechanical" "board-review"))
+  (dict "title" "Integration and bring-up" "intro" "Whole-system simulation before any board exists."
+    "pages" (slice "bringup"))
+  (dict "title" "Fabrication and sourcing" "intro" "Supplier qualification, order files and release blockers."
+    "pages" (slice "qualification" "fabrication" "order")) -}}
+{{- $listed := slice -}}
 <article class="mw8 center ph3 pv3 lh-copy f4">
-  <h1>Design notes</h1>
-  {{ range .RegularPages }}<p><a href="{{ .RelPermalink }}">{{ strings.TrimPrefix "# " (index (split .RawContent "\n") 0) }}</a></p>{{ end }}
+  <h1>Documentation</h1>
+  <p>The design record for leo68k, grouped by subject.</p>
+  {{ range $sections }}
+  <h2>{{ .title }}</h2>
+  <p>{{ .intro }}</p>
+  <ul>
+    {{ range .pages }}{{ with index $pages . }}{{ $listed = $listed | append . }}<li><a href="{{ .RelPermalink }}">{{ strings.TrimPrefix "# " (index (split .RawContent "\n") 0) }}</a></li>{{ end }}{{ end }}
+  </ul>
+  {{ end }}
+  {{ with complement $listed .RegularPages }}
+  <h2>Other</h2>
+  <ul>
+    {{ range . }}<li><a href="{{ .RelPermalink }}">{{ strings.TrimPrefix "# " (index (split .RawContent "\n") 0) }}</a></li>{{ end }}
+  </ul>
+  {{ end }}
 </article>
 {{ end }}
