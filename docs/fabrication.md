@@ -321,7 +321,9 @@ U187 and X1. Verify printed legends, polarity, revision and fixture access.
 
 ### 6 · Issue a new reviewed package
 
-**Step 14H.** Use [Standard double-sided PCBA](https://jlcpcb.com/capabilities/pcb-assembly-capabilities).
+**Step 14P.** [Step 14O](../PLAN.md#before-fabrication) prepares the
+tracked order files. Keep them on hold until this final review.
+Use [Standard double-sided PCBA](https://jlcpcb.com/capabilities/pcb-assembly-capabilities).
 Agree rails, fiducials, stencil windows and X-ray inspection of hidden
 joints. If panelising, reconcile origins with both assembly files.
 Inspect [Gerbers and drills](https://jlcpcb.com/help/article/how-to-generate-gerber-and-drill-files-in-kicad-9)

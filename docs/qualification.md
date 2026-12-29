@@ -52,7 +52,7 @@ authorised distributor with lot traceability. Obtain assembler acceptance
 of consignment, quantities including loss, packaging and orientation.
 SN74AS27D is supplied in tubes. If declined, arrange separate installation
 and inspection of those references and remove them from **both** supplier
-files before release in 14H. No automatic replacements. Recheck pinout,
+files before release in 14P. No automatic replacements. Recheck pinout,
 logic thresholds, current, fanout, delay and mechanics for any change.
 
 **U2 packing change.** The tube [C1520045](https://jlcpcb.com/partdetail/C1520045)

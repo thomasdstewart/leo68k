@@ -6,7 +6,7 @@ The [schematic](../docs/schematic.md) has five populated child sheets.
 The [routed board](../docs/layout.md) uses four layers in a 200 × 135 mm
 outline. Edit placement and tracks directly in `hardware/leo68k.kicad_pcb`.
 The [mechanical review](../docs/mechanical.md) records socket and process limits.
-Follow [Steps 14A–14H](../PLAN.md#before-fabrication) before fabrication.
+Follow [Steps 14A–14P](../PLAN.md#before-fabrication) before fabrication.
 Revision C implements the [four indicators](../docs/board-review.md#four-indicators)
 and [power and protection changes](../docs/power.md). The 3D views use
 generic 0603 LED models. Missing bodies and approximate package models

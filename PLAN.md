@@ -13,9 +13,10 @@ exceeds it with three. See the [release blockers](#before-fabrication).
 [Step 14D](docs/power.md)
 implemented the four indicators, USB clamps and regulator changes. Hold
 release for lot evidence, external supply tests and supplier approval.
-Steps [14A–14H](#before-fabrication) cover the next board revision through
-first-article release. [Steps 15–19](#netbsd-and-networking) retain their
-original numbers and can proceed in emulation without waiting for hardware.
+[Steps 14H–14P](#before-fabrication) cover the Revision C review, fixes,
+USB-C power, controls, mounting and JLCPCB assembly. **The first-article
+freeze is now 14P.** [Steps 15–19](#netbsd-and-networking) keep their
+numbers and can proceed in emulation without waiting for hardware.
 
 ## Completing a step
 
@@ -33,6 +34,12 @@ follow-up. Keep calculations, simulations and bench results separate.
 A bench check stays open with probes, procedure and pass limits until
 measurements exist. It need not block further design or emulation.
 
+For 14H–P, copy the **Prompt** under the chosen step into Codex, Claude
+or Qwen with the repository available. Use that step’s checklist as the
+completion criteria. Keep the four-layer design. Recheck earlier decisions
+when later changes affect them, especially connector labels and clearances.
+Keep fabrication and assembly on hold until the final review.
+
 ## Completed design work and outstanding actions
 
 The [bench index](docs/README.md#design-progress) links each step to its
@@ -41,7 +48,7 @@ and software milestones that follow.
 
 | Step | Completed work | Outstanding action |
 | --- | --- | --- |
-| 1 · [Parts](docs/parts.md) | RC25, FPM SIMM and flash pin tables, clock and loading calculations | 14F–H · Source matched parts and confirm socket tolerances. Qualify clock startup and total rail demand beyond the 1.621 A core estimate. |
+| 1 · [Parts](docs/parts.md) | RC25, FPM SIMM and flash pin tables, clock and loading calculations | 14F–P · Source matched parts and confirm socket tolerances. Qualify clock startup and total rail demand beyond the 1.621 A core estimate. |
 | 2 · [Bus](docs/bus.md) | Physical map, C and assembly constants, alias, cache policy, IACK and timeout tests | First article · Capture ACK at clocks 63 and 64 and verify recovery. Steps 15–16 must preserve uncached I/O and handle fault frames. |
 | 3 · [SIMM](docs/simm.md) | Both banks, all 16 byte masks, split and unaligned transfers | First article · Check J2 sample fit and plating. Measure lane order and guarded writes across bank and RAM boundaries. |
 | 4 · [DRAM](docs/dram.md) | Buffered writes, revised strobes, gate assignments and pin simulation | 14F–G · Recheck loaded MA and WE#, data before ACK and precharge. Verify the 1.4 ns DSACK skew and 2.7 ns turnaround margins. |
@@ -49,9 +56,9 @@ and software milestones that follow.
 | 6 · [Local bus](docs/local.md) | Reset sequencing, vectors, flash waits, sticky overlay, LED1 and response exclusion | First article · Verify the buffered indicators and screened divider. Recheck peripheral RESET, HALT release and flash isolation. |
 | 7 · [Timing](docs/timing.md) | Revised buffers and clears, gate traces and six corners at each clock | 14F–G · Extract interconnect. Check ≤0.5 ns clock skew, hold and the 0.5 ns CIIN# setup margin at 25 MHz. Allow a later BERR# sample. |
 | 8 · [Southbridge](docs/southbridge.md) | Register contract, pinout, PIO, interrupt and stale-reply protection | 14C–G · Confirm RP stepping, D24/D25 loading, reset isolation, rearm and ACK deadlines with the actual interface. |
-| 9 · [Schematic](docs/schematic.md) | Five child sheets, service pads, ERC and netlist comparison | 14F–H · Confirm drawing suffixes, sample fit and qualify power, bypass and protection. |
+| 9 · [Schematic](docs/schematic.md) | Five child sheets, service pads, ERC and netlist comparison | 14F–P · Confirm drawing suffixes, sample fit and qualify power, bypass and protection. |
 | 10 · [Test ROM](docs/rom.md) | 512 KiB image, vectors, disassembly, DRAM execution and all 14 LED fault codes | Standalone simulation repeated. Verify programmed flash and fault codes on the first article. |
-| 11 · [Layout](docs/layout.md) | Revision C routed, strict DRC and parity passed, review plots and assembly exports generated | 14B–H · Socket fit, return paths, stackup, supplier rules and manufacturing release remain open. |
+| 11 · [Layout](docs/layout.md) | Revision C routed, strict DRC and parity passed, review plots and assembly exports generated | 14B–P · Socket fit, return paths, stackup, supplier rules and manufacturing release remain open. |
 | 12 · [Core bring-up](docs/bringup.md) | Emulated independent boot, two 32 MiB sweeps, ten injected faults and timed replay at both clocks | 14G replay passed. On the first article check retention, bus timing and boot with U4 held in reset, then absent. |
 | 13 · [I/O firmware](docs/firmware.md) | Arm build, simulated devices and linked service estimate of 220 of 280 cycles at 144 MHz | Bound contention and verify SD specification pages. Test physical USB, RTC and media on the first article. |
 | 14 · [Monitor](docs/monitor.md) | Six commands, protected memory, ELF checks and test payload handoff in simulation | 14E · Heartbeat, offline handler and media faults tested in simulation. Verify physical fault dispatch on the first article. Step 15 verified the kernel handoff in simulation. |
@@ -100,7 +107,7 @@ or quotes. Never treat missing approval as a pass.
   including locator holes, access and the revised viewing budget.
 - [ ] Keep [sample checks](docs/mechanical.md#bench-checks--open) open.
   For 14F qualification confirm U1 engagement and force, M-6 plating, capacitor suffixes,
-  harnesses and carrier drawings. Gauge the 14D key. 14F–H require finished
+  harnesses and carrier drawings. Gauge the 14D key. 14F–P require finished
   hole tolerances, retention, support, height, aperture and cable checks
   before release. Revisit any affected land pattern if the parts change.
 
@@ -112,7 +119,7 @@ or quotes. Never treat missing approval as a pass.
   Added the [separate build list](hardware/build-list.csv), a 30-placement
   quote list and a forecast for the indicator parts. U2 changes packing only.
 - [ ] For 14F qualification obtain controlled socket, capacitor and carrier drawings.
-  Before 14H obtain approved supply for the 12 flagged parts,
+  Before 14P obtain approved supply for the 12 flagged parts,
   including seven SMT placements without codes. Require matched socket samples,
   A3 or later RP2354B lot evidence, clock, bias and thermal qualification.
   Record [physical results](docs/qualification.md#bench-checks--open)
@@ -180,7 +187,7 @@ or quotes. Never treat missing approval as a pass.
 - [ ] **Qualification hold.** Close the 14B–D drawing, sample, harness
   and part actions above. Confirm the finished stack, drills, mask,
   finish, paste and via treatment with JLCPCB. Resolve the 14G findings
-  below before fabrication. Agree the 14H panel fiducials. Leave
+  below before fabrication. Agree the 14P panel fiducials. Leave
   [printed legends, fitted access and physical tests](docs/layout.md#bench-checks--open)
   open until measurements exist.
 
@@ -209,7 +216,7 @@ or quotes. Never treat missing approval as a pass.
   Verify [SD protocol pages](docs/firmware.md#sources-and-open-checks).
   Physical tests below remain open until measured.
 
-### Management changes before 14H
+### Management changes before the first-article freeze
 
 - [x] Route [remote reset](docs/management.md#remote-reset) on GPIO31.
   Add the CDC 1 command, normally open JP3 and hardware timeout.
@@ -227,14 +234,241 @@ or quotes. Never treat missing approval as a pass.
   3V3 return paths and timer component corners. Carry the [reset bench
   tests](docs/management.md#bench-checks-open) into first article.
 
-### 14H · Review and freeze first-article files — open
+### 14H · Review the existing first-article files — open
 
+- [ ] Record the Revision C source commit, review files, checksums and
+  open 14B–G and management findings. Use the existing [HOLD package](docs/fabrication.md#reproduce-the-review)
+  as a baseline for comparison. Final approval belongs to 14P.
+- [ ] Carry missing supplier evidence forward. Work on 14I can begin
+  without a quote, sample or physical board.
+
+**Prompt**
+
+> Read README.md and PLAN.md. Follow “Completing a step” for 14H only.
+> Inventory the current candidate and record which claims need new evidence
+> after the planned changes. Keep the existing package on hold.
+
+### 14I · Resolve the board review findings — open
+
+- [ ] Work through [ERROR_LOG_CLEAN.md](https://github.com/thomasdstewart/leo68k/blob/main/ERROR_LOG_CLEAN.md)
+  in order. Cover all five ERROR findings and six UNVERIFIED findings.
+  Keep all 17 source IDs attached to their groups and preserve the original logs.
+- [ ] Track each finding in the design record with the affected revision,
+  reproduction, evidence, correction and regression result. Distinguish
+  fixed, disproved, already resolved and still open. Give each open item
+  a next check and state whether it blocks release.
+
+**Prompt**
+
+> Read README.md, PLAN.md and ERROR_LOG_CLEAN.md. Follow “Completing a
+> step” for 14I only. Investigate one finding at a time against the current
+> design, generated netlist, source data sheets and tests. Check the STATUS
+> path, actual bypass placement and counts, TI file provenance and RP2350-E9
+> lot requirement. Then resolve boot storage, missing test prerequisites,
+> SIMM references, L1, BOOT# bias and LED2 polarity. Fix confirmed defects
+> at source and rerun the affected checks before moving on. Verify file
+> identity before changing a digest. Record evidence for every ID, including
+> anything that still needs a sample or supplier response. Finish with
+> `make check` and reconcile the register against the cleaned log.
+
+### 14J · Label headers, jumpers and switches — open
+
+- [ ] Check the [pin assignments](docs/schematic.md) against the exported
+  netlist and mating view. Mark pin 1, ground, voltage and signal direction
+  where relevant. Compare J3 with named SWD probe standards and publish
+  the adapter mapping if needed. VTREF is sense only. Mark power and
+  data roles on the external connectors and card orientation at J5.
+- [ ] Label each pin of J6 radio, J7 RTC and J8 panel. Check these proposed
+  legends in pin order against the board as viewed from the component side.
+
+  | Header | 1 | 2 | 3 | 4 | 5 | 6 |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | J3 SWD | VTREF | SWCLK | GND | SWDIO | RUN | GND |
+  | J6 radio | 3V3 | GND | ESP RX | ESP TX | EN | GND |
+  | J7 RTC | 3V3 | GND | SDA | SCL | INT# | GND |
+  | J8 panel | IN0 | IN1 | GND | OUT0 | OUT1 | GND |
+
+- [ ] Mark JP1–JP4 with their fitted function and safe defaults. Distinguish
+  master reset, RP hold, remote reset enable and ROM write enable. Verify
+  [SW1 resets both processors](docs/management.md#remote-reset) and SW2
+  selects RP USB boot when held through RUN release. Add a short line of
+  first-use guidance in the free lower-right area. Reserve screw clearance
+  for 14M. Revisit the legends after 14K–M.
+
+**Prompt**
+
+> Read README.md and PLAN.md. Follow “Completing a step” for 14J only.
+> Make the board usable without a pinout printout. Trace each header,
+> jumper and switch before adding concise silk. Check SWD compatibility,
+> distinguish the radio’s RX/TX from the host’s and show the panel inputs
+> and lamp control outputs. Try “RESET BOTH”, “HOLD FOR RP USB BOOT” and
+> “RAM TEST · FIT JP2 ONLY · START 16 MHz” where they fit. Preserve existing
+> part, polarity and test point labels. Run `make check site`, compare
+> copper and connectivity before and after, and inspect both assembly
+> views and renders at actual size for clipping, collisions and readability.
+
+### 14K · Replace the main power header with USB-C — open
+
+- [ ] Replace J1 as the main supply input. [Revision C](docs/power.md)
+  expects sequenced VCC, AUX, 3V3 and an external MR# interlock. Its
+  36.14 W allocation already exceeds ordinary 5 V, 3 A USB-C power.
+  Recalculate input demand including losses, startup, radio bursts,
+  tolerances and both clock targets. Specify the required USB PD source,
+  cable and contract with margin.
+- [ ] Design autonomous negotiation, conversion, sequencing, protection,
+  reset and shutdown. Test insufficient power, unplug, brownout, failed
+  negotiation and simultaneous data cable attachment. Keep the loads
+  inhibited without a valid supply. Preserve JP2 boot with U4 absent.
+- [ ] Keep J4 dual CDC available during the power redesign. Check whether
+  a single port can supply adequate power and host data before routing.
+  Leave the final data interface decision to 14L. A suitable charger
+  alone must still support the independent diagnostic.
+
+**Prompt**
+
+> Read README.md, PLAN.md and docs/power.md. Follow “Completing a step”
+> for 14K only. Design and implement USB-C as the main power input.
+> Compare practical PD contracts, select orderable parts and show the
+> rail budgets and fault sequencing before replacing J1. Preserve the
+> MR# safety function without depending on RP firmware. Check CC, VBUS
+> isolation, inrush, reverse current, discharge, heat, return paths and
+> the effect on USB data. Update the schematic generator, PCB, parts,
+> harness, instructions and tests. Run `make mechanical verify-candidate`.
+> Record any unmet margins and leave physical power checks open.
+
+### 14L · Choose the USB console and management arrangement — open
+
+- [ ] Document the existing design. Revision C uses one
+  **Micro-B** J4 with two simultaneous serial interfaces on U4.
+  [CDC 0](docs/management.md) carries the 68030 console and CDC 1
+  carries RP2354B management. No escape sequence is required.
+- [ ] Compare one composite data port, two physical data ports and one
+  serial stream with an escape sequence. Count the power connector from
+  14K separately. Prefer one data connector. Evaluate sharing it with
+  power where the host can supply the required contract. Explain how
+  to use an ordinary PC when a separate charger supplies power.
+- [ ] Cover hardware cost, USB controllers, host discovery, concurrent use,
+  reset and BOOTSEL recovery, binary transparency and accidental commands
+  during SD or ROM transfers. Record a recommendation and any decision
+  still needed before changing the interface.
+
+**Prompt**
+
+> Read README.md, PLAN.md, docs/management.md and the USB descriptors
+> and serial parser in firmware/rp2354b. Follow “Completing a step” for
+> 14L only. Explain how to find and open both ports today. Compare the
+> three options in a table and include 14K power constraints. Show how
+> a user would power, connect and recover each option. Prefer retaining
+> dual CDC when it meets the requirements. Keep this a review until a
+> change is agreed. Test simultaneous console and management, disconnects,
+> binary data containing command strings and reset, SD and flash interlocks.
+> Record the selected roles for the silk, firmware and host tools.
+
+### 14M · Add four corner mounting holes — open
+
+- [ ] Replace the [edge-clip mounting assumption](docs/mechanical.md#harness-and-enclosure)
+  with one standoff hole per corner. Select a common screw and spacer,
+  justify clearance and plating, and dimension all four centres from a
+  stated datum. Keep the SIMM locator holes separate.
+- [ ] Reserve screw head, washer, tool and standoff space on both faces.
+  Check all four copper layers, edge distances, rear components, card
+  travel, leads, antenna keepout and the lower-right text. Update the
+  enclosure drawing, fastener list and support under insertion loads.
+
+**Prompt**
+
+> Read README.md, PLAN.md and docs/mechanical.md. Follow “Completing a
+> step” for 14M only. Place four corner standoff holes and publish a
+> dimensioned mounting pattern. Check unplated clearance holes first.
+> Reroute and refill as needed. Add tests for hole count, size, locations
+> and mechanical and copper clearances. Run `make mechanical verify-candidate`,
+> inspect the drill plots and both assembly views and repeat the affected
+> 14F–G checks. Leave physical fit, insulation and deflection open.
+
+### 14N · Match every part to JLCPCB assembly — open
+
+- [ ] Extend the [candidate catalogue](https://github.com/thomasdstewart/leo68k/blob/main/hardware/jlcpcb.csv)
+  into a traceable mapping from designator, exact manufacturer part number
+  and footprint to verified JLCPCB part number and direct link. Show the
+  links in the [Parts table](README.md#parts) alongside the data sheets.
+  Generate the purchasing BOM from the same mapping.
+- [ ] Recheck SN74ACT244PWR at U117/U118 against [C6930](https://jlcpcb.com/partdetail/C6930).
+  Resolve SN74AS27D at U147, U181, U183 and U208. Its current catalogue
+  row has a search URL and no code. Verify exact package, packing and
+  availability before accepting any match.
+- [ ] Maximise JLCPCB assembly on both faces, including eligible through-hole
+  work. Count placements by stock, preorder, customer supply, manual fit
+  and do not fit. Record dated evidence, order quantities, attrition and
+  reasons for every exception. Reconcile all designators with the CPL.
+
+**Prompt**
+
+> Read README.md, PLAN.md, docs/qualification.md and hardware/jlcpcb.csv.
+> Follow “Completing a step” for 14N only. Check every fitted part against
+> the live JLCPCB library. Start with SN74ACT244PWR (C6930) and
+> SN74AS27D (U147, U181, U183, U208). Check exact matches, approved
+> packing variants and supplier sourcing before assigning manual work.
+> Never guess a code. For a substitute,
+> recheck pinout, logic levels, timing, load, power and land pattern before
+> adoption. Keep unresolved rows visible and block release on unapproved
+> parts. Run `make jlc-review check site` and test link generation, missing
+> codes, quantities, reference coverage and BOM/CPL agreement.
+
+### 14O · Prepare and version the JLCPCB order files — open
+
+- [ ] Read JLCPCB’s [printed circuit board assembly guide](https://jlcpcb.com/blog/printed-circuit-board-assembly)
+  and [ordering instructions](https://jlcpcb.com/help/article/instructions-for-ordering).
+  Record access dates and map each applicable requirement to the board,
+  an order setting, a file or an unresolved action. Check current file
+  specifications and supplier limits for the chosen assembly service.
+- [ ] Track the complete candidate under `hardware/jlcpcb/`. Include the
+  Gerber ZIP with plated and non-plated drills and slots, assembly BOM,
+  component placement list (CPL), any required drawings, order settings,
+  assembly exceptions, revision, source commit and SHA-256 manifest.
+  Commit the full design BOM currently on Pages as a separate CSV.
+  Label both BOMs clearly so only the assembly BOM goes to JLCPCB.
+- [ ] Extend [GitHub Actions](hardware/README.md#github-actions) to refresh
+  changed files like the PDFs and renders. Use one export for Git and
+  Pages. Check reproducible archives, clean regeneration, matching hashes
+  and protection against stale commits. Keep HOLD files clearly separate
+  from any approved release.
+
+**Prompt**
+
+> Read README.md and PLAN.md. Follow “Completing a step” for 14O only.
+> Read both JLCPCB guides linked in 14O. Turn their requirements into
+> a checked order worksheet. Extend the existing exporter and workflow so
+> a reviewer can get every required file directly from Git. Document which
+> file goes in each upload field. Verify the layer stack, outline, drills,
+> mask, paste, BOM codes, CPL units, origin, side and rotations. Run
+> `make jlc-review check site` twice, compare hashes and test that stale
+> or incomplete outputs fail verification. Leave inaccessible requirements
+> open. Keep the package on hold and do not upload or order anything.
+
+### 14P · Review and freeze first-article files — open
+
+- [ ] Close all pre-release blockers from 14A–O on the same candidate.
+  Repeat 14F–G after the last design or manufacturing change. Reconcile
+  the error log, USB decisions, power evidence, mounting, legends, sourcing,
+  supplier approvals and order worksheet. Carry first-article measurements
+  into the next section.
 - [ ] [Check 6](docs/fabrication.md#6--issue-a-new-reviewed-package).
   Agree panel rails, fiducials, stencil and inspection. Independently
   inspect copper, mask, paste, slots and drills. Reconcile both sides of
   the BOM and CPL with the approved sourcing and manual lists. Freeze a
   new revision, checksums and approval record. Only a separately reviewed
   Gerber/drill ZIP, BOM and CPL can go to the respective order fields.
+
+**Prompt**
+
+> Read README.md, PLAN.md and docs/fabrication.md. Follow “Completing a
+> step” for 14P only. Rebuild the proposed first article from a clean
+> checkout, run `make verify-candidate` and compare every tracked order
+> file with 14O. Inspect the plots independently and check the placement
+> preview against the approved BOM. Report each blocker and missing
+> approval. Freeze only the reviewed revision when all release conditions
+> are met. Preserve its files and checksums across subsequent CI runs.
+> A freeze does not authorise an order.
 
 ## First article — open
 
@@ -249,8 +483,8 @@ image hashes before any production decision.
 
 ## NetBSD and networking
 
-**Steps 15–18 are complete in simulation. Step 19 is next.** The board
-is paused at the engineering hold. Steps 15–19 can proceed without
+**Steps 15–18 are complete in simulation.** Step 19 is next for software
+verification. The board remains on engineering hold. Steps 15–19 can proceed without
 fabrication. Use the leo68k memory map and devices. Keep source pins,
 patches and cross-build scripts in `netbsd/`, and generated trees and
 logs in `build/`. Save console logs and image hashes for each boot.

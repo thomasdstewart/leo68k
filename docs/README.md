@@ -8,7 +8,7 @@ The [build plan](../PLAN.md#completed-design-work-and-outstanding-actions)
 tracks what each step delivered and what remains. Steps 1–14 have design
 or simulation evidence. All physical checks below remain open. The
 [four-layer Revision C layout](layout.md) passes project DRC and parity.
-[Steps 14A–14H](../PLAN.md#before-fabrication) cover the next board revision
+[Steps 14A–14P](../PLAN.md#before-fabrication) cover the next board revision
 and supplier review. [Steps 15–19](../PLAN.md#netbsd-and-networking) cover
 the [NetBSD port](netbsd.md), storage, networking and reproducible boot.
 
