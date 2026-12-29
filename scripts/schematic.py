@@ -143,11 +143,11 @@ class Board(Drawing):
         self.note(
             17,
             24,
-            "J1   Keyed external rails   /   VCC = 5 V    AUX = 3.3 V clock    3V3 = interface    /   Interlock sinks MR#",
+            "J1   USB-C supply loom   /   VCC = 5 V    AUX = 3.3 V clock    3V3 = interface    /   Interlock sinks MR#",
         )
         self.part(
             "J1",
-            "Power",
+            "PD LOOM",
             40,
             37,
             "5V RET 5V RET 3V3 RET AUX RET RESET# RET",
@@ -203,12 +203,21 @@ class Board(Drawing):
             "Bring VCC above the AUX output swing before enabling AUX. Establish CLK before VCC reaches 4.75 V.",
         )
         self.note(
-            17, 174, "Keep all rails valid during operation. USB and SWD must never supply the board."
+            17, 174, "Keep all rails valid during operation. J4 and SWD must never supply the board."
         )
         self.note(
             17, 182, "C101 through C208 follow the matching package references on the functional sheets."
         )
 
+        self.note(300, 26, "LEO-PD-01   /   External power assembly   /   Engineering hold", 2)
+        for i, line in enumerate((
+            "Panel USB-C -> TPS25730EVM -> protected precharge / storage -> three LMZ23610EVAL stages",
+            "20 V 4 A fixed PD only. Verify PDO and RDO before charging. Keep CC and PPHV off J1.",
+            "Controller -> VCC (1 + 3), AUX (7), then 3V3 (5). Even pads return to the supply star.",
+            "Sense TP21 at the board. Clamp MR# (9) through startup, on any fault and before shutdown.",
+            "Solder captive wires at J1. See pd-wiring.csv. J4 Micro-B carries data and VBUS sense only.",
+        )):
+            self.note(300, 35 + 8*i, line)
         self.note(17, 195, "Remote reset   /   fit JP3 only for service with power off", 2)
         self.note(17, 203, "Three rises on GPIO31 inside KEY_WIN. PULSE completes even when RUN and READY fall.")
         self.row(40, 216, 76, [201, 202, 203, 204])

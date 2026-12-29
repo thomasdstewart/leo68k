@@ -50,8 +50,8 @@ TI restricts reproduction and display. Follow the original TI links in
 the [DRAM](../docs/dram.md#ti-pin-and-timing-references),
 [refresh](../docs/refresh.md), [local bus](../docs/local.md),
 [timing](../docs/timing.md), [I/O](../docs/southbridge.md#sources),
-[schematic](../docs/schematic.md) [USB protection](../docs/power.md#usb-hot-plug) and [remote reset](../docs/management.md#remote-reset) notes. For local development, the
-[TI list](ti.sha256) pins one download for each of 81 parts researched,
+[schematic](../docs/schematic.md), [USB-C supply](../docs/usb-power.md), [USB protection](../docs/power.md#usb-hot-plug) and [remote reset](../docs/management.md#remote-reset) notes. For local development, the
+[TI list](ti.sha256) pins one download for each of 87 parts researched,
 including alternatives. Use the order codes in the design for part selection.
 
 From the repository root, run the commands below to check the archive
@@ -88,7 +88,7 @@ during logic selection. Use the TI timing tables for the specified parts.
 | J2 | [TE 5822021 Rev B1, sheet 1](te-5822021.pdf) | [Publisher](https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=5822021&DocType=Customer%20Drawing&DocLang=English&DocFormat=pdf&PartCntxt=5822021-4) |
 | J2 family | [AMP 114-1061, pp. 2–5](amp-114-1061.pdf) | [Publisher](https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=114-1061&DocType=Specification%20Or%20Standard&DocLang=English&DocFormat=pdf&PartCntxt=822021-4) |
 | J2 family | [AMP 408-9413, pp. 1–3](amp-408-9413.pdf) | [Publisher](https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=408-9413&DocType=Specification%20Or%20Standard&DocLang=English&DocFormat=pdf&PartCntxt=822113-3) |
-| J1 | [XFCN PZ254V-12, sheet 1](xfcn-pz254v-12.pdf) | [C492422](https://datasheet.lcsc.com/datasheet/pdf/50ec9710cee52ae98bff43fbb8887c5b.pdf) |
+| Former J1 header (before 14K) | [XFCN PZ254V-12, sheet 1](xfcn-pz254v-12.pdf) | [C492422](https://datasheet.lcsc.com/datasheet/pdf/50ec9710cee52ae98bff43fbb8887c5b.pdf) |
 | J3, J6–8, JP1–2 | [XFCN PZ254V-11, sheet 1](xfcn-pz254v-11.pdf) | [C492401](https://datasheet.lcsc.com/datasheet/pdf/3b85a1cdf6ed945f2e278f00c1e42442.pdf) |
 | RN17–18 | [Fenghua thick film networks, pp. 1–2](fh-network.pdf) | [C8692](https://datasheet.lcsc.com/datasheet/pdf/c4ad87eee28cc2de8fee1fd4a2bd5111.pdf) |
 | RN1–16 | [Fenghua A series, pp. 63–64](fh-a09.pdf) | [C61263](https://datasheet.lcsc.com/datasheet/pdf/a7858e86ac4546671e8d35c7118d7354.pdf) |

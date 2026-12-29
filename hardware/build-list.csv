@@ -1,8 +1,12 @@
 scope,interface,quantity,item,acceptance
 board,U1,1,Insulating spacer,Use U1-spacer.svg after depth approval. 1.65 ±0.05 mm thick. Mark A1
 board,PCB,1,Support and guard set,Insulated edge clips and rear clearance per mechanical review. Keep service paths open
-board,J1,1,Sequenced protected supply,5 V plus separate AUX and 3V3 with open-drain MR#. 5.3 A VCC 0.2 A AUX 2.2 A 3V3 max. Verify interlock per power.md
-board,J1,1,Keyed power harness,2x5 PM254 mate with integral key and captive J1-guide.scad collar. Returns on all even pins. Reject reversed or shifted mating
+board,J1,1,LEO-PD-01,Engineering only. Follow pd-wiring.csv and docs/usb-power.md. Fit captive 10 wire loom with J1-guide.scad comb
+board,J1,1,USB PD source and cable,Fixed 20 V 4 A or higher with e-marked 5 A C to C cable
+board,J1,1,TPS25730EVM,USB-C sink. Set 5/8/5/3 and verify active PDO and RDO
+board,J1,3,LMZ23610EVAL,Modify feedback and soft start independently for VCC AUX and 3V3
+board,J1,1,NUCLEO-F401RE,Standalone interlock firmware/power. Remove debug and LED links
+board,J1,1,Protection and sense assembly,Window comparators plus latched trips and reservoir per docs/usb-power.md. Dummy loads only pending qualification
 board,JP1 JP2 JP3 JP4,4,2.54 mm shunts,Ship JP2 fitted and JP1 JP3 JP4 open. Store all service shunts off board
 io,J3,1,SWD lead,1x6 female. Sense VTREF only. SWCLK GND SWDIO RUN GND in order
 io,J4,1,Micro-B data lead,Shielded USB data and VBUS sense only. No power injection

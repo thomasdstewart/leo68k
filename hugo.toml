@@ -86,5 +86,13 @@ target = "static/downloads/footprints.csv"
 source = "hardware/build-list.csv"
 target = "static/downloads/build-list.csv"
 
+[[module.mounts]]
+source = "hardware/pd-wiring.csv"
+target = "static/downloads/pd-wiring.csv"
+
+[[module.mounts]]
+source = "hardware/J1-guide.scad"
+target = "static/downloads/J1-guide.scad"
+
 [[module.imports]]
 path = "github.com/gohugo-ananke/ananke/v2"

@@ -90,9 +90,12 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(ic["SN74AHCT02PWR"]["lcsc"], "C87964")
         self.assertEqual(ic["SN74AHCT02PWR"]["status"], "unverified")
         self.assertEqual(ic["SN74AHCT273PWR"]["status"], "short")
-        self.assertEqual(sum(int(p["qty"]) for p in rows if not p["lcsc"]), 11)
+        self.assertEqual(sum(int(p["qty"]) for p in rows if not p["lcsc"]), 12)
         for p in rows:
-            self.assertTrue(p["url"].startswith("https://jlcpcb.com/"))
+            if p["refs"] == "J1":
+                self.assertEqual((p["mpn"], p["lcsc"], p["fit"]), ("LEO-PD-01", "", "hand"))
+            else:
+                self.assertTrue(p["url"].startswith("https://jlcpcb.com/"))
 
     def test_reject_population_drift(self):
         for edit in ({"Side": "unknown"}, {"Val": "other"}, {"PosX": "nan"}):

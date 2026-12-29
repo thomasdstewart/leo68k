@@ -121,6 +121,7 @@ def main():
     (DEST / "HOLD-summary.json").write_text(json.dumps(report, indent=2) + "\n")
     # Include evidence only. Keep the fabrication plots and order files separate.
     files = [PCB, OUT / "SHA256SUMS", OUT / "HOLD.json", REVIEW / "erc.rpt", REVIEW / "layout/drc.json"]
+    files.extend((Path("build/power/control.bin"), OUT / "pd-wiring.csv", OUT / "usb-power.md"))
     files.extend(REVIEW / name for name in ("kicad-version.txt", "netlist.xml", "layout/routing.csv",
                                             "firmware/leo_io.dis"))
     files.extend(OUT / name for name in ("routed-timing.csv", "routed-margins.csv", "loads.csv",

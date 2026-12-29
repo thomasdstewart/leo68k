@@ -24,7 +24,7 @@ class Power(unittest.TestCase):
         self.assertLess((5.3 + .2 + 2.2)/5, 1.75)
         self.assertGreater(supply_floor(5.19, .025, 5.3*.55), 5)
         self.assertGreater(supply_floor(3.35, .025, .2), 3.135)
-        self.assertGreater(supply_floor(3.43, .015, 2.2), 3.25)
+        self.assertGreater(supply_floor(3.40, .015, 2.2), 3.25)
 
     def test_required_lot_corners(self):
         # Synthetic acceptance examples. No lot has been received.

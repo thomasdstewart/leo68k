@@ -29,8 +29,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
-      - name: Cross-build and check the RP2354B firmware
-        run: make pico-sdk firmware
+      - name: Cross-build the RP2354B firmware and independent power controller
+        run: make pico-sdk firmware power-controller
       - name: Regenerate the child sheets and symbol library
         run: make schematic
       - name: Check hardware and build the PDFs and site from one export

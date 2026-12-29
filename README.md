@@ -41,7 +41,7 @@ concurrent I/O. Fabrication remains on hold.
 
 ```mermaid
 flowchart TB
-  pwr["J1 sequenced supply"] -->|AUX 3.3 V · TP4| clocks
+  pwr["USB-C PD supply · J1 loom"] -->|AUX 3.3 V · TP4| clocks
   subgraph clocks["Clock distribution"]
     osc["16 MHz oscillator"] --> clk["Clock buffer"]
   end
@@ -167,6 +167,10 @@ flowchart TB
 
 ## Power-up, refresh and arbitration
 
+[Step 14K](docs/usb-power.md) uses a panel USB-C inlet and a dedicated
+sequencer. Keep J4 for data. **Never connect USB voltage to the J1 pads.**
+Supply qualification remains open.
+
 ```mermaid
 flowchart TB
   sup["Supervisor U187<br/>+ switch"] -->|"SUP_OK"| pg["Schmitt U143"]
@@ -280,7 +284,7 @@ The northbridge splits into 26 [DRAM controller](docs/dram.md) packages, 16 for 
 
 ### Other components
 
-The schematic has **377 component positions** (347 SMT and 30 manual or socketed) plus 98 test pads. The 264 positions outside the IC table comprise 161 capacitors, 60 resistors, 18 resistor networks, one inductor, three USB protection diodes, four LEDs, eight connectors, four jumper headers, one MOSFET, two switches and the two clock sources.
+The schematic has **377 component positions** (347 SMT and 30 manual or socketed) plus 98 test pads. The 264 positions outside the IC table comprise 161 capacitors, 60 resistors, 18 resistor networks, one inductor, three USB protection diodes, four LEDs, seven connectors, one captive loom, four jumper headers, one MOSFET, two switches and the two clock sources.
 
 | Reference | Part or connection | Assembly notes |
 | --- | --- | --- |
@@ -290,7 +294,8 @@ The schematic has **377 component positions** (347 SMT and 30 manual or socketed
 | J2 | TE 5822021-4 and [Micron MT16D832M-6][simm] | 72-pin, 5 V, 32 MiB, 60 ns FPM SIMM |
 | JP1, JP2, JP3, JP4 | Two-pin shunt headers | Board hold, RP hold, remote reset enable and flash write permission. Ship only JP2 fitted. |
 | Q1 | [JSCJ 2N7002](datasheets/jscj-2n7002.pdf) | Open-drain reset request |
-| J1, J3, J8 | Power, SWD and panel headers | Check keying and cable clearance |
+| J1 | [USB-C PD supply](docs/usb-power.md) | External assembly, fixed 20 V 4 A contract. Solder only regulated outputs and interlock here. |
+| J3, J8 | SWD and panel headers | Check keying and cable clearance |
 | J4, J5 | Micro-USB B and microSD sockets | Console and storage |
 | J6, J7 | ESP32-C3 and [DS3231][rtc] headers | External Wi-Fi and RTC modules |
 

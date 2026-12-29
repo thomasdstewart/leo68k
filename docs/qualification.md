@@ -88,7 +88,7 @@ before closing 14F qualification. Check J6 antenna clearance and 3.3 V peaks, J7
 isolation and bus rise time, and J8 cable bend above J7. See
 [DS3231 pp. 2–5, 9](../datasheets/ds3231.pdf) for voltage, I²C and VBAT.
 Use a noncharging holder for the proposed primary cell. Never feed power
-through J3 or J4. Require the [J1 guide](power.md#harness-and-thermal-limits).
+through J3 or J4. Require the [J1 loom](power.md#harness-and-thermal-limits).
 
 ## Calculations
 

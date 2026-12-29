@@ -61,11 +61,11 @@ common rail for each pack, including the pull-downs on RN15 and RN16.
 
 ## Power and clock
 
-J1 is a **sequenced external supply** interface. Use parallel 5 V
+J1 is the **captive regulated output** of the [USB-C assembly](usb-power.md). Use parallel 5 V
 contacts 1 and 3, 3V3 on 5, AUX on 7, open-drain interlock on 9 and
 returns on the even pins. AUX supplies the clock alone. Use a regulated
 3.3 V ±5% AUX. Design 3V3 for 3.25–3.465 V at R35. It feeds the
-interface and peripherals. No energy comes from USB VBUS or SWD VTREF.
+interface and peripherals. No energy comes from J4 VBUS or SWD VTREF.
 The [core estimate](parts.md#loading-and-supply) of 1.621 A excludes
 logic, switching and peripherals. Size the supply, cable, contacts and
 protection after the complete load and inrush review.

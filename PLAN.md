@@ -129,7 +129,7 @@ or quotes. Never treat missing approval as a pass.
 
 - [x] [Check 3](docs/fabrication.md#3--qualify-footprints-and-power).
   [Calculated](docs/power.md) rail demand, inrush, contact drop and
-  clock limits. Specified the captive J1 key and external interlock.
+  clock limits. Specified the original J1 key (superseded by 14K) and external interlock.
   Tested startup and fault inhibition. Selected 10 µF for C27, separated
   the C26 feedback path, revised the LX cutout and checked stencil geometry.
 - [x] Routed D1–3 and [all four indicators](docs/board-review.md#four-indicators).
@@ -137,7 +137,7 @@ or quotes. Never treat missing approval as a pass.
   timing. Logic placement, CPU diagnostic and monitor are unchanged.
 - [ ] For 14F qualification require JLCPCB acceptance of U4 lands and stencil,
   signed limits for C26/C27, hot L1 and total R1/R2 error, and a
-  mating drawing for the J1 guide. Before release qualify the actual
+  clamp drawing for the 14K J1 loom. Before release qualify the actual
   sequencer, supply, clock duty and startup, transient protection and
   cooling. Record [first-article measurements](docs/power.md#bench-checks--open)
   when hardware exists. Keep the 24.9 MHz option on hold.
@@ -318,22 +318,21 @@ or quotes. Never treat missing approval as a pass.
 > copper and connectivity before and after, and inspect both assembly
 > views and renders at actual size for clipping, collisions and readability.
 
-### 14K · Replace the main power header with USB-C — open
+### 14K · Replace the main power header with USB-C — prototype design complete
 
-- [ ] Replace J1 as the main supply input. [Revision C](docs/power.md)
-  expects sequenced VCC, AUX, 3V3 and an external MR# interlock. Its
-  36.14 W allocation already exceeds ordinary 5 V, 3 A USB-C power.
-  Recalculate input demand including losses, startup, radio bursts,
-  tolerances and both clock targets. Specify the required USB PD source,
-  cable and contract with margin.
-- [ ] Design autonomous negotiation, conversion, sequencing, protection,
-  reset and shutdown. Test insufficient power, unplug, brownout, failed
-  negotiation and simultaneous data cable attachment. Keep the loads
-  inhibited without a valid supply. Preserve JP2 boot with U4 absent.
-- [ ] Keep J4 dual CDC available during the power redesign. Check whether
-  a single port can supply adequate power and host data before routing.
-  Leave the final data interface decision to 14L. A suitable charger
-  alone must still support the independent diagnostic.
+- [x] [LEO-PD-01](docs/usb-power.md) replaces the J1 header with
+  a captive output loom from a panel USB-C sink. Compared contracts,
+  allocated startup and radio loads at both clocks and selected fixed
+  20 V at 4 A with a 5 A marked cable. Four-layer CPU routing retained.
+- [x] Built the independent controller and exercised its contract,
+  reset, sequencing, brownout, clock and shutdown policy on the host.
+  Checked J4 VBUS separation in the netlist. Keep J4 dual CDC for 14L.
+  Charger-only operation with JP2 fitted needs no RP firmware.
+- [ ] Before 14P qualify the external fixture, clamp and probe loading.
+  The converter catalogue tolerance **exceeds the rail limits**. Require
+  screened modules or revise regulation. Close protection accuracy,
+  thermal, hold-up, discharge and [physical tests](docs/usb-power.md#bench-checks-open)
+  including both cables and independent startup. No fabrication release.
 
 **Prompt**
 

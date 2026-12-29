@@ -35,7 +35,7 @@ HOLD,PinHeader_1x02_P2.54mm_Vertical,hand,PZ254V-11-02P,C492401,XFCN,"Plugin,P=2
 MC68030RC25,RC128_MillMax_1001,socket,MC68030RC25,,Motorola,,,https://jlcpcb.com/parts/componentSearch?searchTxt=MC68030RC25
 MT16D832M-6,TE_5822021-4,socket,MT16D832M-6,,Micron,,,https://jlcpcb.com/parts/componentSearch?searchTxt=MT16D832M-6
 Panel,PinHeader_1x06_P2.54mm_Vertical,hand,PZ254V-11-06P,C492405,XFCN,"Plugin,P=2.54mm",74951,https://jlcpcb.com/partdetail/C492405
-Power,PinHeader_2x05_P2.54mm_Vertical,hand,PZ254V-12-10P,C492422,XFCN,"Plugin,P=2.54mm",120938,https://jlcpcb.com/partdetail/C492422
+PD LOOM,PD_Loom_2x05,hand,LEO-PD-01,,leo68k,Direct solder,,https://www.ti.com/tool/TPS25730EVM
 RED,KT-0603R,smt,KT-0603R,C2286,Hubei KENTO Elec,0603,7858146,https://jlcpcb.com/partdetail/C2286
 RESET,SW_SPST_PTS810,smt,PTS810SJG250SMTRLFS,C221895,C&K,"SMD-4P,4.2x3.2mm",12008,https://jlcpcb.com/partdetail/C221895
 RP HOLD,PinHeader_1x02_P2.54mm_Vertical,hand,PZ254V-11-02P,C492401,XFCN,"Plugin,P=2.54mm",1088237,https://jlcpcb.com/partdetail/C492401

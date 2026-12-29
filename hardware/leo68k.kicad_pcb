@@ -26973,12 +26973,11 @@
 			)
 		)
 	)
-	(footprint "Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical"
+	(footprint "Leo:PD_Loom_2x05"
 		(layer "F.Cu")
 		(uuid "6cecbc38-2f5c-4e81-b775-1d7ce7b11928")
 		(at 210 53)
-		(descr "Through hole straight pin header, 2x05, 2.54mm pitch, double rows")
-		(tags "Through hole pin header THT 2x05 2.54mm double row")
+		(descr "Captive sequenced rails from USB-C supply, solder wires directly")
 		(property "Reference" "J1"
 			(at 1.27 -2.38 0)
 			(layer "F.SilkS")
@@ -26991,7 +26990,7 @@
 				)
 			)
 		)
-		(property "Value" "Power"
+		(property "Value" "PD LOOM"
 			(at 1.27 12.54 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -27301,17 +27300,6 @@
 			(uuid "588bfb02-1542-467c-948c-291cb788df99")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_2x05_P2.54mm_Vertical.step"
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
-			)
-		)
 	)
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
@@ -114764,7 +114752,7 @@
 		(layer "Edge.Cuts")
 		(uuid "c1f28f7c-24bb-4e15-b6df-fedacb471488")
 	)
-	(gr_text "J1 POWER"
+	(gr_text "J1 LOOM"
 		(at 204.82 59.08 0)
 		(layer "F.SilkS")
 		(uuid "688707f3-7eec-5750-a36c-55a20789164e")

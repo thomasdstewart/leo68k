@@ -3,7 +3,7 @@
 **HOLD both bare boards and assembly.** Revision C retains four layers
 and measures 200 × 135 mm. [Step 14B](mechanical.md) replaces
 both trial patterns. The U1 depth conflict, J2 locator tolerance and
-unverified captive power guide still block release.
+[unqualified USB-C supply](usb-power.md) still block release.
 
 Match the full board SHA-256 in
 `HOLD.json` before comparing results. The checklist is for a **16 MHz first
@@ -34,7 +34,7 @@ make verify-candidate
 sha256sum --quiet -c build/verification/SHA256SUMS
 ```
 
-This runs `check`, `timing`, `bringup`, `pico-sdk`, `firmware`,
+This runs `power-controller`, `check`, `timing`, `bringup`, `pico-sdk`, `firmware`,
 `jlc-review` and `site`, verifies the JLC review checksums, solves the
 [DC model](power.md#routed-distribution) and writes
 `build/verification/HOLD-evidence.zip`. Run from the repository root.
@@ -55,10 +55,10 @@ The following files are in `build/jlcpcb/leo68k-HOLD-review.zip`.
 | HOLD.json, SHA256SUMS, fabrication.md | Board identity, counts, integrity and this assessment. Follow documentation links in the source checkout. |
 | HOLD-Gerbers.zip | 11 Gerber X2 layers and two separate metric Excellon files at ZIP root. Inspect the PTH file including the two J4 G85 slots. Check the three J2 NPTH hits against the drawing. |
 | HOLD-BOM.csv, HOLD-CPL.csv | Matching SMT designators only. Top 165, bottom 172. Blank part codes are unresolved. Absolute mm, Y up, same origin as copper, positive CCW rotation. No supplier rotation offsets applied. |
-| sourcing.csv, manual.csv, sockets.csv, footprints.csv | Per-board quantities, links, unmatched and short items, manual subset, separate socket requirements and 58 assignments. Keep the manual parts off the SMT line. |
+| sourcing.csv, manual.csv, sockets.csv, footprints.csv | Per-board quantities, links, unmatched and short items, manual subset, separate socket requirements and 59 assignments. Keep the manual parts off the SMT line. |
 | U1-spacer.svg, mechanical.md | Top-view spacer template, dimensional limits and open sample checks. |
 | HOLD-quote.csv | Subset of the SMT BOM for separate quotes. Includes unverified inventory and shortages. |
-| build-list.csv, J1-guide.scad | Off-board equipment and key geometry. Exclude from SMT placements. |
+| build-list.csv, J1-guide.scad, pd-wiring.csv, usb-power.md | Off-board equipment, comb and power wiring. Exclude from SMT placements. |
 | power.md, power-budget.csv | Lot requirements, interlock, harness and rail calculations. Indicators are in the fitted BOM. |
 | management.md | JP3 reset, JP4 flash programming, recovery checks and planned SD upload. |
 | qualification.md, component-limits.csv | Parts decisions and electrical screening calculations. |
@@ -237,10 +237,10 @@ monitor behaviour alongside these supplier and hardware checks.
 ### 1 · Freeze parts and mechanical interfaces
 
 **Step 14B.** The [mechanical record](mechanical.md) covers
-the [56 assignments](../hardware/footprints.csv), socket drawings,
+the [59 assignments](../hardware/footprints.csv), socket drawings,
 drill changes, service access, height and harness requirements. Require
 supplier resolution of the U1 contact depth discrepancy, evidence for the
-matched MT16D832M-6 module, locator and plating tolerances, keyed power
+matched MT16D832M-6 module, locator and plating tolerances, captive power wiring
 and [sample checks](mechanical.md#bench-checks--open) before release.
 Source CPU, memory and flash separately from the sockets.
 
@@ -258,7 +258,7 @@ comparison, C26 feedback and L1 cutout, USB clamps, four fitted indicators
 and sequenced supply budget. U4 uses the recommended 0.22 × 0.78 mm
 lands below JLCPCB’s general 0.25 mm minimum pad dimension. Obtain
 explicit fine-pitch acceptance, mask registration and paste approval.
-Confirm the actual J1 key, electrical limits, supply sequencing and
+Confirm the actual J1 strain relief, electrical limits, supply sequencing and
 [bench checks](power.md#bench-checks--open) before release.
 
 ### 4 · Qualify the new routing

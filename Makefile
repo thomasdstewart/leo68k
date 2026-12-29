@@ -168,7 +168,7 @@ jlc-review: check-schematic erc drc layout
 
 # Local engineering evidence only. The DC mesh additionally needs SciPy and Pillow.
 .PHONY: verify-candidate
-verify-candidate: check timing bringup pico-sdk firmware jlc-review site
+verify-candidate: power-controller check timing bringup pico-sdk firmware jlc-review site
 	cd build/jlcpcb && sha256sum --quiet -c SHA256SUMS
 	HOME="$(CURDIR)/build/home" OPENBLAS_NUM_THREADS=1 /usr/bin/python3 -m scripts.distribution
 	/usr/bin/python3 -m scripts.candidate
@@ -317,3 +317,12 @@ netbsd-network-test: monitor esp-peer
 netbsd-network: netbsd-network-kernel netbsd-pppd
 	$(MAKE) netbsd-network-image
 	$(MAKE) netbsd-network-test
+
+# External LEO-PD-01 controller, separate from the RP2354B data firmware.
+.PHONY: power-controller
+power-controller:
+	mkdir -p build/power
+	arm-none-eabi-gcc -std=c11 -Os -mcpu=cortex-m4 -mthumb -Wall -Wextra -Werror \
+		-ffreestanding -nostdlib -T firmware/power/f401.ld firmware/power/controller.c -o build/power/control.elf
+	arm-none-eabi-size build/power/control.elf
+	arm-none-eabi-objcopy -O binary build/power/control.elf build/power/control.bin

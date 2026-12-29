@@ -67,7 +67,7 @@ for record in records:
         raise SystemExit(f"Wrong datasheet revision: {name}")
 print(f"Verified {len(records)} archived reference files")
 
-for name in ("jlcpcb.csv", "sockets.csv", "footprints.csv", "build-list.csv"):
+for name in ("jlcpcb.csv", "sockets.csv", "footprints.csv", "build-list.csv", "pd-wiring.csv", "J1-guide.scad"):
     if (root / "downloads" / name).read_bytes() != (Path("hardware") / name).read_bytes():
         raise SystemExit(f"Stale sourcing file {name}")
 if any((root / "downloads").rglob("HOLD-*")) or any(root.rglob("leo68k-HOLD-review.zip")):

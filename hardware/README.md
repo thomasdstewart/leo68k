@@ -2,6 +2,8 @@
 
 **Engineering hold.** Run `make jlc-review` for a local engineering package. See the [fabrication checklist](../docs/fabrication.md) before using any plots or parts lists.
 
+J1 is a soldered loom. Use [the panel supply drawing and limits](../docs/usb-power.md) and [wire list](pd-wiring.csv).
+
 The [schematic](../docs/schematic.md) has five populated child sheets.
 The [routed board](../docs/layout.md) uses four layers in a 200 × 135 mm
 outline. Edit placement and tracks directly in `hardware/leo68k.kicad_pcb`.

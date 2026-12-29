@@ -3,7 +3,7 @@
 **Step 14B · Drawing review complete. Fabrication remains on hold.**
 The board now uses individual receptacles for U1 and a keyed TE socket
 for J2. Neither old drill pattern is interchangeable with the new one.
-The [58 assignments](../hardware/footprints.csv) are design choices.
+The [59 assignments](../hardware/footprints.csv) are design choices.
 [Socket quantities](../hardware/sockets.csv) are separate from the
 removable devices and the SMT BOM. Require physical evidence before release.
 
@@ -15,8 +15,8 @@ removable devices and the SMT BOM. Require physical evidence before release.
 - Order selection for J2 changes from gold to **MT16D832M-6** to match
   the socket plating. The memory organisation, timing grade and electrical
   connections are unchanged. See the [14C sourcing holds](qualification.md#sockets-and-equipment).
-- J1 is unpolarised. **Do not energise an unkeyed harness.** Require the
-  mechanical key and electrical interlock before power testing.
+- J1 takes a captive loom from a separate USB-C supply. Require
+  strain relief, verified wiring and the interlock before testing.
 - Dimensions below are mm, component side up. X runs east and Y south from
   the northwest corner. Z is height above the component face. Enclosure,
   carriers, plug bodies and cable limits are design requirements pending
@@ -135,16 +135,16 @@ courtyards and heights with the supplier.
 
 ### Harness and enclosure
 
-- **J1** — XFCN PZ254V-12 sheet 1, 2 × 5, 2.54 pitch, 3 A rating,
-  20 mΩ maximum contact resistance. A 0.64 square tail has nominal 0.905
-  diagonal in a 1.00 hole. Check tolerances. Match a PM254 double-row
-  receptacle in a captive keyed housing. Require a guide engaging before
-  contacts within X 147.25–155.3, Y 0.25–15.9. Pin 1 northwest.
-  The bare header accepts reversal. Reject any shell allowing reversal
-  or a one-pin shift. Budget each contact independently, including returns.
-  Gauge the [captive guide](power.md#harness-and-thermal-limits) before use.
-- **J3, J6–8, JP1–4** — XFCN PZ254V-11 sheet 1. Same pitch and tail
-  section, single rows of six or two, 2.5 body and 6.1 ±0.2 free post.
+- **J1** — 2 × 5 direct solder pattern on 2.54 pitch, pin 1 northwest.
+  Use matched 22 AWG stranded copper, tinned bundle ≤0.80 in the
+  1.00 finished holes and insulation ≤1.65. Keep the 7 × 14 comb
+  within X 147.25–155.3, Y 0.25–15.9. Chamfer northwest. Feed from
+  above, strip only the tail, solder underneath and trim to ≤1.5
+  projection. Capture the jacket to the chassis by Z25 without loading
+  the pads. Check bend, pull and [loss limits](power.md#harness-and-thermal-limits).
+  Fit the [panel assembly](usb-power.md) outside the CPU board envelope.
+- **J3, J6–8, JP1–4** — XFCN PZ254V-11 sheet 1. 2.54 pitch and 0.64 square
+  tail, single rows of six or two, 2.5 body and 6.1 ±0.2 free post.
   Reserve Z 10 unmated. Mark pin 1. Use dedicated mating guides and
   remove cables vertically. Reserve Z 25 for plugs. JP2 fitted and
   JP1, JP3 and JP4 open must be possible with the RP held in reset.
@@ -208,6 +208,6 @@ meter. Use bare coupons for isolated-contact measurements.
 | Trial U1 on a coupon with a dummy PGA before the CPU. Measure flange coplanarity, spacer seating and force over the full stroke. Kelvin probe each pin to its tail. | Supplier depth and force limits confirmed and met. No bottoming, bent pins or lifted barrels. All 128 paths ≤10 mΩ each after fixture subtraction. |
 | Align J2.1 to the cutout. Tilt, seat, latch and remove with adjacent parts fitted. Probe each of 72 contacts to its own tail on a test card. | Correct key, both latches seat together, no collisions or scraping, continuity <1 Ω on each path, isolated neighbours >1 MΩ. |
 | Insert and extract U3, gauge pins 1/16/17/32, read the flash externally. | No rocking, lift obstruction or bent leads. All 32 paths continuous, socket ≤20 mΩ per contact. Exact ROM byte comparison. |
-| Offer J1 reversed and shifted with power disconnected. Ring out each harness lead. Cycle J3–8, JP1–3 and SW1–2 with clips, lid and cables fitted. | Wrong orientation or shift cannot make contact. Correct J1 rails and returns per schematic. No interference, unintended reset, clip contact with components or cable within the J6 keepout. |
+| Power off. Pull-test the clamp and ring out each J1 lead. Cycle J3–8, JP1–3 and SW1–2 with clips, lid and cables fitted. | No movement at solder joints. Correct J1 rails and returns per schematic. No interference, unintended reset, clip contact with components or cable within the J6 keepout. |
 | Insert Micro-B and cycle microSD. Probe J4.6 and J5.10/11 to ground, then J5.9 to J5.10 on an isolated socket. | Shells <1 Ω to ground. Detect >1 MΩ empty and <1 Ω seated. Full lock, overstroke, eject and plug travel. |
 | Gauge populated heights, lid, LED tops and J8 travel. Exercise each light per the [indicator procedure](board-review.md#verification). | All reserved volumes clear through full motion, no board flex damage, no cable shadow, four visible legends through ±25° on both axes. |

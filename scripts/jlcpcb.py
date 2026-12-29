@@ -71,7 +71,11 @@ def assembly(dest, parts, bom, positions):
         fit, code = part["fit"], part["lcsc"]
         if fit not in ("hand", "socket", "smt") or not part["mpn"]:
             raise ValueError(f"Missing sourcing disposition {ref}")
-        if not part["url"].startswith("https://jlcpcb.com/"):
+        if ref == "J1":
+            if (fit, code, part["mpn"], part["url"]) != (
+                    "hand", "", "LEO-PD-01", "https://www.ti.com/tool/TPS25730EVM"):
+                raise ValueError("J1 requires the captive external PD supply")
+        elif not part["url"].startswith("https://jlcpcb.com/"):
             raise ValueError(f"Invalid supplier link {ref}")
         if code and (not re.fullmatch(r"C[0-9]+", code)
                      or part["url"] != "https://jlcpcb.com/partdetail/" + code):
@@ -432,7 +436,7 @@ def main():
         for path in [REVIEW / "schematic.pdf", REVIEW / "board.pdf", LAYOUT / "placement.pdf",
                      LAYOUT / "test-points.csv", LAYOUT / "planes.csv", LAYOUT / "plane-spans.csv",
                      REVIEW / "erc.rpt", LAYOUT / "drc.json", HW / "footprints.csv",
-                     HW / "J1-guide.scad", Path("docs/power.md"), Path("docs/management.md"),
+                     HW / "J1-guide.scad", HW / "pd-wiring.csv", Path("docs/usb-power.md"), Path("docs/power.md"), Path("docs/management.md"),
                      Path("docs/layout.md"), Path("docs/fabrication.md"), Path("docs/mechanical.md"), Path("docs/qualification.md")]:
             shutil.copy(path, dest)
         archive = tmp / "leo68k-HOLD-review.zip"

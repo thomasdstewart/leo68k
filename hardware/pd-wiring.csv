@@ -1,0 +1,48 @@
+net,from,to,requirement
+CC1/2,PD.J3,PD.TPS25730,Factory EVM routing only
+PPHV,PD.J4+,F1 DIVpd,5 A fuse before branching
+VIN,F1,D1.anode CTRL_UV,Protected control supply and bank feed
+RECT,D1.cathode,Qpre.S Qmain.S,Reverse block
+PRECHARGE,Qpre.D,Rpre.1,10 ohm 100 W pulse rated
+MAIN,Qmain.D,Rmain.1,0.18 ohm 10 W
+CHARGE,Rpre.2 Rmain.2,RsIn.1,Branch interlock
+STORE,RsIn.2,Cbank+ DIVbank D2.anode Fv Fa Fi Rbleed,Star with individual fused branches
+V_RAW,Fv,V.VIN,LMZ23610EVAL
+A_RAW,Fa,A.VIN,LMZ23610EVAL
+I_RAW,Fi,I.VIN,LMZ23610EVAL
+CONTROL,CTRL_UV.out D2.cathode,REG5.in,Diode OR without feeding PPHV
+E5V,REG5.out,CTRL.E5V,No debug USB
+SCL,CTRL.PB8,PD.J1.5,Open drain
+SDA,CTRL.PB9,PD.J1.4,Open drain
+PRE,CTRL.PA0,Qpre.driver,AND window and SAFE
+BYPASS,CTRL.PA1,Qmain.driver,AND window and SAFE
+V_EN,CTRL.PA2,V.EN,AND SAFE
+A_EN,CTRL.PA3,A.EN,AND SAFE
+HIGH,CTRL.PA4,V.ramp,1 commands 5.19 V
+I_EN,CTRL.PA5,I.EN,AND SAFE
+RELEASE,CTRL.PA6,MR_gate,Qualify in hardware
+HEART,CTRL.PA7,watchdog.B,Retrigger
+PD_SENSE,DIVpd,CTRL.PC0,PPHV divided by 8
+STORE_SENSE,DIVbank,CTRL.PC1,STORE divided by 8
+V_SENSE,V.VOUT,CTRL.PC2,Divide by 2
+A_SENSE,A.VOUT,CTRL.PC3,Divide by 2
+I_SENSE,I.VOUT,CTRL.PC4,Divide by 2
+DVDD,TP104,CTRL.PC5,Divide by 2 at probe head
+SAFE,protection.OK,CTRL.PB12,Latched trip
+CLOCK,TP21,CTRL.PB13,Local buffer and retriggerable one shot
+ISOLATED,U189.19 U190.1 TP10,CTRL.PB14,Separate high impedance probes into AND with inverted RESET
+GRANTED,release_latch.Q,CTRL.PB15,Fail low on any veto
+V_FEED,V.VOUT,RsV.1,5 milliohm
+A_FEED,A.VOUT,RsA.1,10 milliohm
+I_FEED,I.VOUT,RsI.1,10 milliohm
+VCC,RsV.2,J1.1,Red
+GND,STAR,J1.2,Black
+VCC,RsV.2,J1.3,Red
+GND,STAR,J1.4,Black
+3V3,RsI.2,J1.5,Orange
+GND,STAR,J1.6,Black
+AUX,RsA.2,J1.7,Yellow
+GND,STAR,J1.8,Black
+MR#,Qhold.D,J1.9,White
+GND,STAR,J1.10,Black
+STAR,PD.J4-,Cbank- V.GND A.GND I.GND CTRL.GND REG5.GND Qhold.S,Local common return

@@ -14,7 +14,7 @@ below apply with the interface fitted, even when U4 is absent.
   J4 D−, D+ and VBUS to ground. All three are in the [parts list](../hardware/jlcpcb.csv).
 - The calculated VCC demand including startup allowance is 4.682 A at
   16 MHz and 5.192 A at the 25 MHz stress corner. The latter leaves
-  **108 mA** to the proposed limit. Do not power an unkeyed board.
+  **108 mA** to the proposed limit. Use only the [14K supply](usb-power.md) after qualification.
 - [Step 14G](#routed-distribution) widens AUX and bridges VCC across
   the 3V3 strip. Worst modelled AUX startup drop is 18.001 mV with
   the proposed 35 µm copper on all four layers.
@@ -141,34 +141,25 @@ one input at a specified voltage. Verify aggregate current in circuit.
 
 ### Harness and thermal limits
 
-Use the [J1 pinout](schematic.md#power-and-clock) and the captive key
-in `hardware/J1-guide.scad`. Render the guide with OpenSCAD and the
-mating GO gauge with `-D 'part="plug"'`. Locate the fixture at X151.27,
-Y8.08 on the [board drawing](mechanical.md#harness-and-enclosure).
-Capture the guide in the chassis before installing the harness. Its
-7.9 × 15.5 opening surround extends to Z11.5. Require posts below Z9,
-a 5.5 × 13.1 keyed receptacle overmould and a northwest rib extending
-to X−3.4 relative to centre. Allow ≤0.10 mm combined error per face
-within the 0.15 mm nominal clearance. Require engagement before any
-contact, strain relief and cable exit by Z25. A bare PM254 can bypass
-this design. Supply only the captive assembly and inhibit power unless
-the latch and continuity checks pass.
-
-Use short matched leads, ≤5 mΩ per leg including termination, plus
-[≤20 mΩ per contact](mechanical.md#harness-and-enclosure) hot. Enforce
+Use the [USB-C panel supply](usb-power.md) and [J1 pinout](schematic.md#power-and-clock).
+The 14K wire comb in `hardware/J1-guide.scad` replaces the keyed plug.
+Centre it at X151.27, Y8.08 on the [board](mechanical.md#harness-and-enclosure).
+Fit the captive harness before applying power. Verify continuity and
+insulation with loads disconnected. Reserve ≤25 mΩ per leg hot, including
+solder, wire and the shared sense drop referred to each lead. Enforce
 45–55% VCC sharing, ≤2.915 A each against 3 A, and ≤1.75 A per return
 on five returns. Monitor each lead for loss or imbalance. Include
 limiter tolerance inside the ceilings. Allocate 20 mV distribution
 loss and 10 mV ripple/overshoot. With VCC 5.190 ±0.025, AUX 3.350
-±0.025 and 3V3 3.430 ±0.015 V at source, subtract 25 mΩ × (worst
+±0.025 and 3V3 3.400 ±0.015 V at source, subtract 25 mΩ × (worst
 outgoing + return current) and 30 mV. Calculated floors at the loads
-are 5.018, 3.246 and 3.286 V respectively. Verify all loads including
+are 5.018, 3.246 and 3.256 V respectively. Verify all loads including
 the far SIMM, R35 and oscillator. Use board sensing with independent
 overvoltage protection if the allocation fails.
 
 Budget 5.25 × 5.3 + 3.465 × 2.4 = 36.14 W including the loads.
-Design the enclosure and airflow for ≥37 W continuous. A VCC contact
-at 2.915 A and 20 mΩ dissipates 170 mW. Target ≤20 °C contact rise,
+Allow ≥37 W for the CPU board and ≥65 W including the panel supply. A VCC lead
+at 2.915 A and 25 mΩ dissipates up to 213 mW including sensing. Target ≤20 °C contact rise,
 ≤70 °C local ambient and ≥15 °C junction margin to each absolute
 maximum within all operating ratings. Derate ambient or add forced
 air if necessary. Check the [U145 estimate](board-review.md#electrical-estimates).
@@ -265,7 +256,7 @@ measurements. RMS jitter alone cannot meet this evidence requirement.
 
 1. Use a separately powered external sequencer with a normally asserted
    open-drain MR# on J1.9, current limiting, reverse blocking and rail
-   monitors. Check key, wiring and discharge before enabling outputs.
+   monitors. Check strain relief, wiring and discharge before enabling outputs.
 2. Hold VCC at 4.0 ±0.1 V and start AUX. Require valid clock by 10 ms
    after AUX enters tolerance and wait ≥12 ms before advancing. Sense
    the actual clock with a high-impedance fixture at TP21 and verify
@@ -296,7 +287,7 @@ probe capacitance. Start on dummy loads and repeat on the assembled board.
 
 | Procedure and probe points | Pass limits |
 | --- | --- |
-| Power off, gauge J1 both ways and shifted. Ring out each contact. Exercise latch, missing return and reversed cable on a protected fixture. | Only keyed alignment can make contact. Any missing permit keeps supplies off and J1.9 asserted. |
+| Power off, ring out J1 and verify the wire comb and chassis clamp. Exercise a missing return on a protected fixture. | Wiring matches the schedule. Any missing permit keeps supplies off and J1.9 asserted. |
 | Scope J1.9, TP2–4, TP21–24, U1.E1, TP8/10/11 and U4.61 through ramps, interrupted starts and shutdown. Inject clock loss and undervoltage. | Sequence above, clock before 4.75 V, 40–80 ns period, 19–61 ns phases, ≤4 ns edges and ≤0.5 ns skew. Fault latches, no bus drive after isolation. Repeat [independent boot](bringup.md#bench-checks--open). |
 | Load each rail through startup and worst coincident activity including radio TX, SD writes and all LED branches. Measure each J1 lead, U1.C6/C5, SIMM, X1.4 and R35. Thermal soak to equilibrium. | Meet rail, current, sharing, ripple and temperature limits above. Repeat [biased impedance, L1 current, DVDD and supervisor checks](qualification.md#bench-checks--open). |
 | Kelvin measure J1.7 to X1.4 and U2.2/.6, including local return to the J1 grounds. Ramp AUX at 116.8 mA and repeat at 100 mA after thermal soak with VCC and 3V3 simultaneously loaded. Probe TP4 for comparison. | Total distribution drop ≤20 mV under the current allocation, 3.135–3.465 V at each load throughout operation and valid startup. |

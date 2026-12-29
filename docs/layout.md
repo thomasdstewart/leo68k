@@ -101,6 +101,7 @@ pp. 1328–1334, for U4 pin functions. Remove JP2 before debugging.
 J6 names the ESP end. ESP_RX receives from the RP. See the [carrier
 guide](network.md). J7 requires 3.3 V pulls. J8 IN0/1 go to dry
 switches to ground and OUT0/1 to high-impedance lamp drivers.
+J1 LOOM receives the [regulated panel outputs](usb-power.md). Never connect VBUS here.
 J4 carries USB data and VBUS sense. The arrow at J5 points into the
 card socket. The lower-right legend gives the initial clock, diagnostic
 and normal shunt settings and the two [CDC roles](management.md).
