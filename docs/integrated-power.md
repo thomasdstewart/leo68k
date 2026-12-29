@@ -69,8 +69,8 @@ clock load uses a linear regulator.
   3.3 V I²C fixture with pull-ups, address 0x28. Never power the board
   through these pads. Save the original NVM, preserve unrelated fields,
   use the ST programming procedure, verify readback, disconnect fully
-  and check again after a cold start. Qualify the fixture and archive
-  the approved image and readback in 14S. J10 has no SWD function.
+  and check again after a cold start. Use the [14S fixture checks](rev-d-sourcing.md#j10-fixture-and-acceptance)
+  and archive the approved image and readback for each board. J10 has no SWD function.
 - Set `SNK_PDO_NUMB=10b`, PDO1 to mandatory 5 V / 0.5 A (0001b),
   PDO2 to 20 V (400 × 50 mV) / 3 A (1011b), PDO3 disabled,
   `POWER_OK_CFG=10b`, `POWER_ONLY_ABOVE_5V=1` and `REQ_SRC_CURRENT=0`.

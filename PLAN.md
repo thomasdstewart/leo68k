@@ -19,7 +19,8 @@ No power daughterboard, panel tray or supply loom is required. The
 | 14N–O | Revision C sourcing map and reproducible JLCPCB HOLD package | Requalify all changed parts and regenerate all outputs |
 | 14P–Q | Single-board power requirements and integrated design | Qualify startup and fault response |
 | 14R | [Routed D and inspected both faces](docs/rev-d-routing.md) | Resolve tap return paths, AUX drop, clamping and assembly exceptions |
-| 14S–V | Open | Source parts, close electrical margins, reverify, freeze |
+| 14S | [D sourcing and fixture](docs/rev-d-sourcing.md) reviewed offline | 43 placement exceptions, lot evidence and actual fixture results |
+| 14T–V | Open | Close electrical margins, reverify, freeze |
 | 15A–F | NetBSD reference, emulator and diagnostic kernel with MMU and fault recovery | Check real CPU and devices |
 | 16–18 | Shell, persistent SD root, upload and PPP tested in simulation | Timing, recovery, security and physical peripherals |
 | 19 | [Clean rebuild and boot checks](docs/verification.md) complete offline | Repeat for routed D and measure the first article |
@@ -513,12 +514,18 @@ or quotes. Never treat missing approval as a pass.
 > Follow “Completing a step” for 14R only. Route D, minimise logic rerouting,
 > inspect each fabrication exception and record clean plots or blockers.
 
-### 14S · Qualify Revision D sourcing — open
+### 14S · Qualify Revision D sourcing — complete offline, purchasing hold
 
-- [ ] Refresh 14C and 14N for every placement including power, cable,
-  ratings, package drawings and manual assembly. Resolve C quote gaps,
-  U4 stepping, L1 and socket fit. Include D301–303 and the 0402 R317.
-  Specify U300 NVM programming, readback and the J10 probe fixture. Obtain approval for every substitution.
+- [x] Refresh the [catalogue and sourcing review](docs/rev-d-sourcing.md)
+  for every position, including J9 and cable, D301–303, R317, sockets and
+  local assembly. Reconcile 451 factory placements. Specify J10 and test
+  the U300 readback checker with synthetic data.
+- [ ] In 14T verify derating, hot L1 and L300 limits, precision grades,
+  and transients. In 14U obtain package overlays, manual fit and supplier
+  review for 22 preorder, seven consignment, 13 unselected and one
+  restricted placement. Require U4 A3+ lot evidence. Approve every
+  substitution individually before 14V. Record actual NVM image, cold
+  readback and PD traces on the fixture before accepting any board.
 
 **Prompt**
 

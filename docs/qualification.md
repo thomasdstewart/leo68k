@@ -1,5 +1,7 @@
 # Parts qualification
 
+See [14S](rev-d-sourcing.md) for Revision D, including the current factory allocation and unresolved selections. The figures below describe Revision C.
+
 **Steps 14C and 14N · Design review complete. Purchasing and fabrication remain on hold.**
 The board still starts independently at 16 MHz with JP2 fitted and JP1, JP3 and JP4 open.
 Figures below include [Revision C changes](power.md) unless marked historical.
