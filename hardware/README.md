@@ -178,7 +178,7 @@ to check the whole checkout. The hooks check staged whitespace, run KiCad
 checks on hardware changes and rebuild the site on documentation changes.
 
 Edit README.md for the home page, PLAN.md for the build plan and
-hardware/README.md for this guide. Add public design notes under docs/.
+hardware/README.md for this guide. Add public specification pages under docs/.
 Hugo mounts those sources directly. Keep private notes elsewhere.
 The site uses the Ananke theme as a Hugo module (see go.mod), so the first
 build needs network access to fetch it. The green palette is in

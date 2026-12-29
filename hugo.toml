@@ -18,8 +18,8 @@ pageRef = "hardware"
 weight = 2
 
 [[menu.main]]
-name = "Notes"
-pageRef = "docs"
+name = "Specification"
+pageRef = "specification"
 weight = 3
 
 [[menu.main]]
@@ -46,11 +46,11 @@ target = "content/hardware.md"
 
 [[module.mounts]]
 source = "hardware/jlcpcb/README.md"
-target = "content/docs/order.md"
+target = "content/specification/order.md"
 
 [[module.mounts]]
 source = "docs"
-target = "content/docs"
+target = "content/specification"
 
 [[module.mounts]]
 source = "build/review"
