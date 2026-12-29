@@ -250,9 +250,9 @@ or quotes. Never treat missing approval as a pass.
 
 ### 14I · Resolve the board review findings — offline review complete
 
-- [x] Work through [ERROR_LOG_CLEAN.md](https://github.com/thomasdstewart/leo68k/blob/main/ERROR_LOG_CLEAN.md)
-  in order. Cover all five ERROR findings and six UNVERIFIED findings.
-  Keep all 17 source IDs attached to their groups and preserve the original logs.
+- [x] Review the five ERROR findings and six UNVERIFIED findings in order.
+  Keep all 17 source IDs in the [findings register](docs/review-findings.md).
+  Both original logs are archived in Git at `da4dd04`.
 - [x] Track each finding in the design record with the affected revision,
   reproduction, evidence, correction and regression result. Distinguish
   fixed, disproved, already resolved and still open. Give each open item
@@ -266,8 +266,9 @@ or quotes. Never treat missing approval as a pass.
 
 **Prompt**
 
-> Read README.md, PLAN.md and ERROR_LOG_CLEAN.md. Follow “Completing a
-> step” for 14I only. Investigate one finding at a time against the current
+> Read README.md, PLAN.md and [the findings register](docs/review-findings.md).
+> Use the archived logs linked there. Follow “Completing a step” for 14I
+> only. Investigate one finding at a time against the current
 > design, generated netlist, source data sheets and tests. Check the STATUS
 > path, actual bypass placement and counts, TI file provenance and RP2350-E9
 > lot requirement. Then resolve boot storage, missing test prerequisites,
@@ -444,7 +445,7 @@ or quotes. Never treat missing approval as a pass.
 
 - [ ] Close all pre-release blockers from 14A–O on the same candidate.
   Repeat 14F–G after the last design or manufacturing change. Reconcile
-  the error log, USB decisions, power evidence, mounting, legends, sourcing,
+  the 14I findings, USB decisions, power evidence, mounting, legends, sourcing,
   supplier approvals and order worksheet. Carry first-article measurements
   into the next section.
 - [ ] [Check 6](docs/fabrication.md#6--issue-a-new-reviewed-package).

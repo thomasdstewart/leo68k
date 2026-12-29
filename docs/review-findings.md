@@ -1,9 +1,10 @@
 # Revision C error log review
 
 **Step 14I · Offline review complete. Fabrication remains on hold.**
-Base commit `da4dd04`. The [cleaned log][log] groups 17 IDs into 11
-findings. Keep both original logs intact. The other 62 IDs were already
-classified OK. The checks below apply to this revision only.
+The [original log][original] and [cleaned log][log] are archived at the
+review baseline `da4dd04`. The cleaned log groups 17 IDs into the 11
+findings below. The other 62 IDs were already classified OK. The checks
+apply to this revision only.
 
 ## Key findings
 
@@ -72,4 +73,5 @@ USB boot volume. Release SW2 and reset. Require the original firmware to
 return. Check levels against the actual QSPI supply and input limits.
 Repeat the independent 32 MiB diagnostic with JP2 fitted and JP1/3/4 open.
 
-[log]: https://github.com/thomasdstewart/leo68k/blob/main/ERROR_LOG_CLEAN.md
+[original]: https://github.com/thomasdstewart/leo68k/blob/da4dd047f6babcb5951ed1927fdd57b012c7f85d/ERROR_LOG.md
+[log]: https://github.com/thomasdstewart/leo68k/blob/da4dd047f6babcb5951ed1927fdd57b012c7f85d/ERROR_LOG_CLEAN.md
