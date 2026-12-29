@@ -24,6 +24,20 @@ class Integrated(unittest.TestCase):
                      if isinstance(i, tuple)}
         cls.shared = {n for n, sheets in b.nets.items() if "Supply" in sheets and len(sheets) > 1}
 
+    def test_supply_legends(self):
+        with (SOURCE / "silk.csv").open() as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertCountEqual([r["ref"] for r in rows], set(self.parts) - {"J9", "J10"})
+        for row in rows:
+            self.assertIn(row["angle"], ("0", "90"))
+            ref = row["ref"]
+            if ref.startswith("U"):
+                self.assertTrue(row["legend"].startswith(ref + " PWR"))
+            elif ref in {"C303", "D301", "D302", "D303"}:
+                self.assertEqual(row["legend"], "ref")
+            else:
+                self.assertIn(row["legend"], ("stack", "line"))
+
     def resistance(self, ref, a, b="GND"):
         value, pins = self.parts[ref]
         self.assertEqual(pins, [a, b])

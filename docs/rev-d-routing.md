@@ -194,3 +194,19 @@ sequence](integrated-power.md#open-validation) with JP2 fitted at 16 MHz.
 | Differential probes at U303.5, J1.7, X1.4 and U2.6. Ramp and soak with all rails loaded. Probe U306 SW, C323 and R35 for ringing and load steps. | AUX drop ≤20 mV, AUX 3.135–3.465 V, R35 3.25–3.465 V. No pin exceeds its absolute limits. |
 | With an approved transient fixture, monitor J9 CC1/2, U300.24 and U301.5 on attach, reverse, detach and controlled strikes. Start below the agreed stress and stop before a pin limit. | VBUS below 28 V at both ICs and all pins within positive and negative limits. Correct negotiation, no false enables, damage or leakage change. No release without a defined stress profile. |
 | Deskew low-capacitance probes at TP21–24, R317, U304.2/.5 and U1.E1. Stress both converters, then interrupt the clock. | No spurious clock or veto. Period 40–80 ns, phases 19–61 ns, CPU edges ≤4 ns and skew ≤0.5 ns. Detector times out in 1–5 µs. VCC stays below 4.75 V without startup clock. |
+
+## Power legends
+
+Read the front and mirrored back pages of the assembly drawing from the
+component side. Eight PWR captions identify U300–307. U301 is the input
+breaker. The 68 other new parts beside J9 and J10 carry their references
+and, except for C303 and D301–303, their values. Check the BOM for ratings
+and tolerances. The 0.8 mm letters and 0.15 mm strokes match the logic
+section. This adds 140 texts below the 1 mm guidance, bringing the
+supplier review to 880. Clearance alone cannot guarantee a readable print.
+
+**First article, open.** With power off, compare both faces against the
+drawing under magnification. Check each of the 78 locations, especially
+R317 by TP21, the underside diodes, pin 1 and polarity. Require every
+reference, orientation mark and printed value to be legible, unambiguous
+and free of solder openings. Record photographs before fitting parts.

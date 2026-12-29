@@ -501,6 +501,8 @@ or quotes. Never treat missing approval as a pass.
 - [x] Record the [routing review](docs/rev-d-routing.md). All 18,601 C tracks
   and vias retained. Zero opens. The registration screen still flags
   848 vias. Review 91 origins, including 11 new ones, in 14S and 14U.
+- [x] Match the D power legends to the rest of the board. Both faces now
+  have 880 short texts in total. Obtain print acceptance in 14U.
 - [ ] Resolve the AUX drop estimate, clock branch and return gaps,
   clamp limits and thermal margins in 14T. Verify mechanical fit,
   stencil, polarity and process exceptions in 14U and on first articles.

@@ -50,3 +50,8 @@ The USB4105 footprint derives from the KiCad 9 Connector_USB library
 Libraries contributors, [CC BY-SA 4.0 with library exception](https://www.kicad.org/libraries/license/).
 The local variant retains that licence. Changes are the name and
 corner radius of A1, A12, B1 and B12. Confirm fit before use.
+
+[Power legends](silk.csv) use board-relative millimetres and text rotation
+in degrees. The layout generator places the reference and value together
+(`line` or `stack`), the reference alone (`ref`), or a controller caption
+with `|` separating lines. J9 and J10 have separate connector labels.

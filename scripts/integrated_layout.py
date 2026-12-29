@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 import pcbnew as k
 
 from scripts.integrated_copper import route
+from scripts import supply_silk
 
 OUT = Path("build/rev-d")
 MM = k.VECTOR2I_MM
@@ -179,6 +180,7 @@ def main():
     b = k.LoadBoard("hardware/leo68k.kicad_pcb")
     before = extend(b)
     place(b)
+    supply_silk.apply(b)
     route(b)
     # Reload before the fill so the layer and connectivity caches include
     # all new vias. A stale fill can bury vias in unrelated plane copper.
