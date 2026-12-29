@@ -49,6 +49,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 14F · [Layout review](layout.md#plane-coverage) | Four-layer routing reviewed. [98 probe labels](layout.md#finding-a-test-point), [USB geometry](layout.md#usb-pair) and [via tolerances](fabrication.md#via-edges-and-paste) checked. Supplier qualification open | [Open](layout.md#bench-checks--open) |
 | 14G · [Candidate verification](fabrication.md#5--close-design-verification) | Hot DC model, return paths, timing, placements and concurrent I/O reviewed. Three extra waits exceed the service budget | [Open](fabrication.md#bench-results--open) |
 | 14I · [Error log](review-findings.md) | All 17 IDs reviewed. U4 and L1 qualification open | [Open](review-findings.md#bench-checks-open) |
+| 14J · [Controls and pinout](layout.md#external-controls-and-pin-legends) | Four six-pin headers, switches, jumpers and first-start legend checked in assembly views | [Open](layout.md#bench-checks--open) |
 | 15A · [NetBSD baseline](netbsd.md) | Pinned checkout, reference ports and monitor handoff reviewed. Unextended Unicorn 2.1.0 fails the PMOVE probe. See 15C | [Open](netbsd.md#bench-checks-open) |
 | 15B · [Cross-build](netbsd.md#15b-reference-build) | Built virt68k GENERIC. Host and ROM rejected its low address | [Open](netbsd.md#bench-checks-open) |
 | 15C · [Supervisor MMU](netbsd.md#15c-supervisor-emulation) | Linked page walks, remapping, write protection and restart through both bus fault frame formats | [Open](netbsd.md#bench-checks-open) |

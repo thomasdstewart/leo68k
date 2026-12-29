@@ -6474,7 +6474,7 @@
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R38"
-			(at -0.956667 -1.275001 0)
+			(at -2.556667 -1.275001 0)
 			(layer "F.SilkS")
 			(uuid "5b163939-f344-4522-9b49-998286da8e34")
 			(effects
@@ -6485,7 +6485,7 @@
 			)
 		)
 		(property "Value" "1k"
-			(at 1.356666 -1.275001 0)
+			(at -0.243334 -1.275001 0)
 			(layer "F.SilkS")
 			(uuid "bd3c3d58-436d-4fef-86a8-7e9b4fcc4ddd")
 			(effects
@@ -114764,6 +114764,501 @@
 		(layer "Edge.Cuts")
 		(uuid "c1f28f7c-24bb-4e15-b6df-fedacb471488")
 	)
+	(gr_text "J1 POWER"
+		(at 204.82 59.08 0)
+		(layer "F.SilkS")
+		(uuid "688707f3-7eec-5750-a36c-55a20789164e")
+		(effects
+			(font
+				(size 0.86 0.76)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "J7 RTC"
+		(at 238 51.25 0)
+		(layer "F.SilkS")
+		(uuid "6cad557e-bc89-5228-9d4c-b473fa7f4f89")
+		(effects
+			(font
+				(size 0.86 0.76)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "J8 PANEL"
+		(at 231 62 0)
+		(layer "F.SilkS")
+		(uuid "96150d57-f47e-5e91-a1d4-5884cd9e3d82")
+		(effects
+			(font
+				(size 0.86 0.7)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "J6 RADIO"
+		(at 253.5 72.7 0)
+		(layer "F.SilkS")
+		(uuid "2e7a3424-ae34-5779-a43f-903f926211ca")
+		(effects
+			(font
+				(size 0.86 0.76)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "J3 SWD"
+		(at 255 139.5 0)
+		(layer "F.SilkS")
+		(uuid "16776714-e803-59ee-94e1-860cef488ae0")
+		(effects
+			(font
+				(size 0.86 0.76)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "3V3"
+		(at 231.0 57.56 90)
+		(layer "F.SilkS")
+		(uuid "e07327a1-7b5b-5633-9b9a-e3c60d6a6aa6")
+		(effects
+			(font
+				(size 0.86 0.7)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "GND"
+		(at 233.54 57.56 90)
+		(layer "F.SilkS")
+		(uuid "0c3cb20c-5874-5af2-b5a0-a74bcacf1782")
+		(effects
+			(font
+				(size 0.86 0.7)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "SDA"
+		(at 236.08 57.56 90)
+		(layer "F.SilkS")
+		(uuid "b663216e-76ec-59b1-b088-afba09308f05")
+		(effects
+			(font
+				(size 0.86 0.7)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "SCL"
+		(at 238.62 57.56 90)
+		(layer "F.SilkS")
+		(uuid "9cf13c97-30ca-5caf-b2fd-98b5eace63d4")
+		(effects
+			(font
+				(size 0.86 0.7)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "INT#"
+		(at 241.16 57.56 90)
+		(layer "F.SilkS")
+		(uuid "1dee8e25-f384-5ade-8dcc-0f8949cde984")
+		(effects
+			(font
+				(size 0.86 0.7)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "GND"
+		(at 243.7 57.56 90)
+		(layer "F.SilkS")
+		(uuid "df221ea6-1f57-5ed5-a4a6-f259524a23a3")
+		(effects
+			(font
+				(size 0.86 0.7)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "IN0"
+		(at 236.0 66.1 90)
+		(layer "F.SilkS")
+		(uuid "29c30bff-4304-5268-879b-c3a9588d7410")
+		(effects
+			(font
+				(size 0.86 0.74)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "IN1"
+		(at 238.54 66.1 90)
+		(layer "F.SilkS")
+		(uuid "e067a9d2-124e-58f0-8762-5493e85940e9")
+		(effects
+			(font
+				(size 0.86 0.74)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "GND"
+		(at 241.08 66.1 90)
+		(layer "F.SilkS")
+		(uuid "f162fd0b-ef39-59ef-8bef-2d870445c8a8")
+		(effects
+			(font
+				(size 0.86 0.74)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "OUT0"
+		(at 243.62 66.1 90)
+		(layer "F.SilkS")
+		(uuid "5c7db939-d6fc-5236-9cc0-49f85e9f01bd")
+		(effects
+			(font
+				(size 0.86 0.74)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "OUT1"
+		(at 246.16 66.1 90)
+		(layer "F.SilkS")
+		(uuid "3bd52fa6-796d-578b-9947-921c8160e171")
+		(effects
+			(font
+				(size 0.86 0.74)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "GND"
+		(at 248.7 66.1 90)
+		(layer "F.SilkS")
+		(uuid "6315c063-b9b1-59c4-9972-843ffdc2d5d5")
+		(effects
+			(font
+				(size 0.86 0.74)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "3V3"
+		(at 248.8 76.0 0)
+		(layer "F.SilkS")
+		(uuid "0aed948f-ed1e-534d-84e3-19e16622e973")
+		(effects
+			(font
+				(size 0.86 0.82)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "GND"
+		(at 248.8 78.54 0)
+		(layer "F.SilkS")
+		(uuid "c1d26024-7499-5567-9a7e-23f1c820d300")
+		(effects
+			(font
+				(size 0.86 0.82)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "ESP_RX"
+		(at 248.8 81.08 0)
+		(layer "F.SilkS")
+		(uuid "eac83f32-63c7-5349-9afb-a16af1602399")
+		(effects
+			(font
+				(size 0.86 0.82)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "ESP_TX"
+		(at 248.8 83.62 0)
+		(layer "F.SilkS")
+		(uuid "059ac460-ce79-57b8-b667-3049b0c506a0")
+		(effects
+			(font
+				(size 0.86 0.82)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "EN"
+		(at 248.8 86.16 0)
+		(layer "F.SilkS")
+		(uuid "508dffe0-f622-501a-9275-2486c3c6c180")
+		(effects
+			(font
+				(size 0.86 0.82)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "GND"
+		(at 248.8 88.7 0)
+		(layer "F.SilkS")
+		(uuid "338f30ec-d3fa-5daa-8155-b81f40578d71")
+		(effects
+			(font
+				(size 0.86 0.82)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "VTREF"
+		(at 252.12 143.0 0)
+		(layer "F.SilkS")
+		(uuid "262671ca-be93-5635-ba2b-39a09d877b74")
+		(effects
+			(font
+				(size 0.86 0.64)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "SWCLK"
+		(at 252.12 145.54 0)
+		(layer "F.SilkS")
+		(uuid "569714f3-eab1-5f14-be12-af9df23cfbea")
+		(effects
+			(font
+				(size 0.86 0.64)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "GND"
+		(at 252.12 148.08 0)
+		(layer "F.SilkS")
+		(uuid "56d2eb43-b075-59f2-a53b-959814ede0c6")
+		(effects
+			(font
+				(size 0.86 0.64)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "SWDIO"
+		(at 252.12 150.62 0)
+		(layer "F.SilkS")
+		(uuid "4f86fc10-0c5b-589b-b641-616c95f5366c")
+		(effects
+			(font
+				(size 0.86 0.64)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "RUN"
+		(at 252.12 153.16 0)
+		(layer "F.SilkS")
+		(uuid "225b328b-5958-518b-84c5-c000f26ae0de")
+		(effects
+			(font
+				(size 0.86 0.64)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "GND"
+		(at 252.12 155.7 0)
+		(layer "F.SilkS")
+		(uuid "b051655e-ce40-50b7-8e49-064bc125d856")
+		(effects
+			(font
+				(size 0.86 0.64)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "JP1 RESET BOTH"
+		(at 221 52.12 0)
+		(layer "F.SilkS")
+		(uuid "de4dff5f-60b0-5456-834c-c9b5a4a78ef3")
+		(effects
+			(font
+				(size 0.86 0.7)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "JP2 RP HOLD\nFIT TO STOP"
+		(at 246.8 161.95 0)
+		(layer "F.SilkS")
+		(uuid "314ce2f7-d336-56d9-8440-6ddf8fe877eb")
+		(effects
+			(font
+				(size 0.86 0.68)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "JP3 REMOTE RST\nFIT TO ENABLE"
+		(at 225.3 70.2 0)
+		(layer "F.SilkS")
+		(uuid "abe92213-50c4-5b54-9300-318fc81cc022")
+		(effects
+			(font
+				(size 0.86 0.69)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "JP4 ROM WRITE\nFIT TO ARM"
+		(at 192 61 0)
+		(layer "F.SilkS")
+		(uuid "fa26f5be-29bd-5f6d-ab94-4641aebfb650")
+		(effects
+			(font
+				(size 0.86 0.68)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "SW1 RESET BOTH"
+		(at 221.1 66.86 0)
+		(layer "F.SilkS")
+		(uuid "f803979a-b651-5391-ab49-7cc6042b073c")
+		(effects
+			(font
+				(size 0.86 0.66)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "SW2 BOOTSEL\nHOLD AT RESET\nFOR RP USB BOOT"
+		(at 247 134.25 0)
+		(layer "F.SilkS")
+		(uuid "944587a8-4772-5f6e-b671-bb58c0e769b0")
+		(effects
+			(font
+				(size 0.86 0.68)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "J4 USB\nDATA"
+		(at 239.25 182.5 0)
+		(layer "F.SilkS")
+		(uuid "bcdedb7a-26fe-502f-81b5-2eb359befd92")
+		(effects
+			(font
+				(size 0.86 0.72)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "J5 SD\nIN ^"
+		(at 240 177 0)
+		(layer "F.SilkS")
+		(uuid "8f2a29e7-6f8c-5102-a745-0bb63fed84c6")
+		(effects
+			(font
+				(size 0.86 0.7)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "FIRST START    /    16 MHz"
+		(at 195 174.78 0)
+		(layer "F.SilkS")
+		(uuid "9f970fb2-b2c2-5bbc-9c2f-603802ec33c4")
+		(effects
+			(font
+				(size 1.11 1.08)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "TEST ROM   JP2 ONLY      RUN   ALL OPEN"
+		(at 195 177.05 0)
+		(layer "F.SilkS")
+		(uuid "dfb56c1b-06a2-5123-9cdc-f3bdb2feafbb")
+		(effects
+			(font
+				(size 0.94 0.88)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "USB   0 CONSOLE    1 MANAGEMENT"
+		(at 195 179.1 0)
+		(layer "F.SilkS")
+		(uuid "03667fa1-e782-578f-8bc7-190d18d4009b")
+		(effects
+			(font
+				(size 0.94 0.88)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "POWER OFF BEFORE CHANGING JUMPERS"
+		(at 195 181.1 0)
+		(layer "F.SilkS")
+		(uuid "463340ed-0a30-5eac-8421-eaa2cf3417d6")
+		(effects
+			(font
+				(size 0.94 0.88)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "1"
+		(at 229.7 57.56 0)
+		(layer "F.SilkS")
+		(uuid "485bcbd8-c760-5bf9-9ed5-6b07f900c5bb")
+		(effects
+			(font
+				(size 0.86 0.68)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "1"
+		(at 234.7 66.1 0)
+		(layer "F.SilkS")
+		(uuid "53855921-37c4-55bd-b0c7-974707bc8abe")
+		(effects
+			(font
+				(size 0.86 0.68)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "1"
+		(at 257.0 76 0)
+		(layer "F.SilkS")
+		(uuid "4df92e11-eeb9-5a2d-8805-d765c73d9645")
+		(effects
+			(font
+				(size 0.86 0.68)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "1"
+		(at 258.6 143 0)
+		(layer "F.SilkS")
+		(uuid "6a66e2dc-38c3-51bc-a02f-5f7851ef15e7")
+		(effects
+			(font
+				(size 0.86 0.68)
+				(thickness 0.15)
+			)
+		)
+	)
 	(gr_text "U181 CTRL\n74AS27\n3x3 NOR"
 		(at 196.38 89.08 0)
 		(layer "F.SilkS")
@@ -114790,17 +115285,6 @@
 		(at 233 151.43 0)
 		(layer "F.SilkS")
 		(uuid "09de2255-d8d6-531e-af25-b65582a1f236")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "JP4 WRITE\nFIT TO ARM"
-		(at 192.7 61 0)
-		(layer "F.SilkS")
-		(uuid "0b99f360-e614-496b-ae25-c1a8665fd93c")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -114878,17 +115362,6 @@
 		(at 164.05 95.09 90)
 		(layer "F.SilkS")
 		(uuid "2288685d-f642-57b3-878b-b663ce5d7028")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "J7 RTC"
-		(at 237.35 56.74 0)
-		(layer "F.SilkS")
-		(uuid "22e6d3de-5d72-5f08-826a-48152ff11ce0")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -115028,17 +115501,6 @@
 			)
 		)
 	)
-	(gr_text "J3 SWD"
-		(at 251.62 149.35 0)
-		(layer "F.SilkS")
-		(uuid "3d8f5f01-1f41-591e-9ffb-3909582ee830")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.15)
-			)
-		)
-	)
 	(gr_text "U137 REF\n74F30\n8 IN NAND"
 		(at 205.14 106 0)
 		(layer "F.SilkS")
@@ -115072,32 +115534,10 @@
 			)
 		)
 	)
-	(gr_text "J4 USB"
-		(at 239.07 183.25 0)
-		(layer "F.SilkS")
-		(uuid "4b47d9fe-2740-58de-a6af-b58bdd644980")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.15)
-			)
-		)
-	)
 	(gr_text "U155 CTRL\n74F521\n8 BIT CMP"
 		(at 131 175.9 0)
 		(layer "F.SilkS")
 		(uuid "4d2348ef-3c3f-599e-aedc-fac3cf003ca6")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "JP3 REMOTE\nFIT TO ARM"
-		(at 224.7 70.5 0)
-		(layer "F.SilkS")
-		(uuid "4f373dfb-20e2-4ff5-b06a-c2ee46ded884")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -115153,17 +115593,6 @@
 		(at 207 68.25 0)
 		(layer "F.SilkS")
 		(uuid "56942818-219e-5696-b9ba-05b4b263d95b")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "SW1 RESET"
-		(at 220 66.82 0)
-		(layer "F.SilkS")
-		(uuid "56d19042-2e86-53e2-8146-1968681b1825")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -115358,17 +115787,6 @@
 			)
 		)
 	)
-	(gr_text "JP2 RP HOLD"
-		(at 246.79 162 0)
-		(layer "F.SilkS")
-		(uuid "7bd392cf-2c5e-5ba8-9a52-efa795145cd1")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.15)
-			)
-		)
-	)
 	(gr_text "U1 CPU\nMC68030\nRC25"
 		(at 133.5 85.25 0)
 		(layer "F.SilkS")
@@ -115439,28 +115857,6 @@
 		(at 133.05 73.5 0)
 		(layer "F.SilkS")
 		(uuid "8802433f-3898-538f-bd27-e78aa4f1f071")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "J1 POWER"
-		(at 204.82 59.08 0)
-		(layer "F.SilkS")
-		(uuid "885d49b0-abe2-5fed-9a61-c9530075fabc")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "J8 PANEL"
-		(at 231.01 62 0)
-		(layer "F.SilkS")
-		(uuid "8a74c65b-a450-5e32-bbb2-0ba2b89b4e38")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -115600,17 +115996,6 @@
 			)
 		)
 	)
-	(gr_text "JP1 HOLD"
-		(at 221 52.26 0)
-		(layer "F.SilkS")
-		(uuid "b51e1ba1-ee66-524c-bd5c-1f694253e726")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.15)
-			)
-		)
-	)
 	(gr_text "U153 CTRL\n74F521\n8 BIT CMP"
 		(at 96.39 129.06 0)
 		(layer "F.SilkS")
@@ -115710,17 +116095,6 @@
 			)
 		)
 	)
-	(gr_text "J6 RADIO"
-		(at 249.11 82.35 0)
-		(layer "F.SilkS")
-		(uuid "d3213ce9-f8c2-580a-a0c4-c7f87f9a7fd9")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.15)
-			)
-		)
-	)
 	(gr_text "U147 CTRL\n74AS27\n3x3 NOR"
 		(at 116.59 135 0)
 		(layer "F.SilkS")
@@ -115736,17 +116110,6 @@
 		(at 115.031429 84.295 0)
 		(layer "F.SilkS")
 		(uuid "d6d83626-79a0-4d62-87dc-2d13eb8ff044")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "SW2 BOOTSEL"
-		(at 247.64 135 0)
-		(layer "F.SilkS")
-		(uuid "d7b8a8b0-99d8-5c8a-b1c9-06dd6cc314ee")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -115838,17 +116201,6 @@
 		(at 114.295 102.349523 90)
 		(layer "F.SilkS")
 		(uuid "f3169674-5b12-492a-aa19-5d2e7d137a6c")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "J5 SD"
-		(at 240.03 177.97 0)
-		(layer "F.SilkS")
-		(uuid "f5400466-ae06-5155-a3c0-ed5b9d2a1017")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -116656,17 +117008,6 @@
 		(at 136 104 0)
 		(layer "F.Fab")
 		(uuid "e1f1619f-aa34-40b8-8451-60fd84853a7d")
-		(effects
-			(font
-				(size 1.2 1.2)
-				(thickness 0.18)
-			)
-		)
-	)
-	(gr_text "J6  ANTENNA  ->"
-		(at 274 82 0)
-		(layer "F.Fab")
-		(uuid "ea9c55f2-7e09-483e-89f0-c9e0f8d9c65e")
 		(effects
 			(font
 				(size 1.2 1.2)

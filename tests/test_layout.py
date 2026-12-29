@@ -291,6 +291,40 @@ class PlacementTests(unittest.TestCase):
                       if k.ToMM((t.GetPosition() - fp.Value().GetPosition()).EuclideanNorm()) < 4]
             self.assertEqual(nearby, [rails[common.GetNetname()]], ref)
 
+    def test_external_legends(self):
+        silk = [t for t in self.board.GetDrawings()
+                if t.GetClass() == "PCB_TEXT" and t.GetLayer() == k.F_SilkS]
+        for ref, labels, nets in (
+            ("J3", "VTREF SWCLK GND SWDIO RUN GND", "3V3 SWCLK GND SWDIO RP_RUN GND"),
+            ("J6", "3V3 GND ESP_RX ESP_TX EN GND", "3V3 GND ESP_RX ESP_TX ESP_EN GND"),
+            ("J7", "3V3 GND SDA SCL INT# GND", "3V3 GND RTC_SDA RTC_SCL RTC_INT# GND"),
+            ("J8", "IN0 IN1 GND OUT0 OUT1 GND", "SWITCH0 SWITCH1 GND LAMP0 LAMP1 GND"),
+        ):
+            horizontal = ref in ("J7", "J8")
+            for n, (legend, signal) in enumerate(zip(labels.split(), nets.split(), strict=True), 1):
+                pad = self.parts[ref].FindPadByNumber(str(n))
+                self.assertEqual(pad.GetNetname().split("/")[-1], signal)
+                x, y = location(pad)
+                matches = []
+                for item in silk:
+                    if item.GetText() != legend:
+                        continue
+                    u, v = location(item)
+                    along, offset = (u-x, v-y) if horizontal else (v-y, x-u)
+                    if abs(along) < .02 and 3 < offset < 5.5:
+                        matches.append(item)
+                self.assertEqual(len(matches), 1, (ref, n, legend))
+                self.assertGreaterEqual(k.ToMM(matches[0].GetTextThickness()), .15)
+                if n == 1:
+                    self.assertTrue(any(t.GetText() == "1" and
+                                        hypot(location(t)[0]-x, location(t)[1]-y) < 5 for t in silk))
+        legends = {" ".join(t.GetText().split()) for t in silk}
+        for phrase in ("SW1 RESET BOTH", "SW2 BOOTSEL HOLD AT RESET FOR RP USB BOOT",
+                       "JP1 RESET BOTH", "JP2 RP HOLD FIT TO STOP", "JP3 REMOTE RST FIT TO ENABLE",
+                       "JP4 ROM WRITE FIT TO ARM", "USB 0 CONSOLE 1 MANAGEMENT",
+                       "TEST ROM JP2 ONLY RUN ALL OPEN", "POWER OFF BEFORE CHANGING JUMPERS"):
+            self.assertIn(phrase, legends)
+
     def test_assembly_legends(self):
         blocks = {"U1": "CPU", "U2": "CLK", "U3": "ROM", "U4": "I/O", "U5": "USB", "U187": "PWR"}
         for sheet, block in (("dram", "DRAM"), ("refresh", "REF"), ("local", "CTRL"), ("interface", "I/O"), ("reset", "RST")):
@@ -306,7 +340,7 @@ class PlacementTests(unittest.TestCase):
             if item.GetClass() != "PCB_TEXT" or item.GetLayer() not in (k.F_SilkS, k.B_SilkS):
                 continue
             ref, *words = item.GetText().split()
-            if not ref.startswith(("U", "J", "SW", "X", "Y")):
+            if not re.fullmatch(r"(?:U|JP?|SW|X|Y)\d+", ref):
                 continue
             self.assertNotIn(ref, labels)
             labels[ref] = words
@@ -317,7 +351,11 @@ class PlacementTests(unittest.TestCase):
             self.assertGreaterEqual(k.ToMM(item.GetTextThickness()), 0.15)
             bounds = fp.GetBoundingBox(False, False)
             bounds.Inflate(k.FromMM(5))
-            self.assertTrue(bounds.Contains(item.GetPosition()), ref)
+            # Multi-line control legends can extend past the part. Keep the ink close.
+            if ref.startswith(("JP", "SW")):
+                self.assertTrue(bounds.Intersects(item.GetBoundingBox()), ref)
+            else:
+                self.assertTrue(bounds.Contains(item.GetPosition()), ref)
             if ref in blocks:
                 self.assertEqual(words[0], blocks[ref], ref)
                 if ref not in short:

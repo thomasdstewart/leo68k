@@ -33,7 +33,7 @@ The northbridge remains standard logic. The [Step 14G power changes](power.md#ro
 add 14 VCC vias for a back-layer bridge and widen the AUX feed.
 [Remote reset](management.md#remote-reset) adds 20 footprints and 52
 vias to that layout without moving earlier parts. The front JP3 beside
-SW1 is marked FIT TO ARM. Q1 goes to pin 1, MR# to pin 2. U202 and U204
+SW1 is marked FIT TO ENABLE. Q1 goes to pin 1, MR# to pin 2. U202 and U204
 are on the front and U201 and U203 on the back. The two timing networks
 sit beside U204. The four new VCC bypass distances are 2.34–2.67 mm.
 In2 extends VCC from X 215 to 228 over Y 74–110 in absolute KiCad mm.
@@ -53,7 +53,7 @@ The earlier visual review does not cover this routing.
 
 Step 14F keeps four layers and the existing logic placement. R44 moves
 2.30 mm east and R47 moves 0.34 mm west for USB routing.
-Each IC has a label on its own side, 56 on the front and 53 on the back.
+Each IC has a label on its own side, 56 on the front and 57 on the back.
 Individual labels keep the circuit role visible when the same part occurs
 in several blocks. The [parts table](../README.md#parts) groups identical
 schematic values and lists every reference. Use the first page of each
@@ -69,11 +69,56 @@ connections for its role on this board.
 | 4x2, OC, SIPO, XCVR | Four 2-input gates, open collector, serial-in parallel-out, transceiver |
 
 U2, U129, U136 and U177 have room for the reference and block only.
-The other 105 show the part family, with a function where space permits.
+The other 109 show the part family, with a function where space permits.
 Both faces use 0.8 mm lettering and 0.15 mm strokes for the new marks.
-J1–8, JP1–3, SW1–2, X1 and Y1 are labelled too. Test the final
+J1–8, JP1–4, SW1–2, X1 and Y1 are labelled too. Test the final
 silkscreen after mask clipping and assembly. Keep the four LED legends
 and cathode marks clear.
+
+
+### External controls and pin legends
+
+**Step 14J.** Read the front with J7 at the top. The “1” marks the
+first contact. Read J7 and J8 left to right, J3 and J6 top to bottom.
+Do a continuity check from the mating face before powering a cable.
+The [assembly PDF](../hardware/leo68k-assembly.pdf) includes both views.
+
+| Header | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| J3 SWD | VTREF | SWCLK | GND | SWDIO | RUN | GND |
+| J6 radio | 3V3 | GND | ESP_RX | ESP_TX | EN | GND |
+| J7 RTC | 3V3 | GND | SDA | SCL | INT# | GND |
+| J8 panel | IN0 | IN1 | GND | OUT0 | OUT1 | GND |
+
+J3 is a project-specific 1×6, 2.54 mm header. A 2×5 Cortex Debug
+cable needs an adapter. Using KiCad 9 `Connector:Conn_ARM_JTAG_SWD_10`
+as the probe pinout, map probe 1, 4, 3, 2, 10 and 5 respectively
+to J3.1–6. Tie probe ground detect 9 to ground as required. Leave
+6 and 8 open, 7 keyed. Check the actual probe first. VTREF senses
+3.3 V only. Drive RUN open-drain only. See [RP2350 release 9](../datasheets/rp2350-release-9.pdf),
+pp. 1328–1334, for U4 pin functions. Remove JP2 before debugging.
+
+J6 names the ESP end. ESP_RX receives from the RP. See the [carrier
+guide](network.md). J7 requires 3.3 V pulls. J8 IN0/1 go to dry
+switches to ground and OUT0/1 to high-impedance lamp drivers.
+J4 carries USB data and VBUS sense. The arrow at J5 points into the
+card socket. The lower-right legend gives the initial clock, diagnostic
+and normal shunt settings and the two [CDC roles](management.md).
+
+| Control | Action |
+| --- | --- |
+| SW1 or JP1 | Assert MR# at U187. Reset the 68030 and then U4 via U197, U192 and R37. JP1 holds both in reset. |
+| SW2 | Hold through reset release to enter the RP USB bootloader. It does not reset the board by itself or reprogram U3. |
+| JP2 | Ground RP_RUN. Fit only this shunt for the standalone test ROM. |
+| JP3 | Enable the qualified remote reset path. Leave open except during service. |
+| JP4 | Permit ROM writes subject to software arming. Leave open for write protection. |
+
+Power down before changing shunts. Run with all four open for normal
+monitor and NetBSD use. Recheck labels after connector and mounting
+changes. The 14J board edits affect only front silk including the
+R38 label position. The layout tests check the net under each legend,
+alignment, control text and minimum stroke. The review uses rendered
+artwork. Physical print and access remain open.
 
 ### Resistors and capacitors
 
@@ -361,7 +406,7 @@ and tolerances with each result.
 
 | Procedure | Pass limits |
 | --- | --- |
-| With power off, inspect both populated faces under magnification against the assembly PDF. Read each legend and check orientation, LED windows and probe access with the harness fitted. | All 109 IC references and 15 connector, jumper, switch and clock labels legible on the correct side. All 215 R/C references and 18 network labels readable. Each pack dot matches the pin 1 mark. No ink on exposed pads, clipped characters, reversed marks or blocked service points. |
+| With power off, inspect both populated faces under magnification against the assembly PDF. Read each legend and check orientation, LED windows and probe access with the harness fitted. | All 113 IC references and 16 connector, jumper, switch and clock labels legible on the correct side. All 24 header pin legends align with the wired contacts. All 221 R/C references and 18 network labels readable. Each pack dot matches the pin 1 mark. No ink on exposed pads, clipped characters, reversed marks or blocked service points. |
 | With power off, gauge U1, J2 and U3 against their approved drawings. Seat and remove each with adjacent parts fitted. Mate all plugs, operate both switches and jumpers, cycle the card and check J6 against the antenna template. | Every pin and locator aligns, zero forced contacts, collisions or interference through the full travel. All latches engage. No host material enters the specified antenna clearance. |
 | With power disconnected, use the test point CSV on each face. Check TP2 against J1.1 and J1.3, TP3 against J1.5, TP4 against J1.7, TP25 against J1.2 and TP104 against C26.1. Check each remaining pad against its schematic net. Check access with the intended probe and fitted hardware. | All 98 labels uniquely identify the correct pad. No missing or mirrored numbers, obscured marks, probe slips or contact with adjacent copper. Verify continuity to an independent node on each accessible net. |
 | Check rails at TP2–4 and TP104 against local grounds using the [power sequence](schematic.md#bench-checks--open). Fit JP2. Deskew active probes at TP21–24, U1.E1, U188.1/.13, U129.2, U2.7, U134–136.11, U144.11 and U179.11. Repeat at both clock targets. | Meet all rail limits, period 40–80 ns, phases 19–61 ns, edges ≤4 ns and receiver skew ≤0.5 ns. |

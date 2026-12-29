@@ -31,7 +31,7 @@ issuing a revision. The date identifies the design, independent of the plot
 or fabrication date. Both pages of the assembly PDF include the
 [corresponding silkscreen](../docs/layout.md#assembly-legends). The back
 view is mirrored for reading from the underside. Use the [test point
-map](../docs/layout.md#finding-a-test-point) to locate the 98 numbered
+map](../docs/layout.md#finding-a-test-point) and [header and control guide](../docs/layout.md#external-controls-and-pin-legends) to locate the 98 numbered
 probe pads. Keep their reference fields visible on the same side as the pad.
 
 [Step 14C](../docs/qualification.md) records the sourcing and electrical

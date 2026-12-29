@@ -277,14 +277,14 @@ or quotes. Never treat missing approval as a pass.
 > anything that still needs a sample or supplier response. Finish with
 > `make check` and reconcile the register against the cleaned log.
 
-### 14J · Label headers, jumpers and switches — open
+### 14J · Label headers, jumpers and switches — offline review complete
 
-- [ ] Check the [pin assignments](docs/schematic.md) against the exported
+- [x] Check the [pin assignments](docs/schematic.md) against the exported
   netlist and mating view. Mark pin 1, ground, voltage and signal direction
   where relevant. Compare J3 with named SWD probe standards and publish
   the adapter mapping if needed. VTREF is sense only. Mark power and
   data roles on the external connectors and card orientation at J5.
-- [ ] Label each pin of J6 radio, J7 RTC and J8 panel. Check these proposed
+- [x] Label each pin of J6 radio, J7 RTC and J8 panel. Check these proposed
   legends in pin order against the board as viewed from the component side.
 
   | Header | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -294,12 +294,17 @@ or quotes. Never treat missing approval as a pass.
   | J7 RTC | 3V3 | GND | SDA | SCL | INT# | GND |
   | J8 panel | IN0 | IN1 | GND | OUT0 | OUT1 | GND |
 
-- [ ] Mark JP1–JP4 with their fitted function and safe defaults. Distinguish
+- [x] Mark JP1–JP4 with their fitted function and safe defaults. Distinguish
   master reset, RP hold, remote reset enable and ROM write enable. Verify
   [SW1 resets both processors](docs/management.md#remote-reset) and SW2
   selects RP USB boot when held through RUN release. Add a short line of
   first-use guidance in the free lower-right area. Reserve screw clearance
   for 14M. Revisit the legends after 14K–M.
+
+- [x] [Labelled all 24 header pins](docs/layout.md#external-controls-and-pin-legends),
+  four shunts, both switches, USB and card entry. Verified assembly views,
+  net alignment and unchanged copper. J3 needs a Cortex Debug adapter.
+- [ ] Check the actual print and mated clearances on the first article.
 
 **Prompt**
 
