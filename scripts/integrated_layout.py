@@ -1,4 +1,4 @@
-"""Place the D power section with KiCad 9. Do not write to the C project."""
+"""Place and route the D power section with KiCad 9. Do not write to the C project."""
 
 import csv
 from collections import Counter
@@ -8,6 +8,8 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 import pcbnew as k
+
+from scripts.integrated_copper import route
 
 OUT = Path("build/rev-d")
 MM = k.VECTOR2I_MM
@@ -23,6 +25,8 @@ POSITIONS = {
     "J9": (32, 3.675), "J10": (20, 8), "U300": (41.8, 10.1),
     "C300": (32, 11.4), "C301": (44.6, 3.5), "C302": (40.4, 3.5),
     "R300": (38, 16.5), "R301": (29, 16.5),
+    # Reverse side at J9. The left and right CC pads swap when flipped.
+    "D301": (32, 10), "D302": (33.25, 4.1), "D303": (30.25, 4.1),
     # Contract interlocks
     "Q300": (49, 9.5), "Q301": (49, 15),
     "R302": (49, 3), "R303": (49, 5.6),
@@ -38,7 +42,7 @@ POSITIONS = {
     "R323": (82, 13), "R324": (82, 16), "R325": (87, 6),
     # Clock regulator and retriggerable detector, below the IN20 corridor
     "U303": (104, 7.6), "C315": (101, 3.9), "C316": (107, 3.9),
-    "U304": (104, 14.5), "C317": (105.5, 11.2), "R317": (104, 17.6),
+    "U304": (104, 14.5), "C317": (105.5, 11.2), "R317": (108.35, 83.15),
     "R318": (110, 10.4), "C318": (110, 13), "R319": (110, 16),
     # 5 V module. Put the small high-frequency bypasses closest to pins 1 and 11.
     "U302": (151, 10), "R315": (137, 8.5), "R316": (137, 11.2),
@@ -55,7 +59,8 @@ POSITIONS = {
     "R328": (187, 9), "R329": (187, 12), "R330": (192, 13),
     "R331": (192, 16), "R332": (202, 12), "R333": (202, 15),
 }
-ROTATION = {"J9": 180, "C310": -90, "C314": 90, "L300": 180,
+BACK = {"D301", "D302", "D303", "R317"}
+ROTATION = {"R317": -90, "D302": 90, "D303": 90, "J9": 180, "C310": -90, "C314": 90, "L300": 180,
             "C311": 180, "C312": 180, "C313": 180, "C322": 180, "C323": 180}
 
 
@@ -81,6 +86,7 @@ def extend(b):
                       .replace("J1 LOOM", "J1 TEST").replace("2026-12-26", "2026-12-29"))
     for ref, x in (("H1", 55), ("H2", 265)):
         b.FindFootprintByReference(ref).SetPosition(MM(x, 25))
+    b.FindFootprintByReference("TP21").Reference().SetPosition(MM(157.45, 99.4))
     j = b.FindFootprintByReference("J1")
     j.SetValue("RAIL TEST")
     j.SetFPID(k.LIB_ID("PD", "Rail_Test_2x05"))
@@ -124,6 +130,9 @@ def place(b):
         f.SetPath(k.KIID_PATH(comp.find("sheetpath").get("tstamps")+comp.findtext("tstamps")))
         f.Reference().SetVisible(False)
         f.Value().SetVisible(False)
+        b.Add(f)
+        if ref in BACK:
+            f.Flip(f.GetPosition(), k.FLIP_DIRECTION_TOP_BOTTOM)
         angle = ROTATION.get(ref, 0)
         f.SetOrientationDegrees(angle)
         if ref == "U301":
@@ -131,7 +140,6 @@ def place(b):
             f.Reference().SetTextSize(MM(0.55, 0.55))
             f.Reference().SetTextThickness(k.FromMM(.09))
             f.Reference().SetVisible(True)
-        b.Add(f)
         actual = {p.GetNumber() for p in f.Pads() if p.GetNumber()}
         expected = {pin for part, pin in pins if part == ref}
         assert actual == expected, (ref, actual ^ expected)
@@ -146,6 +154,9 @@ def place(b):
             p.SetNet(nets[signal])
         x, y = POSITIONS[ref]
         f.SetPosition(MM(50+x, 20+y))
+        row.update(x=x, y=y, angle=angle, side="B" if ref in BACK else "F")
+        if ref in BACK:
+            continue  # Back placements checked by DRC against the populated board.
         # Reserve 1 mm between footprint boxes, including courtyards. Only
         # the USB-C shell may project beyond the north edge.
         box = f.GetBoundingBox(False, False)
@@ -157,9 +168,8 @@ def place(b):
             gap = max(left-east, west-right, top-south, north-bottom)
             assert gap >= 1, (ref, other, gap)
         occupied[ref] = left, top, right, bottom
-        row.update(x=x, y=y, angle=angle)
     with (OUT/"placement.csv").open("w") as stream:
-        writer = csv.DictWriter(stream, fieldnames="ref value footprint group x y angle".split(),
+        writer = csv.DictWriter(stream, fieldnames="ref value footprint group x y angle side".split(),
                                 lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
@@ -169,8 +179,15 @@ def main():
     b = k.LoadBoard("hardware/leo68k.kicad_pcb")
     before = extend(b)
     place(b)
-    k.ZONE_FILLER(b).Fill(b.Zones())
+    route(b)
+    # Reload before the fill so the layer and connectivity caches include
+    # all new vias. A stale fill can bury vias in unrelated plane copper.
     pcb = OUT/"leo68k.kicad_pcb"
+    k.SaveBoard(str(pcb), b)
+    del b
+    b = k.LoadBoard(str(pcb))
+    b.BuildConnectivity()
+    k.ZONE_FILLER(b).Fill(b.Zones())
     k.SaveBoard(str(pcb), b)
     pcb.write_text(pcb.read_text().replace('(paper "A4")', '(paper "A3")')
                    .replace('(rev "C")', '(rev "D")').replace('2026-12-26', '2026-12-29'))
@@ -183,22 +200,16 @@ def main():
         assert b.FindFootprintByReference(ref).GetPosition() == MM(x, y), ref
     print(f"Outline 220 x {HEIGHT} mm with four 5 mm corner offsets")
     after = routes(b)
-    assert Counter({((x,y+DELTA.y), (u,v+DELTA.y), *etc): count
-                    for ((x,y), (u,v), *etc), count in before.items()}) == after
-    print(len(b.GetFootprints()), "footprints,", sum(after.values()), "unchanged tracks and vias")
-    for args in (["drc", "--schematic-parity", "--format", "json", "-o", "drc.json"],
-                 ["export", "pdf", "--black-and-white", "--layers", "F.Fab,F.Silkscreen,Edge.Cuts",
-                  "-o", "placement.pdf"]):
-        subprocess.run(["kicad-cli", "pcb", *args, "leo68k.kicad_pcb"], cwd=OUT, check=True)
+    inherited = Counter({((x,y+DELTA.y), (u,v+DELTA.y), *etc): count
+                    for ((x,y), (u,v), *etc), count in before.items()})
+    assert not (inherited - after)
+    print(len(b.GetFootprints()), "footprints,", sum(inherited.values()), "inherited tracks and vias")
+    subprocess.run(["kicad-cli", "pcb", "drc", "--schematic-parity", "--format", "json",
+                    "-o", "drc.json", "leo68k.kicad_pcb"], cwd=OUT, check=True)
     drc = json.loads((OUT/"drc.json").read_text())
-    with (OUT/"placement.csv").open() as stream:
-        added = {row["ref"] for row in csv.DictReader(stream)}
-    # During 14Q only the new circuit may have airwires.
-    for gap in drc["unconnected_items"]:
-        assert any(added.intersection(i["description"].split()) for i in gap["items"]), gap
     print(len(drc["unconnected_items"]), "open connections")
     print(Counter(v["type"] for v in drc["violations"]))
-    assert not drc["schematic_parity"] and not drc["violations"]
+    assert not drc["schematic_parity"] and not drc["violations"] and not drc["unconnected_items"]
 
 
 if __name__ == "__main__":

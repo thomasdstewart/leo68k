@@ -1,7 +1,8 @@
 # Routed board
 
 **Revision C reference.** See [Revision D](integrated-power.md) for the larger
-single motherboard with onboard USB-C power. Keep both revisions on hold.
+single motherboard with onboard USB-C power and the [14R review](rev-d-routing.md)
+for updated plots, coordinates and assembly risks. Keep both revisions on hold.
 
 **Steps 11, 14F and 14G · Revision C engineering layout.** The 220 × 135 mm board
 passes KiCad connectivity, DRC and schematic parity on four copper layers.

@@ -1,7 +1,8 @@
 # Fabrication review
 
 **Revision C reference.** See [Revision D](integrated-power.md) for the larger
-single motherboard with onboard USB-C power. Keep both revisions on hold.
+single motherboard with onboard USB-C power and the [14R review](rev-d-routing.md)
+for updated plots, coordinates and assembly risks. Keep both revisions on hold.
 
 **HOLD both bare boards and assembly.** Revision C retains four layers
 and measures 220 × 135 mm. [Step 14B](mechanical.md) replaces

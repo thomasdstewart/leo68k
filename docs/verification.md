@@ -123,7 +123,7 @@ the following sweep. Extra waits apply to each memory instruction.
 The third wait exceeds the cycle budget at both clocks. At 25 MHz it
 also misses the ACK deadline. Qualify arbitration, XIP and interrupt
 contention before releasing any clock. Keep the 25 MHz option on hold.
-Rerun the C copper checks after routing D. The 14Q regulator and current
+Repeat the complete C qualification on [routed D](rev-d-routing.md) in 14T–U. The 14Q regulator and current
 limit margins remain unresolved.
 
 ## Simulation
@@ -164,7 +164,7 @@ removed. The virtual Linux and UART peers use isolated test traffic.
 ## Physical checks · open
 
 No measurements, RF test, card endurance, factory preview, fabrication
-or real boot occurred. After 14R–V use the [power procedure](integrated-power.md#open-validation)
+or real boot occurred. After 14S–V use the [power procedure](integrated-power.md#open-validation)
 on protected loads. Scope TP21 and the clock receivers before VCC reaches
 4.75 V. Require 40–80 ns period, 19–61 ns phases, ≤4 ns edges and
 ≤0.5 ns skew. Then follow the linked procedures for [JP2 and LED1](bringup.md#bench-checks--open),

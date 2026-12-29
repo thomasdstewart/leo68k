@@ -105,6 +105,12 @@ class Supply:
         self.add("D", "SS34", "Diode_SMD:D_SMB", "K A", "IN20 GND")
         self.c("100n 50V", "PD20")
 
+        self.group("J9   /   transient protection", same_column=True)
+        self.add("D", "TVS2200DRVR", "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm",
+                 "GND GND GND IN IN IN EP", "GND GND GND PD20 PD20 PD20 GND")
+        for channel in ("CC1", "CC2"):
+            self.add("D", "TPD1E10B06DYAR", "Diode_SMD:D_SOD-523", "IO GND", [channel, G])
+
     def rails(self):
         self.group("VCC   /   5.09 V 10 A")
         self.add("U", "LMZ23610TZ", SOT+"Texas_NDY0011A",
@@ -127,7 +133,7 @@ class Supply:
         self.add("U", "SN74LVC1G123DCUR", SO+"VSSOP-8_2.3x2mm_P0.5mm",
                  "A B CLR GND Q C RC VCC", "GND CLK_TAP AUX GND CLOCK_OK CK_C CK_RC AUX")
         self.c("100n", "AUX")
-        self.r("220", "CLK.0", "CLK_TAP")
+        self.r("220", "CLK.0", "CLK_TAP", fp="Resistor_SMD:R_0402_1005Metric")
         self.r("10k", "AUX", "CK_RC")
         self.c("470p", "CK_C", "CK_RC")
         self.r("47k", "CLOCK_OK")

@@ -1,6 +1,6 @@
 # Revision D · onboard USB-C power
 
-**14P and 14Q · engineering hold. Do not fabricate, populate or energise.**
+**14P–R · engineering hold. Do not fabricate, populate or energise.**
 Use one four-layer 220 × 155 mm motherboard. J9 takes a USB-C PD
 charger offering **fixed 20 V at 3 A** and a 60 W C-to-C cable. J4
 Micro-B still carries [console and management](management.md). The
@@ -9,7 +9,8 @@ nor a separate power processor participates in startup.
 
 [Full schematic, supply on sheet 7](https://github.com/thomasdstewart/leo68k/blob/main/hardware/rev-d/schematic.pdf)
 · [Placement drawing](https://github.com/thomasdstewart/leo68k/blob/main/hardware/rev-d/placement.pdf)
-· [75 added positions](https://github.com/thomasdstewart/leo68k/blob/main/hardware/rev-d/placement.csv)
+· [Copper layers](https://github.com/thomasdstewart/leo68k/blob/main/hardware/rev-d/board.pdf)
+· [78 added positions](https://github.com/thomasdstewart/leo68k/blob/main/hardware/rev-d/placement.csv)
 
 ```text
 J9 ── U301 reverse-blocking breaker ── U302 5 V buck ─┬─ CPU, DRAM, logic
@@ -59,7 +60,8 @@ clock load uses a linear regulator.
 - U300 uses [STUSB4500 DS12499 Rev 7 pp. 4–9, 11–13, 19–23, 25 and 32](https://raw.githubusercontent.com/usb-c/STUSB4500/master/Doc/stusb4500_datasheet_v7.pdf).
   J9 powers VDD directly. CC1DB and CC2DB connect to their CC pins.
   Leave data pins open. C300 and C304 present 4.8 µF nominal to the
-  source. Check total before the breaker stays below 10 µF. C301 and
+  source before D301 and parasitics. Keep the total ahead of the breaker
+  below 10 µF. C301 and
   C302 decouple internal regulators. R300 and R301 provide 1 kΩ
   discharge paths on opposite sides of U301. Rate each for ≥0.5 W.
 - **Factory defaults are unsuitable.** With only current-limited 5 V
@@ -83,9 +85,8 @@ clock load uses a linear regulator.
   21.72 and 17.04 V. R312 sets the latch-off breaker. ITIMER is open
   for minimum delay. C303 gives about 0.91 V/ms nominal, or about
   80 mA into 88 µF. PG clamps V_EN during charging. D300 limits
-  negative excursions at OUT. **Input surge and CC protection remain
-  open.** Coordinate capacitance and clamping with all absolute limits
-  before routing. Check reverse leakage with J4 attached.
+  negative excursions at OUT. [D301–303](rev-d-routing.md#inlet-protection)
+  protect the inlet. Qualify actual transients and CC faults in 14T. Check reverse leakage with J4 attached.
 
 ### Startup, clock and reset
 
@@ -132,7 +133,8 @@ clock load uses a linear regulator.
 
 ## Placement and automated evidence
 
-The 75 supply positions now occupy a 20 mm strip across the north edge.
+The 20 mm strip across the north edge holds 77 supply positions.
+R317 sits on the back beside TP21 in the logic area.
 The [previous placement](https://github.com/thomasdstewart/leo68k/blob/1af9af0/hardware/rev-d/placement.pdf)
 used 45 mm. Board height drops from 180 to 155 mm, saving 55 cm²
 (13.9%). The mounting holes remain 5 mm from the edges, with centre
@@ -141,16 +143,16 @@ spacing of 210 × 145 mm. Update the enclosure drawing before drilling.
 J9 and J10 move left. The clock circuitry sits near the middle, U302
 near the rail pads and U306 and U307 to the right. U302's 15.62 mm
 footprint box leaves 2.19 mm on each side of the strip. The generator
-requires 1 mm between supply boxes and reserves both top corners.
+requires 1 mm between front supply boxes and reserves both top corners.
 Only J9 may overhang the board. The position table includes rotation
 in KiCad degrees so the switch pad on L300 faces U306.
 
 **Placement calculation.** The straight line from U302 pin 11 to J1
 pin 1 falls from 39.7 to 19.7 mm. The first 155 mm trial put those
 pads 65.8 mm apart. Moving U302 toward J1 lengthens the lower-current
-protected 20 V feed instead. Allow a wide path along the north edge
-above the clock parts, with a continuous return. Check drop, temperature
-and coupling in 14R. These distances are between pad centres before routing.
+protected 20 V feed instead. The wide path runs along the north edge
+above the clock parts. See the [routed inlet model](rev-d-routing.md#dc-simulation)
+and qualify temperature and coupling in 14T. These distances are between pad centres before routing.
 
 ```sh
 python3 -m scripts.integrated
@@ -160,26 +162,24 @@ cmp hardware/rev-d/placement.csv build/rev-d/placement.csv
 python3 -m unittest discover -s tests -p test_integrated.py
 ```
 
-KiCad 9.0.2 reports 554 footprints, zero ERC, clearance or parity
-violations and **192 open connections**, each touching at least one
-new position. All 18,601 inherited tracks and vias match after
+KiCad 9.0.2 reports 557 footprints, no ERC or DRC violations,
+no parity errors and zero opens. All 18,601 inherited tracks and vias match after
 translation. The CSV gives mm from the top left. J9 faces north.
 The added positions include eight ICs, 34 resistors, 25 capacitors,
-four MOSFETs, one diode, one inductor and two connector footprints.
+four MOSFETs, four diodes, one inductor and two connector footprints.
 Generated files live in `build/rev-d/`. The supply uses passive pin
 types for connectivity checks and retains rail flags at J1.
 
-**Simulation scope.** Seven tests check the net boundary, pin maps,
+**Simulation scope.** Nine tests check the net boundary, pin maps,
 contract gates, DC limits, startup estimates, reset network and
-placement inventory and spacing. There is no time-domain converter, PD, thermal or
+placement, clamps and routing. The inlet sheet model covers DC copper
+loss only. There is no time-domain converter, PD, thermal or
 power-loss simulation. The old controller simulation applies to C only.
 
 ## Open validation
 
-- **14R** Route the new section. Place R317 at the clock source,
-  keep feedback and switch loops short, add thermal vias and continuous
-  returns. Inspect the U301 split lands, J9 lead fit and board edge,
-  QFN paste, mechanical clearance, voltage drop, tap loading and EMC.
+- **14R follow-up** See the [inspection and bench checklist](rev-d-routing.md)
+  for inlet protection, tap loading, return paths, AUX drop, paste and fit.
 - **14S–U** Confirm exact supplier codes, NVM process, capacitor
   derating, divider tolerances and fault energy. Resolve narrow trip
   margins and any unsafe rail decay before repeating Step 19.

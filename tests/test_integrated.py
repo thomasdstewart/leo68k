@@ -1,4 +1,4 @@
-"""14P/Q connectivity and DC bounds. No analogue or bench results."""
+"""14P–R connectivity and DC bounds. No analogue or bench results."""
 
 import csv
 from collections import Counter
@@ -40,7 +40,7 @@ class Integrated(unittest.TestCase):
                          ("CC1 CC1 NC CC2 CC2 GND PSCL PSDA DISCH GND NC GND GND NC NC SINK# "
                           "NC VMON NC OK2# PD_1V2 GND PD_2V7 PD20 GND").split())
         self.assertEqual({r for r, (_, nets) in self.parts.items() if "PD20" in nets},
-                         {"J9", "U300", "U301", "R300", "R302", "R304", "R306", "R308", "C300", "C304"})
+                         {"J9", "U300", "U301", "R300", "R302", "R304", "R306", "R308", "C300", "C304", "D301"})
 
     def test_both_open_drains_must_sink(self):
         self.assertEqual(self.parts["U301"][1],
@@ -111,9 +111,16 @@ class Integrated(unittest.TestCase):
         self.assertEqual({r["ref"]: r["value"] for r in rows},
                          {r: v for r, (v, _) in self.parts.items()})
         self.assertEqual(Counter(r["ref"][0] for r in rows),
-                         dict(U=8, R=34, C=25, Q=4, D=1, L=1, J=2))
+                         dict(U=8, R=34, C=25, Q=4, D=4, L=1, J=2))
         for row in rows:
-            self.assertTrue(0 < float(row["x"]) < 220 and 0 < float(row["y"]) < 20)
+            ref = row["ref"]
+            self.assertEqual(row["side"], "B" if ref in ("D301", "D302", "D303", "R317") else "F")
+            x, y = float(row["x"]), float(row["y"])
+            if ref == "R317":
+                self.assertLess(dist((x, y), (108.5, 81)), 2.5)  # TP21
+                self.assertIn("0402", row["footprint"])
+            else:
+                self.assertTrue(0 < x < 220 and 0 < y < 20)
             self.assertIn(int(row["angle"]), (-90, 0, 90, 180))
 
     def test_north_strip(self):
@@ -137,3 +144,42 @@ class Integrated(unittest.TestCase):
         self.assertLess(dist((x-1.4625, y), (lx+1.35, ly)), 3.5)  # SW2 to L300.1
         self.assertLess(dist(xy["C323"], xy["L300"]), 6)
         self.assertLess(dist(xy["C322"], xy["U306"]), 5)
+
+    def test_inlet_clamps(self):
+        self.assertEqual(self.parts["D301"],
+                         ("TVS2200DRVR", ["GND"] * 3 + ["PD20"] * 3 + ["GND"]))
+        for i in (1, 2):
+            self.assertEqual(self.parts[f"D{301+i}"], ("TPD1E10B06DYAR", [f"CC{i}", "GND"]))
+        xy = {r["ref"]: (float(r["x"]), float(r["y"])) for r in self.rows}
+        for ref, x in (("D302", 33.25), ("D303", 30.25), ("D301", 34.4)):
+            self.assertLess(dist(xy[ref], (x, 7.35)), 4)
+
+    def test_copper_artwork(self):
+        lengths, vias = Counter(), Counter()
+        holes = set()
+        with (SOURCE/"routes.csv").open() as stream:
+            for net, layer, width, x, y, u, v in list(csv.reader(stream))[1:]:
+                w, x, y, u, v = map(float, (width, x, y, u, v))
+                self.assertIn(layer, ("F", "B", "I", "V"))
+                for a, b in ((x, y), (u, v)):
+                    self.assertTrue(0 < a < 220 and 0 < b < 155)
+                if layer == "V":
+                    self.assertEqual((x, y), (u, v))
+                    self.assertNotIn((x, y), holes)
+                    holes.add((x, y))
+                    self.assertGreaterEqual(w/4, .075)  # half-diameter finished hole
+                    vias[net] += 1
+                else:
+                    self.assertGreaterEqual(w, .1)
+                    self.assertNotEqual((x, y), (u, v))
+                    lengths[net] += dist((x, y), (u, v))
+                if net == "BUCK_SW":
+                    self.assertEqual(layer, "F")
+        self.assertGreater(lengths["BUCK_SW"], 0)
+        self.assertLess(lengths["BUCK_SW"], 5)
+        self.assertTrue(0 < lengths["CLK.0"] < 2)
+        self.assertTrue(100 < lengths["CLK_TAP"] < 102)
+        self.assertEqual(vias["CLK_TAP"], 14)
+        self.assertLess(.12 * lengths["CLK_TAP"] + .30 * vias["CLK_TAP"] + 3, 20)
+        self.assertEqual([vias[n] for n in ("PD20", "IN20", "VCC", "3V3", "GND")],
+                         [16, 22, 22, 6, 98])

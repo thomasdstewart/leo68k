@@ -17,8 +17,9 @@ No power daughterboard, panel tray or supply loom is required. The
 | 14H–J | Baseline package, findings and controls reviewed offline | Recheck the new revision and close 14H |
 | 14K–M | External power prototype design superseded, dual CDC and four mounts retained | Verify the new inlet, clearance, standoffs and cable loads |
 | 14N–O | Revision C sourcing map and reproducible JLCPCB HOLD package | Requalify all changed parts and regenerate all outputs |
-| 14P–Q | Single-board power requirements and integrated design | Complete copper and qualification before release |
-| 14R–V | Open | Route and inspect, source parts, close timing and protection, reverify, freeze |
+| 14P–Q | Single-board power requirements and integrated design | Qualify startup and fault response |
+| 14R | [Routed D and inspected both faces](docs/rev-d-routing.md) | Resolve tap return paths, AUX drop, clamping and assembly exceptions |
+| 14S–V | Open | Source parts, close electrical margins, reverify, freeze |
 | 15A–F | NetBSD reference, emulator and diagnostic kernel with MMU and fault recovery | Check real CPU and devices |
 | 16–18 | Shell, persistent SD root, upload and PPP tested in simulation | Timing, recovery, security and physical peripherals |
 | 19 | [Clean rebuild and boot checks](docs/verification.md) complete offline | Repeat for routed D and measure the first article |
@@ -476,7 +477,7 @@ or quotes. Never treat missing approval as a pass.
 - [x] Spread the 75 positions across a 20 mm strip. Keep the four
   mounting centres 5 mm from each edge. Check the revised outline,
   connector access, supply pad spacing and inherited copper in KiCad.
-- [ ] Carry 192 open connections, physical review and qualification into 14R–U.
+- [x] Close the 192 initial opens in 14R. Carry qualification into 14S–U.
   Keep C frozen as a reference only.
 
 **Prompt**
@@ -486,17 +487,23 @@ or quotes. Never treat missing approval as a pass.
 > layout extension. Check the netlist, fit and preserved copper against C.
 > Record open connections and hold all manufacturing outputs.
 
-### 14R · Route and inspect Revision D — open
+### 14R · Route and inspect Revision D — complete offline, engineering hold
 
-- [ ] Add coordinated J9 transient protection. Place the clock tap at its
+- [x] Add J9 transient protection and check its limits. Place the clock tap at its
   source. Check U301 paste apertures and both buck switching loops.
   Verify the longer protected 20 V feed past the clock section.
   Complete power and sense routing, ground and power
   planes, thermal vias, tap loading and return paths. Refill and require
   zero opens, parity errors and DRC errors. Check enclosure and access.
-- [ ] Recount C exceptions including 740 small texts, 848 via risks,
+- [x] Recount C exceptions including 740 small texts, 848 via risks,
   80 pickup offsets, three close XY pairs and U4 courtyard/process limits.
   Inspect stencil, annular rings, polarity, keepouts and supplier rails.
+- [x] Record the [routing review](docs/rev-d-routing.md). All 18,601 C tracks
+  and vias retained. Zero opens. The registration screen still flags
+  848 vias. Review 91 origins, including 11 new ones, in 14S and 14U.
+- [ ] Resolve the AUX drop estimate, clock branch and return gaps,
+  clamp limits and thermal margins in 14T. Verify mechanical fit,
+  stencil, polarity and process exceptions in 14U and on first articles.
 
 **Prompt**
 
@@ -508,8 +515,8 @@ or quotes. Never treat missing approval as a pass.
 
 - [ ] Refresh 14C and 14N for every placement including power, cable,
   ratings, package drawings and manual assembly. Resolve C quote gaps,
-  U4 stepping, L1 and socket fit. Specify U300 NVM programming, readback
-  and the J10 probe fixture. Obtain approval for every substitution.
+  U4 stepping, L1 and socket fit. Include D301–303 and the 0402 R317.
+  Specify U300 NVM programming, readback and the J10 probe fixture. Obtain approval for every substitution.
 
 **Prompt**
 
@@ -584,7 +591,7 @@ image hashes before any production decision.
 ## NetBSD and networking
 
 **Steps 15–19 are complete offline.** The board remains on engineering
-hold. Next is 14R, followed by sourcing, timing, verification and freeze. Use the leo68k memory map and devices. Keep source pins,
+hold. Next is 14S sourcing, followed by timing, verification and freeze. Use the leo68k memory map and devices. Keep source pins,
 patches and cross-build scripts in `netbsd/`, and generated trees and
 logs in `build/`. Save console logs and image hashes for each boot.
 A reference-machine boot alone cannot verify this port.
