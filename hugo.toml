@@ -94,5 +94,9 @@ target = "static/downloads/pd-wiring.csv"
 source = "hardware/J1-guide.scad"
 target = "static/downloads/J1-guide.scad"
 
+[[module.mounts]]
+source = "hardware/mounting.svg"
+target = "static/downloads/mounting.svg"
+
 [[module.imports]]
 path = "github.com/gohugo-ananke/ananke/v2"

@@ -436,7 +436,7 @@ def main():
         for path in [REVIEW / "schematic.pdf", REVIEW / "board.pdf", LAYOUT / "placement.pdf",
                      LAYOUT / "test-points.csv", LAYOUT / "planes.csv", LAYOUT / "plane-spans.csv",
                      REVIEW / "erc.rpt", LAYOUT / "drc.json", HW / "footprints.csv",
-                     HW / "J1-guide.scad", HW / "pd-wiring.csv", Path("docs/usb-power.md"), Path("docs/power.md"), Path("docs/management.md"),
+                     HW / "mounting.svg", HW / "J1-guide.scad", HW / "pd-wiring.csv", Path("docs/usb-power.md"), Path("docs/power.md"), Path("docs/management.md"),
                      Path("docs/layout.md"), Path("docs/fabrication.md"), Path("docs/mechanical.md"), Path("docs/qualification.md")]:
             shutil.copy(path, dest)
         archive = tmp / "leo68k-HOLD-review.zip"

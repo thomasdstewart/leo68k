@@ -5,7 +5,7 @@
 J1 is a soldered loom. Use [the panel supply drawing and limits](../docs/usb-power.md) and [wire list](pd-wiring.csv).
 
 The [schematic](../docs/schematic.md) has five populated child sheets.
-The [routed board](../docs/layout.md) uses four layers in a 200 × 135 mm
+The [routed board](../docs/layout.md) uses four layers in a 220 × 135 mm
 outline. Edit placement and tracks directly in `hardware/leo68k.kicad_pcb`.
 The [mechanical review](../docs/mechanical.md) records socket and process limits.
 Follow [Steps 14A–14P](../PLAN.md#before-fabrication) before fabrication.

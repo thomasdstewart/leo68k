@@ -35,7 +35,7 @@ concurrent I/O. Fabrication remains on hold.
 - Start with an RC25 at 16 MHz. Aim for 25 MHz. The RC25 covers both nominal speeds. Allow for tolerance and jitter so no cycle is shorter than 40 ns. The RC33, RC40 and RC50 have higher minimum clocks. Omit the FPU on the first board.
 - Build the northbridge from standard 74-series parts. No FPGA, CPLD or GAL. Each control signal can be traced on the schematic and probed on the board.
 - Keep the CPU clock, reset circuit, flash and DRAM refresh independent of the southbridge.
-- Revision C uses four layers on a 200 × 135 mm board. Plan for double-sided SMT assembly.
+- Revision C uses four layers on a 220 × 135 mm board. Plan for double-sided SMT assembly.
 
 ## Architecture
 

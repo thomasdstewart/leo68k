@@ -1,6 +1,6 @@
 # Routed board
 
-**Steps 11, 14F and 14G · Revision C engineering layout.** The 200 × 135 mm board
+**Steps 11, 14F and 14G · Revision C engineering layout.** The 220 × 135 mm board
 passes KiCad connectivity, DRC and schematic parity on four copper layers.
 **Do not fabricate.** See the [release checklist](fabrication.md) for
 remaining mechanical, sourcing, process and electrical checks.
@@ -14,7 +14,7 @@ new lengths. Preserve the [window](board-review.md#visibility-and-placement).
 
 | KiCad board measurement | Original at 97c35b0 | Revision C |
 | --- | ---: | ---: |
-| Outline, mm | 160 × 100 | 200 × 135 |
+| Outline, mm | 160 × 100 | 220 × 135 |
 | Through vias | 4,543 | 2,716 |
 | Signal vias including controls | 3,674 | 1,838 |
 | Supply and ground vias | 869 | 878 |
@@ -23,10 +23,10 @@ new lengths. Preserve the [window](board-review.md#visibility-and-placement).
 | Total track length excluding pours | 32.06 m | 29.02 m |
 | Tracks on In2 | 0.30 m | 2.08 m |
 
-Board area grew 68.75%. Via count fell 40.2% and signal vias fell
+Board area grew 85.625% including the two 10 mm mounting strips. Via count fell 40.2% and signal vias fell
 50.0%. Of the remaining supply vias, 480 serve GND, 345 VCC, 43 3V3,
 six 1V1 and four AUX. Preserve short bypass and return connections.
-There are 475 footprints, 238 front and 237 back including 98 probe
+There are 479 footprints including four board-only holes, 242 front and 237 back including 98 probe
 pads. Both sides require factory assembly. The 68030 still has an
 independent [boot path](rom.md) with JP2 fitted and JP1, JP3 and JP4 open.
 The northbridge remains standard logic. The [Step 14G power changes](power.md#routed-distribution)
@@ -150,7 +150,7 @@ Select **Test points CSV** on the project site or run `make layout` and
 open `build/review/layout/test-points.csv`. Find the TP number, signal,
 net and face. Keep the top edge up and measure from the left and top of
 the face you are looking at. Flip left to right for the back. For example,
-TP104 on the 1V1 rail is 28.792 mm from the left and 113.756 mm from
+TP104 on the 1V1 rail is 38.792 mm from the left and 113.756 mm from
 the top **as seen from the back**. Use the same view as page 2 of the
 assembly PDF. The CSV gives nominal pad centres in mm. It omits fixture,
 enclosure and probe tolerances. The component placement file excludes
@@ -196,7 +196,7 @@ review PDFs. Under `build/review/`, `board.pdf` has one page per copper layer.
 The BOM and XML netlist come from the schematic. Under `layout/`,
 `placement.pdf` shows front and mirrored back assembly views with references and silkscreen.
 `positions.csv` contains 377 components in absolute KiCad coordinates
-with Y up and excludes probe pads. `drc.json` includes schematic parity.
+with Y up and excludes probe pads and mounting holes. `drc.json` includes schematic parity.
 `bypass.csv`, `spans.csv` and `routing.csv` report bypass placement,
 pad-centre tree estimates and actual track geometry respectively.
 `make plots` produces local review Gerbers, Excellon files and drill
@@ -209,7 +209,7 @@ uses 128 individual receptacles with Ø0.61 PTHs. J2 uses two staggered
 groups of 36, Ø1.02 PTHs, three keyed locating holes and a
 northward insertion envelope. U3 retains Ø0.85 PTHs and straight lift.
 Check the [sample procedures](mechanical.md#bench-checks--open) before
-release. The four mounting clips require no board holes.
+release. Use the [four M3 standoffs](mechanical.md#corner-mounting).
 
 ## Calculations
 
@@ -268,7 +268,7 @@ impedance or actual current path.
 Use `plane-spans.csv` alongside `planes.csv` to locate the sampled
 intervals. These are **KiCad page coordinates** in mm, X right and Y
 down, viewed from the front for every layer. The upper left board corner
-is (60, 50). Endpoints are rounded sampling boundaries within individual
+is (50, 50). Endpoints are rounded sampling boundaries within individual
 track segments. Adjacent spans can continue across a bend or a branch.
 
 - CLK.2 now joins the via at (168.1, 116.6) directly from U134.
@@ -378,7 +378,7 @@ printed marks on hardware.
 ## Before fabrication
 
 1. Qualify every footprint, effective capacitor value and socket. Confirm
-   the J6 carrier, supplier antenna rules and clip fit.
+   the J6 carrier, supplier antenna rules and standoff fit.
    Check [RP2350 Release 9](../datasheets/rp2350-release-9.pdf)
    p. 1327 Fig. 150. U4 now uses the recommended 0.22 × 0.78 mm lands
    and 3.4 mm exposed pad. Confirm mask, paste and exposed-pad treatment.

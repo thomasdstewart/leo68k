@@ -24,7 +24,7 @@ class PlacementTests(unittest.TestCase):
         expected = {(p.get("ref"), p.get("pin")): net.get("name")
                     for net in self.xml.findall("nets/net") for p in net.findall("node")}
         components = self.xml.findall("components/comp")
-        self.assertEqual(len(self.board.GetFootprints()), len(components))
+        self.assertEqual(len(self.board.GetFootprints()), len(components) + 4)
         self.assertEqual(len(expected), 2818)
         self.assertEqual(len(set(expected.values())), 707)
         actual = {}
@@ -136,12 +136,12 @@ class PlacementTests(unittest.TestCase):
                 self.assertAlmostEqual(max(abs(x - 233), abs(y - 163)), 4.8965, places=5)
 
     def test_access(self):
-        # Dimensions in mm from upper left. Reserve the socket, straight lift,
+        # Coordinates on the original placement grid (10 mm in from left). Reserve the socket, straight lift,
         # header and plug envelopes independently of KiCad courtyard DRC.
         outline = k.SHAPE_POLY_SET()
         self.assertTrue(self.board.GetBoardPolygonOutlines(outline))
         box = outline.BBox()
-        self.assertEqual((k.ToMM(box.GetWidth()), k.ToMM(box.GetHeight())), (200, 135))
+        self.assertEqual((k.ToMM(box.GetWidth()), k.ToMM(box.GetHeight())), (220, 135))
         for ref, x, y in [
             ("U1", 76, 57), ("U3", 12, 48), ("J2", 69, 9), ("J6", 194, 26),
             ("J4", 172, 133.55), ("J5", 190, 125.5), ("J1", 150, 3),
@@ -245,10 +245,10 @@ class PlacementTests(unittest.TestCase):
             # Compare the ink bounds, including rotated and mirrored references.
             self.assertLess(gap(pad), min(gap(other) for name, other in points.items()
                                           if name != ref and other.IsFlipped() == back), ref)
-            # The fixed 200 x 135 outline spans (60, 50) to (260, 185).
+            # The fixed 220 x 135 outline spans (50, 50) to (270, 185).
             x, y = location(pad)
             self.assertEqual(row["side"], "back" if back else "front")
-            self.assertAlmostEqual(float(row["from_left_mm"]), 260 - x if back else x - 60, places=3)
+            self.assertAlmostEqual(float(row["from_left_mm"]), 270 - x if back else x - 50, places=3)
             self.assertAlmostEqual(float(row["from_top_mm"]), y - 50, places=3)
             self.assertEqual(row["signal"], fp.GetValue())
             self.assertEqual(row["net"], pad.GetNetname())
@@ -450,7 +450,7 @@ class PlacementTests(unittest.TestCase):
     def test_exports(self):
         with (OUT / "positions.csv").open() as f:
             rows = list(csv.DictReader(f))
-        self.assertEqual({r["Ref"] for r in rows}, {r for r in self.parts if not r.startswith("TP")})
+        self.assertEqual({r["Ref"] for r in rows}, {r for r in self.parts if not r.startswith("TP")} - {"H1", "H2", "H3", "H4"})
         for row in rows:
             fp = self.parts[row["Ref"]]
             x, y = location(fp)

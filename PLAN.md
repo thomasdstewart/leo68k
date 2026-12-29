@@ -1,7 +1,7 @@
 # leo68k build plan
 
 **Revision C is routed. Fabrication and assembly are on hold.** The
-200 × 135 mm four-layer board has no open connections. [Step 14B](docs/mechanical.md)
+220 × 135 mm four-layer board has no open connections. [Step 14B](docs/mechanical.md)
 replaced both trial socket patterns and reviewed all 50 assignments. No
 sample fit or boot has been measured.
 
@@ -153,7 +153,7 @@ or quotes. Never treat missing approval as a pass.
 
 ### 14F · Route and inspect the revised board — offline review complete
 
-- [x] Keep four layers on the 200 × 135 mm board. Retain the In1 ground
+- [x] Keep four layers on the 220 × 135 mm board. Retain the In1 ground
   plane and the In2 supply pours. Review their discontinuities below.
 - [x] Add [front and back legends](docs/layout.md#assembly-legends) and
   check the [parts table](README.md#parts) against the exported schematic.
@@ -368,16 +368,15 @@ or quotes. Never treat missing approval as a pass.
 > binary data containing command strings and reset, SD and flash interlocks.
 > Record the selected roles for the silk, firmware and host tools.
 
-### 14M · Add four corner mounting holes — open
+### 14M · Add four corner mounting holes — design complete
 
-- [ ] Replace the [edge-clip mounting assumption](docs/mechanical.md#harness-and-enclosure)
-  with one standoff hole per corner. Select a common screw and spacer,
-  justify clearance and plating, and dimension all four centres from a
-  stated datum. Keep the SIMM locator holes separate.
-- [ ] Reserve screw head, washer, tool and standoff space on both faces.
-  Check all four copper layers, edge distances, rear components, card
-  travel, leads, antenna keepout and the lower-right text. Update the
-  enclosure drawing, fastener list and support under insertion loads.
+- [x] [Four Ø3.4 M3 clearances](docs/mechanical.md#corner-mounting)
+  on 210 × 125 centres. Added two 10 mm copper-free strips to clear
+  the SIMM and microSD. Retained all four layers and existing routing.
+- [x] Updated drawing, hardware list, indicator window and probe offsets.
+  Check all seven NPTH hits separately from the plated J4 slots.
+- [ ] Before release confirm the carrier reaches the new east edge and
+  [measure fit, isolation and supported deflection](docs/mechanical.md#bench-checks--open).
 
 **Prompt**
 

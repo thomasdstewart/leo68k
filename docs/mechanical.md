@@ -17,8 +17,11 @@ removable devices and the SMT BOM. Require physical evidence before release.
   connections are unchanged. See the [14C sourcing holds](qualification.md#sockets-and-equipment).
 - J1 takes a captive loom from a separate USB-C supply. Require
   strain relief, verified wiring and the interlock before testing.
-- Dimensions below are mm, component side up. X runs east and Y south from
-  the northwest corner. Z is height above the component face. Enclosure,
+- Dimensions are mm, component side up. For component and harness
+  dimensions keep the placement grid with X east and Y south from
+  KiCad (60, 50). **Add 10 to X** to measure from the new northwest
+  corner. The mounting drawing, LED window and probe map already use
+  the new edges. Z is height above the component face. Enclosure,
   carriers, plug bodies and cable limits are design requirements pending
   actual mating drawings. Board thickness target is 1.60.
 
@@ -156,9 +159,9 @@ courtyards and heights with the supplier.
 - **Q1** — [JSCJ 2N7002](../datasheets/jscj-2n7002.pdf) SOT-23,
   gate 1, source 2 and drain 3. Check orientation and the exact
   land drawing with the assembly house.
-- **J6** — Keep X 181–200, Y 19.35–45.35 free on both faces apart
+- **J6** — Keep X 181–210, Y 19.35–45.35 free on both faces apart
   from J6. Use a supported overhanging carrier. Its antenna **and entire
-  vendor keepout** must lie east of X 200, clear of clips, walls and
+  vendor keepout** must lie east of grid X 210, clear of posts, walls and
   cables. Require a carrier drawing before closing 14F qualification.
 - **J8** — Require the plug within X 173.25–191.45, Y 9.25–14.75.
   Rise vertically, cross above J7 at Z ≥27 and leave north below Z 40.
@@ -174,21 +177,42 @@ courtyards and heights with the supplier.
   X 182–198 open south. From the housing rear, overstroke, lock and
   eject are 16.75, 17.55 and 21.55. Allow 4.80 total travel and
   leave the edge exposed for finger access.
-- **Mounting** — No screw holes. Use insulated edge clips on both
-  faces over X 0–3 and 197–200 at Y 6–16, X 0–3 at Y 118–128,
-  and X 149–159 at Y 132–135. Reserve ≥6 below the PCB for rear
-  parts, tails and insulation. Add local backing under insertion loads
-  using a relieved fixture mapped to the rear assembly. Keep metal away
-  from tracks. Use a removable lid above Z 42 except at the recessed
-  viewing window. Confirm support, deflection, thermal and shock limits.
+
+## Corner mounting
+
+Use the [dimensioned enclosure drawing](../hardware/mounting.svg).
+The 220 × 135 outline extends the previous board by 10 on each side.
+The northwest edge datum is KiCad (50, 50). H1–4 centres are (5,5),
+(215,5), (5,130), (215,130) from that corner. Four Ø3.40 ±0.10
+unplated clearance holes on 210 × 125 centres have no chassis bond.
+Specify ≤0.10 combined screw-to-hole offset. The smallest 3.30 hole
+around a 3.00 thread leaves 0.15 radial clearance. With 0.10 edge
+registration error the largest hole leaves ≥3.15 of laminate to the edge.
+
+Fit [M3 nylon hardware](../hardware/build-list.csv), 10 high female
+posts, Ø6 maximum base and head, Ø7 maximum washers and slim Ø8
+maximum driver. Reserve Ø8 through the full height on both faces.
+Check washer and head tolerances including offset. A 6 screw through
+0.5 washer and 1.6 board gives 3.9 nominal engagement. Gauge both
+thread depths. Avoid bottoming and use the hardware maker’s torque
+limit. Keep ≥6 clear underneath for rear parts and insulation and a
+removable lid above Z42 except over the recessed indicator window.
+
+The added strips contain no copper on any layer. The west pair clears
+J2 insertion. The east pair clears the overhanging radio carrier,
+J3 probe, J5 travel, solder tails and startup legend. Keep the antenna
+and vendor keepout beyond the new east edge. Recheck the carrier reach.
+Support U1, J2 and U3 locally during insertion with a relieved insulating
+fixture matched to the rear assembly. The four posts alone cannot
+guarantee acceptable flex under insertion loads.
 
 ## Verification
 
 Run `make mechanical indicators` for drawing checks. Run
 `make -k check site snapshot jlc-review` for the integrated review. Tests compare board pads
 with the independent grid rules, check NPTH keying, header order, service
-and clip bounds, window margins and the spacer template. The review pack checks the metric drill exports for the three J2
-locators, both J4 slots and socket tool counts.
+and mounting clearances, window margins and the spacer template. The review pack checks the metric drill exports for the three J2
+locators, four M3 clearances, both J4 slots and socket tool counts.
 
 **Simulation.** The [routed electrical sweep](fabrication.md#simulation-and-software-review)
 and independent boot models exercise the changed layout and logical
@@ -204,10 +228,11 @@ meter. Use bare coupons for isolated-contact measurements.
 
 | Probe or operation | Pass condition |
 | --- | --- |
+| Gauge H1–4, seat all posts without preload and check both faces. On an unpowered sample measure centre and socket deflection with a dial indicator during supported insertion. Probe isolated chassis hardware to all rails and ground. | Hole and position limits above, ≥6 mm rear clearance, no contact, no force to align, ≥10 MΩ isolation at 5 V, provisional ≤0.5 mm peak and ≤0.1 mm permanent deflection. Require socket supplier approval. |
 | Gauge all U1, J2, U3, RN and header holes after plating. Measure thickness and compare both drill files. | All sizes and positions within the limits above and the applicable drawings. No forced tails. Three J2 NPTHs, no copper or plating inside. |
 | Trial U1 on a coupon with a dummy PGA before the CPU. Measure flange coplanarity, spacer seating and force over the full stroke. Kelvin probe each pin to its tail. | Supplier depth and force limits confirmed and met. No bottoming, bent pins or lifted barrels. All 128 paths ≤10 mΩ each after fixture subtraction. |
 | Align J2.1 to the cutout. Tilt, seat, latch and remove with adjacent parts fitted. Probe each of 72 contacts to its own tail on a test card. | Correct key, both latches seat together, no collisions or scraping, continuity <1 Ω on each path, isolated neighbours >1 MΩ. |
 | Insert and extract U3, gauge pins 1/16/17/32, read the flash externally. | No rocking, lift obstruction or bent leads. All 32 paths continuous, socket ≤20 mΩ per contact. Exact ROM byte comparison. |
-| Power off. Pull-test the clamp and ring out each J1 lead. Cycle J3–8, JP1–3 and SW1–2 with clips, lid and cables fitted. | No movement at solder joints. Correct J1 rails and returns per schematic. No interference, unintended reset, clip contact with components or cable within the J6 keepout. |
+| Power off. Pull-test the clamp and ring out each J1 lead. Cycle J3–8, JP1–3 and SW1–2 with standoffs, lid and cables fitted. | No movement at solder joints. Correct J1 rails and returns per schematic. No interference, unintended reset, fastener contact with components or cable within the J6 keepout. |
 | Insert Micro-B and cycle microSD. Probe J4.6 and J5.10/11 to ground, then J5.9 to J5.10 on an isolated socket. | Shells <1 Ω to ground. Detect >1 MΩ empty and <1 Ω seated. Full lock, overstroke, eject and plug travel. |
 | Gauge populated heights, lid, LED tops and J8 travel. Exercise each light per the [indicator procedure](board-review.md#verification). | All reserved volumes clear through full motion, no board flex damage, no cable shadow, four visible legends through ±25° on both axes. |

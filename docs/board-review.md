@@ -41,10 +41,10 @@ Use the same front 0603 footprint for all four. Reserve the following
 clear top window and keep the new resistors outside it or on the back.
 
 ```text
-        X=43                                 X=65
+        X=53                                 X=75
 Y=129     +------------------------------------+
 Y=131     |  5V        RESET     HALT    STATUS|
-          |  45          51       57       63  |
+          |  55          61       67       73  |
 Y=133     +------------------------------------+
 Y=135   ---------------- south edge ---------------
 ```

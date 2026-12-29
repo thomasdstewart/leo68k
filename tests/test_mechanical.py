@@ -6,7 +6,7 @@ from xml.etree import ElementTree
 import pcbnew as k
 
 from scripts import jlcpcb
-from scripts.mechanical import check_drills, spacer_svg
+from scripts.mechanical import MOUNTS, check_drills, spacer_svg
 
 
 def offset(pad):
@@ -79,9 +79,10 @@ class Mechanical(unittest.TestCase):
 
     def test_reject_wrong_locator_drill(self):
         data = (b"T1C1.630\nT2C2.410\nT1\nX73.12Y-59.0\nX129.0Y-59.0\n"
-                b"T2\nX184.88Y-59.0\n")
+                b"T2\nX184.88Y-59.0\nT3C3.400\nT3\nX55Y-55\nX265Y-55\nX55Y-180\nX265Y-180\n")
         check_drills("NPTH", data)
-        for edit in (data.replace(b"T2\n", b"T1\n"), data.replace(b"X129.0Y-59.0\n", b""),
+        for edit in (data.replace(b"3.400", b"3.200"), data.replace(b"X55Y-55", b"X56Y-55"),
+                     data.replace(b"T2\n", b"T1\n"), data.replace(b"X129.0Y-59.0\n", b""),
                      data + b"X184.88Y-59.0\n"):
             with self.assertRaisesRegex(ValueError, "J2"):
                 check_drills("NPTH", edit)
@@ -152,10 +153,39 @@ class Mechanical(unittest.TestCase):
         self.assertEqual(len(card.Zones()), 5)
         self.assertTrue(all(z.GetDoNotAllowTracks() and z.GetDoNotAllowVias() for z in card.Zones()))
 
-    def test_clip_and_button_access(self):
-        for owner, x, y, w, h in [(None, 0, 6, 3, 10), (None, 197, 6, 3, 10),
-                                   (None, 0, 118, 3, 10), (None, 149, 132, 10, 3),
-                                   ("SW1", 158, 12, 4, 4), ("SW2", 193, 83, 4, 4)]:
+    def test_standoff_strips(self):
+        self.assertEqual(MOUNTS, {"H1": (55, 55), "H2": (265, 55),
+                                  "H3": (55, 180), "H4": (265, 180)})
+        self.assertEqual({r for r in self.parts if r.startswith("H")}, set(MOUNTS))
+        for ref, centre in MOUNTS.items():
+            hole = self.parts[ref]
+            pad, = hole.Pads()
+            self.assertEqual(k.ToMM(pad.GetPosition()), centre)
+            self.assertEqual(k.ToMM(pad.GetDrillSize()), (3.4, 3.4))
+            self.assertEqual(pad.GetAttribute(), k.PAD_ATTRIB_NPTH)
+            self.assertFalse(pad.GetNetname())
+            self.assertEqual(k.ToMM(pad.GetLocalClearance()), 2.3)
+            for flag in (k.FP_BOARD_ONLY, k.FP_EXCLUDE_FROM_POS_FILES, k.FP_EXCLUDE_FROM_BOM):
+                self.assertTrue(hole.GetAttributes() & flag)
+        # Entire 10 mm strips, both faces and inner planes. The 8 mm
+        # service cylinders and printed rings must fit with room to spare.
+        for item in [*self.board.GetTracks(), *self.board.Zones(), *self.board.GetPads()]:
+            if isinstance(item, k.PAD) and item.GetParentFootprint().GetReference() in MOUNTS:
+                continue
+            box = item.GetBoundingBox()
+            self.assertGreaterEqual(k.ToMM(box.GetLeft()), 60)
+            self.assertLessEqual(k.ToMM(box.GetRight()), 260)
+        boxes = [fp.GetBoundingBox(False, False) for r, fp in self.parts.items() if r not in MOUNTS]
+        boxes += [g.GetBoundingBox() for g in self.board.GetDrawings()
+                  if g.GetLayer() in (k.F_SilkS, k.B_SilkS)]
+        for x, y in MOUNTS.values():
+            for box in boxes:
+                dx = max(0, k.ToMM(box.GetLeft())-x, x-k.ToMM(box.GetRight()))
+                dy = max(0, k.ToMM(box.GetTop())-y, y-k.ToMM(box.GetBottom()))
+                self.assertGreater(hypot(dx, dy), 4.3)
+
+    def test_button_access(self):
+        for owner, x, y, w, h in [("SW1", 158, 12, 4, 4), ("SW2", 193, 83, 4, 4)]:
             for ref, f in self.parts.items():
                 if ref == owner or (owner and f.IsFlipped()):
                     continue

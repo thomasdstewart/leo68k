@@ -1,7 +1,7 @@
 # Fabrication review
 
 **HOLD both bare boards and assembly.** Revision C retains four layers
-and measures 200 × 135 mm. [Step 14B](mechanical.md) replaces
+and measures 220 × 135 mm. [Step 14B](mechanical.md) replaces
 both trial patterns. The U1 depth conflict, J2 locator tolerance and
 [unqualified USB-C supply](usb-power.md) still block release.
 
@@ -15,7 +15,7 @@ The [build plan](../PLAN.md#before-fabrication) tracks the production routing re
 
 | Check | Evidence | Decision |
 | --- | --- | --- |
-| Generated sheets, netlist, board | KiCad 9 project ERC, DRC, connectivity and schematic parity pass. 475 references, 98 probe pads. | Logical agreement only. Review manufacturer pin drawings independently. |
+| Generated sheets, netlist, board | KiCad 9 project ERC, DRC, connectivity and schematic parity pass. 475 schematic references including 98 probe pads, plus four mechanical holes. | Logical agreement only. Review manufacturer pin drawings independently. |
 | JLCPCB process | Zero markers in the KiCad rule subset. Minimum track and clearance 0.10 mm. | Obtain approval for the 0.22 mm QFN lands, drill process and stackup. |
 | Assembly | 2,716 vias, zero centres in SMD pads. [Placement comparison](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
 | Electrical | All 399 load estimates meet the model limits. Twelve routed timing cases pass. CIIN# has only 0.091 pF spare. | Extract return paths, timing, power and USB geometry before release. |
@@ -53,7 +53,7 @@ The following files are in `build/jlcpcb/leo68k-HOLD-review.zip`.
 | --- | --- |
 | review.html | Offline map of via centres and searchable sourcing table. Filter by net, reference, part number or supply status. Links open JLCPCB online. |
 | HOLD.json, SHA256SUMS, fabrication.md | Board identity, counts, integrity and this assessment. Follow documentation links in the source checkout. |
-| HOLD-Gerbers.zip | 11 Gerber X2 layers and two separate metric Excellon files at ZIP root. Inspect the PTH file including the two J4 G85 slots. Check the three J2 NPTH hits against the drawing. |
+| HOLD-Gerbers.zip | 11 Gerber X2 layers and two separate metric Excellon files at ZIP root. Inspect the PTH file including the two J4 G85 slots. Check three J2 locators and four M3 NPTH hits against the drawing. |
 | HOLD-BOM.csv, HOLD-CPL.csv | Matching SMT designators only. Top 165, bottom 172. Blank part codes are unresolved. Absolute mm, Y up, same origin as copper, positive CCW rotation. No supplier rotation offsets applied. |
 | sourcing.csv, manual.csv, sockets.csv, footprints.csv | Per-board quantities, links, unmatched and short items, manual subset, separate socket requirements and 59 assignments. Keep the manual parts off the SMT line. |
 | U1-spacer.svg, mechanical.md | Top-view spacer template, dimensional limits and open sample checks. |
@@ -264,7 +264,7 @@ Confirm the actual J1 strain relief, electrical limits, supply sequencing and
 ### 4 · Qualify the new routing
 
 **Step 14F offline review complete. Qualification open.** Use four layers
-at 200 × 135 mm. The [routing edits](layout.md#plane-coverage) remove the
+at 220 × 135 mm. The [routing edits](layout.md#plane-coverage) remove the
 two D25 supply crossings and shorten both clock gaps. The [plot review](layout.md#plot-inspection)
 covers both faces. Require JLCPCB to confirm the proposed 1.6 mm FR-4
 [35 µm four-layer construction](layout.md#usb-pair), ENIG finish, dielectrics, mask,

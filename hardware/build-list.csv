@@ -1,6 +1,10 @@
 scope,interface,quantity,item,acceptance
 board,U1,1,Insulating spacer,Use U1-spacer.svg after depth approval. 1.65 ±0.05 mm thick. Mark A1
-board,PCB,1,Support and guard set,Insulated edge clips and rear clearance per mechanical review. Keep service paths open
+board,PCB,4,M3 nylon female-female standoff,10 mm long and OD 6 mm maximum. Check both thread depths
+board,PCB,4,M3 x 6 nylon pan head screw,Top side with washer. Head diameter at most 6 mm
+board,PCB,4,M3 nylon washer,OD 7 mm maximum x 0.5 mm. Check seating
+board,PCB,4,M3 nylon chassis screw,Select length for enclosure wall plus 3 to 4 mm engagement
+board,PCB,1,Support and guard set,Relieved insulating insertion fixture. Keep rear service paths open
 board,J1,1,LEO-PD-01,Engineering only. Follow pd-wiring.csv and docs/usb-power.md. Fit captive 10 wire loom with J1-guide.scad comb
 board,J1,1,USB PD source and cable,Fixed 20 V 4 A or higher with e-marked 5 A C to C cable
 board,J1,1,TPS25730EVM,USB-C sink. Set 5/8/5/3 and verify active PDO and RDO

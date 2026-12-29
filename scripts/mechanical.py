@@ -5,6 +5,10 @@ from math import hypot
 import re
 
 
+# Absolute KiCad coordinates. The front upper left is (50, 50).
+MOUNTS = {"H1": (55, 55), "H2": (265, 55), "H3": (55, 180), "H4": (265, 180)}
+
+
 def spacer_svg(cpu):
     import pcbnew as k
 
@@ -54,8 +58,9 @@ def check_drills(kind, data):
             hits[tool, float(match[1]), float(match[2])] += 1
     if kind == "NPTH":
         expected = Counter([(1.63, 73.12, -59), (1.63, 129, -59), (2.41, 184.88, -59)])
+        expected.update((3.4, x, -y) for x, y in MOUNTS.values())
         if hits != expected:
-            raise ValueError("Check J2 locating holes")
+            raise ValueError("Check J2 locating holes and M3 standoffs")
     else:
         counts = Counter(d for d, x, y in hits.elements())
         if (counts[.61], counts[1.02], counts[.85], data.count(b"G85")) != (128, 72, 32, 2):
