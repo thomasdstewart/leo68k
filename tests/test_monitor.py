@@ -48,7 +48,7 @@ class MonitorTests(unittest.TestCase):
         self.roll_snapshot = False
         self.polls = 0
         self.card = self.disk
-        self.stuck = False
+        self.busy_polls = None
         self.bad_id = False
         self.reads = []
         self.output = bytearray()
@@ -90,7 +90,10 @@ class MonitorTests(unittest.TestCase):
                     self.io.connect_console()
             if self.input and not (self.io.access_register(1 << 24 | offset) & 1):
                 self.assertTrue(self.io.input_byte(self.input.pop(0)))
-        if offset == 0x61 and self.awaiting and self.stuck:
+        if offset == 0x61 and self.awaiting and self.busy_polls is not None:
+            self.busy_polls += 1
+            if self.busy_polls > 2_000_000:
+                cpu.emu_stop()
             return 1
         status = self.io.access_register(1 << 24 | offset)
         if offset == 0x61 and self.awaiting:
@@ -115,11 +118,11 @@ class MonitorTests(unittest.TestCase):
             self.assertEqual(value, 1)
             self.awaiting = True
 
-    def run_console(self, text, target=None):
+    def run_console(self, text, target=None, *, timeout_us=8_000_000):
         self.input.extend(text.encode("ascii"))
         self.before = len(self.output)
         cpu = self.cpu
-        cpu.emu_start(cpu.reg_read(UC_M68K_REG_PC), target or 0, timeout=8_000_000)
+        cpu.emu_start(cpu.reg_read(UC_M68K_REG_PC), target or 0, timeout=timeout_us)
         pc = cpu.reg_read(UC_M68K_REG_PC)
         result = self.output[self.before:].decode("ascii")
         if target:
@@ -354,8 +357,12 @@ class MonitorTests(unittest.TestCase):
 
     def test_busy_timeout(self):
         self.run_console("")
-        self.stuck = True
-        self.assertIn("SD error", self.run_console("load\r"))
+        # Check the ROM's actual polling budget. Host time is only a
+        # watchdog for a hung emulator, including on shared CI runners.
+        self.busy_polls = 0
+        reply = self.run_console("load\r", timeout_us=60_000_000)
+        self.assertEqual(self.busy_polls, 2_000_000)
+        self.assertIn("SD error", reply)
         self.assertIn("load first", self.run_console("go\r"))
 
     def test_readback_failure_and_console_overrun(self):

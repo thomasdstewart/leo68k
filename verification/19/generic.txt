@@ -1,0 +1,6 @@
+leo68k
+> load
+invalid image
+> go
+load first
+>

@@ -19,7 +19,7 @@ No power daughterboard, panel tray or supply loom is required. The
 | 14R–V | Open | Route and inspect, source parts, close timing and protection, reverify, freeze |
 | 15A–F | NetBSD reference, emulator and diagnostic kernel with MMU and fault recovery | Check real CPU and devices |
 | 16–18 | Shell, persistent SD root, upload and PPP tested in simulation | Timing, recovery, security and physical peripherals |
-| 19 | Clean build verification | Record rebuilt images, tests and faults |
+| 19 | [Clean rebuild and boot checks](docs/verification.md) complete offline | Repeat for routed D and measure the first article |
 | First article | No measurements | Inspect, power up under limits, boot independently, then test the full machine |
 
 First target **16 MHz**, JP2 fitted and U4 held in reset or absent.
@@ -570,9 +570,8 @@ image hashes before any production decision.
 
 ## NetBSD and networking
 
-**Steps 15–18 are complete in simulation.** Step 19 is next for software
-verification. The board remains on engineering hold. Steps 15–19 can proceed without
-fabrication. Use the leo68k memory map and devices. Keep source pins,
+**Steps 15–19 are complete offline.** The board remains on engineering
+hold. Next is 14R, followed by sourcing, timing, verification and freeze. Use the leo68k memory map and devices. Keep source pins,
 patches and cross-build scripts in `netbsd/`, and generated trees and
 logs in `build/`. Save console logs and image hashes for each boot.
 A reference-machine boot alone cannot verify this port.
@@ -603,4 +602,4 @@ Work in order and update the [port record](docs/netbsd.md) at each step.
 
    - `make esp32c3` cross-builds the Wi-Fi station and PPP server. Keep credentials outside Git. Verify the carrier, USB adapter, real Linux PPP, RF, power, service latency and sustained simultaneous traffic in the [open bench checks](docs/network.md#bench-checks-open). Resolve the diagnostic root limitations before general use.
 
-19. **Verify the build.** Rebuild all images from a clean checkout. Record checksums, tool versions, board design revision, intended BOM and clock targets. Repeat the independent RAM test and full NetBSD boot from the rebuilt images in emulation. Rerun the timing and KiCad checks. Record the results in `docs/` and link them from the README with outstanding faults. Keep fitted parts, actual clock, measured timings and board boot results open until physical evidence exists.
+19. **Verify the build · complete offline.** The [clean rebuild](docs/verification.md) records tool versions, intended parts, clock targets and image hashes. Repeated the independent 32 MiB diagnostic, NetBSD boots, SD update, PPP, timing and KiCad checks. The C package remains on hold and D has 499 open connections. Repeat after final routing in 14U. Resolve the third-wait service failure, power limits, vendor dependency check and path-dependent image hashes. Keep fitted parts, actual clock, measured timing and board boot open for the first article.

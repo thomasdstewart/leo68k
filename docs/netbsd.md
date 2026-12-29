@@ -111,6 +111,10 @@ directories on this host produced byte-identical kernels (`cmp`).
 The 4,423,908-byte ELF has SHA-256
 `98fd3a897adbbe28e1a09ff76e340743aad2a97fe7bf46bc2c9a1e796f465c58`.
 
+[Step 19](verification.md) changed the source directory as well.
+GENERIC embeds the absolute configuration path. Its hash differed in
+the new clone, with the same size, entry and monitor rejection.
+
 ### ELF and handoff review
 
 ELF32, big-endian, ET_EXEC, version 1. Machine **4** is EM_68K,

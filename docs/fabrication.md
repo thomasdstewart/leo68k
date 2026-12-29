@@ -207,8 +207,8 @@ vias, coupling and receiver paths. Check slew, ringing and setup/hold.
 - The [monitor](monitor.md) tests console, RAM loading and SD handoff.
   [NetBSD port](netbsd.md#17-persistent-sd-root) boots a shell from writable
   SD in simulation. [PPP](network.md) recovered from a simulated Wi-Fi
-  outage. The [Step 19 clean rebuild](../PLAN.md#netbsd-and-networking)
-  remains open. Board boot, radio operation and card recovery under
+  outage. The [Step 19 clean rebuild](verification.md)
+  covers the C reference and D placement. Repeat it after D routing. Board boot, radio operation and card recovery under
   power loss still need measurements.
 
 ## Sourcing

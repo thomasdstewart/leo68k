@@ -374,6 +374,11 @@ image. The standalone LED diagnostic remains available with `make rom`.
 
 ## NetBSD boot target
 
+[Step 19 verification](docs/verification.md) records the clean rebuild,
+image checksums and emulated boots. The 25 MHz service failure,
+unfinished D routing and power margins remain open. No physical boot
+has been demonstrated.
+
 The `leo68k` machine port reuses [NetBSD/m68k][m68k] startup and MMU code. [virt68k][virt] is a reference with a different device map. Follow the [build instructions](docs/netbsd.md#build-and-repeat) to reproduce the boot.
 
 1. The ROM monitor reads an ELF kernel from microSD into DRAM.

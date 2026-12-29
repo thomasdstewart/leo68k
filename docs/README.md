@@ -65,6 +65,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 16 · [Single-user shell](netbsd.md#16-single-user-shell) | Cold ROM boot to NetBSD on a 3 MiB RAM disk, user mode, 100 Hz clock, TTY, fork/wait, software FPU and shell restart in simulation | [Open](netbsd.md#bench-checks-open) |
 | 17 · [Persistent SD root](netbsd.md#17-persistent-sd-root) | Read-only mount, file write, sync, CDC 1 kernel update, cold boot and file readback on simulated media | [Open](netbsd.md#bench-checks-open) |
 | 18 · [PPP and Wi-Fi gateway](network.md) | Two cold boots, DNS, UDP loss and retry, address translation, live console and automatic reconnect in simulation. ESP32-C3 cross-build passes | [Open](network.md#bench-checks-open) |
+| 19 · [Clean verification](verification.md) | Rebuilt ROM, controllers, gateway and NetBSD. Independent RAM, shell, SD and PPP tested in simulation | [Physical checks open](verification.md#physical-checks--open) |
 
 ## Board review and first article
 

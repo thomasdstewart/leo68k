@@ -88,8 +88,10 @@ IDF_COMPONENT_MANAGER=0 IDF_PYTHON_CHECK_CONSTRAINTS=no make esp32c3
 ```
 
 A fresh output directory reproduced the bootloader, partition table
-and application hashes from the initial cross-build. Repeat with the
-vendor constraints for the Step 19 clean build.
+and application hashes from the initial cross-build. The [Step 19 build](verification.md)
+also reproduced the application hash with these pins. The vendor
+constraints download still returned HTTP 403. Repeat the dependency
+check with that file before release.
 
 ## Connection and operating limits
 
@@ -234,8 +236,8 @@ USB enumeration and the real UART clocks, peripheral drivers and RF.
 
 See `build/netbsd/network/` for `boot.txt`, `usb.log`, `uart.log`,
 the corresponding `.cpu` counters, build logs and checksums. Repacking
-the same kernel and root reproduced all three image hashes. Step 19
-will check a clean rebuild.
+the same kernel and root reproduced all three image hashes. See [Step 19](verification.md)
+for the independent rebuild and boot results.
 
 | Artifact | SHA-256 |
 | --- | --- |
