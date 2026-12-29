@@ -1,5 +1,4 @@
-{{- /* The home page carries its own heading from README.md; skip the header title there. */ -}}
+{{- /* The home page keeps just the brand link. */ -}}
 {{- if not .page.IsHome -}}
-  {{- $title := .page.Title | compare.Default .page.Site.Title -}}
-  <h1 class="f2 f-subheadline-l fw2 light-silver mb0 lh-title">{{ $title }}</h1>
+  <h1 class="f2 f-subheadline-l fw2 light-silver mb0 lh-title">{{ partial "page-title.html" .page }}</h1>
 {{- end -}}
