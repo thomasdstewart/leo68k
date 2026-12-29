@@ -7,7 +7,8 @@ leo68k is a homebrew Motorola 68030 computer for NetBSD. Standard 74-series logi
 **First test** — Hold the RP2354B southbridge in reset. The 68030 must still fetch its reset vectors, test all 32 MiB of DRAM and run code from RAM. A local LED shows the result. Run `make bringup` to exercise the [test ROM](docs/rom.md) against the [board models](docs/bringup.md) without hardware.
 
 **Revision D is a single motherboard.** The [onboard USB-C supply](docs/integrated-power.md)
-extends the four-layer board to 220 × 245 mm. Power routing and
+uses a 60 W charger offering fixed 20 V at 3 A on J9. J4 carries console
+and management data. The four-layer board is 220 × 180 mm. Power routing and
 qualification are open. Published fabrication files and parts counts
 below describe the held Revision C baseline.
 

@@ -4,7 +4,9 @@
 
 **Build one four-layer motherboard. Fabrication and assembly remain on hold.**
 Revision C (220 × 135 mm) is the routed reference. Revision D extends
-the north edge for [onboard USB-C power](docs/integrated-power.md).
+the north edge by 45 mm for [onboard USB-C power](docs/integrated-power.md).
+Use fixed 20 V at 3 A on J9. The 220 × 180 mm design has eight supply
+ICs, a one-time PD setting and no power sequencer firmware.
 No power daughterboard, panel tray or supply loom is required. The
 [Revision C files](hardware/jlcpcb/README.md) cannot build Revision D.
 
@@ -327,7 +329,7 @@ or quotes. Never treat missing approval as a pass.
 > copper and connectivity before and after, and inspect both assembly
 > views and renders at actual size for clipping, collisions and readability.
 
-### 14K · Replace the main power header with USB-C — prototype design complete
+### 14K · Replace the main power header with USB-C — prototype design complete, superseded by 14P
 
 - [x] [LEO-PD-01](docs/usb-power.md) replaces the J1 header with
   a captive output loom from a panel USB-C sink. Compared contracts,
@@ -337,11 +339,9 @@ or quotes. Never treat missing approval as a pass.
   reset, sequencing, brownout, clock and shutdown policy on the host.
   Checked J4 VBUS separation in the netlist. Keep J4 dual CDC for 14L.
   Charger-only operation with JP2 fitted needs no RP firmware.
-- [ ] Carry the clamp and loading checks into 14T. Retire the fixture.
-  The converter catalogue tolerance **exceeds the rail limits**. Require
-  screened parts or revise regulation. Close protection accuracy,
-  thermal, hold-up, discharge and [physical tests](docs/usb-power.md#bench-checks-open)
-  including charger-only independent startup. No fabrication release.
+- [x] Retired the fixture for D. Keep the 14K firmware, simulations and
+  bench procedure as C records. Apply the [D checks](docs/integrated-power.md#open-validation)
+  in 14T, including charger-only independent startup.
 
 **Prompt**
 
@@ -452,10 +452,12 @@ or quotes. Never treat missing approval as a pass.
 ### 14P · Specify single-board power — design requirements complete
 
 - [x] [Power and mechanical budget](docs/integrated-power.md). Put the sink,
-  sequencing, storage and converters directly on one four-layer PCB.
-  Preserve the 68030 bus, independent boot and separate J4 data port.
-- [x] Set contract, hold-up, thermal, regulation and fault acceptance limits.
-  Carry unmeasured checks and catalogue margin shortfalls into 14T.
+  protection and converters directly on one four-layer PCB. Preserve
+  the 68030 bus, independent boot and separate J4 data port.
+- [x] Replace the 80 W design and storage bank with a 60 W contract,
+  a 5 V buck, a 3.3 V buck, early clock LDO and hardware reset gates.
+  Drop the 100 ms hold-up assumption. Treat unplug as abrupt power loss.
+  Unmeasured margins and fault behaviour remain open in 14T.
 
 **Prompt**
 
@@ -469,7 +471,9 @@ or quotes. Never treat missing approval as a pass.
 - [x] Generate the [Revision D design](docs/integrated-power.md) from the
   routed C baseline. Add component-level power circuitry and place it on
   the enlarged PCB. Verified 18,601 inherited tracks and vias, ERC and parity.
-- [ ] Carry 499 open connections, physical review and qualification into 14R–U.
+- [x] Replace the 266 supply positions with 75. Check the inlet interlock,
+  divider and ramp calculations, clock veto and I/O voltage window.
+- [ ] Carry 192 open connections, physical review and qualification into 14R–U.
   Keep C frozen as a reference only.
 
 **Prompt**
@@ -481,7 +485,9 @@ or quotes. Never treat missing approval as a pass.
 
 ### 14R · Route and inspect Revision D — open
 
-- [ ] Complete power and sense routing, Kelvin pairs, ground and power
+- [ ] Add coordinated J9 transient protection. Place the clock tap at its
+  source. Check U301 paste apertures and both buck switching loops.
+  Complete power and sense routing, ground and power
   planes, thermal vias, tap loading and return paths. Refill and require
   zero opens, parity errors and DRC errors. Check enclosure and access.
 - [ ] Recount C exceptions including 740 small texts, 848 via risks,
@@ -498,7 +504,8 @@ or quotes. Never treat missing approval as a pass.
 
 - [ ] Refresh 14C and 14N for every placement including power, cable,
   ratings, package drawings and manual assembly. Resolve C quote gaps,
-  U4 stepping, L1 and socket fit. Obtain approval for every substitution.
+  U4 stepping, L1 and socket fit. Specify U300 NVM programming, readback
+  and the J10 probe fixture. Obtain approval for every substitution.
 
 **Prompt**
 
@@ -509,7 +516,9 @@ or quotes. Never treat missing approval as a pass.
 ### 14T · Close electrical and timing margins — open
 
 - [ ] Repeat 14A, D and G for routed D. Resolve regulator and trip
-  tolerances, ramp, heat, discharge and fault energy. Check RP service
+  tolerances, ramp, heat, discharge and fault energy. Verify cold PD
+  negotiation, reset on clock loss, power decay, bus isolation, back-feed
+  and SD interruption without stored shutdown energy. Check RP service
   under three waits, clock loads, line timing, reset and bus contention.
   Retain the 25 MHz hold until worst-case evidence supports it.
 
@@ -602,4 +611,4 @@ Work in order and update the [port record](docs/netbsd.md) at each step.
 
    - `make esp32c3` cross-builds the Wi-Fi station and PPP server. Keep credentials outside Git. Verify the carrier, USB adapter, real Linux PPP, RF, power, service latency and sustained simultaneous traffic in the [open bench checks](docs/network.md#bench-checks-open). Resolve the diagnostic root limitations before general use.
 
-19. **Verify the build · complete offline.** The [clean rebuild](docs/verification.md) records tool versions, intended parts, clock targets and image hashes. Repeated the independent 32 MiB diagnostic, NetBSD boots, SD update, PPP, timing and KiCad checks. The C package remains on hold and D has 499 open connections. Repeat after final routing in 14U. Resolve the third-wait service failure, power limits, vendor dependency check and path-dependent image hashes. Keep fitted parts, actual clock, measured timing and board boot open for the first article.
+19. **Verify the build · complete offline.** The [clean rebuild](docs/verification.md) records tool versions, intended parts, clock targets and image hashes. Repeated the independent 32 MiB diagnostic, NetBSD boots, SD update, PPP, timing and KiCad checks. The C package remains on hold. The tested D predates the compact power circuit. Repeat after final routing in 14U. Resolve the third-wait service failure, power limits, vendor dependency check and path-dependent image hashes. Keep fitted parts, actual clock, measured timing and board boot open for the first article.

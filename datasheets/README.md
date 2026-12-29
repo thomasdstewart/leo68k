@@ -50,8 +50,8 @@ TI restricts reproduction and display. Follow the original TI links in
 the [DRAM](../docs/dram.md#ti-pin-and-timing-references),
 [refresh](../docs/refresh.md), [local bus](../docs/local.md),
 [timing](../docs/timing.md), [I/O](../docs/southbridge.md#sources),
-[schematic](../docs/schematic.md), [USB-C supply](../docs/usb-power.md), [USB protection](../docs/power.md#usb-hot-plug) and [remote reset](../docs/management.md#remote-reset) notes. For local development, the
-[TI list](ti.sha256) pins one download for each of 87 parts researched,
+[schematic](../docs/schematic.md), [onboard USB-C supply](../docs/integrated-power.md), [C fixture](../docs/usb-power.md), [USB protection](../docs/power.md#usb-hot-plug) and [remote reset](../docs/management.md#remote-reset) notes. For local development, the
+[TI list](ti.sha256) pins one download for each of 90 parts researched,
 including alternatives. Use the order codes in the design for part selection.
 
 From the repository root, run the commands below to check the archive

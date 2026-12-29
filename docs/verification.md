@@ -2,7 +2,9 @@
 
 **Engineering verification only. Fabrication remains on hold.** The
 [tested commit](https://github.com/thomasdstewart/leo68k/tree/f544c4d73357da0911b1c7db54de90f4c60b65c4)
-contains the routed C reference and the D supply design. This run used
+contains the routed C reference and the earlier 80 W D supply. The
+[compact D replacement](integrated-power.md) postdates this run.
+The D counts and hashes here apply to the historical design. This run used
 a fresh Git clone with no previous project objects, ROMs, firmware,
 filesystem images or kernel builds. It reused the pinned upstream source
 trees, host tools, SDKs and NetBSD cross tools. No software test models
@@ -23,7 +25,7 @@ The two monitor binaries compared byte for byte equal.
 | Item | Intended configuration | Evidence |
 | --- | --- | --- |
 | C | Four layers, 220 × 135 mm, [377 component positions](../hardware/jlcpcb/design-bom.csv), 98 test pads, four mounts | ERC and DRC clean, 2,716 vias, zero open connections or parity errors |
-| D | Four layers, 220 × 245 mm, same logic, J1 unpopulated, [266 added positions](https://github.com/thomasdstewart/leo68k/blob/main/hardware/rev-d/placement.csv) including J9 | ERC and parity clean, 18,601 inherited tracks and vias matched, **499 opens** remain |
+| D | Four layers, 220 × 245 mm, same logic, J1 unpopulated, [266 added positions](https://github.com/thomasdstewart/leo68k/blob/f544c4d73357da0911b1c7db54de90f4c60b65c4/hardware/rev-d/placement.csv) including J9 | ERC and parity clean, 18,601 inherited tracks and vias matched, **499 opens** remain |
 | Processor and memory | MC68030RC25, 32 MiB MT16D832M-6, socketed SST39SF040, 74-series northbridge | 16 MHz first. JP2 fitted, JP1/3/4 open. The diagnostic tolerates U4 absent |
 | Managed boot | RP2354B at 144 MHz, JP2 open, monitor, SD and optional ESP32-C3 | Separate emulated runs, no fitted part or oscillator claims |
 
@@ -45,8 +47,8 @@ latency are unknown.
 
 The [checksum manifest](https://github.com/thomasdstewart/leo68k/blob/main/verification/19/SHA256SUMS)
 covers the design inputs and rebuilt payloads. Run
-`sha256sum -c verification/19/SHA256SUMS` at the repository root with
-the generated files present. It identifies this run. Rebuilding with
+`sha256sum -c verification/19/SHA256SUMS` in the matching verification checkout
+with the generated files present. Use the manifest from Step 19. It identifies this run. Rebuilding with
 other timestamps, SDK metadata, paths or filesystem identifiers may
 produce different bytes. Check the boot assertions as well as hashes.
 For example, the RP2354B binary differs from the previous local build

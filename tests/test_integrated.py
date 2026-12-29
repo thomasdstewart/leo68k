@@ -1,4 +1,4 @@
-"""14P/Q design checks. These are not measurements or converter models."""
+"""14P/Q connectivity and DC bounds. No analogue or bench results."""
 
 import csv
 from collections import Counter
@@ -13,51 +13,94 @@ class Integrated(unittest.TestCase):
         b = Board()
         for draw in (b.power, b.cpu, b.dram, b.control, b.io):
             draw()
-        b.page("Supply", "A0", "test")
+        b.page("Supply", "A2", "test")
         supply = Supply(b)
-        for draw in (supply.input, supply.rails, supply.controller, supply.logic):
-            draw()
+        supply.input()
+        supply.rails()
         cls.parts = {i[0]: (i[1], [p.net for p in i[5]]) for i in b.items["Supply"]
                      if isinstance(i, tuple)}
-        cls.shared = {n for n, sheets in b.nets.items() if "Supply" in sheets and len(sheets)>1}
+        cls.shared = {n for n, sheets in b.nets.items() if "Supply" in sheets and len(sheets) > 1}
+
+    def resistance(self, ref, a, b="GND"):
+        value, pins = self.parts[ref]
+        self.assertEqual(pins, [a, b])
+        return float(value.replace("k", ".")) * (1000 if "k" in value else 1)
+
+    def gain(self, first, rail, tap, bottom="GND"):
+        return 1 + self.resistance(f"R{first}", rail, tap) / self.resistance(f"R{first+1}", tap, bottom)
 
     def test_supply_boundary_and_inlet(self):
-        self.assertEqual(self.shared, {"GND", "VCC", "3V3", "AUX", "MR#", "CLK.0",
-                                       "CPU_RESET#", "BUS_OE#", "READ_OE#", "1V1"})
+        self.assertEqual(self.shared, {"GND", "VCC", "3V3", "AUX", "MR#", "CLK.0"})
         self.assertEqual(Counter(self.parts["J9"][1]), dict(GND=5, PD20=4, CC1=1, CC2=1, NC=6))
+        self.assertEqual(self.parts["J10"][1], ["PSCL", "PSDA", "GND"])
+        self.assertEqual(self.parts["U300"][1],
+                         ("CC1 CC1 NC CC2 CC2 GND PSCL PSDA DISCH GND NC GND GND NC NC SINK# "
+                          "NC VMON NC OK2# PD_1V2 GND PD_2V7 PD20 GND").split())
         self.assertEqual({r for r, (_, nets) in self.parts.items() if "PD20" in nets},
-                         {"J9", "U300", "C305"})
-        self.assertEqual(self.parts["U300"][1][19:25], ["PPHV"]*3+["PD20"]*3)
-        self.assertEqual(self.parts["U300"][1][31:33], ["PD20"]*2)
-        self.assertEqual(self.parts["U300"][1][-2:], ["GND", "DRAIN"])
+                         {"J9", "U300", "U301", "R300", "R302", "R304", "R306", "R308", "C300", "C304"})
 
-    def test_controller_and_clamp(self):
-        pins = self.parts["U315"][1]
-        for numbers, expected in (
-                ((14,15,16,17,20,21,22,23), "REQ_PRE REQ_BYP REQ_V REQ_A REQ_HI REQ_I RELEASE HEART"),
-                ((8,9,10,11,24,25), "SENSE0 SENSE1 SENSE2 SENSE3 SENSE4 SENSE5"),
-                ((33,34,35,36,61,62), "SAFE TICKING ISOLATED GRANTED PSCL PSDA")):
-            self.assertEqual([pins[n-1] for n in numbers], expected.split())
-        self.assertIn(("10k", ["VCC", "HOLD_GATE"]), self.parts.values())
-        self.assertIn(("BSS138", ["HOLD_GATE", "GND", "MR#"]), self.parts.values())
-        self.assertIn(("2N7002", ["UNHOLD", "GND", "HOLD_GATE"]), self.parts.values())
+    def test_both_open_drains_must_sink(self):
+        self.assertEqual(self.parts["U301"][1],
+                         "EF_EN EF_OV V_EN PGTH PD20 IN20 SLEW GND ILIM NC".split())
+        for i, net in enumerate(("SINK#", "OK2#")):
+            self.assertEqual(self.parts[f"Q{300+i}"], ("2N7002", [net, "GND", "EF_EN"]))
+            self.assertGreater(17.8 / self.gain(302+2*i, "PD20", net), 2.5)
+        uv = self.gain(306, "PD20", "EF_EN")
+        ov = self.gain(308, "PD20", "EF_OV")
+        self.assertGreater(1.183 * uv, 15.75)
+        self.assertLess(1.223 * uv, 17.8)
+        self.assertGreater(1.183 * ov, 21)
+        self.assertLess(1.223 * ov, 23)
+        self.assertLess(1.223 * self.gain(310, "IN20", "PGTH"), 17.8)
 
-    def test_storage_and_current(self):
-        bank = sum(v == ("10000u 35V", ["STORE", "GND"]) for v in self.parts.values())
-        self.assertEqual(bank, 10)
-        watts = ((5.25*5.3 + 3.465*2.4) + 4)/.8 + 3
-        self.assertLess(watts/16.5, 3.4)
-        self.assertGreater(.5 * bank * .008 * (16**2 - 10**2), watts * .1)
-        for net, value, count in (("PRE_OUT", "160", 16), ("BYP_OUT", "720m", 4)):
-            self.assertEqual(sum(v == (value, [net, "STORE"]) for v in self.parts.values()), count)
+    def test_cascaded_load_and_trip_budget(self):
+        self.assertEqual(self.parts["U302"][1], "IN20 IN20 GND V_EN GND GND FB5 SS5 NC VCC VCC GND".split())
+        self.assertEqual(self.parts["U303"][1], "VCC GND VCC NC AUX".split())
+        self.assertEqual(self.parts["U306"], ("TPS62130ARGTR", (
+            "BUCK_SW BUCK_SW BUCK_SW MR# FB3 GND GND GND SS3 VCC VCC VCC IO_EN "
+            "3V3 GND GND GND").split()))
+        self.assertEqual(self.parts["L300"], ("1uH", ["BUCK_SW", "3V3"]))
+        io_watts = 3.465 * 2.2 / .90
+        self.assertLess(5.5 + io_watts / 4.95, 7.25)
+        watts = (5.25 * 5.5 + io_watts) / .90 + 1
+        trip = 3334 / self.resistance("R312", "ILIM")
+        self.assertLess(watts / 17.8, .90 * trip)
+        self.assertLess(1.10 * trip, 3)  # Assumed ±10%, qualify actual lots.
 
-    def test_injection_and_unresolved_tolerance(self):
-        self.assertEqual([self.parts[r][0] for r in ("R347", "R348", "R386")],
-                         ["4k10", "806", "12k"])
-        gain = 1 + 4100/806 + 4100/12000
-        self.assertAlmostEqual(.795*gain, 5.111, places=3)
-        self.assertAlmostEqual(.795*gain - 3.3*4100/12000, 3.983, places=3)
-        self.assertGreater(.815*gain, 5.22)  # Cannot release unscreened converters.
+    def test_early_clock_and_veto(self):
+        self.assertEqual(self.parts["U304"][1], "GND CLK_TAP AUX GND CLOCK_OK CK_C CK_RC AUX".split())
+        self.assertEqual(self.parts["R317"], ("220", ["CLK.0", "CLK_TAP"]))
+        self.assertEqual(self.parts["Q302"][1], ["CLOCK_OK", "GND", "GUARD_LOW"])
+        self.assertEqual(self.parts["U305"][1], "IO_EN GND SENSE5 GUARD VCC V_EN".split())
+        slow = self.gain(323, "VCC", "GUARD")
+        fast = slow + self.resistance("R323", "VCC", "GUARD") / self.resistance("R325", "GUARD", "GUARD_LOW")
+        main = self.gain(315, "VCC", "FB5")
+        self.assertEqual(self.parts["C305"], ("22u 10V", ["SS5", "GND"]))
+        # 60 uA into at least 15 uF effective, LDO plus oscillator starts.
+        self.assertLess(3.6 + (1.15 + 10) * 0.060 / 15 * 6.42, .396 * slow)
+        self.assertLess(.404 * slow, 4.75)
+        self.assertLess(.404 * self.gain(320, "VCC", "SENSE5"), .795 * main)
+        self.assertLess(.795 * main, .396 * fast)
+        self.assertGreater(.815 * main, .396 * fast)  # Unscreened overlap is still open.
+
+    def test_reset_window_and_early_loss(self):
+        self.assertEqual(self.parts["U307"][1], "MR# GND IO_UV IO_OV VCC MR#".split())
+        self.assertEqual(self.parts["Q303"][1], ["RUN_GATE", "GND", "OV_LOW"])
+        io = .8 * self.gain(326, "3V3", "FB3")
+        uv = self.gain(328, "3V3", "IO_UV")
+        ov = self.gain(330, "3V3", "IO_OV", "OV_LOW")
+        self.assertLess(.92 * io, .396 * uv)  # Internal PG alone can release early.
+        self.assertLess(.404 * uv, io)
+        self.assertLess(io, .396 * ov)
+        self.assertLess(.404 * ov, 3.465)
+        ratio = self.gain(332, "V_EN", "RUN_GATE")
+        self.assertLess(1 / ratio, 1)  # PG low, assume worst-case 1 V.
+        # Loaded EN divider, 3 uA PG leakage, ignoring internal pull-up.
+        top = self.resistance("R313", "IN20", "V_EN")
+        bottom = self.resistance("R314", "V_EN")
+        gate = self.resistance("R333", "RUN_GATE") * ratio
+        enabled = (17.8 / top - 3e-6) / (1/top + 1/bottom + 1/gate)
+        self.assertGreater(enabled / ratio, 2.5)
 
     def test_placement_inventory(self):
         with (SOURCE/"placement.csv").open() as stream:
@@ -65,5 +108,7 @@ class Integrated(unittest.TestCase):
         self.assertEqual(len(rows), len(self.parts))
         self.assertEqual({r["ref"]: r["value"] for r in rows},
                          {r: v for r, (v, _) in self.parts.items()})
+        self.assertEqual(Counter(r["ref"][0] for r in rows),
+                         dict(U=8, R=34, C=25, Q=4, D=1, L=1, J=2))
         for row in rows:
-            self.assertTrue(0 < float(row["x"]) < 220 and 0 < float(row["y"]) < 110)
+            self.assertTrue(0 < float(row["x"]) < 220 and 0 < float(row["y"]) < 45)
