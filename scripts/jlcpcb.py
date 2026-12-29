@@ -1,9 +1,10 @@
 """Build a local JLCPCB engineering review pack. No ordering or release mode."""
+import argparse
 from collections import Counter, defaultdict
 import csv
 from hashlib import sha256
 import json
-from math import hypot, isfinite
+from math import ceil, cos, hypot, isfinite, radians, sin
 from pathlib import Path
 import re
 import shutil
@@ -48,6 +49,67 @@ def unique(rows, key):
     return index
 
 
+LOT = 5
+
+
+def parts_links(markdown, parts):
+    """Refresh the supplier column without changing data sheets or references."""
+    catalog = {row["value"]: row for row in parts}
+    start, body = markdown.split("| Qty | Part | Name | Function | Schematic references", 1)
+    table, end = body.split("\n\n", 1)
+    lines = ["| Qty | Part | Name | Function | Schematic references | JLCPCB |",
+             "| ---: | --- | --- | --- | --- | --- |"]
+    for line in table.splitlines()[2:]:
+        cells = line.split(" | ")
+        part = catalog[re.search(r"\[(.*?)\]", cells[1])[1]]
+        code = part["lcsc"]
+        label = f"[{code}]({part['url']})" if code else "Customer supply"
+        if part["value"] == "RP2354B":
+            label += " (lot hold)"
+        lines.append(" | ".join(cells[:4] + [cells[4].removesuffix(" |"), label]) + " |")
+    return start + "\n".join(lines) + "\n\n" + end
+
+
+def centre(p, through):
+    """KiCad marks pin 1 on these THT parts. Rotate the local pin-grid centre."""
+    x, y, angle = (float(p[k]) for k in ("PosX", "PosY", "Rot"))
+    if not all(map(isfinite, (x, y, angle))):
+        raise ValueError(f"Invalid placement {p['Ref']}")
+    if through:
+        dx, dy = {"PinHeader_1x02_P2.54mm_Vertical": (0, -1.27),
+                  "PinHeader_1x06_P2.54mm_Vertical": (0, -6.35),
+                  "FH_A09": (10.16, 0), "DS1009-32AT1WX-0A2": (7.62, -19.05)}[p["Package"]]
+        a = radians(angle)
+        x, y = x + dx*cos(a) - dy*sin(a), y + dx*sin(a) + dy*cos(a)
+    return x, y, angle % 360
+
+
+def purchase(part, refs):
+    """One conservative, unreserved planning quantity per orderable MPN."""
+    n = len(refs) * LOT
+    code = part["lcsc"]
+    if code:
+        if (not re.fullmatch(r"C[0-9]+", code)
+                or part["url"] != "https://jlcpcb.com/partdetail/" + code
+                or part["mode"] != {"tht": "manualWeld", "smt": "smtWeld"}[part["fit"]]
+                or not part["catalogue_package"] or not part["manufacturer"]):
+            raise ValueError(f"Invalid catalogue entry {refs}")
+        loss = int(part["loss"]) + ceil(n * float(part["loss_rate"]))
+        target = max(n + loss, int(part["least_patch"]))
+        status = "stock" if int(part["snapshot_qty"]) >= target else "preorder"
+        if status == "preorder":
+            target = max(target, int(part["preorder_min"]))
+    else:
+        if part["mode"] or part["snapshot_qty"] or part["fit"] != "smt":
+            raise ValueError(f"Missing catalogue code {refs}")
+        status, loss, target = "customer supply", 2, n + 2
+    if "U4" in refs:
+        if refs != ["U4"] or part["mpn"] != "RP2354B" or code != "C39843328":
+            raise ValueError("U4 requires stacked flash and an approved RP2354B lot")
+        status = "HOLD for A3+ stepping evidence"
+    return status, n, loss, target
+
+
 def assembly(dest, parts, bom, positions):
     catalog = unique(parts, lambda p: (p["value"], p["package"]))
     items = unique(bom, lambda b: b["Refs"])
@@ -60,98 +122,93 @@ def assembly(dest, parts, bom, positions):
             probes.add(ref)
     if items.keys() - probes != pos.keys():
         raise ValueError(f"Unreconciled placements {(items.keys() - probes) ^ pos.keys()}")
-    groups = defaultdict(list)
-    usage = Counter()
-    cpl = []
+    sockets = unique(read(HW / "sockets.csv"), lambda row: row["ref"])
+    groups, materials = defaultdict(list), defaultdict(list)
+    codes, by_mpn, cpl = {}, {}, []
     for ref, p in pos.items():
         key = p["Val"], p["Package"]
         if key != (items[ref]["Value"], items[ref]["Footprint"].split(":")[-1]):
             raise ValueError(f"Part mismatch {ref}")
         part = catalog[key]
-        fit, code = part["fit"], part["lcsc"]
-        if fit not in ("hand", "socket", "smt") or not part["mpn"]:
+        groups[key].append(ref)
+        if not part["mpn"] or (part["fit"] == "socket") != (ref in sockets):
             raise ValueError(f"Missing sourcing disposition {ref}")
         if ref == "J1":
-            if (fit, code, part["mpn"], part["url"]) != (
+            if (part["fit"], part["lcsc"], part["mpn"], part["url"]) != (
                     "hand", "", "LEO-PD-01", "https://www.ti.com/tool/TPS25730EVM"):
                 raise ValueError("J1 requires the captive external PD supply")
-        elif not part["url"].startswith("https://jlcpcb.com/"):
+            continue
+        if not part["url"].startswith("https://jlcpcb.com/"):
             raise ValueError(f"Invalid supplier link {ref}")
-        if code and (not re.fullmatch(r"C[0-9]+", code)
-                     or part["url"] != "https://jlcpcb.com/partdetail/" + code):
-            raise ValueError(f"Invalid catalogue entry {ref}")
-        usage[code] += 1
-        groups[key].append(ref)
-        if fit == "smt":
-            layer = {"top": "Top", "bottom": "Bottom"}[p["Side"]]
-            x, y, angle = (float(p[k]) for k in ("PosX", "PosY", "Rot"))
-            if not all(map(isfinite, (x, y, angle))):
-                raise ValueError(f"Invalid placement {ref}")
-            cpl.append([ref, f"{x:.6f}mm", f"{y:.6f}mm", layer, f"{angle % 360:g}"])
-    if groups.keys() != catalog.keys():
-        raise ValueError(f"Stale catalogue rows {catalog.keys() - groups.keys()}")
-    sourcing, hand, smt, quote = [], [], [], []
-    materials = defaultdict(list)
-    for key, p in catalog.items():
-        refs = ", ".join(sorted(groups[key]))
-        code, fit = p["lcsc"], p["fit"]
-        if not code:
-            flag = "unmatched"
-        elif not p["snapshot_qty"]:
-            flag = "unverified"
-        else:
-            flag = "short" if usage[code] > int(p["snapshot_qty"]) else "candidate"
-        # No catalogue code guarantees the Bank 0 leakage fix (RP2350-E9).
-        if "U4" in groups[key]:
-            if refs != "U4" or p["mpn"] != "RP2354B" or fit != "smt":
-                raise ValueError("U4 requires stacked flash and an approved RP2354B lot")
-            flag = "HOLD for A3+ stepping evidence"
-        row = [refs, len(groups[key]), flag, *p.values()]
-        sourcing.append(row)
-        if fit == "smt":
-            if refs == "U4":
-                # Keep the lookup code in the quote only. Prevent automatic allocation.
-                materials["RP2354B A3+ lot approval required", p["package"], ""].append("U4")
-            else:
-                materials[p["mpn"], p["package"], code].extend(groups[key])
-            if flag != "candidate":
-                family = ti_part(p)
-                url = (f"https://www.ti.com/product/{family}/part-details/{p['mpn']}"
-                       if family else p["url"])
-                quote.append([refs, len(groups[key]), p["mpn"], p["package"], code, flag, url])
-        else:
-            hand.append(row)
-    for (mpn, package, code), refs in materials.items():
+        if ref in sockets:
+            socket = sockets[ref]
+            if (part["lcsc"] or not socket["socket_mpn"] or socket["package"] != key[1]
+                    or int(socket["qty"]) != (128 if ref == "U1" else 1)):
+                raise ValueError(f"Check socket parts for {ref}")
+            if ref != "U3":
+                continue
+            part = dict(socket, fit="tht", mpn=socket["socket_mpn"])
+        mpn, code = part["mpn"], part["lcsc"]
+        if code and codes.setdefault(code, mpn) != mpn:
+            raise ValueError(f"Shared code mismatch {code}")
+        prior = by_mpn.setdefault(mpn, part)
+        if part["fit"] not in ("tht", "smt") or any(
+                prior[k] != part[k] for k in part if k != "value"):
+            raise ValueError(f"Inconsistent catalogue rows {mpn}")
+        materials[mpn].append(ref)
+        layer = {"top": "Top", "bottom": "Bottom"}[p["Side"]]
+        x, y, angle = centre(p, part["fit"] == "tht")
+        cpl.append([ref, f"{x:.6f}mm", f"{y:.6f}mm", layer, f"{angle:g}"])
+    if groups.keys() != catalog.keys() or sockets.keys() != {"J2", "U1", "U3"}:
+        raise ValueError("Stale catalogue or socket rows")
+
+    purchase_rows, quote, supplier, status = [], [], [], {}
+    counts, modes = Counter(), Counter()
+    for mpn, refs in sorted(materials.items()):
+        p = by_mpn[mpn]
         refs.sort()
+        flag, n, loss, target = purchase(p, refs)
+        status[mpn] = flag
+        counts[flag] += len(refs)
+        modes[p["fit"]] += len(refs)
+        code = p["lcsc"]
+        family = ti_part(p)
+        url = (f"https://www.ti.com/product/{family}/part-details/{mpn}"
+               if not code and family else p["url"])
+        row = [", ".join(refs), len(refs), mpn, p["package"], code, flag, url,
+               LOT, n, loss, target, p["snapshot_qty"], p["preorder_min"], p["presale"],
+               p["pack"], p["manufacturer"], p["catalogue_package"], p["fit"], p["checked_utc"]]
+        purchase_rows.append(row)
+        if flag != "stock":
+            quote.append(row)
+        comment = mpn
+        if refs == ["U4"]:
+            comment, code = "RP2354B A3+ lot approval required", ""
         for i in range(0, len(refs), 200):
-            smt.append([mpn, ", ".join(refs[i:i+200]), package, code])
-    # A socket and its removable device have separate order codes and one
-    # position. Never count the socket as the flash, CPU or memory module.
-    sockets = unique(read(HW / "sockets.csv"), lambda row: row["ref"])
-    if sockets.keys() != {ref for key, refs in groups.items()
-                         if catalog[key]["fit"] == "socket" for ref in refs}:
-        raise ValueError("Unreconciled socket list")
-    for ref, row in sockets.items():
-        if not row["socket_mpn"] or int(row["qty"]) != (128 if ref == "U1" else 1):
-            raise ValueError(f"Check socket parts for {ref}")
-        if row["package"] != pos[ref]["Package"]:
-            raise ValueError(f"Socket footprint mismatch {ref}")
-        if row["lcsc"] and row["url"] != "https://jlcpcb.com/partdetail/" + row["lcsc"]:
-            raise ValueError(f"Invalid socket link {ref}")
+            supplier.append([comment, ", ".join(refs[i:i+200]), p["package"], code])
+
+    sourcing, hand = [], []
+    for key, p in catalog.items():
+        refs = sorted(groups[key])
+        row = [", ".join(refs), len(refs), status.get(p["mpn"], "manual"), *p.values()]
+        sourcing.append(row)
+        if p["fit"] in ("hand", "socket"):
+            hand.append(row)
     shutil.copy(HW / "sockets.csv", dest)
     shutil.copy(HW / "build-list.csv", dest)
-    write(dest / "HOLD-quote.csv",
-          ["refs", "qty", "mpn", "package", "lcsc", "status", "quote_url"], quote)
+    fields = ["refs", "qty", "mpn", "package", "lcsc", "status", "quote_url", "boards",
+              "installed", "loss", "target", "stock", "preorder_min", "presale", "pack",
+              "manufacturer", "catalogue_package", "fit", "checked_utc"]
+    write(dest / "purchasing.csv", fields, purchase_rows)
+    write(dest / "HOLD-quote.csv", fields, quote)
     fields = ["refs", "qty", "status", *parts[0]]
     write(dest / "sourcing.csv", fields, sourcing)
     write(dest / "manual.csv", fields, hand)
-    write(dest / "HOLD-BOM.csv", ["Comment", "Designator", "Footprint", "LCSC Part #"], smt)
+    write(dest / "HOLD-BOM.csv", ["Comment", "Designator", "Footprint", "LCSC Part #"], supplier)
     write(dest / "HOLD-CPL.csv", ["Designator", "Mid X", "Mid Y", "Layer", "Rotation"], cpl)
-    return dict(probe_pads=len(probes), manual=len(pos)-len(cpl), smt=len(cpl),
-                smt_quote=sum(row[1] for row in quote),
-                smt_unmatched=sum(row[1] for row in quote if not row[4]),
-                sides=dict(Counter(r[3] for r in cpl)), unmatched=usage[""],
-                matched_codes=len({code for code in usage if code}))
+    return dict(probe_pads=len(probes), manual=len(pos)-len(cpl), smt=modes["smt"],
+                tht=modes["tht"], dnp=0, sourcing=dict(counts), matched_codes=len(codes),
+                quote=sum(row[1] for row in quote), sides=dict(Counter(r[3] for r in cpl)))
 
 
 def check_probe_plot(data, function, probes):
@@ -377,11 +434,14 @@ def check_pickups(board, dest):
     cpl = unique(read(dest / "HOLD-CPL.csv"), lambda row: row["Designator"])
     bom = [ref for row in read(dest / "HOLD-BOM.csv") for ref in row["Designator"].split(", ")]
     if Counter(bom) != Counter(cpl.keys()):
-        raise ValueError("Duplicate or missing SMT reference")
+        raise ValueError("Duplicate or missing assembly reference")
     rows = []
     for ref, row in sorted(cpl.items()):
         fp = board.FindFootprintByReference(ref)
         x, y = k.ToMM(fp.GetPosition())
+        if fp.GetAttributes() & k.FP_THROUGH_HOLE:
+            pads = [k.ToMM(p.GetPosition()) for p in fp.Pads() if p.GetNumber()]
+            x, y = (sum(axis)/len(axis) for axis in zip(*pads))
         side = "Bottom" if fp.IsFlipped() else "Top"
         angle = fp.GetOrientationDegrees() % 360
         if (row["Layer"] != side or float(row["Rotation"]) != angle
@@ -390,7 +450,8 @@ def check_pickups(board, dest):
             raise ValueError(f"Check CPL transform for {ref}")
         pin = "2" if ref == "L1" else "1"
         mark = fp.FindPadByNumber(pin)
-        dx, dy = k.ToMM(mark.GetPosition() - fp.GetPosition())
+        dx, dy = k.ToMM(mark.GetPosition())
+        dx, dy = dx - x, dy - y
         rows.append((ref, side, x, -y, angle, pin, dx, -dy))
     write(dest / "pickups.csv", ["ref", "side", "x_mm", "y_up_mm", "deg", "check_pad",
                                  "pad_dx_mm", "pad_dy_up_mm"], rows)
@@ -446,4 +507,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--links", action="store_true", help="refresh README supplier links only")
+    if parser.parse_args().links:
+        readme = Path("README.md")
+        readme.write_text(parts_links(readme.read_text(), read(HW / "jlcpcb.csv")))
+    else:
+        main()

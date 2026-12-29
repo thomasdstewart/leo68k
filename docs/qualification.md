@@ -1,16 +1,15 @@
 # Parts qualification
 
-**Step 14C · Design review complete. Purchasing and fabrication remain on hold.**
+**Steps 14C and 14N · Design review complete. Purchasing and fabrication remain on hold.**
 The board still starts independently at 16 MHz with JP2 fitted and JP1, JP3 and JP4 open.
 Figures below include [Revision C changes](power.md) unless marked historical.
 
 ## Key findings
 
-- **339 of 347 SMT placements have exact JLCPCB codes.** Eight need customer
-  sourcing. Fifteen more have newly verified codes without a quantity in
-  the inventory snapshot. Ten registers had just one unit between them.
-  U193, U194, U203 and U207 have only two parts between them.
-  Add U4 for stepping evidence. Request all 38 together before accepting an assembly quote.
+- **374 of 377 positions proposed for factory assembly.** Of 347 SMT
+  placements, 340 have exact codes. All 27 proposed through-hole parts
+  have codes. Seven chips need exact-part sourcing. The [quote](#procurement)
+  covers these, 20 short placements and U4.
 - The old 4.7 µF C27 failed at initial tolerance alone. Revision C
   uses 10 µF. Require [lot evidence](power.md#regulator-and-reset)
   for both regulator capacitors, L1 and the divider.
@@ -21,40 +20,67 @@ Figures below include [Revision C changes](power.md) unless marked historical.
 
 ## Procurement
 
-Run `make jlc-review`. The [catalogue](../hardware/jlcpcb.csv) joins the
-KiCad value and package to each ordering code. See the [review archive](fabrication.md#reproduce-the-review)
-for the combined engineering BOM and positions. A candidate means the
-snapshot covered one board before process losses. It confers no electrical
-approval. The following **HOLD-quote.csv** subset uses the full quantity
-for each exception. Never add those quantities a second time.
+Run `make jlc-review`. After changing the catalogue, refresh the Parts
+column with `python3 -m scripts.jlcpcb --links`. The [catalogue](../hardware/jlcpcb.csv) joins
+each value and footprint to its ordering code. In the [review pack](fabrication.md#reproduce-the-review),
+`sourcing.csv` covers the schematic population, `purchasing.csv` aggregates
+identical manufacturer numbers across values and `HOLD-quote.csv` is a
+**subset** of purchasing. Never add those quantities a second time.
 
-| Order code | Per board | JLCPCB detail | Data sheet page |
-| --- | ---: | --- | ---: |
-| RP2354B | 1 | [C39843328](https://jlcpcb.com/partdetail/C39843328), A3+ lot evidence required. Withhold BOM code until approved | 1359–1360 |
-| [2N7002](../datasheets/jscj-2n7002.pdf) | 1 | [C8545](https://jlcpcb.com/partdetail/C8545), JSCJ | 1–3 |
-| [CD74HCT221M96](https://www.ti.com/product/CD74HCT221/part-details/CD74HCT221M96) | 1 | Customer supply U204 | 11 |
-| [SN74AHCT74PWR](https://www.ti.com/product/SN74AHCT74/part-details/SN74AHCT74PWR) | 4 | [C141308](https://jlcpcb.com/partdetail/C141308) | 14 |
-| [SN74AHCT02PWR](https://www.ti.com/product/SN74AHCT02/part-details/SN74AHCT02PWR) | 1 | [C87964](https://jlcpcb.com/partdetail/C87964) | 15 |
-| [SN74AHCT164PWR](https://www.ti.com/product/SN74AHCT164/part-details/SN74AHCT164PWR) | 3 | Customer supply U131–133 | 15 |
-| [SN74AHCT32PWR](https://www.ti.com/product/SN74AHCT32/part-details/SN74AHCT32PWR) | 5 | [C129435](https://jlcpcb.com/partdetail/C129435) | 12 |
-| [SN74AHCT273PWR](https://www.ti.com/product/SN74AHCT273/part-details/SN74AHCT273PWR) | 10 | [C7625](https://jlcpcb.com/partdetail/C7625) | 15 |
-| [SN74AS02DR](https://www.ti.com/product/SN74AS02/part-details/SN74AS02DR) | 1 | [C2878609](https://jlcpcb.com/partdetail/C2878609) | 6 |
-| [SN74AS10DR](https://www.ti.com/product/SN74AS10/part-details/SN74AS10DR) | 2 | [C2871154](https://jlcpcb.com/partdetail/C2871154) | 7 |
-| [SN74AS27D](https://www.ti.com/product/SN74AS27/part-details/SN74AS27D) | 4 | Customer supply U147, U181, U183, U208 | 6 |
-| [SN74F08DR](https://www.ti.com/product/SN74F08/part-details/SN74F08DR) | 1 | [C2878688](https://jlcpcb.com/partdetail/C2878688) | 3 |
-| [SN74F260DR](https://www.ti.com/product/SN74F260/part-details/SN74F260DR) | 4 | [C2869710](https://jlcpcb.com/partdetail/C2869710) | 3 |
+| Route | Positions per board | Disposition |
+| --- | ---: | --- |
+| Snapshot covers estimate | 346 | Recheck availability and assembly at quote |
+| Preorder or source externally | 20 | J5, U5, U107, U125, U143, U148, U169, U176, U185, U193–195, U201, U203, U206–207, U146, U160–161, U168 |
+| Customer supply to assembler | 7 | Exact TI devices below, subject to acceptance |
+| Restricted lot | 1 | U4 [C39843328](https://jlcpcb.com/partdetail/C39843328). Withhold allocation until A3+ evidence, RP data sheet pp. 1359–1360 |
+| Local work | 3 | J1 captive loom, J2 SIMM connector and U1 contact array |
+| Do not fit | 0 | 98 test pads and four mounting holes are features, outside the count |
 
-Verify the [remote reset limits](management.md#calculations) on the actual timer and capacitor lots and at the minimum Q1 gate drive. Confirm the exact C8545 manufacturer and marking against the supplied drawing.
+**Snapshot, 2026-12-29 UTC.** Checked the linked JLCPCB detail pages for
+code, manufacturer, suffix, package and assembly mode. Searched the
+[public parts index](https://jlcpcb.com/sitemap-index.xml) (148 English
+parts maps) for unresolved numbers and packing variants. Absence from
+that index cannot establish unavailability. Search links are leads only.
+The manufacturer and package fields use catalogue wording, including
+Jiangsu Changjing (JSCJ) for Q1 and SOT-23-5 for TI DBV at U5.
 
-On 2026-12-26 the JLCPCB detail pages for C87964, C2878609, C2871154
-and C2869710 reported out of stock. Allow for preorder and reel minima
-even for parts listed in stock. Request exact devices from TI or an
-authorised distributor with lot traceability. Obtain assembler acceptance
-of consignment, quantities including loss, packaging and orientation.
-SN74AS27D is supplied in tubes. If declined, arrange separate installation
-and inspection of those references and remove them from **both** supplier
-files before release in 14P. No automatic replacements. Recheck pinout,
-logic thresholds, current, fanout, delay and mechanics for any change.
+**Quantity calculation.** Assume five assembled boards for planning.
+For each factory order code multiply total placements by five. Add the
+published fixed loss (`lossNumber`) **plus** the large-use ratio times
+the lot rounded up, then enforce `leastPatchNumber`. Compare this
+conservative allowance with `overseasStockCount`. When short, budget
+a fresh lot of at least `preMinPurchaseNum`. The presale balance
+(`canPresaleNumber`) and packing count (`encapsulationNumber`) are
+recorded separately. Confirm actual feed losses, cut quantities, order
+multiples, presale eligibility and price. No stock or preorder is reserved.
+
+- U117/U118 [C6930](https://jlcpcb.com/partdetail/C6930) is TI SN74ACT244PWR,
+  PW TSSOP-20, 2,000 per reel (TI PDF p. 14). Stock field 96,479 against 10 plus one.
+  U204 [C2863859](https://jlcpcb.com/partdetail/C2863859) is CD74HCT221M96,
+  SOIC-16, 2,500 per reel, 762 against five plus one. Use the M96 grade
+  (TI CD74HC221 PDF p. 11). Recheck [reset limits](management.md#calculations).
+- U147, U181, U183 and U208 require [SN74AS27D](https://www.ti.com/product/SN74AS27/part-details/SN74AS27D),
+  TI SOIC-14, 50 per tube (TI PDF p. 6). No verified code or reel
+  equivalent. Request 22 including two spares or a full tube if required.
+  U131–133 require [SN74AHCT164PWR](https://www.ti.com/product/SN74AHCT164/part-details/SN74AHCT164PWR),
+  TSSOP-14, 3,000 per reel (TI PDF p. 15). Request 17 including two spares
+  on an accepted carrier. TI pages confirm identity, live allocation is unconfirmed.
+  Try [global sourcing](https://jlcpcb.com/help/article/how-to-use-jlcpcb-global-sourcing-parts-service)
+  first, then [consignment](https://jlcpcb.com/help/article/how-to-consign-parts-to-jlcpcb).
+  Get written agreement on tube or cut tape handling, losses, lot traceability
+  and inspection. If declined, remove those refs from both supplier files,
+  arrange local fitting and repeat verification in 14P. No substitutions
+  without rechecking logic levels, timing, load, power, pinout and footprint.
+- JLCPCB lists `manualWeld` for 18 bussed networks, J3, J6–8, JP1–4 and
+  the U3 **socket** [C72122](https://jlcpcb.com/partdetail/C72122).
+  Confirm access and selective or hand solder before releasing the order.
+  Fit all three removable devices locally, including the programmed U3
+  flash. The flash never takes the socket code. For five boards provide
+  five of each removable device, five looms, five J2 sockets and 640
+  U1 contacts before local spares. See the [build list](../hardware/build-list.csv).
+  J2 [C3001926](https://jlcpcb.com/partdetail/C3001926) names TE 5822021-4
+  but says SMD for a through-hole socket. Withhold it pending drawing and
+  finish confirmation. U1 requires a custom fixture.
 
 **U2 packing change.** The tube [C1520045](https://jlcpcb.com/partdetail/C1520045)
 reported out of stock. Use [C105237](https://jlcpcb.com/partdetail/C105237),
@@ -181,9 +207,9 @@ Match the cathode mark to pad 1.
 ## Verification and simulation
 
 Run `python3 scripts/fetch_ti.py` then `python3 -m scripts.qualification`
-to check 39 exact TI order codes against the [pinned PDFs](../datasheets/README.md).
+to check 38 exact TI order codes against the [pinned PDFs](../datasheets/README.md).
 The check reads the active production rows, package drawing and pin count.
-Page numbers in the procurement table count PDF pages. Normal checks require no TI downloads.
+Page numbers under procurement count PDF pages. Normal checks require no TI downloads.
 `make check` reconciles the placement and quote totals, fitted LED quantities, network
 commons and harness pinouts. `make jlc-review` exports the calculation rows.
 The [routed timing sweep](fabrication.md#simulation-and-software-review)

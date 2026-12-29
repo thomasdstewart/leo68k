@@ -5,7 +5,7 @@ The board now uses individual receptacles for U1 and a keyed TE socket
 for J2. Neither old drill pattern is interchangeable with the new one.
 The [59 assignments](../hardware/footprints.csv) are design choices.
 [Socket quantities](../hardware/sockets.csv) are separate from the
-removable devices and the SMT BOM. Require physical evidence before release.
+removable devices. Only the U3 socket enters the [factory BOM](qualification.md#procurement). Require physical evidence before release.
 
 ## Key findings
 

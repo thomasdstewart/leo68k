@@ -207,9 +207,9 @@ class PlacementTests(unittest.TestCase):
         for line in parts.split("\n### ")[0].splitlines():
             if not line.startswith("| ") or not line[2].isdigit():
                 continue
-            qty, link, name, role, refs = [cell.strip() for cell in line.strip("|").split("|")]
+            qty, link, name, role, refs, supplier = [cell.strip() for cell in line.strip("|").split("|")]
             value = link.split("]")[0].removeprefix("[")
-            self.assertTrue(name and role)
+            self.assertTrue(name and role and supplier)
             self.assertIn(value, expected)
             self.assertEqual(int(qty), len(expected[value]))
             self.assertCountEqual(refs.split(", "), expected.pop(value))

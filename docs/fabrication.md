@@ -19,7 +19,7 @@ The [build plan](../PLAN.md#before-fabrication) tracks the production routing re
 | JLCPCB process | Zero markers in the KiCad rule subset. Minimum track and clearance 0.10 mm. | Obtain approval for the 0.22 mm QFN lands, drill process and stackup. |
 | Assembly | 2,716 vias, zero centres in SMD pads. [Placement comparison](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
 | Electrical | All 399 load estimates meet the model limits. Twelve routed timing cases pass. CIIN# has only 0.091 pF spare. | Extract return paths, timing, power and USB geometry before release. |
-| Sourcing | 347 SMT placements, 30 manual or socketed, 98 test pads. [Eight SMT placements lack codes and 38 need quotes](qualification.md#procurement). | No approved purchasing BOM. |
+| Sourcing | 347 SMT, 27 proposed factory through-hole, three local, 98 test pads. [Seven SMT placements lack codes and 28 need quotes](qualification.md#procurement). | No approved purchasing BOM. |
 | Firmware and boot | ROM, monitor, RP firmware and 74-series simulations test separate layers. | NetBSD and PPP pass in simulation. Board boot and radio measurements remain open. |
 
 ## Reproduce the review
@@ -54,17 +54,17 @@ The following files are in `build/jlcpcb/leo68k-HOLD-review.zip`.
 | review.html | Offline map of via centres and searchable sourcing table. Filter by net, reference, part number or supply status. Links open JLCPCB online. |
 | HOLD.json, SHA256SUMS, fabrication.md | Board identity, counts, integrity and this assessment. Follow documentation links in the source checkout. |
 | HOLD-Gerbers.zip | 11 Gerber X2 layers and two separate metric Excellon files at ZIP root. Inspect the PTH file including the two J4 G85 slots. Check three J2 locators and four M3 NPTH hits against the drawing. |
-| HOLD-BOM.csv, HOLD-CPL.csv | Matching SMT designators only. Top 165, bottom 172. Blank part codes are unresolved. Absolute mm, Y up, same origin as copper, positive CCW rotation. No supplier rotation offsets applied. |
-| sourcing.csv, manual.csv, sockets.csv, footprints.csv | Per-board quantities, links, unmatched and short items, manual subset, separate socket requirements and 59 assignments. Keep the manual parts off the SMT line. |
+| HOLD-BOM.csv, HOLD-CPL.csv | Matching assembly designators. Top 194, bottom 180. Blank part codes are unresolved. Absolute mm, Y up, same origin as copper, positive CCW rotation. No supplier rotation offsets applied. |
+| sourcing.csv, purchasing.csv, manual.csv, sockets.csv, footprints.csv | Per-board quantities, links, unmatched and short items, manual subset, separate socket requirements and 59 assignments. Keep the manual parts off the SMT line. |
 | U1-spacer.svg, mechanical.md | Top-view spacer template, dimensional limits and open sample checks. |
-| HOLD-quote.csv | Subset of the SMT BOM for separate quotes. Includes unverified inventory and shortages. |
+| HOLD-quote.csv | Subset of purchasing.csv for sourcing and lot review. |
 | build-list.csv, J1-guide.scad, pd-wiring.csv, usb-power.md | Off-board equipment, comb and power wiring. Exclude from SMT placements. |
 | power.md, power-budget.csv | Lot requirements, interlock, harness and rail calculations. Indicators are in the fitted BOM. |
 | management.md | JP3 reset, JP4 flash programming, recovery checks and planned SD upload. |
 | qualification.md, component-limits.csv | Parts decisions and electrical screening calculations. |
 | schematic.pdf, board.pdf, placement.pdf | Schematic, four copper layers and front/back assembly views. Back view mirrored for visual inspection only. |
 | erc.rpt, drc.json, screen.json | Project checks and separate screening violations with coordinates. |
-| pickups.csv | All SMT centres and angles checked against the PCB, with vectors to pad 1 or L1 pad 2. |
+| pickups.csv | All assembly centres and angles checked against the PCB, with vectors to pad 1 or L1 pad 2. |
 | origin-review.csv | Footprint bounds whose centres differ from the CPL origin by at least 0.05 mm along either axis. Check pickup centres against drawings. Bounds include graphics and may include card travel. Do not apply these as offsets. |
 | vias.csv, via-in-pad.csv | All through vias and the subset centred in SMD pads. KiCad coordinates in mm, Y down. |
 | test-points.csv | Test pad centres from the top left of each face as viewed. Flip left to right to read the back. |
@@ -209,24 +209,10 @@ the CONNFLY DS1009-32AT1WX-0A2 socket only. Its [Rev E drawing](../datasheets/co
 specifies 0.85 ±0.05 mm holes. Confirm finished size after plating.
 The SST39SF040-70-4C-PHE flash must be sourced and programmed separately.
 
-The [candidate catalogue](../hardware/jlcpcb.csv) maps schematic value
-and KiCad package to a manufacturer number and JLCPCB link. An unmatched
-link opens a search. Quantities use a [jlcparts inventory
-snapshot](https://github.com/yaqwsx/jlcparts/tree/a30018252d72cdd8e33b2b709a558c46e0e8bc9f)
-for screening. Part-detail pages were checked against the proposed numbers.
-Stock, price, order multiples, presale and lead time require a fresh quote.
-For example [C7625](https://jlcpcb.com/partdetail/C7625) had one in the
-snapshot against ten SN74AHCT273PWR per board. Allow for attrition and
-order quantity even where the snapshot covers one board.
-
-[Step 14C](qualification.md#procurement) found six more exact codes
-covering 14 placements. Blank stock with a code means **unverified**.
-The [management revision](management.md) adds C8545 without an inventory
-count, unmatched U204 and U208 and two more C141308 against two in the snapshot.
-Eight SMT placements remain unmatched. Quote all 38 flagged placements
-including the ten C7625, four C141308 and U4. U4 has a lookup code
-but its assembly code is withheld until A3+ lot approval. Keep the [build list](../hardware/build-list.csv)
-separate from SMT and socket procurement.
+Use the [14N purchasing review](qualification.md#procurement) for exact
+codes, dated quantities, loss allowance, approved packing and reasons for
+each exception. U3 appears in both operations. Install the socket at
+the factory and insert the programmed flash locally. Keep U4 on hold.
 
 ## Release checklist in dependency order
 
@@ -297,10 +283,10 @@ and actual driver models before accepting the edges. Review the
 [signal gaps](layout.md#return-paths-across-the-board) and the
 [AUX and VCC changes](power.md#routed-distribution) together.
 
-**Assembly.** All 347 placements match PCB side, origin and angle.
+**Assembly.** All 374 placements match PCB side, checked centre and angle. For the 27 through-hole parts transform pin 1 to pin-grid centre and independently average the actual pad positions.
 In the Y-up CPL frame LED1–4 cathodes are 0.70 mm left of centre.
 U4 at 180° has pin 1 at (+4.8965, −3.8) mm relative to its origin.
-Review the carrier orientation and the 77 bounding-box offsets before
+Review the carrier orientation and the 80 bounding-box offsets before
 any supplier correction. `registration.csv` combines both surfaces
 and both aperture types into 848 unique via locations with nonpositive
 reserve under the assumed tolerances. No nominal overlap was found.

@@ -235,61 +235,61 @@ flowchart TB
 
 Revision C has **113 ICs** across **40 part numbers**. Of the 108 standard 74-series ICs, 91 form the northbridge, 12 connect the southbridge, four qualify remote reset and one senses USB power. The other five are the CPU, clock buffer, flash, microcontroller and reset supervisor.
 
-The table groups identical schematic values across both sides of the board. Use the last column to find a chip on the [assembly drawing](hardware/leo68k-assembly.pdf). The [sourcing review](docs/qualification.md) covers order suffixes and availability.
+The table groups identical schematic values across both sides of the board. Use the schematic references to find a chip on the [assembly drawing](hardware/leo68k-assembly.pdf). The [sourcing review](docs/qualification.md) covers order suffixes and availability.
 
-| Qty | Part | Name | Function | Schematic references |
-| ---: | --- | --- | --- | --- |
-| 1 | [MC68030RC25][cpu] | 32-bit microprocessor with MMU, 25 MHz grade | Main CPU, initially at 16 MHz | U1 |
-| 1 | [CDCV304PW](https://www.ti.com/lit/ds/symlink/cdcv304.pdf) | 1-to-4 clock buffer | Distribute the system clock | U2 |
-| 1 | [SST39SF040-70-4C-PHE][rom] | 4 Mbit parallel NOR flash | 512 KiB boot ROM on an 8-bit port | U3 |
-| 1 | [RP2354B][rp] | Dual-core microcontroller with 2 MiB stacked flash | Southbridge and peripheral service | U4 |
-| 1 | [CD74HCT221M96](https://www.ti.com/lit/ds/symlink/cd74hc221.pdf) | Dual non-retriggerable monostable | Limit the key window and reset pulse | U204 |
-| 1 | [TPS389001DSER](https://www.ti.com/lit/ds/symlink/tps3890.pdf) | Adjustable voltage supervisor | Monitor supply voltage for reset | U187 |
-| 1 | [SN74LVC1G17DBV](https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf) | Single Schmitt-trigger buffer | USB VBUS sensing | U5 |
-| 2 | [SN74ABT273PWR](https://www.ti.com/lit/ds/symlink/sn74abt273.pdf) | Octal D-type flip-flops with clear | Latch device selects and count wait states | U178, U179 |
-| 2 | [SN74ACT244PWR](https://www.ti.com/lit/ds/symlink/sn74act244.pdf) | Octal three-state buffer/driver | Drive DRAM address and write enable | U117, U118 |
-| 3 | [SN74AHCT00PWR](https://www.ti.com/lit/ds/symlink/sn74ahct00.pdf) | Quad 2-input NAND | DRAM row and column strobes, I/O ACK and interrupt | U119, U120, U199 |
-| 1 | [SN74AHCT02PWR](https://www.ti.com/lit/ds/symlink/sn74ahct02.pdf) | Quad 2-input NOR | DRAM sequence control | U107 |
-| 4 | [SN74AHCT04PWR](https://www.ti.com/lit/ds/symlink/sn74ahct04.pdf) | Hex inverter | DRAM, refresh and local signal polarity | U106, U139, U140, U170 |
-| 7 | [SN74AHCT08PWR](https://www.ti.com/lit/ds/symlink/sn74ahct08.pdf) | Quad 2-input AND | Refresh, arbitration, address decode, I/O and reset qualification | U127, U128, U141, U166, U196, U197, U202 |
-| 2 | [SN74AHCT14PWR](https://www.ti.com/lit/ds/symlink/sn74ahct14.pdf) | Hex Schmitt-trigger inverter | Condition power and remote reset inputs | U143, U201 |
-| 5 | [SN74AHCT32PWR](https://www.ti.com/lit/ds/symlink/sn74ahct32.pdf) | Quad 2-input OR | DRAM timing, refresh requests, boot overlay and I/O handshake | U108, U126, U142, U167, U198 |
-| 4 | [SN74AHCT74PWR](https://www.ti.com/lit/ds/symlink/sn74ahct74.pdf) | Dual positive-edge D-type flip-flops | Latch I/O requests, qualify reset edges and sequence flash writes | U193, U194, U203, U207 |
-| 8 | [SN74AHCT157PWR][mux] | Quad 2-to-1 multiplexer | DRAM sequence feedback, address and byte selection | U105, U110, U111, U112, U113, U114, U115, U116 |
-| 3 | [SN74AHCT164PWR](https://www.ti.com/lit/ds/symlink/sn74ahct164.pdf) | 8-bit serial-in, parallel-out shift register | Delay startup and count initial refresh cycles | U131, U132, U133 |
-| 5 | [SN74AHCT245PWR](https://www.ti.com/lit/ds/symlink/sn74ahct245.pdf) | Octal three-state bus transceiver | Isolate the 32-bit DRAM bus and boot flash | U121, U122, U123, U124, U182 |
-| 10 | [SN74AHCT273PWR](https://www.ti.com/lit/ds/symlink/sn74ahct273.pdf) | Octal D-type flip-flops with clear | DRAM and refresh sequencing, reset, local control and STATUS latch | U101, U102, U103, U134, U135, U136, U144, U171, U177, U180 |
-| 1 | [SN74AS00DR](https://www.ti.com/lit/ds/symlink/sn74as00.pdf) | Quad 2-input NAND | I/O decode and completion | U165 |
-| 1 | [SN74AS02DR](https://www.ti.com/lit/ds/symlink/sn74as02.pdf) | Quad 2-input NOR | Fault and timeout detection | U169 |
-| 1 | [SN74AS08DR](https://www.ti.com/lit/ds/symlink/sn74as08.pdf) | Quad 2-input AND | Timeout and I/O response control | U174 |
-| 2 | [SN74AS10DR](https://www.ti.com/lit/ds/symlink/sn74as10.pdf) | Triple 3-input NAND | Address and timing checks, I/O output enables | U148, U195 |
-| 4 | [SN74AS27D](https://www.ti.com/lit/ds/symlink/sn74as27.pdf) | Triple 3-input NOR | Address decode, response exclusion and flash protection | U147, U181, U183, U208 |
-| 4 | [SN74AS32DR](https://www.ti.com/lit/ds/symlink/sn74as32.pdf) | Quad 2-input OR | DRAM lane enables, bus handshake, HALT indication and flash enables | U125, U176, U185, U206 |
-| 1 | [SN74F08DR](https://www.ti.com/lit/ds/symlink/sn74f08.pdf) | Quad 2-input AND | DRAM write enable and DSACK | U109 |
-| 7 | [SN74F21DR](https://www.ti.com/lit/ds/symlink/sn74f21.pdf) | Dual 4-input AND | Address and bus cycle decode including flash writes | U149, U162, U163, U164, U175, U184, U205 |
-| 7 | [SN74F30DR](https://www.ti.com/lit/ds/symlink/sn74f30.pdf) | 8-input NAND | Refresh slots, interrupt acknowledge and timeout decode | U137, U138, U156, U157, U158, U159, U186 |
-| 1 | [SN74F74DR](https://www.ti.com/lit/ds/symlink/sn74f74.pdf) | Dual positive-edge D-type flip-flops | DRAM arming and acknowledge | U104 |
-| 1 | [SN74F86DR](https://www.ti.com/lit/ds/symlink/sn74f86.pdf) | Quad 2-input XOR | Function code, size and overlay polarity | U150 |
-| 1 | [SN74F112DR](https://www.ti.com/lit/ds/symlink/sn74f112.pdf) | Dual negative-edge J-K flip-flops | Release local clears on the falling edge | U188 |
-| 4 | [SN74F161ADR](https://www.ti.com/lit/ds/symlink/sn74f161a.pdf) | Synchronous 4-bit binary counter | Refresh divider and timeout counters | U129, U130, U172, U173 |
-| 4 | [SN74F260DR](https://www.ti.com/lit/ds/symlink/sn74f260.pdf) | Dual 5-input NOR | Address, response and timeout decode | U146, U160, U161, U168 |
-| 5 | [SN74F521DWR](https://www.ti.com/lit/ds/symlink/sn74f521.pdf) | 8-bit identity comparator | Local address matching | U151, U152, U153, U154, U155 |
-| 1 | [SN74LS07DR](https://www.ti.com/lit/ds/symlink/sn74ls07.pdf) | Hex open-collector buffer | Drive CPU reset and the STATUS, RESET and HALT LEDs | U145 |
-| 1 | [SN74LVC14APWR](https://www.ti.com/lit/ds/symlink/sn74lvc14a.pdf) | Hex Schmitt-trigger inverter | Condition southbridge ACK, READY and IRQ | U200 |
-| 2 | [SN74LVC244APWR](https://www.ti.com/lit/ds/symlink/sn74lvc244a.pdf) | Octal three-state buffer/driver | Translate I/O address and request signals to 3.3 V | U191, U192 |
-| 1 | [SN74LVC245APWR](https://www.ti.com/lit/ds/symlink/sn74lvc245a.pdf) | Octal three-state bus transceiver | Transfer I/O data | U189 |
-| 1 | [SN74LVC574APWR](https://www.ti.com/lit/ds/symlink/sn74lvc574a.pdf) | Octal D-type flip-flops with three-state outputs | Capture read data on ACK | U190 |
+| Qty | Part | Name | Function | Schematic references | JLCPCB |
+| ---: | --- | --- | --- | --- | --- |
+| 1 | [MC68030RC25][cpu] | 32-bit microprocessor with MMU, 25 MHz grade | Main CPU, initially at 16 MHz | U1 | Customer supply |
+| 1 | [CDCV304PW](https://www.ti.com/lit/ds/symlink/cdcv304.pdf) | 1-to-4 clock buffer | Distribute the system clock | U2 | [C105237](https://jlcpcb.com/partdetail/C105237) |
+| 1 | [SST39SF040-70-4C-PHE][rom] | 4 Mbit parallel NOR flash | 512 KiB boot ROM on an 8-bit port | U3 | Customer supply |
+| 1 | [RP2354B][rp] | Dual-core microcontroller with 2 MiB stacked flash | Southbridge and peripheral service | U4 | [C39843328](https://jlcpcb.com/partdetail/C39843328) (lot hold) |
+| 1 | [CD74HCT221M96](https://www.ti.com/lit/ds/symlink/cd74hc221.pdf) | Dual non-retriggerable monostable | Limit the key window and reset pulse | U204 | [C2863859](https://jlcpcb.com/partdetail/C2863859) |
+| 1 | [TPS389001DSER](https://www.ti.com/lit/ds/symlink/tps3890.pdf) | Adjustable voltage supervisor | Monitor supply voltage for reset | U187 | [C1509297](https://jlcpcb.com/partdetail/C1509297) |
+| 1 | [SN74LVC1G17DBV](https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf) | Single Schmitt-trigger buffer | USB VBUS sensing | U5 | [C7836](https://jlcpcb.com/partdetail/C7836) |
+| 2 | [SN74ABT273PWR](https://www.ti.com/lit/ds/symlink/sn74abt273.pdf) | Octal D-type flip-flops with clear | Latch device selects and count wait states | U178, U179 | [C2860069](https://jlcpcb.com/partdetail/C2860069) |
+| 2 | [SN74ACT244PWR](https://www.ti.com/lit/ds/symlink/sn74act244.pdf) | Octal three-state buffer/driver | Drive DRAM address and write enable | U117, U118 | [C6930](https://jlcpcb.com/partdetail/C6930) |
+| 3 | [SN74AHCT00PWR](https://www.ti.com/lit/ds/symlink/sn74ahct00.pdf) | Quad 2-input NAND | DRAM row and column strobes, I/O ACK and interrupt | U119, U120, U199 | [C155174](https://jlcpcb.com/partdetail/C155174) |
+| 1 | [SN74AHCT02PWR](https://www.ti.com/lit/ds/symlink/sn74ahct02.pdf) | Quad 2-input NOR | DRAM sequence control | U107 | [C87964](https://jlcpcb.com/partdetail/C87964) |
+| 4 | [SN74AHCT04PWR](https://www.ti.com/lit/ds/symlink/sn74ahct04.pdf) | Hex inverter | DRAM, refresh and local signal polarity | U106, U139, U140, U170 | [C8190](https://jlcpcb.com/partdetail/C8190) |
+| 7 | [SN74AHCT08PWR](https://www.ti.com/lit/ds/symlink/sn74ahct08.pdf) | Quad 2-input AND | Refresh, arbitration, address decode, I/O and reset qualification | U127, U128, U141, U166, U196, U197, U202 | [C155175](https://jlcpcb.com/partdetail/C155175) |
+| 2 | [SN74AHCT14PWR](https://www.ti.com/lit/ds/symlink/sn74ahct14.pdf) | Hex Schmitt-trigger inverter | Condition power and remote reset inputs | U143, U201 | [C7481](https://jlcpcb.com/partdetail/C7481) |
+| 5 | [SN74AHCT32PWR](https://www.ti.com/lit/ds/symlink/sn74ahct32.pdf) | Quad 2-input OR | DRAM timing, refresh requests, boot overlay and I/O handshake | U108, U126, U142, U167, U198 | [C129435](https://jlcpcb.com/partdetail/C129435) |
+| 4 | [SN74AHCT74PWR](https://www.ti.com/lit/ds/symlink/sn74ahct74.pdf) | Dual positive-edge D-type flip-flops | Latch I/O requests, qualify reset edges and sequence flash writes | U193, U194, U203, U207 | [C141308](https://jlcpcb.com/partdetail/C141308) |
+| 8 | [SN74AHCT157PWR][mux] | Quad 2-to-1 multiplexer | DRAM sequence feedback, address and byte selection | U105, U110, U111, U112, U113, U114, U115, U116 | [C2674471](https://jlcpcb.com/partdetail/C2674471) |
+| 3 | [SN74AHCT164PWR](https://www.ti.com/lit/ds/symlink/sn74ahct164.pdf) | 8-bit serial-in, parallel-out shift register | Delay startup and count initial refresh cycles | U131, U132, U133 | Customer supply |
+| 5 | [SN74AHCT245PWR](https://www.ti.com/lit/ds/symlink/sn74ahct245.pdf) | Octal three-state bus transceiver | Isolate the 32-bit DRAM bus and boot flash | U121, U122, U123, U124, U182 | [C10910](https://jlcpcb.com/partdetail/C10910) |
+| 10 | [SN74AHCT273PWR](https://www.ti.com/lit/ds/symlink/sn74ahct273.pdf) | Octal D-type flip-flops with clear | DRAM and refresh sequencing, reset, local control and STATUS latch | U101, U102, U103, U134, U135, U136, U144, U171, U177, U180 | [C7625](https://jlcpcb.com/partdetail/C7625) |
+| 1 | [SN74AS00DR](https://www.ti.com/lit/ds/symlink/sn74as00.pdf) | Quad 2-input NAND | I/O decode and completion | U165 | [C2878635](https://jlcpcb.com/partdetail/C2878635) |
+| 1 | [SN74AS02DR](https://www.ti.com/lit/ds/symlink/sn74as02.pdf) | Quad 2-input NOR | Fault and timeout detection | U169 | [C2878609](https://jlcpcb.com/partdetail/C2878609) |
+| 1 | [SN74AS08DR](https://www.ti.com/lit/ds/symlink/sn74as08.pdf) | Quad 2-input AND | Timeout and I/O response control | U174 | [C2868921](https://jlcpcb.com/partdetail/C2868921) |
+| 2 | [SN74AS10DR](https://www.ti.com/lit/ds/symlink/sn74as10.pdf) | Triple 3-input NAND | Address and timing checks, I/O output enables | U148, U195 | [C2871154](https://jlcpcb.com/partdetail/C2871154) |
+| 4 | [SN74AS27D](https://www.ti.com/lit/ds/symlink/sn74as27.pdf) | Triple 3-input NOR | Address decode, response exclusion and flash protection | U147, U181, U183, U208 | Customer supply |
+| 4 | [SN74AS32DR](https://www.ti.com/lit/ds/symlink/sn74as32.pdf) | Quad 2-input OR | DRAM lane enables, bus handshake, HALT indication and flash enables | U125, U176, U185, U206 | [C2865152](https://jlcpcb.com/partdetail/C2865152) |
+| 1 | [SN74F08DR](https://www.ti.com/lit/ds/symlink/sn74f08.pdf) | Quad 2-input AND | DRAM write enable and DSACK | U109 | [C2878688](https://jlcpcb.com/partdetail/C2878688) |
+| 7 | [SN74F21DR](https://www.ti.com/lit/ds/symlink/sn74f21.pdf) | Dual 4-input AND | Address and bus cycle decode including flash writes | U149, U162, U163, U164, U175, U184, U205 | [C7164](https://jlcpcb.com/partdetail/C7164) |
+| 7 | [SN74F30DR](https://www.ti.com/lit/ds/symlink/sn74f30.pdf) | 8-input NAND | Refresh slots, interrupt acknowledge and timeout decode | U137, U138, U156, U157, U158, U159, U186 | [C2866046](https://jlcpcb.com/partdetail/C2866046) |
+| 1 | [SN74F74DR](https://www.ti.com/lit/ds/symlink/sn74f74.pdf) | Dual positive-edge D-type flip-flops | DRAM arming and acknowledge | U104 | [C6805](https://jlcpcb.com/partdetail/C6805) |
+| 1 | [SN74F86DR](https://www.ti.com/lit/ds/symlink/sn74f86.pdf) | Quad 2-input XOR | Function code, size and overlay polarity | U150 | [C2878692](https://jlcpcb.com/partdetail/C2878692) |
+| 1 | [SN74F112DR](https://www.ti.com/lit/ds/symlink/sn74f112.pdf) | Dual negative-edge J-K flip-flops | Release local clears on the falling edge | U188 | [C2677806](https://jlcpcb.com/partdetail/C2677806) |
+| 4 | [SN74F161ADR](https://www.ti.com/lit/ds/symlink/sn74f161a.pdf) | Synchronous 4-bit binary counter | Refresh divider and timeout counters | U129, U130, U172, U173 | [C2868663](https://jlcpcb.com/partdetail/C2868663) |
+| 4 | [SN74F260DR](https://www.ti.com/lit/ds/symlink/sn74f260.pdf) | Dual 5-input NOR | Address, response and timeout decode | U146, U160, U161, U168 | [C2869710](https://jlcpcb.com/partdetail/C2869710) |
+| 5 | [SN74F521DWR](https://www.ti.com/lit/ds/symlink/sn74f521.pdf) | 8-bit identity comparator | Local address matching | U151, U152, U153, U154, U155 | [C2878464](https://jlcpcb.com/partdetail/C2878464) |
+| 1 | [SN74LS07DR](https://www.ti.com/lit/ds/symlink/sn74ls07.pdf) | Hex open-collector buffer | Drive CPU reset and the STATUS, RESET and HALT LEDs | U145 | [C371970](https://jlcpcb.com/partdetail/C371970) |
+| 1 | [SN74LVC14APWR](https://www.ti.com/lit/ds/symlink/sn74lvc14a.pdf) | Hex Schmitt-trigger inverter | Condition southbridge ACK, READY and IRQ | U200 | [C7663](https://jlcpcb.com/partdetail/C7663) |
+| 2 | [SN74LVC244APWR](https://www.ti.com/lit/ds/symlink/sn74lvc244a.pdf) | Octal three-state buffer/driver | Translate I/O address and request signals to 3.3 V | U191, U192 | [C7668](https://jlcpcb.com/partdetail/C7668) |
+| 1 | [SN74LVC245APWR](https://www.ti.com/lit/ds/symlink/sn74lvc245a.pdf) | Octal three-state bus transceiver | Transfer I/O data | U189 | [C7848](https://jlcpcb.com/partdetail/C7848) |
+| 1 | [SN74LVC574APWR](https://www.ti.com/lit/ds/symlink/sn74lvc574a.pdf) | Octal D-type flip-flops with three-state outputs | Capture read data on ACK | U190 | [C7672](https://jlcpcb.com/partdetail/C7672) |
 
 The northbridge splits into 26 [DRAM controller](docs/dram.md) packages, 16 for [refresh and arbitration](docs/refresh.md) and 45 for [local control](docs/local.md). The DRAM sheet includes two refresh isolation packages, U127 and U128, counted with refresh here. Run `make timing` to reproduce the [timed bus checks](docs/timing.md) at 16 and 25 MHz.
 
 ### Other components
 
-The schematic has **377 component positions** (347 SMT and 30 manual or socketed) plus 98 test pads. The 264 positions outside the IC table comprise 161 capacitors, 60 resistors, 18 resistor networks, one inductor, three USB protection diodes, four LEDs, seven connectors, one captive loom, four jumper headers, one MOSFET, two switches and the two clock sources.
+The schematic has **377 component positions** (347 SMT, 27 proposed factory through-hole and three local positions) plus 98 test pads. The 264 positions outside the IC table comprise 161 capacitors, 60 resistors, 18 resistor networks, one inductor, three USB protection diodes, four LEDs, seven connectors, one captive loom, four jumper headers, one MOSFET, two switches and the two clock sources.
 
 | Reference | Part or connection | Assembly notes |
 | --- | --- | --- |
 | U1 | 128 Mill-Max 1001-0-15-15-32-14-04-0 contacts | Check spacer and pin engagement |
-| U3 | Connfly DS1009-32AT1WX-0A2 | Removable boot flash |
+| U3 | Connfly DS1009-32AT1WX-0A2 [C72122](https://jlcpcb.com/partdetail/C72122) | Removable boot flash |
 | X1, Y1 | Abracon ASEDV-16.000MHZ-LR-T and ABM8-272-T3 | 16 MHz CPU oscillator and 12 MHz RP crystal |
 | J2 | TE 5822021-4 and [Micron MT16D832M-6][simm] | 72-pin, 5 V, 32 MiB, 60 ns FPM SIMM |
 | JP1, JP2, JP3, JP4 | Two-pin shunt headers | Board hold, RP hold, remote reset enable and flash write permission. Ship only JP2 fitted. |

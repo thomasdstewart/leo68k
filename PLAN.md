@@ -199,7 +199,7 @@ or quotes. Never treat missing approval as a pass.
 - [x] Run [Check 5](docs/fabrication.md#5--close-design-verification).
   Save [return paths](docs/layout.md#return-paths-across-the-board)
   including 52 signals over both supplies, the step response estimates,
-  399 loads, 12 timing cases, 347 placement checks and all 848
+  399 loads, 12 timing cases, 374 placement checks and all 848
   [via registration exceptions](docs/fabrication.md#via-edges-and-paste).
   Project DRC, parity and connectivity pass.
 - [x] Repeat independent boot, RAM and fault injection, bus timeout,
@@ -260,7 +260,7 @@ or quotes. Never treat missing approval as a pass.
 
 - [x] [Recorded all 11 findings](docs/review-findings.md). Added U3 to
   the bypass check, refreshed four verified TI pins and blocked automatic
-  U4 allocation. The quote now covers 38 placements.
+  U4 allocation. The original 38-placement quote is superseded by 14N.
 - [ ] Before release require A3+ evidence and L1 hot limits. Carry the
   [physical checks](docs/review-findings.md#bench-checks-open) forward.
 
@@ -388,21 +388,17 @@ or quotes. Never treat missing approval as a pass.
 > inspect the drill plots and both assembly views and repeat the affected
 > 14F–G checks. Leave physical fit, insulation and deflection open.
 
-### 14N · Match every part to JLCPCB assembly — open
+### 14N · Match every part to JLCPCB assembly — mapping complete, sourcing on hold
 
-- [ ] Extend the [candidate catalogue](https://github.com/thomasdstewart/leo68k/blob/main/hardware/jlcpcb.csv)
-  into a traceable mapping from designator, exact manufacturer part number
-  and footprint to verified JLCPCB part number and direct link. Show the
-  links in the [Parts table](README.md#parts) alongside the data sheets.
-  Generate the purchasing BOM from the same mapping.
-- [ ] Recheck SN74ACT244PWR at U117/U118 against [C6930](https://jlcpcb.com/partdetail/C6930).
-  Resolve SN74AS27D at U147, U181, U183 and U208. Its current catalogue
-  row has a search URL and no code. Verify exact package, packing and
-  availability before accepting any match.
-- [ ] Maximise JLCPCB assembly on both faces, including eligible through-hole
-  work. Count placements by stock, preorder, customer supply, manual fit
-  and do not fit. Record dated evidence, order quantities, attrition and
-  reasons for every exception. Reconcile all designators with the CPL.
+- [x] [Catalogue and purchasing review](docs/qualification.md#procurement).
+  Linked the [Parts table](README.md#parts), checked all 71 codes and
+  reconciled 347 SMT and 27 through-hole positions with the CPL.
+- [x] Confirmed C6930 at U117/U118 and C2863859 at U204. Specified
+  exact TI supply for U147, U181, U183, U208 and U131–133. No approved
+  JLCPCB code for either group. Budgeted losses for a five-board estimate.
+- [ ] Before release obtain the 28-placement quote, including consignment
+  and U4 A3+ evidence. Resolve the J2 listing conflict and U1 contacts.
+  Approve lots, feeders, orientation and through-hole work with JLCPCB.
 
 **Prompt**
 
