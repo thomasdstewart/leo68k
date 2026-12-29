@@ -47,6 +47,7 @@ header .ananke-nav-brand {
 header a, header .ananke-nav-toggle, header .ananke-submenu-toggle,
 .bg-black a, .bg-black .light-silver { color: var(--link); }
 header a:hover, header .ananke-nav-toggle:hover { color: var(--accent); }
+header h1 { color: var(--green); }
 header .ananke-nav-brand:hover { color: var(--green); }
 header .ananke-nav-toggle-line { background-color: var(--ink); }
 header .ananke-submenu { background: var(--paper); border-color: var(--rule); }

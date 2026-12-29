@@ -1,5 +1,5 @@
-{{- /* Home and section list pages carry their own heading; skip the header title. */ -}}
-{{- if not (or .page.IsHome (eq .page.Kind "section")) -}}
+{{- /* The home page carries its own heading from README.md; skip the header title there. */ -}}
+{{- if not .page.IsHome -}}
   {{- $title := .page.Title | compare.Default .page.Site.Title -}}
   <h1 class="f2 f-subheadline-l fw2 light-silver mb0 lh-title">{{ $title }}</h1>
 {{- end -}}
