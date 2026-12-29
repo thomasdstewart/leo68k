@@ -66,7 +66,8 @@ def resistance(mask, scale, feed, sink):
 
 
 def main():
-    board = k.LoadBoard(str(OUT/"leo68k.kicad_pcb"))
+    OUT.mkdir(parents=True, exist_ok=True)
+    board = k.LoadBoard("hardware/leo68k.kicad_pcb")
     rows = []
     for name, left, right in (("PD20", (29, 35), (59, 60)), ("IN20", (60, 61), (138, 144))):
         net = "/Supply/" + name

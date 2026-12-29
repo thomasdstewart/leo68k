@@ -5,12 +5,10 @@ board,PCB,4,M3 x 6 nylon pan head screw,Top side with washer. Head diameter at m
 board,PCB,4,M3 nylon washer,OD 7 mm maximum x 0.5 mm. Check seating
 board,PCB,4,M3 nylon chassis screw,Select length for enclosure wall plus 3 to 4 mm engagement
 board,PCB,1,Support and guard set,Relieved insulating insertion fixture. Keep rear service paths open
-board,J1,1,LEO-PD-01,Engineering only. Follow pd-wiring.csv and docs/usb-power.md. Fit captive 10 wire loom with J1-guide.scad comb
-board,J1,1,USB PD source and cable,Fixed 20 V 4 A or higher with e-marked 5 A C to C cable
-board,J1,1,TPS25730EVM,USB-C sink. Set 5/8/5/3 and verify active PDO and RDO
-board,J1,3,LMZ23610EVAL,Modify feedback and soft start independently for VCC AUX and 3V3
-board,J1,1,NUCLEO-F401RE,Standalone interlock firmware/power. Remove debug and LED links
-board,J1,1,Protection and sense assembly,Window comparators plus latched trips and reservoir per docs/usb-power.md. Dummy loads only pending qualification
+board,J9,1,USB PD source,Fixed 20 V 3 A profile required
+board,J9,1,USB-C cable,Certified C to C 60 W 3 A or better
+tool,J10,1,Three pogo fixture,2.54 mm centres. Ground first and open drain 3.3 V I2C. See docs/rev-d-sourcing.md
+tool,J9,1,PD analyser,Verify RDO and PS_READY in both orientations
 board,JP1 JP2 JP3 JP4,4,2.54 mm shunts,Ship JP2 fitted and JP1 JP3 JP4 open. Store all service shunts off board
 io,J3,1,SWD lead,1x6 female. Sense VTREF only. SWCLK GND SWDIO RUN GND in order
 io,J4,1,Micro-B data lead,Shielded USB data and VBUS sense only. No power injection

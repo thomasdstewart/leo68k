@@ -6,7 +6,7 @@ from scripts.gate_review import pairs, review
 class GateReviewTests(unittest.TestCase):
     def test_placement_and_gate_count(self):
         positions, blocks, groups = review()
-        self.assertEqual(sum(r.startswith("U") for r in positions), 113)
+        self.assertEqual(sum(r.startswith("U") for r in positions), 121)
         self.assertEqual(blocks, dict(dram=28, refresh=14, local=49, interface=12, reset=4))
         outputs = [nets for chips in groups.values() for _, _, _, nets in chips.values()]
         self.assertEqual((len(outputs), sum(map(len, outputs)), sum(n.count("NC") for n in outputs)),

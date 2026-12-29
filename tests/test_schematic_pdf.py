@@ -12,7 +12,7 @@ class SchematicPDFTests(unittest.TestCase):
         text = subprocess.check_output(["pdftotext", str(pdf), "-"], encoding="utf-8")
         check_pages(text)
         pages = text.split("\f")
-        for i in range(1, 6):
+        for i in range(1, 7):
             with self.subTest(sheet=i):
                 blank = pages.copy()
                 blank[i] = "Empty drawing frame"

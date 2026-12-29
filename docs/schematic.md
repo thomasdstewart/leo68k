@@ -1,10 +1,10 @@
 # Schematic and service access
 
-**Revision C reference.** See [Revision D](integrated-power.md) for the larger
-single motherboard with onboard USB-C power. Keep both revisions on hold.
+**Revision D · engineering hold.** Use [onboard USB-C power](integrated-power.md).
+Leave J1 and J10 unpopulated. No external rail harness is fitted.
 
 **Step 9 · Design complete.** Open `hardware/leo68k.kicad_pro` in KiCad 9.
-The root sheet indexes five circuits. Boxed labels connect sheets, plain
+The root sheet indexes six circuits. Boxed labels connect sheets, plain
 labels stay local and # marks active low. Each 74-series symbol shows a
 complete package, including its power pins. Follow the number at the
 wire to find the corresponding column in the gate list.
@@ -25,7 +25,7 @@ wire to find the corresponding column in the gate list.
   filtered RP supply also needs headroom at the low rail corner.
 - [Step 14D](power.md) changes C27 to 10 µF. Screen C26, C27,
   L1 and both divider resistors across their full operating range.
-- The 475 BOM references include 98 probe pads. [Step 14B](mechanical.md)
+- The 553 BOM references include 98 probe pads. [Step 14B](mechanical.md)
   reviewed 50 assignments and changed U1, J2, RN1–18, U5, U187, X1, Y1
   and LED1 lands. Do not order from this BOM.
 - The [four indicators](board-review.md#four-indicators) include
@@ -35,7 +35,8 @@ wire to find the corresponding column in the gate list.
 
 | Sheet | Follow these paths |
 | --- | --- |
-| Power | J1 regulated inputs, U187 supervisor, SW1 and JP1 to MR#, R5 to CPU_RESET#. C1–C6 provide bulk and local bypass. U201–204 qualify [GPIO31 reset requests](management.md#remote-reset) to Q1 and JP3. |
+| Supply | J9 inlet, U300–307 and J10 programming pads |
+| Power | J1 test pads, U187 supervisor, SW1 and JP1 to MR#, R5 to CPU_RESET#. C1–C6 provide bulk and local bypass. U201–204 qualify [GPIO31 reset requests](management.md#remote-reset) to Q1 and JP3. |
 | CPU | U1 socket, X1 oscillator, U2 fan-out, C10–19 at the ten CPU VCC contacts, C20 bulk, R10–21 and RN1–9 for idle levels. |
 | DRAM | U101–128, J2 72-pin socket, C21–24, RN10–13 on DQ, R22–30 on the four RAS#, four CAS# and WE# lines. |
 | Control | U129–142 startup and refresh, U143–186 and U188 local controller, U205–208, JP4 and R63–64 for flash service, U3 and C25, RN14 on FD, R31 on FLASH#, R32 on IO_ACK, R33–34, R51–55 and LED1–4. |
@@ -64,9 +65,9 @@ common rail for each pack, including the pull-downs on RN15 and RN16.
 
 ## Power and clock
 
-J1 is the **captive regulated output** of the [USB-C assembly](usb-power.md). Use parallel 5 V
-contacts 1 and 3, 3V3 on 5, AUX on 7, open-drain interlock on 9 and
-returns on the even pins. AUX supplies the clock alone. Use a regulated
+J9 takes fixed 20 V at 3 A. Use J1 for measurement only. Probe VCC at
+1 and 3, 3V3 on 5, AUX on 7, MR# on 9 and returns on the even pins.
+AUX supplies the clock and watchdog. Require
 3.3 V ±5% AUX. Design 3V3 for 3.25–3.465 V at R35. It feeds the
 interface and peripherals. No energy comes from J4 VBUS or SWD VTREF.
 The [core estimate](parts.md#loading-and-supply) of 1.621 A excludes
@@ -151,8 +152,8 @@ Run `make check-schematic erc review` then
 `/usr/bin/python3 -m unittest discover -s tests -p test_schematic.py -v`.
 Use the [full workflow](../hardware/README.md#local-checks) for regressions.
 
-**Static checks.** KiCad 9.0.2 exported a six-page schematic, 475 BOM
-entries, 552 named nets and 155 isolated contacts. The XML comparison
+**Static checks.** KiCad 9.0.2 exported a seven-page schematic, 553 BOM
+entries, 587 named nets and 170 isolated contacts. The XML comparison
 checks every numbered column in `dram.csv`, `refresh.csv`, `local.csv`
 `interface.csv` and `reset.csv` against its actual U reference. CLK is the only
 split signal and the four physical loads are checked separately.
@@ -160,10 +161,10 @@ It checks all 128 PGA positions with pins, 72 SIMM contacts, 32 PH pads,
 48 GPIOs and 33 dedicated RP pads including the exposed ground.
 
 **ERC exceptions.** None suppressed. Power outputs at J1 model the
-external supply and at L1.2 the buck output. The filtered AVREG input
+onboard rail boundary and at L1.2 the buck output. The filtered AVREG input
 is passive for ERC and checked by netlist and voltage budget. Bidirectional
 pads, jumpers and header contracts need the explicit tests above.
-The routed board passes strict `make parity` with all 475 footprints.
+The routed board passes strict `make parity` with 553 schematic footprints and four mounting holes.
 The 98 test points remain in the BOM and are excluded from machine placement.
 
 **Simulation.** The full suite replays six timing cases per clock with

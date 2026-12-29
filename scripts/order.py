@@ -16,11 +16,12 @@ DEST = HW / "jlcpcb"
 BUILD = Path("build/jlcpcb")
 DESIGN = [HW / name for name in (
     "leo68k.kicad_pcb", "leo68k.kicad_pro", "leo68k.kicad_dru", "leo68k.kicad_sch",
-    "jlcpcb.csv", "sockets.csv", "build-list.csv", "footprints.csv", "mounting.svg")]
+    "jlcpcb.csv", "sockets.csv", "build-list.csv", "footprints.csv", "mounting.svg", "fp-lib-table")]
+DESIGN += sorted((HW / "rev-d/PD.pretty").glob("*.kicad_mod"))
 INPUTS = DESIGN + [*sorted(HW.glob("[A-Z]*.kicad_sch")), HW / "leo68k.kicad_sym",
                    HW / "leo68k-assembly.pdf", HW / "leo68k-board.pdf",
                    DEST / "README.md", Path("scripts/order.py"), Path("scripts/jlcpcb.py"),
-                   Path("scripts/mechanical.py"), Path("Makefile")]
+                   Path("scripts/mechanical.py"), Path("scripts/sourcing.py"), Path("Makefile")]
 FILES = ("HOLD-Gerbers.zip", "HOLD-BOM.csv", "HOLD-CPL.csv", "HOLD-quote.csv",
          "purchasing.csv", "manual.csv", "pickups.csv", "origin-review.csv", "silk-review.csv", "U1-spacer.svg")
 OUTPUTS = {"design-bom.csv", "HOLD/settings.json", "README.md",
@@ -94,8 +95,8 @@ def generate(root):
         if digest(HW / f"leo68k-{pdf}.pdf") != digest(Path(f"build/review/{source}.pdf")):
             raise ValueError("Refresh drawings with make snapshot")
     if (report["board_sha256"] != digest(DESIGN[0]) or report["screen_markers"]
-            or report["short_legends"] != 740 or report["checked_pickups"] != 374 or report["assembly"]["sides"] !=
-            {"Top": 194, "Bottom": 180} or report["assembly"]["quote"] != 28):
+            or report["short_legends"] != 880 or report["checked_pickups"] != 451 or report["assembly"]["sides"] !=
+            {"Top": 267, "Bottom": 184} or report["assembly"]["quote"] != 43):
         raise ValueError("Review board, supplier rules and assembly worksheet before refresh")
     hold = root / "HOLD"
     hold.mkdir()
@@ -106,10 +107,10 @@ def generate(root):
     with ZipFile(hold / "HOLD-Gerbers.zip") as z:
         if len(set(z.namelist())) != 13 or z.testzip():
             raise ValueError("Incomplete Gerber archive")
-    settings = dict(status="HOLD", revision="C", source_commit=source_commit(),
+    settings = dict(status="HOLD", revision="D", source_commit=source_commit(),
                     inputs={str(p): digest(p) for p in INPUTS}, kicad=report["kicad"],
                     order=dict(service="Standard PCBA", boards=5, faces="Both", designs=1,
-                               delivery="Single PCB", size_mm=[220, 135], material="FR-4",
+                               delivery="Single PCB", size_mm=[220, 155], material="FR-4",
                                thickness_mm=1.6, copper_um=[35, 35, 35, 35], finish="ENIG",
                                mask="green", silk="white", via_mm=[.15, .30],
                                via_treatment="two-sided tenting pending CAM approval",

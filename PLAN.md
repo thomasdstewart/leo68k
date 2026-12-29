@@ -3,12 +3,14 @@
 ## Project summary
 
 **Build one four-layer motherboard. Fabrication and assembly remain on hold.**
-Revision C (220 × 135 mm) is the routed reference. Revision D extends
-the north edge by 20 mm for [onboard USB-C power](docs/integrated-power.md).
-Use fixed 20 V at 3 A on J9. The 220 × 155 mm design has eight supply
-ICs, a one-time PD setting and no power sequencer firmware.
-No power daughterboard, panel tray or supply loom is required. The
-[Revision C files](hardware/jlcpcb/README.md) cannot build Revision D.
+Revision D is the main [KiCad project](hardware/README.md). Its 220 × 155 mm
+outline extends 20 mm north of the old C logic area. Use a 60 W cable
+and fixed 20 V at 3 A on J9 for the [onboard supply](docs/integrated-power.md).
+J1 and J10 remain bare. Program U300 before first power. No power
+daughterboard or controller firmware is required. Use only the
+[D review package](hardware/jlcpcb/README.md) for current dimensions.
+[Revision C](https://github.com/thomasdstewart/leo68k/tree/56a1eb4/hardware)
+is archived for comparison.
 
 | Steps | Evidence so far | Work left |
 | --- | --- | --- |
@@ -249,7 +251,7 @@ or quotes. Never treat missing approval as a pass.
 ### 14H · Review the existing first-article files — open
 
 - [ ] Record the Revision C source commit, review files, checksums and
-  open 14B–G and management findings. Use the existing [HOLD package](docs/fabrication.md#reproduce-the-review)
+  open 14B–G and management findings. Use the [archived C package](https://github.com/thomasdstewart/leo68k/tree/56a1eb4/hardware/jlcpcb)
   as a baseline for comparison. Final approval belongs to 14V.
 - [ ] Carry missing supplier evidence forward. Work on 14I can begin
   without a quote, sample or physical board.
@@ -527,6 +529,10 @@ or quotes. Never treat missing approval as a pass.
   substitution individually before 14V. Record actual NVM image, cold
   readback and PD traces on the fixture before accepting any board.
 
+- [x] Promote D to the main KiCad, Pages and HOLD workflow. Compare
+  the routed power artwork with the board in the normal test suite.
+  C remains in Git history. This does not close 14U or authorise an order.
+
 **Prompt**
 
 > Read README.md, PLAN.md and docs/qualification.md. Follow “Completing a
@@ -534,6 +540,11 @@ or quotes. Never treat missing approval as a pass.
 > availability and lot evidence. Report unknowns without ordering.
 
 ### 14T · Close electrical and timing margins — open
+
+- [ ] Resolve the U303 to U2 drop above 20 mV in the
+  [D distribution model](docs/rev-d-routing.md#distribution-screen).
+  Recheck the 0.026 V/ms startup assumption and capacitor retention.
+  The older 0.08 V/ms allocation no longer passes at 25 MHz.
 
 - [ ] Repeat 14A, D and G for routed D. Resolve regulator and trip
   tolerances, ramp, heat, discharge and fault energy. Verify cold PD
@@ -557,8 +568,8 @@ or quotes. Never treat missing approval as a pass.
 **Prompt**
 
 > Read README.md, PLAN.md and docs/fabrication.md. Follow “Completing a
-> step” for 14U only. Promote the reviewed D sources into the release
-> pipeline, rebuild from a clean checkout and check every generated file
+> step” for 14U only. Check the promoted Revision D project and its
+> release pipeline. Rebuild from a clean checkout and check every generated file
 > against the same revision. Keep a reproducible manifest.
 
 ### 14V · Review and freeze first-article files — open
@@ -600,7 +611,7 @@ image hashes before any production decision.
 ## NetBSD and networking
 
 **Steps 15–19 are complete offline.** The board remains on engineering
-hold. Next is 14S sourcing, followed by timing, verification and freeze. Use the leo68k memory map and devices. Keep source pins,
+hold. Next is 14T electrical and timing closure, then verification and freeze. Use the leo68k memory map and devices. Keep source pins,
 patches and cross-build scripts in `netbsd/`, and generated trees and
 logs in `build/`. Save console logs and image hashes for each boot.
 A reference-machine boot alone cannot verify this port.

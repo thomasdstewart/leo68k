@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from scripts.jlcpcb import purchase, read
 
-SOURCE = Path("hardware/rev-d")
+SOURCE = Path("hardware")
 BARE = {"J1": ("RAIL TEST", "PD:Rail_Test_2x05"),
         "J10": ("PD NVM", "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical")}
 
@@ -67,12 +67,8 @@ def audit(bom, parts, sockets):
 
 
 def review():
-    bom = read(Path("hardware/jlcpcb/design-bom.csv"))
-    bom = [row for row in bom if row["Refs"] != "J1"]
-    bom.append(dict(Refs="J1", Value=BARE["J1"][0], Footprint=BARE["J1"][1], Qty="1", DNP=""))
-    bom.extend(dict(Refs=p["ref"], Value=p["value"], Footprint=p["footprint"], Qty="1", DNP="")
-               for p in read(SOURCE / "placement.csv"))
-    return audit(bom, read(SOURCE / "catalogue.csv"), read(SOURCE / "sockets.csv"))
+    return audit(read(SOURCE / "jlcpcb/design-bom.csv"), read(SOURCE / "jlcpcb.csv"),
+                 read(SOURCE / "sockets.csv"))
 
 
 if __name__ == "__main__":

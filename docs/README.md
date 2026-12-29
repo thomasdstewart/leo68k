@@ -7,7 +7,7 @@ See [USB management and recovery](management.md) for JP3, the reset command, Ste
 The [build plan](../PLAN.md#completed-design-work-and-outstanding-actions)
 tracks what each step delivered and what remains. Steps 1–14 have design
 or simulation evidence. All physical checks below remain open. The
-[four-layer Revision C layout](layout.md) passes project DRC and parity.
+[four-layer Revision D layout](rev-d-routing.md) passes project DRC and parity.
 [Steps 14A–14V](../PLAN.md#before-fabrication) cover the next board revision
 and supplier review. [Steps 15–19](../PLAN.md#netbsd-and-networking) cover
 the [NetBSD port](netbsd.md), storage, networking and reproducible boot.
@@ -50,10 +50,10 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 14G · [Candidate verification](fabrication.md#5--close-design-verification) | Hot DC model, return paths, timing, placements and concurrent I/O reviewed. Three extra waits exceed the service budget | [Open](fabrication.md#bench-results--open) |
 | 14I · [Error log](review-findings.md) | All 17 IDs reviewed. U4 and L1 qualification open | [Open](review-findings.md#bench-checks-open) |
 | 14J · [Controls and pinout](layout.md#external-controls-and-pin-legends) | Four six-pin headers, switches, jumpers and first-start legend checked in assembly views | [Open](layout.md#bench-checks--open) |
-| 14K · [USB-C supply](usb-power.md) | Panel sink, captive loom, independent controller and fault tests. Superseded by 14P | [Open](usb-power.md#bench-checks-open) |
+| 14K · [USB-C supply](usb-power.md) | Historical C panel sink, captive loom, independent controller and fault tests. Superseded by 14P | [Open](usb-power.md#bench-checks-open) |
 | 14L · [USB roles](management.md#usb-port-choice) | Keep dual CDC on J4 and independent PD power | [Open](management.md#limits-and-recovery) |
 | 14M · [Mounting](mechanical.md#corner-mounting) | Four M3 NPTHs on a 210 × 125 mm grid. Service and copper clearances checked | [Open](mechanical.md#bench-checks--open) |
-| 14N · [Assembly mapping](qualification.md#procurement) | 374 proposed factory positions and three local. Five-board loss estimate | Supplier quote and lot approval open |
+| 14N · [Assembly mapping](qualification.md#procurement) | C baseline of 374 factory positions and three local. Five-board loss estimate | Supplier quote and lot approval open |
 | 14O · [Order worksheet](../hardware/jlcpcb/README.md) | Reproducible HOLD files and separate design BOM | CAM, assembly and supplier approval open |
 | 14P–Q · [Single-board power](integrated-power.md) | 60 W USB-C PD, hardware reset, 78 added positions including inlet protection | Electrical and sourcing checks open |
 | 14R · [Revision D routing](rev-d-routing.md) | Four copper layers, two assembly views, inlet loss estimate and exception counts | AUX drop, clamp limits, clock loading, fit and supplier process open |

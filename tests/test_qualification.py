@@ -8,8 +8,8 @@ class QualificationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.catalog = {r["value"]: r for r in j.read(j.HW / "jlcpcb.csv")}
-        cls.parts = {p["Refs"]: cls.catalog[p["Value"]]["mpn"]
-                     for p in j.read(j.REVIEW / "bom.csv") if not p["Refs"].startswith("TP")}
+        cls.parts = {ref: row["mpn"] for row in j.read(j.HW / "jlcpcb.csv")
+                     for ref in row["refs"].split()}
         cls.bounds = {(ref, unit, condition): (lo, hi)
                       for ref, unit, lo, hi, condition in screen(j.routing()["XO"])}
 

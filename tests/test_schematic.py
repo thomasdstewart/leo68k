@@ -36,7 +36,7 @@ class SchematicTests(unittest.TestCase):
     def test_population_and_isolation(self):
         with Path("build/review/bom.csv").open() as f:
             bom = list(csv.DictReader(f))
-        self.assertEqual(len(bom), 475)
+        self.assertEqual(len(bom), 553)
         self.assertCountEqual([row["Refs"] for row in bom], self.parts)
         self.assertEqual(set(self.parts), set(self.pads))
         for row in bom:
@@ -104,7 +104,7 @@ class SchematicTests(unittest.TestCase):
         self.check_pins("U2", "XO AUX CLK.0 GND CLK.1 AUX CLK.2 CLK.3")
         for i, loads in enumerate(
             (
-                "U1.E1 U188.1 U188.13",
+                "U1.E1 U188.1 U188.13 R317.1",
                 "U101.11 U102.11 U129.2 U130.2",
                 "U134.11 U135.11 U136.11 U144.11",
                 "U171.11 U172.2 U173.2 U177.11 U179.11",
@@ -216,14 +216,14 @@ class SchematicTests(unittest.TestCase):
             self.check_pins(resistor, [line, "USB_" + line])
             self.assertEqual(self.pads["J4"][str(contact)], "USB_" + line)
 
-    def test_management_reset_and_flash_are_isolated_on_revision_c(self):
+    def test_management_reset_and_flash_are_isolated_on_revision_d(self):
         with Path("spec/rp2354b.csv").open() as stream:
             unused = [(r["gpio"], r["pin"]) for r in csv.DictReader(stream) if r["signal"] == "NC"]
         self.assertEqual(unused, [])
         self.assertEqual(self.pads["U4"]["39"], "RST_REQ")
         self.assertEqual(self.pads["U4"]["31"], "XOUT")
         self.assertEqual(self.members["MR#"], {
-            ("U187", "3"), ("J1", "9"), ("R4", "2"), ("SW1", "1"), ("JP1", "1"), ("TP7", "1"), ("JP3", "2")})
+            ("U187", "3"), ("J1", "9"), ("R4", "2"), ("SW1", "1"), ("JP1", "1"), ("TP7", "1"), ("JP3", "2"), ("U306", "4"), ("U307", "1"), ("U307", "6")})
         self.assertEqual(self.members["P_RESET#"], {("U192", "12"), ("U4", "28"), ("R37", "1")})
         self.assertEqual(self.pads["U3"]["31"], "FLASH_WE#")
         self.assertEqual(self.members["FLASH#"], {

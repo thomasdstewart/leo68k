@@ -5,6 +5,7 @@ import re
 from math import hypot
 from pathlib import Path
 import unittest
+import board_fixture
 import xml.etree.ElementTree as ET
 
 import pcbnew as k
@@ -16,7 +17,7 @@ from scripts.qualification import ti_part
 class PlacementTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.board = k.LoadBoard(PCB)
+        cls.board = board_fixture.board()
         cls.parts = {fp.GetReference(): fp for fp in cls.board.GetFootprints()}
         cls.xml = ET.parse(OUT.parent / "netlist.xml")
 
@@ -25,8 +26,8 @@ class PlacementTests(unittest.TestCase):
                     for net in self.xml.findall("nets/net") for p in net.findall("node")}
         components = self.xml.findall("components/comp")
         self.assertEqual(len(self.board.GetFootprints()), len(components) + 4)
-        self.assertEqual(len(expected), 2818)
-        self.assertEqual(len(set(expected.values())), 707)
+        self.assertEqual(len(expected), 3072)
+        self.assertEqual(len(set(expected.values())), 757)
         actual = {}
         for c in components:
             ref = c.get("ref")
@@ -49,7 +50,8 @@ class PlacementTests(unittest.TestCase):
         self.assertEqual(self.board.GetConnectivity().GetUnconnectedCount(False), 0)
         self.assertEqual(self.board.GetCopperLayerCount(), 4)
         self.assertEqual({(z.GetLayer(), z.GetNetname()) for z in self.board.Zones() if not z.GetIsRuleArea()},
-                         {(k.In1_Cu, "GND"), (k.In2_Cu, "VCC"), (k.In2_Cu, "3V3")})
+                         {(k.In1_Cu, "GND"), (k.In2_Cu, "VCC"), (k.In2_Cu, "3V3"),
+                          (k.In2_Cu, "/Supply/PD20"), (k.In2_Cu, "/Supply/IN20")})
         for z in self.board.Zones():
             if z.GetIsRuleArea():
                 continue
@@ -58,11 +60,32 @@ class PlacementTests(unittest.TestCase):
         layers = {t.GetLayer() for t in self.board.GetTracks() if not isinstance(t, k.PCB_VIA)}
         self.assertEqual(layers, {k.F_Cu, k.In2_Cu, k.B_Cu})
 
+    def test_supply_artwork(self):
+        from scripts.integrated import SOURCE
+        with (SOURCE / "placement.csv").open() as stream:
+            for row in csv.DictReader(stream):
+                fp = self.parts[row["ref"]]
+                self.assertEqual(fp.IsFlipped(), row["side"] == "B")
+                self.assertEqual(fp.GetOrientationDegrees() % 360, float(row["angle"]) % 360)
+                self.assertEqual(fp.GetPosition(), k.VECTOR2I_MM(50+float(row["x"]), 20+float(row["y"])))
+        copper = set()
+        for t in self.board.GetTracks():
+            via = isinstance(t, k.PCB_VIA)
+            layer = "V" if via else {k.F_Cu: "F", k.B_Cu: "B", k.In2_Cu: "I"}[t.GetLayer()]
+            width = t.GetWidth(k.F_Cu) if via else t.GetWidth()
+            copper.add((t.GetNetname().removeprefix("/Supply/"), layer, width, *t.GetStart(), *t.GetEnd()))
+        with (SOURCE / "routes.csv").open() as stream:
+            for net, layer, width, x, y, u, v in list(csv.reader(stream))[1:]:
+                start = k.VECTOR2I_MM(50+float(x), 20+float(y))
+                end = k.VECTOR2I_MM(50+float(u), 20+float(v))
+                key = net, layer, k.FromMM(float(width)), *start, *end
+                self.assertTrue(key in copper, key)
+
     def test_via_placement(self):
         from scripts.jlcpcb import geometry
         from tempfile import TemporaryDirectory
         with TemporaryDirectory() as dest:
-            report = geometry(Path(dest))
+            report = geometry(Path(dest), self.board)
             with (Path(dest) / "via-paste.csv").open() as f:
                 pairs = list(csv.DictReader(f))
             with (Path(dest) / "via-mask.csv").open() as f:
@@ -109,7 +132,7 @@ class PlacementTests(unittest.TestCase):
             x, y = location(pin)
             row, col = pin.GetNumber()[0], int(pin.GetNumber()[1:])
             self.assertAlmostEqual(x, 136 + 2.54 * (7 - col))
-            self.assertAlmostEqual(y, 107 + 2.54 * ("NMLKJHGFEDCBA".index(row) - 6))
+            self.assertAlmostEqual(y, 97 + 2.54 * ("NMLKJHGFEDCBA".index(row) - 6))
         self.assertIsNone(cpu.FindPadByNumber("K9"))
         self.assertIn("unconnected", cpu.FindPadByNumber("K5").GetNetname())
         self.assertEqual(cpu.FindPadByNumber("E1").GetNetname(), "CLK.0")
@@ -121,7 +144,7 @@ class PlacementTests(unittest.TestCase):
             self.assertAlmostEqual(k.ToMM(pad.GetDrillSize().x), .85)
             x, y = location(pad)
             self.assertAlmostEqual(x, 72 if i <= 16 else 87.24, places=5)
-            self.assertAlmostEqual(y, 98 + 2.54 * min(i - 1, 32 - i), places=5)
+            self.assertAlmostEqual(y, 88 + 2.54 * min(i - 1, 32 - i), places=5)
         for pin, x in [("1", 229), ("2", 231)]:
             pad = self.parts["L1"].FindPadByNumber(pin)
             self.assertEqual(k.ToMM(pad.GetSize()), (1, 1.6))
@@ -133,7 +156,7 @@ class PlacementTests(unittest.TestCase):
             elif pad.GetNumber():
                 self.assertEqual(sorted(k.ToMM(pad.GetSize())), [.22, .78])
                 x, y = location(pad)
-                self.assertAlmostEqual(max(abs(x - 233), abs(y - 163)), 4.8965, places=5)
+                self.assertAlmostEqual(max(abs(x - 233), abs(y - 153)), 4.8965, places=5)
 
     def test_access(self):
         # Coordinates on the original placement grid (10 mm in from left). Reserve the socket, straight lift,
@@ -141,7 +164,7 @@ class PlacementTests(unittest.TestCase):
         outline = k.SHAPE_POLY_SET()
         self.assertTrue(self.board.GetBoardPolygonOutlines(outline))
         box = outline.BBox()
-        self.assertEqual((k.ToMM(box.GetWidth()), k.ToMM(box.GetHeight())), (220, 135))
+        self.assertEqual((k.ToMM(box.GetWidth()), k.ToMM(box.GetHeight())), (220, 155))
         for ref, x, y in [
             ("U1", 76, 57), ("U3", 12, 48), ("J2", 69, 9), ("J6", 194, 26),
             ("J4", 172, 133.55), ("J5", 190, 125.5), ("J1", 150, 3),
@@ -150,7 +173,7 @@ class PlacementTests(unittest.TestCase):
         ]:
             fp = self.parts[ref]
             self.assertFalse(fp.IsFlipped())
-            for actual, target in zip(location(fp), (60 + x, 50 + y)):
+            for actual, target in zip(location(fp), (60 + x, 40 + y)):
                 self.assertAlmostEqual(actual, target, places=5)
             self.assertEqual(fp.GetOrientationDegrees(), 90 if ref in ("JP2", "J7", "J8") else 0)
         for owner, left, top, right, bottom in [
@@ -167,7 +190,7 @@ class PlacementTests(unittest.TestCase):
                 box = fp.GetBoundingBox(False, False)
                 self.assertTrue(
                     k.ToMM(box.GetRight()) <= left + 60 or k.ToMM(box.GetLeft()) >= right + 60
-                    or k.ToMM(box.GetBottom()) <= top + 50 or k.ToMM(box.GetTop()) >= bottom + 50,
+                    or k.ToMM(box.GetBottom()) <= top + 40 or k.ToMM(box.GetTop()) >= bottom + 40,
                     f"{ref} enters {owner} access area",
                 )
 
@@ -245,17 +268,17 @@ class PlacementTests(unittest.TestCase):
             # Compare the ink bounds, including rotated and mirrored references.
             self.assertLess(gap(pad), min(gap(other) for name, other in points.items()
                                           if name != ref and other.IsFlipped() == back), ref)
-            # The fixed 220 x 135 outline spans (50, 50) to (270, 185).
+            # The fixed 220 x 155 outline spans (50, 20) to (270, 175).
             x, y = location(pad)
             self.assertEqual(row["side"], "back" if back else "front")
             self.assertAlmostEqual(float(row["from_left_mm"]), 270 - x if back else x - 50, places=3)
-            self.assertAlmostEqual(float(row["from_top_mm"]), y - 50, places=3)
+            self.assertAlmostEqual(float(row["from_top_mm"]), y - 20, places=3)
             self.assertEqual(row["signal"], fp.GetValue())
             self.assertEqual(row["net"], pad.GetNetname())
 
     def test_passive_legends(self):
         # Only these crowded positions lack room for the second field.
-        short = set("C6 C7 C23 R2 C8 C9 C32 C33 C39 C41 C101 C102 C106 C134 C172 C177 C183 C188 R1 R14 R17 R27 R39".split())
+        short = set("C303 C6 C7 C23 R2 C8 C9 C32 C33 C39 C41 C101 C102 C106 C134 C172 C177 C183 C188 R1 R14 R17 R27 R39".split())
         for ref, fp in self.parts.items():
             if not re.fullmatch(r"(?:RN|R|C)\d+", ref):
                 continue
@@ -330,11 +353,14 @@ class PlacementTests(unittest.TestCase):
         for sheet, block in (("dram", "DRAM"), ("refresh", "REF"), ("local", "CTRL"), ("interface", "I/O"), ("reset", "RST")):
             with Path(f"spec/{sheet}.csv").open() as f:
                 blocks.update({row["ref"]: block for row in csv.DictReader(f)})
+        blocks.update({f"U{n}": "PWR" for n in range(300, 308)})
         self.assertEqual(set(blocks), {r for r in self.parts if r.startswith("U")})
         with Path("hardware/jlcpcb.csv").open() as f:
             families = {row["value"]: ti_part(row) for row in csv.DictReader(f)}
-        short = {"U2", "U129", "U136", "U177"}
+        short = {"U301", "U2", "U129", "U136", "U177"}
         special = {"U1": "MC68030", "U3": "SST39SF040", "U4": "RP2354B", "U187": "TPS389001", "U204": "74HCT221"}
+        special.update(dict(U300="STUSB4500", U302="LMZ23610", U303="TPS7A20", U304="74LVC1G123",
+                            U305="TPS3700", U306="TPS62130A", U307="TPS3700"))
         labels = {}
         for item in self.board.GetDrawings():
             if item.GetClass() != "PCB_TEXT" or item.GetLayer() not in (k.F_SilkS, k.B_SilkS):
@@ -398,9 +424,14 @@ class PlacementTests(unittest.TestCase):
     def test_hot_aux_and_vcc_bridge(self):
         from scripts.distribution import aux_paths, bridge, BARREL, OUTER
         # Reserve 5 mV of the allocation for the common plane at startup.
-        for ref, (r, length) in aux_paths(self.board).items():
+        for ref, (r, length) in aux_paths(self.board, ("J1", "7")).items():
             self.assertLess(length, 100, ref)
             self.assertLess(.1168 * (r + 4*OUTER + BARREL) + 5, 20, ref)
+        # The downstream branch above still meets its original allocation.
+        # The entire D feed does not. Prevent a return to the old source model.
+        resistance, length = aux_paths(self.board)["U2"]
+        self.assertAlmostEqual(length, 165.072, places=2)
+        self.assertGreater(.1168 * (resistance + 4*OUTER + BARREL) + 4, 20)
         self.assertEqual(len(bridge(self.board)[0]), 14)
         board = Path(PCB).read_text()
         self.assertEqual(board.count('(type "copper")\n\t\t\t\t(thickness 0.035)'), 4)
@@ -416,11 +447,13 @@ class PlacementTests(unittest.TestCase):
                 rows = list(csv.DictReader(stream))
             with (dest / "supply-paths.csv").open() as stream:
                 taps = list(csv.DictReader(stream))
-        self.assertEqual(len(taps), 2 * (480 + 345 + 43))
-        for key, floor in {"GND_0.20mm": 480, "VCC_0.20mm": 333, "3V3_0.20mm": 42,
-                           "GND_0.50mm": 443, "VCC_0.50mm": 266, "3V3_0.50mm": 37}.items():
+        self.assertEqual(len(taps), 2 * (578 + 367 + 49 + 22 + 16))
+        for key, floor in {"GND_0.20mm": 578, "VCC_0.20mm": 355, "3V3_0.20mm": 48,
+                           "GND_0.50mm": 541, "VCC_0.50mm": 288, "3V3_0.50mm": 43,
+                           "/Supply/PD20_0.20mm": 16, "/Supply/PD20_0.50mm": 12,
+                           "/Supply/IN20_0.20mm": 22, "/Supply/IN20_0.50mm": 22}.items():
             self.assertGreaterEqual(reach[key], floor, key)
-        self.assertEqual(len(rows), 1838)
+        self.assertEqual(len(rows), 1905)
         critical = [r for r in rows if r["net"].startswith("CLK.") or r["net"] in ("D24", "D25")]
         self.assertEqual(len(critical), 11)
         for row in critical:

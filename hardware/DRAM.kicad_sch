@@ -1,7 +1,7 @@
 (kicad_sch (version 20250114) (generator leo68k)
   (uuid "bfa5ba68-d226-5a7d-a81b-5ff376dece45")
   (paper "A2")
-  (title_block (title "leo68k / DRAM") (rev "09"))
+  (title_block (title "leo68k / DRAM") (rev "D"))
   (lib_symbols
   (symbol "leo68k:Bus8"
     (pin_names (offset 0.635) (hide yes))

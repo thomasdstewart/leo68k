@@ -13,10 +13,8 @@ from scripts.jlcpcb import aperture_clearance, check_legends, read, write
 
 
 def assembly(board):
-    # Use the frozen C population decisions. Replace only the coordinates
-    # from the new board, then add D components except the J10 probe holes.
-    refs = {r["Designator"] for r in read(Path("hardware/jlcpcb/HOLD/HOLD-CPL.csv"))}
-    refs.update(r["ref"] for r in read(OUT/"placement.csv") if r["ref"] != "J10")
+    refs = {r for part in read(Path("hardware/jlcpcb.csv")) for r in part["refs"].split()}
+    refs.difference_update({"U1", "J2"})
     centres, offsets = [], []
     for f in board.GetFootprints():
         ref = f.GetReference()
@@ -31,7 +29,7 @@ def assembly(board):
             pins = [k.ToMM(p.GetPosition()) for p in f.Pads() if p.GetNumber()]
             point = [sum(v)/len(v) for v in zip(*pins)]
         centres.append((ref, f.IsFlipped(), point))
-    assert len(centres) == len(refs)
+    assert len(centres) == len(refs) == 451
     close = []
     minimum = 220
     for (r, face, a), (s, other, b) in combinations(sorted(centres), 2):
@@ -109,7 +107,8 @@ def copper(board):
 
 
 def main():
-    board = k.LoadBoard(str(OUT/"leo68k.kicad_pcb"))
+    OUT.mkdir(parents=True, exist_ok=True)
+    board = k.LoadBoard("hardware/leo68k.kicad_pcb")
     report = dict(assembly=assembly(board), apertures=apertures(board), vias=copper(board),
                   drill_plane_checks=check_planes(board))
     (OUT/"review.json").write_text(json.dumps(report, indent=2)+"\n")

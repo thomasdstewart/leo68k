@@ -9,8 +9,7 @@ leo68k is a homebrew Motorola 68030 computer for NetBSD. Standard 74-series logi
 **Revision D is a single motherboard.** The [onboard USB-C supply](docs/integrated-power.md)
 uses a 60 W charger offering fixed 20 V at 3 A on J9. J4 carries console
 and management data. The four-layer board is 220 × 155 mm. The [power routing and inspection](docs/rev-d-routing.md) are complete offline.
-Electrical and assembly qualification remain open. Published fabrication files and parts counts
-below describe the held Revision C baseline.
+Electrical and assembly qualification remain open. The KiCad project, drawings and [sourcing review](docs/rev-d-sourcing.md) now describe D.
 
 **Fabrication on hold.** Read the [JLCPCB review and release checklist](docs/fabrication.md) before ordering. The socket, power, signal integrity and sourcing reviews remain open.
 
@@ -27,7 +26,7 @@ works in simulation on a second TTY. The [LEO68K
 diagnostic](docs/netbsd.md#15f-mmu-handoff) remains a separate test of
 MMU switching and fault recovery.
 
-**Revision C.** The [four indicators](docs/board-review.md) show 5V,
+**Revision D.** The [four indicators](docs/board-review.md) show 5V,
 RESET, HALT and CPU status. [Step 14D](docs/power.md) adds USB protection,
 revises regulator feedback and specifies the sequenced supply. Check the
 [socket drawings](docs/mechanical.md) and [parts restrictions](docs/qualification.md)
@@ -41,7 +40,7 @@ concurrent I/O. Fabrication remains on hold.
 - Start with an RC25 at 16 MHz. Aim for 25 MHz. The RC25 covers both nominal speeds. Allow for tolerance and jitter so no cycle is shorter than 40 ns. The RC33, RC40 and RC50 have higher minimum clocks. Omit the FPU on the first board.
 - Build the northbridge from standard 74-series parts. No FPGA, CPLD or GAL. Each control signal can be traced on the schematic and probed on the board.
 - Keep the CPU clock, reset circuit, flash and DRAM refresh independent of the southbridge.
-- Revision C uses four layers on a 220 × 135 mm board. Plan for double-sided SMT assembly.
+- Revision D uses four layers on a 220 × 155 mm board. Plan for double-sided SMT assembly.
 
 ## Architecture
 
@@ -239,9 +238,9 @@ flowchart TB
 
 ## Parts
 
-Revision C has **113 ICs** across **40 part numbers**. Of the 108 standard 74-series ICs, 91 form the northbridge, 12 connect the southbridge, four qualify remote reset and one senses USB power. The other five are the CPU, clock buffer, flash, microcontroller and reset supervisor.
+Revision D has **121 ICs** across **47 part numbers**. Of the 109 standard 74-series ICs, 91 form the northbridge, 12 connect the southbridge, four qualify remote reset, one senses USB power and one watches the clock. Seven ICs handle power conversion and supervision. The remaining five are the CPU, clock buffer, flash, microcontroller and reset supervisor.
 
-The table groups identical schematic values across both sides of the board. Use the schematic references to find a chip on the [assembly drawing](hardware/leo68k-assembly.pdf). The [sourcing review](docs/qualification.md) covers order suffixes and availability.
+The table groups identical schematic values across both sides of the board. Use the schematic references to find a chip on the [assembly drawing](hardware/leo68k-assembly.pdf). The [sourcing review](docs/rev-d-sourcing.md) covers order suffixes and availability.
 
 | Qty | Part | Name | Function | Schematic references | JLCPCB |
 | ---: | --- | --- | --- | --- | --- |
@@ -285,12 +284,19 @@ The table groups identical schematic values across both sides of the board. Use 
 | 2 | [SN74LVC244APWR](https://www.ti.com/lit/ds/symlink/sn74lvc244a.pdf) | Octal three-state buffer/driver | Translate I/O address and request signals to 3.3 V | U191, U192 | [C7668](https://jlcpcb.com/partdetail/C7668) |
 | 1 | [SN74LVC245APWR](https://www.ti.com/lit/ds/symlink/sn74lvc245a.pdf) | Octal three-state bus transceiver | Transfer I/O data | U189 | [C7848](https://jlcpcb.com/partdetail/C7848) |
 | 1 | [SN74LVC574APWR](https://www.ti.com/lit/ds/symlink/sn74lvc574a.pdf) | Octal D-type flip-flops with three-state outputs | Capture read data on ACK | U190 | [C7672](https://jlcpcb.com/partdetail/C7672) |
+| 1 | [STUSB4500QTR](docs/integrated-power.md) | USB PD sink | Negotiate J9 power | U300 | [C2678061](https://jlcpcb.com/partdetail/C2678061) |
+| 1 | [TPS259474LRPWR](https://www.ti.com/lit/ds/symlink/tps25947.pdf) | Latching eFuse | Gate and protect 20 V input | U301 | [C2864845](https://jlcpcb.com/partdetail/C2864845) |
+| 1 | [LMZ23610TZ](https://www.ti.com/lit/ds/symlink/lmz23610.pdf) | 10 A buck module | Supply VCC | U302 | [C2872752](https://jlcpcb.com/partdetail/C2872752) |
+| 1 | [TPS7A2033PDBVR](https://www.ti.com/lit/ds/symlink/tps7a20.pdf) | 3.3 V LDO | Supply AUX | U303 | [C2862740](https://jlcpcb.com/partdetail/C2862740) |
+| 1 | [SN74LVC1G123DCUR](https://www.ti.com/lit/ds/symlink/sn74lvc1g123.pdf) | Retriggerable monostable | Detect missing CPU clock | U304 | [C352969](https://jlcpcb.com/partdetail/C352969) |
+| 2 | [TPS3700DDCR](https://www.ti.com/lit/ds/symlink/tps3700.pdf) | Window comparator | Supervise clock startup and reset | U305, U307 | [C33002](https://jlcpcb.com/partdetail/C33002) |
+| 1 | [TPS62130ARGTR](https://www.ti.com/lit/ds/symlink/tps62130a.pdf) | 3 A buck regulator | Supply 3V3 | U306 | [C337502](https://jlcpcb.com/partdetail/C337502) |
 
 The northbridge splits into 26 [DRAM controller](docs/dram.md) packages, 16 for [refresh and arbitration](docs/refresh.md) and 45 for [local control](docs/local.md). The DRAM sheet includes two refresh isolation packages, U127 and U128, counted with refresh here. Run `make timing` to reproduce the [timed bus checks](docs/timing.md) at 16 and 25 MHz.
 
 ### Other components
 
-The schematic has **377 component positions** (347 SMT, 27 proposed factory through-hole and three local positions) plus 98 test pads. The 264 positions outside the IC table comprise 161 capacitors, 60 resistors, 18 resistor networks, one inductor, three USB protection diodes, four LEDs, seven connectors, one captive loom, four jumper headers, one MOSFET, two switches and the two clock sources.
+The schematic has **455 component positions** plus 98 probes. Of these, 424 SMT and 27 through-hole positions are proposed for factory assembly. Fit the CPU contacts and SIMM socket locally and leave J1 and J10 bare. The 334 positions outside the IC table comprise 186 capacitors, 94 resistors, 18 resistor networks, two inductors, seven diodes, four LEDs, ten connector or fixture positions, four jumper headers, five MOSFETs, two switches and two clock sources.
 
 | Reference | Part or connection | Assembly notes |
 | --- | --- | --- |
@@ -300,7 +306,8 @@ The schematic has **377 component positions** (347 SMT, 27 proposed factory thro
 | J2 | TE 5822021-4 and [Micron MT16D832M-6][simm] | 72-pin, 5 V, 32 MiB, 60 ns FPM SIMM |
 | JP1, JP2, JP3, JP4 | Two-pin shunt headers | Board hold, RP hold, remote reset enable and flash write permission. Ship only JP2 fitted. |
 | Q1 | [JSCJ 2N7002](datasheets/jscj-2n7002.pdf) | Open-drain reset request |
-| J1 | [USB-C PD supply](docs/usb-power.md) | External assembly, fixed 20 V 4 A contract. Solder only regulated outputs and interlock here. |
+| J1, J10 | Bare test pads and programming holes | Rail measurement and [U300 programming](docs/rev-d-sourcing.md). Never supply power here. |
+| J9 | [USB-C PD inlet](docs/integrated-power.md) | Fixed 20 V at 3 A |
 | J3, J8 | SWD and panel headers | Check keying and cable clearance |
 | J4, J5 | Micro-USB B and microSD sockets | Console and storage |
 | J6, J7 | ESP32-C3 and [DS3231][rtc] headers | External Wi-Fi and RTC modules |

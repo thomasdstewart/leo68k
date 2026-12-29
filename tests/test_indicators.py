@@ -2,6 +2,7 @@
 import csv
 from math import dist, radians, tan
 import unittest
+import board_fixture
 
 import pcbnew as k
 
@@ -17,7 +18,7 @@ class Indicators(unittest.TestCase):
     def setUpClass(cls):
         with (OUT / "routing.csv").open() as f:
             cls.routes = {row["net"]: row for row in csv.DictReader(f)}
-        cls.board = k.LoadBoard(PCB)
+        cls.board = board_fixture.board()
         cls.parts = {fp.GetReference(): fp for fp in cls.board.GetFootprints()}
 
     def test_isolation_and_rejected_direct_taps(self):
@@ -94,19 +95,19 @@ class Indicators(unittest.TestCase):
         self.assertTrue(self.board.GetBoardPolygonOutlines(outline))
         box = outline.BBox()
         ox, oy = k.ToMM(box.GetOrigin())
-        self.assertEqual((ox, oy), (50, 50))
+        self.assertEqual((ox, oy), (50, 20))
         for i, x in enumerate((73, 55, 61, 67), 1):
             fp = self.parts[f"LED{i}"]
             self.assertFalse(fp.IsFlipped())
-            self.assertEqual(location(fp), (ox+x, oy+131))
+            self.assertEqual(location(fp), (ox+x, oy+151))
             self.assertLess(self.pad(f"LED{i}", 1)[0], self.pad(f"LED{i}", 2)[0])
-        self.assertEqual(location(self.parts["J8"]), (ox+186, oy+12))
-        left, top, right, bottom = 53, 129, 75, 133
+        self.assertEqual(location(self.parts["J8"]), (ox+186, oy+32))
+        left, top, right, bottom = 53, 149, 75, 153
         # Kento maximum body and 0.21 mm registration budget, aperture at most 2 mm above it, ±25° on both axes.
         spread = 2 * tan(radians(25))
         for x in (55, 61, 67, 73):
             self.assertGreater(min(x-left, right-x), .85 + .21 + spread)
-            self.assertGreater(min(131-top, bottom-131), .45 + .21 + spread)
+            self.assertGreater(min(151-top, bottom-151), .45 + .21 + spread)
         for ref, fp in self.parts.items():
             if ref.startswith("LED") or fp.IsFlipped():
                 continue

@@ -2,25 +2,25 @@
 
 **Engineering hold.** Run `make jlc-review` for a local engineering package. See the [fabrication checklist](../docs/fabrication.md) before using any plots or parts lists.
 
-Generate the [Revision D single-board design](../docs/integrated-power.md)
-separately. Its J9 is USB-C power. Leave J1 unpopulated.
+## Revision D motherboard
 
-## Revision C reference
+Open `leo68k.kicad_pro`. J9 is the [onboard USB-C supply](../docs/integrated-power.md).
+Leave J1 and J10 unpopulated. The [sourcing and programming review](../docs/rev-d-sourcing.md)
+specifies the fixture. The C loom, wire list and controller are historical only.
 
-J1 is a soldered loom. Use [the panel supply drawing and limits](../docs/usb-power.md) and [wire list](pd-wiring.csv).
-
-The [schematic](../docs/schematic.md) has five populated child sheets.
-The [routed board](../docs/layout.md) uses four layers in a 220 × 135 mm
+The [schematic](../docs/schematic.md) has six populated child sheets.
+The [routed board](../docs/rev-d-routing.md) uses four layers in a 220 × 155 mm
 outline. Edit placement and tracks directly in `hardware/leo68k.kicad_pcb`.
 The [mechanical review](../docs/mechanical.md) records socket and process limits.
 Follow [Steps 14A–14V](../PLAN.md#before-fabrication) before fabrication.
-Revision C implements the [four indicators](../docs/board-review.md#four-indicators)
+Revision D retains the [four indicators](../docs/board-review.md#four-indicators)
 and [power and protection changes](../docs/power.md). The 3D views use
 generic 0603 LED models. Missing bodies and approximate package models
 make them unsuitable for fit checks. Use the drawings and assembly PDFs.
 
 | Sheet | Contents |
 | --- | --- |
+| Supply | J9 input, PD negotiation, converters and clock protection |
 | Power | Rails, decoupling, power-on reset |
 | CPU | MC68030, clock and processor bus |
 | DRAM | SIMM, address multiplexing and byte lanes |
@@ -33,7 +33,7 @@ in the [design record](../docs/README.md).
 
 The [leo68k artwork](../docs/leo68k.svg) is embedded in the root schematic
 and drawn as a single colour on the front silkscreen. The board title block
-and silkscreen identify Revision C dated 2026-12-26. Keep these in sync when
+and silkscreen identify Revision D dated 2026-12-29. Keep these in sync when
 issuing a revision. The date identifies the design, independent of the plot
 or fabrication date. Both pages of the assembly PDF include the
 [corresponding silkscreen](../docs/layout.md#assembly-legends). The back
@@ -41,7 +41,7 @@ view is mirrored for reading from the underside. Use the [test point
 map](../docs/layout.md#finding-a-test-point) and [header and control guide](../docs/layout.md#external-controls-and-pin-legends) to locate the 98 numbered
 probe pads. Keep their reference fields visible on the same side as the pad.
 
-[Step 14C](../docs/qualification.md) records the sourcing and electrical
+[Step 14S](../docs/rev-d-sourcing.md) updates the sourcing and electrical
 checks. Run `make jlc-review` for the quote subset, component limits and
 rail budgets. The separate build list covers equipment, harnesses
 and modules. Only the candidate lists and drawings are published on Pages.
@@ -101,18 +101,18 @@ part-specific choices to the generator. Project patterns live in
 U1’s 128 loose contacts from the single removable CPU. The local HOLD
 archive includes the derived spacer template. Rerun parity and fit checks.
 
-Edit the root sheet in KiCad. The five child sheets and project-local
+Edit the root sheet in KiCad. The six child sheets and project-local
 symbol library are checked in so KiCad opens them directly. To change
 their wiring, update the pin tables in docs/parts.md and spec/ or the
-support circuits in scripts/schematic.py. The writer is scripts/kicad.py.
-Run `make schematic` to replace the five child sheets and symbol library.
+support circuits in scripts/schematic.py and scripts/integrated.py. The writer is scripts/kicad.py.
+Run `make schematic` to replace the six child sheets and symbol library.
 Move any manual child-sheet edits into the source first. Review the diff
 and run `make check`. Checks never regenerate the committed design.
 The XML tests compare the exported connectivity independently of the writer.
 
 ## GitHub Actions
 
-Pushes, pull requests and manual runs regenerate the five child sheets
+Pushes, pull requests and manual runs regenerate the six child sheets
 and local symbol library with `make schematic` before running
 `make -k check site order-snapshot` in Debian 13. Only the root sheet is
 hand-edited. Update the generator for any child-sheet edits or the next
@@ -124,7 +124,7 @@ Git, the review artifact and Pages with identical contents.
 | Git file | Contents |
 | --- | --- |
 | [Design BOM](jlcpcb/design-bom.csv) | Full schematic, including probes. Never use as an assembly order. |
-| [Schematic](leo68k.pdf) | Root and five child sheets |
+| [Schematic](leo68k.pdf) | Root and six child sheets |
 | [Routed PCB](leo68k-board.pdf) | F.Cu, In1.Cu, In2.Cu and B.Cu, each with the board outline |
 | [Assembly](leo68k-assembly.pdf) | Front and mirrored back with component references |
 | [3D front](leo68k-3d-front.png) | Front of the board, viewed from the top |

@@ -2,7 +2,7 @@ ref,footprint
 C1,Capacitor_SMD:C_2220_5750Metric
 C2,Capacitor_SMD:C_1210_3225Metric
 C3,Capacitor_SMD:C_1206_3216Metric
-J1,Leo:PD_Loom_2x05
+J1,PD:Rail_Test_2x05
 JP1,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical
 SW1,Button_Switch_SMD:SW_SPST_PTS810
 U187,Leo:DSE0006A

@@ -20,7 +20,7 @@ class Sourcing(unittest.TestCase):
         self.assertEqual(result["DS1009-32AT1WX-0A2"][1], ["U3"])
 
     def test_footprint_and_grade(self):
-        rows = read(SOURCE / "catalogue.csv")
+        rows = read(SOURCE / "jlcpcb.csv")
         parts = index(rows)
         self.assertEqual(len(parts), 453)
         with self.assertRaises(ValueError):

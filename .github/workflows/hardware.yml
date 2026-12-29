@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
-      - name: Cross-build the RP2354B firmware and independent power controller
+      - name: Cross-build the RP2354B firmware and historical C power controller
         run: make pico-sdk firmware power-controller
       - name: Regenerate the child sheets and symbol library
         run: make schematic
@@ -54,6 +54,7 @@ jobs:
             hardware/DRAM.kicad_sch
             hardware/Control.kicad_sch
             hardware/IO.kicad_sch
+            hardware/Supply.kicad_sch
             hardware/leo68k.kicad_sym
             hardware/leo68k.pdf
             hardware/leo68k-board.pdf
@@ -102,7 +103,7 @@ jobs:
             echo "A newer revision of main supersedes this build."
             exit 0
           fi
-          for file in {Power,CPU,DRAM,Control,IO}.kicad_sch leo68k.kicad_sym leo68k.pdf leo68k-board.pdf leo68k-assembly.pdf leo68k-3d-{front,back}.png leo68k-3d.sha256; do
+          for file in {Power,CPU,DRAM,Control,IO,Supply}.kicad_sch leo68k.kicad_sym leo68k.pdf leo68k-board.pdf leo68k-assembly.pdf leo68k-3d-{front,back}.png leo68k-3d.sha256; do
             cp "$RUNNER_TEMP/hardware-snapshots/$file" "hardware/$file"
             git add -- "hardware/$file"
           done

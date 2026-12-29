@@ -1,7 +1,7 @@
 # Revision D sourcing and programming
 
 **14S · Offline review complete. Do not order.** The
-[catalogue](https://github.com/thomasdstewart/leo68k/blob/main/hardware/rev-d/catalogue.csv)
+[catalogue](https://github.com/thomasdstewart/leo68k/blob/main/hardware/jlcpcb.csv)
 assigns each part by reference. Equal values in equal footprints can
 require different grades. R307 and R318 are both 10 kΩ in 0603.
 Only R307 sets a breaker threshold.

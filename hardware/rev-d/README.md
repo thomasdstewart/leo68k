@@ -1,45 +1,26 @@
 # Revision D review files
 
-**HOLD · routed engineering review.** See the [14R inspection](../../docs/rev-d-routing.md)
-and [power design](../../docs/integrated-power.md)
-for limits, circuit details, placement and outstanding work. The root
-hardware project remains the routed C reference. Generate the complete
-editable D project under `build/rev-d/` with the following commands
-from the repository root, using KiCad 9, its footprints and Python bindings,
-NumPy, SciPy, Pillow and Poppler. The checked-in [schematic](schematic.pdf)
-has seven sheets, [placement](placement.pdf) shows the front and mirrored
-back and [board](board.pdf) shows F.Cu, In1.Cu, In2.Cu and B.Cu in order.
+**HOLD.** The [main project](../README.md) contains the editable board,
+[schematic](../leo68k.pdf), [assembly](../leo68k-assembly.pdf), [copper](../leo68k-board.pdf)
+and both 3D views. The [14R report](../../docs/rev-d-routing.md) covers
+the layout. Use [14S](../../docs/rev-d-sourcing.md) for parts and J10.
+Never fit the old power harness. J1 is for measurement only.
+
+Edit the board directly in KiCad 9. Update [placement](placement.csv),
+[routes](routes.csv) and [legend](silk.csv) records alongside changes.
+The normal checks compare placement and routing with the power section
+of the PCB. The original [C to D conversion](https://github.com/thomasdstewart/leo68k/tree/2402900/scripts)
+is archived in Git. Do not apply it to the enlarged board a second time.
+
+Run these from the root with the system KiCad Python bindings, NumPy,
+SciPy and Pillow. The last two commands write local reports under
+`build/rev-d/`.
 
 ```sh
-python3 -m scripts.integrated
-kicad-cli sch erc --exit-code-violations -o build/rev-d/erc.rpt build/rev-d/leo68k.kicad_sch
-/usr/bin/python3 -m scripts.integrated_layout
-cmp hardware/rev-d/placement.csv build/rev-d/placement.csv
-/usr/bin/python3 -m scripts.integrated_review
-OPENBLAS_NUM_THREADS=1 /usr/bin/python3 -m scripts.integrated_drop
-python3 -m scripts.integrated_plots
-python3 -m unittest discover -s tests -p test_integrated.py
+make check snapshot
+HOME="$PWD/build/home" /usr/bin/python3 -m scripts.integrated_review
+HOME="$PWD/build/home" OPENBLAS_NUM_THREADS=1 /usr/bin/python3 -m scripts.integrated_drop
 ```
-
-The 220 × 155 mm outline has a 20 mm power strip. Edit the placement
-and rotation tables in `scripts/integrated_layout.py` to change it.
-[placement.csv](placement.csv) lists only added footprints, side and
-KiCad angle in degrees. [routes.csv](routes.csv) is the editable D copper
-source. Both use mm from the top left with Y down. Each track has a net,
-layer (F front, B back or I In2), width and endpoints. V denotes a
-through via with coincident endpoints, land diameter in the width field
-and drill half that diameter. Plane outlines are in
-`scripts/integrated_copper.py`. Changes made only under `build/rev-d/`
-will be overwritten. Refresh the three review PDFs and placement CSV
-from there after inspection. Keep `process.pdf`, ERC, DRC, `review.json`,
-`origin-review.csv`, `silk-review.csv`, `via-*.csv`, `references.csv` and
-`inlet.csv` there for local review.
-
-The supplier CPL remains open for 14U. J1 uses
-the existing holes for testing only. Do not fit the C power harness.
-Leave J10 unpopulated for programming the STUSB4500. The board needs
-the two-profile NVM configuration before it can request 20 V at 3 A.
-There is no STM32 or sequencer firmware on D.
 
 The RPW0010A footprint follows TI SLVSFC9C p. 73, drawing 4225183/A.
 The four L-shaped lands each use two overlapping pads of the same
@@ -52,6 +33,6 @@ The local variant retains that licence. Changes are the name and
 corner radius of A1, A12, B1 and B12. Confirm fit before use.
 
 [Power legends](silk.csv) use board-relative millimetres and text rotation
-in degrees. The layout generator places the reference and value together
+in degrees. The drawing places the reference and value together
 (`line` or `stack`), the reference alone (`ref`), or a controller caption
 with `|` separating lines. J9 and J10 have separate connector labels.

@@ -44,7 +44,7 @@ def plane_coverage(board, review=None):
     zones = {layer: [z for z in board.Zones() if z.IsOnLayer(layer)
                      and not z.GetIsRuleArea()] for layer in reference.values()}
     for layer, fills in zones.items():
-        expected = {"GND"} if layer == k.In1_Cu else {"VCC", "3V3"}
+        expected = {"GND"} if layer == k.In1_Cu else {"VCC", "3V3", "/Supply/PD20", "/Supply/IN20"}
         if {z.GetNetname() for z in fills if z.IsFilled()} != expected:
             raise ValueError(f"Check filled zones on {board.GetLayerName(layer)}")
     totals = Counter()
@@ -92,23 +92,27 @@ def plane_coverage(board, review=None):
 
 
 def supply_paths(board, dest):
-    """Erode filled plane outlines and report via centres reachable from J1."""
+    """Reachability from actual supply via banks, ignoring surface bridges."""
     paths = []
     summary = {}
-    inlet = board.FindFootprintByReference("J1")
-    for zone in board.Zones():
-        if zone.GetIsRuleArea():
-            continue
-        net = zone.GetNetname()
-        pins = [p.GetPosition() for p in inlet.Pads() if p.GetNetname() == net]
+    # Absolute mm. The separate 3V3 zones form a single electrical net.
+    banks = {"GND": [(78.8, 28.6), (85.2, 28.6)], "VCC": [(189, 35.08), (193.35, 35.08)],
+             "3V3": [(215.65, 30.2)], "/Supply/IN20": [(110.35, 27.4)],
+             "/Supply/PD20": [(79.6, 28.4), (84.4, 28.4)]}
+    for net, bank in banks.items():
+        zones = [z for z in board.Zones() if z.GetNetname() == net and not z.GetIsRuleArea()]
+        pins = [k.VECTOR2I_MM(x, y) for x, y in bank]
         vias = [v.GetPosition() for v in board.GetTracks()
                 if isinstance(v, k.PCB_VIA) and v.GetNetname() == net]
-        if not pins or not vias:
+        if not zones or any(p not in vias for p in pins):
             raise ValueError(f"Check inlet and supply taps on {net}")
         for width in (.20, .50):
             # Undo KiCad's zero-width cuts joining clearance holes to the perimeter.
-            shape = zone.GetFilledPolysList(zone.GetLayer()).CloneDropTriangulation()
-            shape.Unfracture()
+            shape = k.SHAPE_POLY_SET()
+            for zone in zones:
+                piece = zone.GetFilledPolysList(zone.GetLayer()).CloneDropTriangulation()
+                piece.Unfracture()
+                shape.BooleanAdd(piece)
             shape.Deflate(k.FromMM(width / 2), k.CORNER_STRATEGY_ROUND_ALL_CORNERS, 5000)
             shape.BuildBBoxCaches()
             sources = [i for i in range(shape.OutlineCount())
@@ -121,7 +125,7 @@ def supply_paths(board, dest):
             summary[f"{net}_{width:.2f}mm"] = count
     with (dest / "supply-paths.csv").open("w") as stream:
         writer = csv.writer(stream)
-        writer.writerow(["rail", "width_mm", "via_x_mm", "via_y_mm", "to_J1"])
+        writer.writerow(["rail", "width_mm", "via_x_mm", "via_y_mm", "to_source_bank"])
         writer.writerows(sorted(paths))
     return summary
 

@@ -1,19 +1,18 @@
 # Revision D routing and inspection
 
 **14R · Engineering hold.** Use the [D review files](https://github.com/thomasdstewart/leo68k/blob/main/hardware/rev-d/README.md)
-for this 220 × 155 mm four-layer board. The published [C fabrication
-package](fabrication.md) has a different outline and no onboard supply.
+for this 220 × 155 mm four-layer board. The [D worksheet](../hardware/jlcpcb/README.md) covers the main KiCad project.
 Do not order, populate or energise either revision.
 
 ## Key findings
 
-- [Schematic](https://github.com/thomasdstewart/leo68k/blob/main/hardware/rev-d/schematic.pdf)
+- [Schematic](../hardware/leo68k.pdf)
   sheet 7 shows the [supply](integrated-power.md). J9 takes fixed 20 V
   at 3 A. J4 remains data only. No changes to the 74-series northbridge,
   firmware or ROM. JP2 still selects independent boot.
-- [Copper](https://github.com/thomasdstewart/leo68k/blob/main/hardware/rev-d/board.pdf)
+- [Copper](../hardware/leo68k-board.pdf)
   runs front, ground, power, back viewed from above. The
-  [assembly drawing](https://github.com/thomasdstewart/leo68k/blob/main/hardware/rev-d/placement.pdf)
+  [assembly drawing](../hardware/leo68k-assembly.pdf)
   shows each face from outside. The board has 557 footprints. All 18,601
   C tracks and vias match after translation. D adds 486 segments and 196
   vias. KiCad 9.0.2 finds zero ERC messages, open connections, parity
@@ -210,3 +209,29 @@ drawing under magnification. Check each of the 78 locations, especially
 R317 by TP21, the underside diodes, pin 1 and polarity. Require every
 reference, orientation mark and printed value to be legible, unambiguous
 and free of solder openings. Record photographs before fitting parts.
+
+## Distribution screen
+
+**Calculation.** At 25 MHz the [rail budget](integrated-power.md)
+counts 1,158.047 µF on VCC. With the original 0.08 V/ms assumption the
+startup allocation exceeds 5.3 A by 13.2 mA. Rounding the D ramp estimate
+of 0.0257 V/ms up to 0.026 leaves 81.7 mA at 25 MHz or 590.9 mA at 16 MHz.
+Verify the actual capacitance and ramp in 14T. These are logic loads.
+Add the downstream regulators separately when sizing U302.
+
+**DC simulation.** Run `OPENBLAS_NUM_THREADS=1 /usr/bin/python3 -m scripts.distribution`
+after `make layout`. The 70 °C sheet model now drives the VCC and 3V3
+output via banks, merges both 3V3 pours and returns the simultaneous
+logic loads to the U302 ground bank. J1 is a tap. The AUX model follows
+U303.5 through J1.7 to the clock loads. It places the AUX load at U2
+and excludes switching transients, component tolerances, converter loops
+and the detector's separate branch. See `build/verification/aux.csv`.
+
+| Cells/mm | X1 at 116.8 mA | U2 at 100 mA | U2 at 116.8 mA |
+| ---: | ---: | ---: | ---: |
+| 4 | 18.74 mV | 20.52 mV | 23.28 mV |
+| 6 | 18.70 mV | 20.48 mV | 23.25 mV |
+
+**Fail at U2.** The 20 mV allocation remains in force. The candidate
+gate must stay closed pending 14T. No voltage was measured. Use the
+differential probes, load sweep and limits in the bench table above.

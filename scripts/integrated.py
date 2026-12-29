@@ -1,13 +1,7 @@
-"""Generate the Revision D KiCad project from the held C logic and supply table."""
+"""Revision D onboard supply, sheet 7."""
 
-import csv
 from collections import Counter
 from pathlib import Path
-import shutil
-import subprocess
-
-from scripts import kicad
-from scripts.schematic import Board
 
 OUT = Path("build/rev-d")
 SOURCE = Path("hardware/rev-d")
@@ -175,29 +169,7 @@ class Supply:
         self.add("Q", "2N7002", FET, "G S D", "RUN_GATE GND OV_LOW")
 
 
-def schematic():
-    board = Board()
-    for draw in (board.power, board.cpu, board.dram, board.control, board.io):
-        draw()
-    items = board.items["Power"]
-    board.parts["RAIL TEST"] = board.parts.pop("PD LOOM").replace("PD LOOM", "RAIL TEST")
-    items[:] = [i for i in items if not (isinstance(i, str) and "(at 381 " in i)]
-    # Retain J1's rail flag assignments at the distribution boundary.
-    for index, item in enumerate(items):
-        if isinstance(item, str):
-            items[index] = (item.replace("USB-C supply loom", "Internal rail test pads")
-                            .replace("Bring VCC above the AUX output swing before enabling AUX.",
-                                     "AUX follows the VCC ramp through U303."))
-        elif item[0] == "J1":
-            items[index] = ("J1", "RAIL TEST", *item[2:4], "RAIL TEST", item[5], "PD:Rail_Test_2x05", False)
-    start = kicad.ROOT.index("  (sheet\n")
-    sheet = kicad.ROOT[start:kicad.ROOT.index("  (sheet\n", start+1)]
-    sheet = (sheet.replace(kicad.uid("Power"), kicad.uid("Supply"))
-             .replace('(uuid "95641df3-ce17-4c2d-bfcc-89e0378936ac")', kicad.uid("supply-root"))
-             .replace("Power", "Supply").replace('page "2"', 'page "7"')
-             .replace("35 45", "205 155").replace("35 44", "205 154").replace("35 76", "205 186"))
-    if '"Sheetname" "Supply"' not in kicad.ROOT:
-        kicad.ROOT = kicad.ROOT[:start] + sheet + kicad.ROOT[start:]
+def draw_supply(board):
     board.page("Supply", "A2", "06   /   Revision D   /   Integrated supply   /   ENGINEERING HOLD")
     supply = Supply(board)
     supply.input()
@@ -205,27 +177,3 @@ def schematic():
     board.note(17, 275, "J9 only   /   Program U300 via J10 with J9 at 5 V. Use 3V3 I2C. PDO2 = 20 V 3 A. See integrated-power.md.")
     board.note(17, 283, "JP2 independent boot   /   U304 watches CLK.0. U305 inhibits VCC above 4.4 V without clock.")
     board.note(17, 291, "U306 PG and U307 clamp MR#   /   No shutdown hold-up. Check rail decay before release.")
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT/"leo68k.kicad_sch").write_text(kicad.ROOT.replace("No USB or RP", "No J4 or RP").replace("J1    External supply", "J1    Rail test pads")
-                                       .replace('(rev "09")', '(rev "D")'))
-    for path, data in board.files():
-        (OUT/path.name).write_text(data.replace('(rev "09")', '(rev "D")'))
-    for name in ("leo68k.kicad_pro", "leo68k.kicad_dru", "sym-lib-table"):
-        if (kicad.HW/name).exists():
-            shutil.copyfile(kicad.HW/name, OUT/name)
-    for folder in (kicad.HW/"Leo.pretty", SOURCE/"PD.pretty"):
-        if not (OUT/folder.name).exists():
-            (OUT/folder.name).symlink_to(folder.resolve(), target_is_directory=True)
-    table = (kicad.HW/"fp-lib-table").read_text().rstrip()[:-1]
-    (OUT/"fp-lib-table").write_text(table+'\n (lib (name "PD")(type "KiCad")(uri "${KIPRJMOD}/PD.pretty")(options "")(descr "Rev D")))\n')
-    with (OUT/"supply.csv").open("w") as stream:
-        writer = csv.writer(stream, lineterminator="\n")
-        writer.writerow("ref value footprint group".split())
-        writer.writerows(supply.rows)
-    print(len(supply.rows), "supply parts")
-    for args in (["netlist", "--format", "kicadxml", "-o", "net.xml"], ["pdf", "-o", "schematic.pdf"]):
-        subprocess.run(["kicad-cli", "sch", "export", *args, "leo68k.kicad_sch"], cwd=OUT, check=True)
-
-
-if __name__ == "__main__":
-    schematic()

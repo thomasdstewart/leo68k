@@ -1,6 +1,7 @@
 """Drawing-based board checks. Physical gauge and retention tests remain open."""
 from math import hypot, radians, sin, cos
 import unittest
+import board_fixture
 from xml.etree import ElementTree
 
 import pcbnew as k
@@ -16,7 +17,7 @@ def offset(pad):
 class Mechanical(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.board = k.LoadBoard(str(jlcpcb.PCB))
+        cls.board = board_fixture.board()
         cls.parts = {fp.GetReference(): fp for fp in cls.board.GetFootprints()}
 
     def test_drawings_cover_assignments(self):
@@ -78,12 +79,12 @@ class Mechanical(unittest.TestCase):
         self.assertLess(8.98, 9.14)
 
     def test_reject_wrong_locator_drill(self):
-        data = (b"T1C1.630\nT2C2.410\nT1\nX73.12Y-59.0\nX129.0Y-59.0\n"
-                b"T2\nX184.88Y-59.0\nT3C3.400\nT3\nX55Y-55\nX265Y-55\nX55Y-180\nX265Y-180\n")
+        data = (b"T4C0.650\nT4\nX79.11Y-26.28\nX84.89Y-26.28\nT1C1.630\nT2C2.410\nT1\nX73.12Y-49.0\nX129.0Y-49.0\n"
+                b"T2\nX184.88Y-49.0\nT3C3.400\nT3\nX55Y-25\nX265Y-25\nX55Y-170\nX265Y-170\n")
         check_drills("NPTH", data)
-        for edit in (data.replace(b"3.400", b"3.200"), data.replace(b"X55Y-55", b"X56Y-55"),
-                     data.replace(b"T2\n", b"T1\n"), data.replace(b"X129.0Y-59.0\n", b""),
-                     data + b"X184.88Y-59.0\n"):
+        for edit in (data.replace(b"3.400", b"3.200"), data.replace(b"X55Y-25", b"X56Y-25"),
+                     data.replace(b"T2\n", b"T1\n"), data.replace(b"X129.0Y-49.0\n", b""),
+                     data + b"X184.88Y-49.0\n"):
             with self.assertRaisesRegex(ValueError, "J2"):
                 check_drills("NPTH", edit)
 
@@ -109,7 +110,7 @@ class Mechanical(unittest.TestCase):
                 self.assertEqual(k.ToMM(p.GetDrillSize().x), 1)
         self.assertEqual([self.parts["J1"].FindPadByNumber(str(i)).GetNetname()
                           for i in range(1, 11)],
-                         ["VCC", "GND", "VCC", "GND", "3V3", "GND", "AUX", "GND", "/Power/MR#", "GND"])
+                         ["VCC", "GND", "VCC", "GND", "3V3", "GND", "AUX", "GND", "MR#", "GND"])
         for i in range(1, 19):
             f = self.parts[f"RN{i}"]
             self.assertEqual(len(f.Pads()), 9)
@@ -154,8 +155,8 @@ class Mechanical(unittest.TestCase):
         self.assertTrue(all(z.GetDoNotAllowTracks() and z.GetDoNotAllowVias() for z in card.Zones()))
 
     def test_standoff_strips(self):
-        self.assertEqual(MOUNTS, {"H1": (55, 55), "H2": (265, 55),
-                                  "H3": (55, 180), "H4": (265, 180)})
+        self.assertEqual(MOUNTS, {"H1": (55, 25), "H2": (265, 25),
+                                  "H3": (55, 170), "H4": (265, 170)})
         self.assertEqual({r for r in self.parts if r.startswith("H")}, set(MOUNTS))
         for ref, centre in MOUNTS.items():
             hole = self.parts[ref]
@@ -191,7 +192,7 @@ class Mechanical(unittest.TestCase):
                     continue
                 b = f.GetBoundingBox(False, False)
                 self.assertTrue(k.ToMM(b.GetRight()) <= 60+x or k.ToMM(b.GetLeft()) >= 60+x+w
-                                or k.ToMM(b.GetBottom()) <= 50+y or k.ToMM(b.GetTop()) >= 50+y+h,
+                                or k.ToMM(b.GetBottom()) <= 40+y or k.ToMM(b.GetTop()) >= 40+y+h,
                                 (owner, ref))
 
     def test_front_stencil(self):
@@ -221,7 +222,7 @@ class Mechanical(unittest.TestCase):
         self.assertEqual(plane.GetLayer(), k.In1_Cu)
         for x, y in [(230, 167.6), (230, 169), (230, 172.5), (229.5, 173.2),
                      (228.5, 173.6), (230, 174.4), (231.5, 175.2)]:
-            self.assertFalse(plane.HitTestFilledArea(k.In1_Cu, k.VECTOR2I_MM(x, y)))
+            self.assertFalse(plane.HitTestFilledArea(k.In1_Cu, k.VECTOR2I_MM(x, y - 10)))
         tracks = list(self.board.GetTracks())
         lx = [t for t in tracks if t.GetNetname() == "/IO/LX"]
         self.assertTrue(lx and all(t.GetLayer() == k.F_Cu and not isinstance(t, k.PCB_VIA)

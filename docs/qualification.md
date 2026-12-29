@@ -24,7 +24,7 @@ Figures below include [Revision C changes](power.md) unless marked historical.
 
 Run `make jlc-review`. After changing the catalogue, refresh the Parts
 column with `python3 -m scripts.jlcpcb --links`. The [catalogue](../hardware/jlcpcb.csv) joins
-each value and footprint to its ordering code. In the [review pack](fabrication.md#reproduce-the-review),
+each reference, value and footprint to its ordering code. In the [review pack](fabrication.md#reproduce-the-review),
 `sourcing.csv` covers the schematic population, `purchasing.csv` aggregates
 identical manufacturer numbers across values and `HOLD-quote.csv` is a
 **subset** of purchasing. Never add those quantities a second time.

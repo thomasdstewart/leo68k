@@ -7,9 +7,9 @@ Micro-B still carries [console and management](management.md). The
 68030 can start with J4 unplugged and JP2 fitted. Neither the RP2354B
 nor a separate power processor participates in startup.
 
-[Full schematic, supply on sheet 7](https://github.com/thomasdstewart/leo68k/blob/main/hardware/rev-d/schematic.pdf)
-· [Placement drawing](https://github.com/thomasdstewart/leo68k/blob/main/hardware/rev-d/placement.pdf)
-· [Copper layers](https://github.com/thomasdstewart/leo68k/blob/main/hardware/rev-d/board.pdf)
+[Full schematic, supply on sheet 7](../hardware/leo68k.pdf)
+· [Placement drawing](../hardware/leo68k-assembly.pdf)
+· [Copper layers](../hardware/leo68k-board.pdf)
 · [78 added positions](https://github.com/thomasdstewart/leo68k/blob/main/hardware/rev-d/placement.csv)
 
 ```text
@@ -138,12 +138,11 @@ R317 sits on the back beside TP21 in the logic area.
 The [previous placement](https://github.com/thomasdstewart/leo68k/blob/1af9af0/hardware/rev-d/placement.pdf)
 used 45 mm. Board height drops from 180 to 155 mm, saving 55 cm²
 (13.9%). The mounting holes remain 5 mm from the edges, with centre
-spacing of 210 × 145 mm. Update the enclosure drawing before drilling.
+spacing of 210 × 145 mm. See the [mounting drawing](../hardware/mounting.svg) before drilling.
 
 J9 and J10 move left. The clock circuitry sits near the middle, U302
 near the rail pads and U306 and U307 to the right. U302's 15.62 mm
-footprint box leaves 2.19 mm on each side of the strip. The generator
-requires 1 mm between front supply boxes and reserves both top corners.
+footprint box leaves 2.19 mm on each side of the strip. The placement review checked 1 mm between front supply boxes and reserves both top corners.
 Only J9 may overhang the board. The position table includes rotation
 in KiCad degrees so the switch pad on L300 faces U306.
 
@@ -155,10 +154,8 @@ above the clock parts. See the [routed inlet model](rev-d-routing.md#dc-simulati
 and qualify temperature and coupling in 14T. These distances are between pad centres before routing.
 
 ```sh
-python3 -m scripts.integrated
-kicad-cli sch erc --exit-code-violations -o build/rev-d/erc.rpt build/rev-d/leo68k.kicad_sch
-/usr/bin/python3 -m scripts.integrated_layout
-cmp hardware/rev-d/placement.csv build/rev-d/placement.csv
+make check-schematic erc drc
+/usr/bin/python3 -m scripts.integrated_review
 python3 -m unittest discover -s tests -p test_integrated.py
 ```
 
@@ -167,10 +164,10 @@ no parity errors and zero opens. All 18,601 inherited tracks and vias match afte
 translation. The CSV gives mm from the top left. J9 faces north.
 The added positions include eight ICs, 34 resistors, 25 capacitors,
 four MOSFETs, four diodes, one inductor and two connector footprints.
-Generated files live in `build/rev-d/`. The supply uses passive pin
+The editable project lives in `hardware/`. The supply uses passive pin
 types for connectivity checks and retains rail flags at J1.
 
-**Simulation scope.** Nine tests check the net boundary, pin maps,
+**Simulation scope.** The tests check the net boundary, pin maps,
 contract gates, DC limits, startup estimates, reset network and
 placement, clamps and routing. The inlet sheet model covers DC copper
 loss only. There is no time-domain converter, PD, thermal or

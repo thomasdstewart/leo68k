@@ -45,9 +45,13 @@ class BoardPDFTests(unittest.TestCase):
         self.assertIn("U101 DRAM", back)
         self.assertIn("74AHCT273", back)
         # One revision in the assembly header and one on the silkscreen.
-        self.assertEqual(front.count("REV C"), 2)
-        self.assertIn("2026-12-26", front)
-        self.assertNotIn("2026-12-26", back)
+        self.assertEqual(front.count("REV D"), 2)
+        self.assertIn("REV D", back)
+        self.assertNotIn("REV C", text)
+        self.assertIn("U300 PWR", front)
+        self.assertIn("R317 220", back)
+        self.assertIn("2026-12-29", front)
+        self.assertNotIn("2026-12-29", back)
 
     def test_probe_references_in_assembly_pdf(self):
         layout = Path("build/review/layout")

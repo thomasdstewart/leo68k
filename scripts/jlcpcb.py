@@ -111,7 +111,8 @@ def purchase(part, refs):
 
 
 def assembly(dest, parts, bom, positions):
-    catalog = unique(parts, lambda p: (p["value"], p["package"]))
+    from scripts.sourcing import BARE, index
+    catalog = index(parts)
     items = unique(bom, lambda b: b["Refs"])
     pos = unique(positions, lambda p: p["Ref"])
     probes = set()
@@ -129,16 +130,20 @@ def assembly(dest, parts, bom, positions):
         key = p["Val"], p["Package"]
         if key != (items[ref]["Value"], items[ref]["Footprint"].split(":")[-1]):
             raise ValueError(f"Part mismatch {ref}")
-        part = catalog[key]
-        groups[key].append(ref)
-        if not part["mpn"] or (part["fit"] == "socket") != (ref in sockets):
-            raise ValueError(f"Missing sourcing disposition {ref}")
-        if ref == "J1":
-            if (part["fit"], part["lcsc"], part["mpn"], part["url"]) != (
-                    "hand", "", "LEO-PD-01", "https://www.ti.com/tool/TPS25730EVM"):
-                raise ValueError("J1 requires the captive external PD supply")
+        if ref in BARE:
+            if (items[ref]["Value"], items[ref]["Footprint"]) != BARE[ref]:
+                raise ValueError(f"Check bare interface {ref}")
             continue
-        if not part["url"].startswith("https://jlcpcb.com/"):
+        part = catalog[ref]
+        if key != (part["value"], part["package"]):
+            raise ValueError(f"Review grade or package at {ref}")
+        groups[part["refs"]].append(ref)
+        if (part["fit"] == "socket") != (ref in sockets):
+            raise ValueError(f"Missing sourcing disposition {ref}")
+        if not part["mpn"]:
+            if part["lcsc"] or part["fit"] != "smt" or part["manufacturer"]:
+                raise ValueError(f"Incomplete selection {ref}")
+        elif not part["url"].startswith("https://jlcpcb.com/"):
             raise ValueError(f"Invalid supplier link {ref}")
         if ref in sockets:
             socket = sockets[ref]
@@ -148,18 +153,18 @@ def assembly(dest, parts, bom, positions):
             if ref != "U3":
                 continue
             part = dict(socket, fit="tht", mpn=socket["socket_mpn"])
-        mpn, code = part["mpn"], part["lcsc"]
+        mpn, code = part["mpn"] or (part["value"] + " " + part["package"]), part["lcsc"]
         if code and codes.setdefault(code, mpn) != mpn:
             raise ValueError(f"Shared code mismatch {code}")
         prior = by_mpn.setdefault(mpn, part)
         if part["fit"] not in ("tht", "smt") or any(
-                prior[k] != part[k] for k in part if k != "value"):
+                prior[k] != part[k] for k in part if k not in ("value", "refs")):
             raise ValueError(f"Inconsistent catalogue rows {mpn}")
         materials[mpn].append(ref)
         layer = {"top": "Top", "bottom": "Bottom"}[p["Side"]]
         x, y, angle = centre(p, part["fit"] == "tht")
         cpl.append([ref, f"{x:.6f}mm", f"{y:.6f}mm", layer, f"{angle:g}"])
-    if groups.keys() != catalog.keys() or sockets.keys() != {"J2", "U1", "U3"}:
+    if set(catalog) != set(pos) - BARE.keys() or sockets.keys() != {"J2", "U1", "U3"}:
         raise ValueError("Stale catalogue or socket rows")
 
     purchase_rows, quote, supplier, status = [], [], [], {}
@@ -168,6 +173,8 @@ def assembly(dest, parts, bom, positions):
         p = by_mpn[mpn]
         refs.sort()
         flag, n, loss, target = purchase(p, refs)
+        if not p["mpn"]:
+            flag, loss, target = "select and quote", "", ""
         status[mpn] = flag
         counts[flag] += len(refs)
         modes[p["fit"]] += len(refs)
@@ -175,24 +182,26 @@ def assembly(dest, parts, bom, positions):
         family = ti_part(p)
         url = (f"https://www.ti.com/product/{family}/part-details/{mpn}"
                if not code and family else p["url"])
-        row = [", ".join(refs), len(refs), mpn, p["package"], code, flag, url,
+        row = [", ".join(refs), len(refs), p["mpn"], p["package"], code, flag, url,
                LOT, n, loss, target, p["snapshot_qty"], p["preorder_min"], p["presale"],
                p["pack"], p["manufacturer"], p["catalogue_package"], p["fit"], p["checked_utc"]]
         purchase_rows.append(row)
         if flag != "stock":
             quote.append(row)
-        comment = mpn
+        comment = mpn if p["mpn"] else "HOLD select " + p["value"]
         if refs == ["U4"]:
             comment, code = "RP2354B A3+ lot approval required", ""
         for i in range(0, len(refs), 200):
             batch = refs[i:i+200]
             supplier.append([comment, ", ".join(batch), p["package"], code,
-                             len(batch), p["manufacturer"], "" if refs == ["U4"] else mpn, p["fit"].upper()])
+                             len(batch), p["manufacturer"], "" if refs == ["U4"] else p["mpn"], p["fit"].upper()])
 
     sourcing, hand = [], []
-    for key, p in catalog.items():
+    for p in parts:
+        key = p["refs"]
         refs = sorted(groups[key])
-        row = [", ".join(refs), len(refs), status.get(p["mpn"], "manual"), *p.values()]
+        row = [", ".join(refs), len(refs), status.get(p["mpn"] or (p["value"] + " " + p["package"]), "manual"),
+               *(v for k, v in p.items() if k != "refs")]
         sourcing.append(row)
         if p["fit"] in ("hand", "socket"):
             hand.append(row)
@@ -203,13 +212,13 @@ def assembly(dest, parts, bom, positions):
               "manufacturer", "catalogue_package", "fit", "checked_utc"]
     write(dest / "purchasing.csv", fields, purchase_rows)
     write(dest / "HOLD-quote.csv", fields, quote)
-    fields = ["refs", "qty", "status", *parts[0]]
+    fields = ["refs", "qty", "status", *(k for k in parts[0] if k != "refs")]
     write(dest / "sourcing.csv", fields, sourcing)
     write(dest / "manual.csv", fields, hand)
     write(dest / "HOLD-BOM.csv", ["Comment", "Designator", "Footprint", "LCSC Part #",
                                   "Quantity", "Manufacturer", "MPN", "Type"], supplier)
     write(dest / "HOLD-CPL.csv", ["Designator", "Mid X", "Mid Y", "Layer", "Rotation"], cpl)
-    return dict(probe_pads=len(probes), manual=len(pos)-len(cpl), smt=modes["smt"],
+    return dict(probe_pads=len(probes), manual=len(pos)-len(cpl)-len(BARE), bare=len(BARE), smt=modes["smt"],
                 tht=modes["tht"], dnp=0, sourcing=dict(counts), matched_codes=len(codes),
                 quote=sum(row[1] for row in quote), sides=dict(Counter(r[3] for r in cpl)))
 
@@ -242,10 +251,10 @@ def store_plot(archive, name, data):
 
 def check_profile(data):
     outline = [line for line in data.splitlines() if line.startswith(b"X")]
-    if outline != [b"X50000000Y-50000000D02*", b"X270000000Y-50000000D01*",
-                   b"X270000000Y-185000000D01*", b"X50000000Y-185000000D01*",
-                   b"X50000000Y-50000000D01*"]:
-        raise ValueError("Check the single closed 220 x 135 mm profile")
+    if outline != [b"X50000000Y-20000000D02*", b"X270000000Y-20000000D01*",
+                   b"X270000000Y-175000000D01*", b"X50000000Y-175000000D01*",
+                   b"X50000000Y-20000000D01*"]:
+        raise ValueError("Check the single closed 220 x 155 mm profile")
 
 
 def plot(dest, tmp):
@@ -283,9 +292,14 @@ def plot(dest, tmp):
             if b"METRIC" not in data or not data.rstrip().endswith(b"M30"):
                 raise ValueError(f"Incomplete drill file {path}")
             check_drills(kind, data)
-            if kind == "PTH" and (b"T2C0.500" not in data or
-                    b"T2\nX228.7Y-183.9G85X228.7Y-183.2\nG05\nX235.3Y-183.9G85X235.3Y-183.2" not in data):
+            if kind == "PTH" and (b"T6C0.500" not in data or
+                    b"T6\nX228.7Y-173.9G85X228.7Y-173.2\nG05\nX235.3Y-173.9G85X235.3Y-173.2" not in data):
                 raise ValueError("Check both 0.5 x 1.2 mm plated J4 slots")
+            if kind == "PTH":
+                for x in ("77.68", "86.32"):
+                    for start, end in (("23.0", "22.2"), ("27.33", "26.23")):
+                        if b"T7C0.600" not in data or f"X{x}Y-{start}G85X{x}Y-{end}".encode() not in data:
+                            raise ValueError("Check J9 shield slots")
             store_plot(archive, path.name, data)
 
 
@@ -294,6 +308,7 @@ def screen(dest, tmp):
     for name in [PCB.name, "fp-lib-table", PCB.with_suffix(".kicad_dru").name]:
         shutil.copy(HW / name, tmp)
     shutil.copytree(HW / "Leo.pretty", tmp / "Leo.pretty")
+    shutil.copytree(HW / "rev-d/PD.pretty", tmp / "rev-d/PD.pretty")
     pro = PCB.with_suffix(".kicad_pro")
     project = json.loads(pro.read_text())
     rules = project["board"]["design_settings"]["rules"]
@@ -385,9 +400,9 @@ def aperture_clearance(board, dest, mask=False):
                 land_at_risk=sum(r[1] <= registration for r in rows))
 
 
-def geometry(dest):
+def geometry(dest, board=None):
     import pcbnew as k
-    board = k.LoadBoard(str(PCB))
+    board = board if board is not None else k.LoadBoard(str(PCB))
     (dest / "U1-spacer.svg").write_text(spacer_svg(board.FindFootprintByReference("U1")))
     # Index every grid square touched by the bounding box, including large pads.
     cells = defaultdict(list)
@@ -516,7 +531,7 @@ def check_pickups(board, dest):
                 or abs(float(row["Mid X"].removesuffix("mm")) - x) > 1e-5
                 or abs(float(row["Mid Y"].removesuffix("mm")) + y) > 1e-5):
             raise ValueError(f"Check CPL transform for {ref}")
-        pin = "2" if ref == "L1" else "1"
+        pin = {"L1": "2", "J9": "A1"}.get(ref, "1")
         mark = fp.FindPadByNumber(pin)
         dx, dy = k.ToMM(mark.GetPosition())
         dx, dy = dx - x, dy - y
@@ -587,7 +602,7 @@ def main():
         for path in [REVIEW / "schematic.pdf", REVIEW / "board.pdf", LAYOUT / "placement.pdf",
                      LAYOUT / "test-points.csv", LAYOUT / "planes.csv", LAYOUT / "plane-spans.csv",
                      REVIEW / "erc.rpt", LAYOUT / "drc.json", HW / "footprints.csv",
-                     HW / "mounting.svg", HW / "J1-guide.scad", HW / "pd-wiring.csv", Path("docs/usb-power.md"), Path("docs/power.md"), Path("docs/management.md"),
+                     HW / "mounting.svg", Path("docs/rev-d-sourcing.md"), Path("docs/integrated-power.md"), Path("docs/power.md"), Path("docs/management.md"),
                      Path("docs/layout.md"), Path("docs/fabrication.md"), Path("docs/mechanical.md"), Path("docs/qualification.md")]:
             shutil.copy(path, dest)
         archive = tmp / "leo68k-HOLD-review.zip"

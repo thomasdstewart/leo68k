@@ -1,4 +1,4 @@
-"""Step 14G. DC sheet sensitivity on filled revision C planes, in mm, A and mV."""
+"""DC sheet sensitivity on filled Revision D planes, in mm, A and mV."""
 from collections import defaultdict
 from math import pi
 from xml.etree import ElementTree
@@ -15,7 +15,7 @@ INNER = RHO / .035
 BARREL = RHO * 1.6 / (pi * .15 * .020)
 
 
-def aux_paths(board):
+def aux_paths(board, source=("U303", "5")):
     """Trace the clock feed by actual segment endpoints. Charge both full vias."""
     from heapq import heappop, heappush
 
@@ -38,7 +38,13 @@ def aux_paths(board):
         pad = board.FindFootprintByReference(ref).FindPadByNumber(pin)
         return [v for v in graph if v[0] == k.F_Cu and pad.HitTest(k.VECTOR2I(*v[1:]))]
 
-    pending = [(0., 0., v) for v in contact("J1", "7")]
+    # J1.7 is now a through connection from the regulator to the old clock branch.
+    hole = board.FindFootprintByReference("J1").FindPadByNumber("7")
+    for a in contact("J1", "7"):
+        for b in list(graph):
+            if b[0] == k.B_Cu and hole.HitTest(k.VECTOR2I(*b[1:])):
+                graph[b].append((a, BARREL, 0))
+    pending = [(0., 0., v) for v in contact(*source)]
     seen = {}
     while pending:
         r, length, v = heappop(pending)
@@ -84,27 +90,30 @@ def loads(board):
     return taps
 
 
-def mesh(zone, resolution):
+def mesh(zones, resolution):
     """Rasterise the *filled* plane with every clearance hole at 4x supersampling."""
     import numpy as np
     from PIL import Image, ImageDraw
 
-    poly = zone.GetFilledPolysList(zone.GetLayer()).CloneDropTriangulation()
-    poly.Unfracture()
+    poly = k.SHAPE_POLY_SET()
+    for zone in zones:
+        piece = zone.GetFilledPolysList(zone.GetLayer()).CloneDropTriangulation()
+        piece.Unfracture()
+        poly.BooleanAdd(piece)
     if poly.OutlineCount() != 1:
         raise ValueError("Check isolated plane islands")
     scale = resolution * 4
-    image = Image.new("L", (200 * scale, 135 * scale))
+    image = Image.new("L", (200 * scale, 155 * scale))
     draw = ImageDraw.Draw(image)
 
     def paint(line, value):
         pts = [k.ToMM(line.CPoint(i)) for i in range(line.PointCount())]
-        draw.polygon([((x-60)*scale, (y-50)*scale) for x, y in pts], value)
+        draw.polygon([((x-60)*scale, (y-20)*scale) for x, y in pts], value)
 
     paint(poly.Outline(0), 255)
     for j in range(poly.HoleCount(0)):
         paint(poly.Hole(0, j), 0)
-    return np.asarray(image.resize((200*resolution, 135*resolution), Image.Resampling.BOX)) >= 128
+    return np.asarray(image.resize((200*resolution, 155*resolution), Image.Resampling.BOX)) >= 128
 
 
 def bridge(board):
@@ -115,17 +124,17 @@ def bridge(board):
         if t.GetNetname() != "VCC":
             continue
         if isinstance(t, k.PCB_VIA):
-            if 191 <= location(t)[0] <= 197 and location(t)[1] in (65, 76.8):
+            if 191 <= location(t)[0] <= 197 and location(t)[1] in (55, 66.8):
                 vias.append(location(t))
         elif t.GetLayer() == k.B_Cu and k.ToMM(t.GetWidth()) >= 2.6:
             if k.ToMM(t.GetWidth()) == 7:
                 start, end = k.ToMM(t.GetStart()), k.ToMM(t.GetEnd())
-                if tuple(start) != (194, 54.4) or tuple(end) != (194, 76.8):
+                if tuple(start) != (194, 44.4) or tuple(end) != (194, 66.8):
                     raise ValueError("Check VCC bridge endpoints")
-                feed += (65 - start[1]) / 7
+                feed += (55 - start[1]) / 7
             else:
                 feed += t.GetLength() / t.GetWidth()
-    if sorted(vias) != [(x, y) for x in range(191, 198) for y in (65, 76.8)] or not 6 < feed < 7:
+    if sorted(vias) != [(x, y) for x in range(191, 198) for y in (55, 66.8)] or not 6 < feed < 7:
         raise ValueError("Review VCC bridge before solving")
     return vias, OUTER * feed
 
@@ -148,7 +157,7 @@ def solve(mask, resolution, sources, taps, strap=None):
     tree = cKDTree(centres)
 
     def grid(pt):
-        return (np.asarray(pt) - [60, 50]) * resolution
+        return (np.asarray(pt) - [60, 20]) * resolution
 
     inlet = np.zeros(len(x), dtype=bool)
     for p in sources:
@@ -163,17 +172,17 @@ def solve(mask, resolution, sources, taps, strap=None):
     if strap:
         from scipy.sparse import block_diag
         # Two equipotential rows linked by 7 mm wide back copper. Include
-        # 0.15 mm of barrel between B and In2. Source from J1.1 at zero.
-        vias, feed = strap
+        # 0.15 mm of barrel between B and In2. J1.1 is a tap, no longer a source.
+        vias, feed, tap = strap
         n = len(x)
-        laplace = block_diag((laplace, np.zeros((3, 3))), format="lil")
-        for a, b, resistance in [(n, n+1, feed), (n+1, n+2, OUTER * 11.8 / 7)]:
+        laplace = block_diag((laplace, np.zeros((2, 2))), format="lil")
+        for a, b, resistance in [(tree.query(grid(tap))[1], n, feed), (n, n+1, OUTER * 11.8 / 7)]:
             laplace[a, b] = laplace[b, a] = -INNER / resistance
         for pt in vias:
             a = tree.query(grid(pt))[1]
-            b = n + (1 if pt[1] == 65 else 2)
+            b = n + (0 if pt[1] == 55 else 1)
             laplace[a, b] = laplace[b, a] = -INNER / (BARREL * .15 / 1.6)
-        inlet = np.r_[inlet, True, False, False]
+        inlet = np.r_[inlet, False, False]
         laplace = laplace.tocsr()
     laplace.setdiag(-laplace.sum(axis=1).A1)
     amps = np.zeros(len(inlet))
@@ -196,15 +205,23 @@ def main():
     paths = aux_paths(board)
     taps = loads(board)
     rows, loops = [], []
+    # Approximate equipotential banks on the regulator outputs. This
+    # sheet-only sensitivity omits the converter loops and surface losses.
+    banks = {
+        "VCC": [(x, y) for x in (189, 193.35) for y in (35.08, 35.715, 36.35)],
+        "3V3": [(215.65, 30.2), (215.65, 30.95), (217.25, 32.7), (216.7, 32.15)],
+        "GND": [(x, y) for x in (197, 199, 201, 203) for y in (24.8, 35.2)],
+    }
+    tap = location(board.FindFootprintByReference("J1").FindPadByNumber("1"))
     for resolution in (4, 6):
-        for zone in board.Zones():
-            if zone.GetIsRuleArea():
-                continue
-            rail = zone.GetNetname()
-            contacts = [location(p) for p in board.FindFootprintByReference("J1").Pads()
-                        if p.GetNetname() == rail]
-            results, loss = solve(mesh(zone, resolution), resolution, contacts, taps[rail],
-                                  bridge(board) if rail == "VCC" else None)
+        for rail, contacts in banks.items():
+            vias = {tuple(location(v)) for v in board.GetTracks()
+                    if isinstance(v, k.PCB_VIA) and v.GetNetname() == rail}
+            if not set(contacts) <= vias:
+                raise ValueError(f"Check {rail} feed vias")
+            zones = [z for z in board.Zones() if z.GetNetname() == rail and not z.GetIsRuleArea()]
+            results, loss = solve(mesh(zones, resolution), resolution, contacts, taps[rail],
+                                  (*bridge(board), tap) if rail == "VCC" else None)
             print(resolution, rail, "max mV", max(results, key=lambda row: row[-1]), "loss mW", loss, flush=True)
             rows.extend((resolution, rail, ref, x, y, round(a, 6), round(d, 4), round(v, 4), round(loss, 4))
                         for ref, x, y, a, d, v in results)

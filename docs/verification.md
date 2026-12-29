@@ -65,6 +65,7 @@ The following commands group the independent builds by purpose.
 make -j2 verify-candidate
 python3 -m scripts.order compare
 make board-test mmu-test
+# Historical commands at the recorded commit only.
 python3 -m scripts.integrated
 kicad-cli sch erc --exit-code-violations -o build/rev-d/erc.rpt build/rev-d/leo68k.kicad_sch
 /usr/bin/python3 -m scripts.integrated_layout
@@ -164,7 +165,7 @@ removed. The virtual Linux and UART peers use isolated test traffic.
 ## Physical checks · open
 
 No measurements, RF test, card endurance, factory preview, fabrication
-or real boot occurred. After 14S–V use the [power procedure](integrated-power.md#open-validation)
+or real boot occurred. After 14T–V use the [power procedure](integrated-power.md#open-validation)
 on protected loads. Scope TP21 and the clock receivers before VCC reaches
 4.75 V. Require 40–80 ns period, 19–61 ns phases, ≤4 ns edges and
 ≤0.5 ns skew. Then follow the linked procedures for [JP2 and LED1](bringup.md#bench-checks--open),

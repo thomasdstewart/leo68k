@@ -5,7 +5,8 @@ from collections import Counter
 from math import dist
 import unittest
 
-from scripts.integrated import Board, Supply, SOURCE
+from scripts.schematic import Board
+from scripts.integrated import Supply, SOURCE
 
 
 class Integrated(unittest.TestCase):

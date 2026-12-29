@@ -39,6 +39,10 @@ def screen(xo):
 
 def ti_part(part):
     """Translate the board's TI order suffixes into the corresponding family."""
+    # The archived TI appendix set covers the original logic only.
+    # Supply packages and their manufacturer drawings are tracked in 14S.
+    if re.match(r"[UD]3[0-9]{2}\b", part.get("refs", "")):
+        return None
     pn = part["mpn"]
     if pn == "CD74HCT221M96":
         return "CD74HCT221"

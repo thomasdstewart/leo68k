@@ -1,7 +1,7 @@
 (kicad_sch (version 20250114) (generator leo68k)
   (uuid "f7e9da4b-37c2-51b5-8fa6-621c9b8c17f6")
   (paper "A3")
-  (title_block (title "leo68k / CPU") (rev "09"))
+  (title_block (title "leo68k / CPU") (rev "D"))
   (lib_symbols
   (symbol "leo68k:Bus8"
     (pin_names (offset 0.635) (hide yes))
