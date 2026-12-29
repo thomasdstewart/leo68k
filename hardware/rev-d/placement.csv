@@ -1,76 +1,76 @@
-ref,value,footprint,group,x,y
-J9,USB4105-GF-A,PD:USB4105,J9   /   fixed 20 V 3 A,65.0,3.675
-U300,STUSB4500QTR,Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm,J9   /   fixed 20 V 3 A,65.0,15.0
-C300,4u7 50V,Capacitor_SMD:C_1210_3225Metric,J9   /   fixed 20 V 3 A,59.0,12.0
-C301,1u,Capacitor_SMD:C_0603_1608Metric,J9   /   fixed 20 V 3 A,71.0,12.0
-C302,1u,Capacitor_SMD:C_0603_1608Metric,J9   /   fixed 20 V 3 A,71.0,15.0
-R300,1k,Resistor_SMD:R_2512_6332Metric,J9   /   fixed 20 V 3 A,64.0,21.0
-R301,1k,Resistor_SMD:R_2512_6332Metric,J9   /   fixed 20 V 3 A,76.0,8.0
-J10,PD NVM,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,J9   /   fixed 20 V 3 A,53.0,12.0
-R302,100k,Resistor_SMD:R_0603_1608Metric,Contract and attachment,76.0,15.0
-R303,33k,Resistor_SMD:R_0603_1608Metric,Contract and attachment,76.0,23.0
-Q300,2N7002,Package_TO_SOT_SMD:SOT-23,Contract and attachment,76.0,19.0
-R304,100k,Resistor_SMD:R_0603_1608Metric,Contract and attachment,81.0,19.0
-R305,33k,Resistor_SMD:R_0603_1608Metric,Contract and attachment,81.0,22.0
-Q301,2N7002,Package_TO_SOT_SMD:SOT-23,Contract and attachment,71.0,19.0
-U301,TPS259474LRPWR,PD:RPW0010A,Input breaker and soft start,90.0,15.0
-R306,133k,Resistor_SMD:R_0603_1608Metric,Input breaker and soft start,90.0,11.0
-R307,10k,Resistor_SMD:R_0603_1608Metric,Input breaker and soft start,90.0,19.0
-R308,171k,Resistor_SMD:R_0603_1608Metric,Input breaker and soft start,85.0,12.0
-R309,10k,Resistor_SMD:R_0603_1608Metric,Input breaker and soft start,90.0,8.0
-R310,132k,Resistor_SMD:R_0603_1608Metric,Input breaker and soft start,90.0,22.0
-R311,10k,Resistor_SMD:R_0603_1608Metric,Input breaker and soft start,95.0,10.0
-R312,1k24,Resistor_SMD:R_0603_1608Metric,Input breaker and soft start,95.0,20.0
-C303,2n2 50V,Capacitor_SMD:C_0603_1608Metric,Input breaker and soft start,85.0,9.0
-R313,100k,Resistor_SMD:R_0603_1608Metric,Input breaker and soft start,95.0,7.0
-R314,24k,Resistor_SMD:R_0603_1608Metric,Input breaker and soft start,90.0,5.0
-D300,SS34,Diode_SMD:D_SMB,Input breaker and soft start,97.0,15.0
-C304,100n 50V,Capacitor_SMD:C_0603_1608Metric,Input breaker and soft start,85.0,15.0
-U302,LMZ23610TZ,Package_TO_SOT_SMD:Texas_NDY0011A,VCC   /   5.09 V 10 A,135.0,22.0
-R315,5k40,Resistor_SMD:R_0603_1608Metric,VCC   /   5.09 V 10 A,118.0,22.0
-R316,1k,Resistor_SMD:R_0603_1608Metric,VCC   /   5.09 V 10 A,118.0,19.0
-C305,22u 10V,Capacitor_SMD:C_1210_3225Metric,VCC   /   5.09 V 10 A,113.0,22.0
-C306,22u 50V,Capacitor_SMD:C_1210_3225Metric,VCC   /   5.09 V 10 A,111.0,10.0
-C307,22u 50V,Capacitor_SMD:C_1210_3225Metric,VCC   /   5.09 V 10 A,111.0,15.0
-C308,22u 50V,Capacitor_SMD:C_1210_3225Metric,VCC   /   5.09 V 10 A,117.0,10.0
-C309,22u 50V,Capacitor_SMD:C_1210_3225Metric,VCC   /   5.09 V 10 A,117.0,15.0
-C310,47n 50V,Capacitor_SMD:C_0603_1608Metric,VCC   /   5.09 V 10 A,109.0,26.0
-C311,330u 10V,Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D,VCC   /   5.09 V 10 A,116.0,28.0
-C312,330u 10V,Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D,VCC   /   5.09 V 10 A,116.0,34.0
-C313,330u 10V,Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D,VCC   /   5.09 V 10 A,127.0,37.0
-C314,47n,Capacitor_SMD:C_0603_1608Metric,VCC   /   5.09 V 10 A,108.0,22.0
-U303,TPS7A2033PDBVR,Package_TO_SOT_SMD:SOT-23-5,AUX   /   early clock rail,96.0,36.0
-C315,1u,Capacitor_SMD:C_0603_1608Metric,AUX   /   early clock rail,96.0,40.0
-C316,1u,Capacitor_SMD:C_0603_1608Metric,AUX   /   early clock rail,91.0,36.0
-U304,SN74LVC1G123DCUR,Package_SO:VSSOP-8_2.3x2mm_P0.5mm,AUX   /   early clock rail,105.0,38.0
-C317,100n,Capacitor_SMD:C_0603_1608Metric,AUX   /   early clock rail,101.0,34.0
-R317,220,Resistor_SMD:R_0603_1608Metric,AUX   /   early clock rail,91.0,39.0
-R318,10k,Resistor_SMD:R_0603_1608Metric,AUX   /   early clock rail,100.0,31.0
-C318,470p,Capacitor_SMD:C_0603_1608Metric,AUX   /   early clock rail,90.0,33.0
-R319,47k,Resistor_SMD:R_0603_1608Metric,AUX   /   early clock rail,90.0,30.0
-U305,TPS3700DDCR,Package_TO_SOT_SMD:SOT-23-6,Clock veto and I/O enable,95.0,25.0
-C319,100n,Capacitor_SMD:C_0603_1608Metric,Clock veto and I/O enable,90.0,25.0
-R320,113k,Resistor_SMD:R_0603_1608Metric,Clock veto and I/O enable,100.0,25.0
-R321,10k,Resistor_SMD:R_0603_1608Metric,Clock veto and I/O enable,100.0,22.0
-R322,10k,Resistor_SMD:R_0603_1608Metric,Clock veto and I/O enable,100.0,28.0
-R323,100k,Resistor_SMD:R_0603_1608Metric,Clock veto and I/O enable,85.0,25.0
-R324,10k,Resistor_SMD:R_0603_1608Metric,Clock veto and I/O enable,85.0,28.0
-R325,49k9,Resistor_SMD:R_0603_1608Metric,Clock veto and I/O enable,105.0,29.0
-Q302,2N7002,Package_TO_SOT_SMD:SOT-23,Clock veto and I/O enable,95.0,30.0
-U306,TPS62130ARGTR,Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm,3V3   /   I/O 3 A,174.0,22.0
-L300,1uH,Inductor_SMD:L_Vishay_IHLP-1212,3V3   /   I/O 3 A,168.0,22.0
-R326,31k7,Resistor_SMD:R_0603_1608Metric,3V3   /   I/O 3 A,174.0,18.0
-R327,10k,Resistor_SMD:R_0603_1608Metric,3V3   /   I/O 3 A,174.0,26.0
-C320,22n,Capacitor_SMD:C_0603_1608Metric,3V3   /   I/O 3 A,179.0,22.0
-C321,22u 10V,Capacitor_SMD:C_1210_3225Metric,3V3   /   I/O 3 A,169.0,17.0
-C322,100n,Capacitor_SMD:C_0603_1608Metric,3V3   /   I/O 3 A,179.0,19.0
-C323,22u 10V,Capacitor_SMD:C_1210_3225Metric,3V3   /   I/O 3 A,169.0,27.0
-U307,TPS3700DDCR,Package_TO_SOT_SMD:SOT-23-6,Reset   /   wire OR with PG,156.0,23.0
-C324,100n,Capacitor_SMD:C_0603_1608Metric,Reset   /   wire OR with PG,156.0,27.0
-R328,71k5,Resistor_SMD:R_0603_1608Metric,Reset   /   wire OR with PG,151.0,23.0
-R329,10k,Resistor_SMD:R_0603_1608Metric,Reset   /   wire OR with PG,161.0,23.0
-R330,75k6,Resistor_SMD:R_0603_1608Metric,Reset   /   wire OR with PG,151.0,20.0
-R331,10k,Resistor_SMD:R_0603_1608Metric,Reset   /   wire OR with PG,151.0,26.0
-R332,47k,Resistor_SMD:R_0603_1608Metric,Reset   /   wire OR with PG,161.0,20.0
-R333,300k,Resistor_SMD:R_0603_1608Metric,Reset   /   wire OR with PG,161.0,26.0
-Q303,2N7002,Package_TO_SOT_SMD:SOT-23,Reset   /   wire OR with PG,156.0,18.0
+ref,value,footprint,group,x,y,angle
+J9,USB4105-GF-A,PD:USB4105,J9   /   fixed 20 V 3 A,32,3.675,180
+U300,STUSB4500QTR,Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm,J9   /   fixed 20 V 3 A,41.8,10.1,0
+C300,4u7 50V,Capacitor_SMD:C_1210_3225Metric,J9   /   fixed 20 V 3 A,32,11.4,0
+C301,1u,Capacitor_SMD:C_0603_1608Metric,J9   /   fixed 20 V 3 A,44.6,3.5,0
+C302,1u,Capacitor_SMD:C_0603_1608Metric,J9   /   fixed 20 V 3 A,40.4,3.5,0
+R300,1k,Resistor_SMD:R_2512_6332Metric,J9   /   fixed 20 V 3 A,38,16.5,0
+R301,1k,Resistor_SMD:R_2512_6332Metric,J9   /   fixed 20 V 3 A,29,16.5,0
+J10,PD NVM,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,J9   /   fixed 20 V 3 A,20,8,0
+R302,100k,Resistor_SMD:R_0603_1608Metric,Contract and attachment,49,3,0
+R303,33k,Resistor_SMD:R_0603_1608Metric,Contract and attachment,49,5.6,0
+Q300,2N7002,Package_TO_SOT_SMD:SOT-23,Contract and attachment,49,9.5,0
+R304,100k,Resistor_SMD:R_0603_1608Metric,Contract and attachment,44.5,14.6,0
+R305,33k,Resistor_SMD:R_0603_1608Metric,Contract and attachment,44.5,17.7,0
+Q301,2N7002,Package_TO_SOT_SMD:SOT-23,Contract and attachment,49,15,0
+U301,TPS259474LRPWR,PD:RPW0010A,Input breaker and soft start,60,9,0
+R306,133k,Resistor_SMD:R_0603_1608Metric,Input breaker and soft start,54,3,0
+R307,10k,Resistor_SMD:R_0603_1608Metric,Input breaker and soft start,54,5.6,0
+R308,171k,Resistor_SMD:R_0603_1608Metric,Input breaker and soft start,59,3,0
+R309,10k,Resistor_SMD:R_0603_1608Metric,Input breaker and soft start,59,5.6,0
+R310,132k,Resistor_SMD:R_0603_1608Metric,Input breaker and soft start,55,12.5,0
+R311,10k,Resistor_SMD:R_0603_1608Metric,Input breaker and soft start,55,15.1,0
+R312,1k24,Resistor_SMD:R_0603_1608Metric,Input breaker and soft start,63.5,3,0
+C303,2n2 50V,Capacitor_SMD:C_0603_1608Metric,Input breaker and soft start,60,12.5,0
+R313,100k,Resistor_SMD:R_0603_1608Metric,Input breaker and soft start,60,15.1,0
+R314,24k,Resistor_SMD:R_0603_1608Metric,Input breaker and soft start,60,17.7,0
+D300,SS34,Diode_SMD:D_SMB,Input breaker and soft start,66.5,9,0
+C304,100n 50V,Capacitor_SMD:C_0603_1608Metric,Input breaker and soft start,55.8,9,0
+U302,LMZ23610TZ,Package_TO_SOT_SMD:Texas_NDY0011A,VCC   /   5.09 V 10 A,151,10,0
+R315,5k40,Resistor_SMD:R_0603_1608Metric,VCC   /   5.09 V 10 A,137,8.5,0
+R316,1k,Resistor_SMD:R_0603_1608Metric,VCC   /   5.09 V 10 A,137,11.2,0
+C305,22u 10V,Capacitor_SMD:C_1210_3225Metric,VCC   /   5.09 V 10 A,131.5,10,0
+C306,22u 50V,Capacitor_SMD:C_1210_3225Metric,VCC   /   5.09 V 10 A,115.5,3.25,0
+C307,22u 50V,Capacitor_SMD:C_1210_3225Metric,VCC   /   5.09 V 10 A,121.25,3.25,0
+C308,22u 50V,Capacitor_SMD:C_1210_3225Metric,VCC   /   5.09 V 10 A,127,3.25,0
+C309,22u 50V,Capacitor_SMD:C_1210_3225Metric,VCC   /   5.09 V 10 A,132.75,3.25,0
+C310,47n 50V,Capacitor_SMD:C_0603_1608Metric,VCC   /   5.09 V 10 A,137,4,-90
+C311,330u 10V,Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D,VCC   /   5.09 V 10 A,130.5,16,180
+C312,330u 10V,Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D,VCC   /   5.09 V 10 A,120.5,16,180
+C313,330u 10V,Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D,VCC   /   5.09 V 10 A,123,10,180
+C314,47n,Capacitor_SMD:C_0603_1608Metric,VCC   /   5.09 V 10 A,137,16,90
+U303,TPS7A2033PDBVR,Package_TO_SOT_SMD:SOT-23-5,AUX   /   early clock rail,104,7.6,0
+C315,1u,Capacitor_SMD:C_0603_1608Metric,AUX   /   early clock rail,101,3.9,0
+C316,1u,Capacitor_SMD:C_0603_1608Metric,AUX   /   early clock rail,107,3.9,0
+U304,SN74LVC1G123DCUR,Package_SO:VSSOP-8_2.3x2mm_P0.5mm,AUX   /   early clock rail,104,14.5,0
+C317,100n,Capacitor_SMD:C_0603_1608Metric,AUX   /   early clock rail,105.5,11.2,0
+R317,220,Resistor_SMD:R_0603_1608Metric,AUX   /   early clock rail,104,17.6,0
+R318,10k,Resistor_SMD:R_0603_1608Metric,AUX   /   early clock rail,110,10.4,0
+C318,470p,Capacitor_SMD:C_0603_1608Metric,AUX   /   early clock rail,110,13,0
+R319,47k,Resistor_SMD:R_0603_1608Metric,AUX   /   early clock rail,110,16,0
+U305,TPS3700DDCR,Package_TO_SOT_SMD:SOT-23-6,Clock veto and I/O enable,82,9,0
+C319,100n,Capacitor_SMD:C_0603_1608Metric,Clock veto and I/O enable,87,9,0
+R320,113k,Resistor_SMD:R_0603_1608Metric,Clock veto and I/O enable,77,9,0
+R321,10k,Resistor_SMD:R_0603_1608Metric,Clock veto and I/O enable,77,12,0
+R322,10k,Resistor_SMD:R_0603_1608Metric,Clock veto and I/O enable,77,6,0
+R323,100k,Resistor_SMD:R_0603_1608Metric,Clock veto and I/O enable,82,13,0
+R324,10k,Resistor_SMD:R_0603_1608Metric,Clock veto and I/O enable,82,16,0
+R325,49k9,Resistor_SMD:R_0603_1608Metric,Clock veto and I/O enable,87,6,0
+Q302,2N7002,Package_TO_SOT_SMD:SOT-23,Clock veto and I/O enable,87,14,0
+U306,TPS62130ARGTR,Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm,3V3   /   I/O 3 A,173,9,0
+L300,1uH,Inductor_SMD:L_Vishay_IHLP-1212,3V3   /   I/O 3 A,167,9,180
+R326,31k7,Resistor_SMD:R_0603_1608Metric,3V3   /   I/O 3 A,173,13,0
+R327,10k,Resistor_SMD:R_0603_1608Metric,3V3   /   I/O 3 A,173,16,0
+C320,22n,Capacitor_SMD:C_0603_1608Metric,3V3   /   I/O 3 A,179,12,0
+C321,22u 10V,Capacitor_SMD:C_1210_3225Metric,3V3   /   I/O 3 A,179,8,0
+C322,100n,Capacitor_SMD:C_0603_1608Metric,3V3   /   I/O 3 A,174,5,180
+C323,22u 10V,Capacitor_SMD:C_1210_3225Metric,3V3   /   I/O 3 A,167,14,180
+U307,TPS3700DDCR,Package_TO_SOT_SMD:SOT-23-6,Reset   /   wire OR with PG,192,9,0
+C324,100n,Capacitor_SMD:C_0603_1608Metric,Reset   /   wire OR with PG,197,9,0
+R328,71k5,Resistor_SMD:R_0603_1608Metric,Reset   /   wire OR with PG,187,9,0
+R329,10k,Resistor_SMD:R_0603_1608Metric,Reset   /   wire OR with PG,187,12,0
+R330,75k6,Resistor_SMD:R_0603_1608Metric,Reset   /   wire OR with PG,192,13,0
+R331,10k,Resistor_SMD:R_0603_1608Metric,Reset   /   wire OR with PG,192,16,0
+R332,47k,Resistor_SMD:R_0603_1608Metric,Reset   /   wire OR with PG,202,12,0
+R333,300k,Resistor_SMD:R_0603_1608Metric,Reset   /   wire OR with PG,202,15,0
+Q303,2N7002,Package_TO_SOT_SMD:SOT-23,Reset   /   wire OR with PG,197,14,0

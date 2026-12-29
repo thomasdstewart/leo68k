@@ -1,7 +1,7 @@
 # Revision D · onboard USB-C power
 
 **14P and 14Q · engineering hold. Do not fabricate, populate or energise.**
-Use one four-layer 220 × 180 mm motherboard. J9 takes a USB-C PD
+Use one four-layer 220 × 155 mm motherboard. J9 takes a USB-C PD
 charger offering **fixed 20 V at 3 A** and a 60 W C-to-C cable. J4
 Micro-B still carries [console and management](management.md). The
 68030 can start with J4 unplugged and JP2 fitted. Neither the RP2354B
@@ -23,7 +23,7 @@ The [14K fixture](usb-power.md) and its firmware remain C references.
 The [first D design](https://github.com/thomasdstewart/leo68k/tree/f544c4d/hardware/rev-d)
 needed 266 extra positions and a 110 mm extension. Removing the STM32,
 precharge and bypass banks, shunts and ten large capacitors reduces the
-extension to 45 mm. **There is no 100 ms hold-up or managed shutdown.**
+extension to 20 mm after placement changes. **There is no 100 ms hold-up or managed shutdown.**
 Sync and halt before unplugging. A sudden disconnect can lose SD writes.
 The hardware can retry as voltages recover. It does not latch every fault.
 J1 is an unpopulated rail test point. Never feed power into J1 or J4.
@@ -132,6 +132,26 @@ clock load uses a linear regulator.
 
 ## Placement and automated evidence
 
+The 75 supply positions now occupy a 20 mm strip across the north edge.
+The [previous placement](https://github.com/thomasdstewart/leo68k/blob/1af9af0/hardware/rev-d/placement.pdf)
+used 45 mm. Board height drops from 180 to 155 mm, saving 55 cm²
+(13.9%). The mounting holes remain 5 mm from the edges, with centre
+spacing of 210 × 145 mm. Update the enclosure drawing before drilling.
+
+J9 and J10 move left. The clock circuitry sits near the middle, U302
+near the rail pads and U306 and U307 to the right. U302's 15.62 mm
+footprint box leaves 2.19 mm on each side of the strip. The generator
+requires 1 mm between supply boxes and reserves both top corners.
+Only J9 may overhang the board. The position table includes rotation
+in KiCad degrees so the switch pad on L300 faces U306.
+
+**Placement calculation.** The straight line from U302 pin 11 to J1
+pin 1 falls from 39.7 to 19.7 mm. The first 155 mm trial put those
+pads 65.8 mm apart. Moving U302 toward J1 lengthens the lower-current
+protected 20 V feed instead. Allow a wide path along the north edge
+above the clock parts, with a continuous return. Check drop, temperature
+and coupling in 14R. These distances are between pad centres before routing.
+
 ```sh
 python3 -m scripts.integrated
 kicad-cli sch erc --exit-code-violations -o build/rev-d/erc.rpt build/rev-d/leo68k.kicad_sch
@@ -149,9 +169,9 @@ four MOSFETs, one diode, one inductor and two connector footprints.
 Generated files live in `build/rev-d/`. The supply uses passive pin
 types for connectivity checks and retains rail flags at J1.
 
-**Simulation scope.** Six tests check the net boundary, pin maps,
+**Simulation scope.** Seven tests check the net boundary, pin maps,
 contract gates, DC limits, startup estimates, reset network and
-placement inventory. There is no time-domain converter, PD, thermal or
+placement inventory and spacing. There is no time-domain converter, PD, thermal or
 power-loss simulation. The old controller simulation applies to C only.
 
 ## Open validation

@@ -13,9 +13,12 @@ kicad-cli sch erc --exit-code-violations -o build/rev-d/erc.rpt build/rev-d/leo6
 cmp hardware/rev-d/placement.csv build/rev-d/placement.csv
 ```
 
+The 220 × 155 mm outline has a 20 mm power strip. Edit the placement
+and rotation tables in `scripts/integrated_layout.py` to change it.
 The generator overwrites the working D project. Save routing work
 separately before regenerating. The CSV lists added placements only,
-measured in mm from the top left. It is not a supplier CPL. J1 uses
+measured in mm from the top left with KiCad angles in degrees.
+The supplier CPL remains open for 14U. J1 uses
 the existing holes for testing only. Do not fit the C power harness.
 Leave J10 unpopulated for programming the STUSB4500. The board needs
 the two-profile NVM configuration before it can request 20 V at 3 A.

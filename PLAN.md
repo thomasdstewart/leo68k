@@ -4,8 +4,8 @@
 
 **Build one four-layer motherboard. Fabrication and assembly remain on hold.**
 Revision C (220 × 135 mm) is the routed reference. Revision D extends
-the north edge by 45 mm for [onboard USB-C power](docs/integrated-power.md).
-Use fixed 20 V at 3 A on J9. The 220 × 180 mm design has eight supply
+the north edge by 20 mm for [onboard USB-C power](docs/integrated-power.md).
+Use fixed 20 V at 3 A on J9. The 220 × 155 mm design has eight supply
 ICs, a one-time PD setting and no power sequencer firmware.
 No power daughterboard, panel tray or supply loom is required. The
 [Revision C files](hardware/jlcpcb/README.md) cannot build Revision D.
@@ -473,6 +473,9 @@ or quotes. Never treat missing approval as a pass.
   the enlarged PCB. Verified 18,601 inherited tracks and vias, ERC and parity.
 - [x] Replace the 266 supply positions with 75. Check the inlet interlock,
   divider and ramp calculations, clock veto and I/O voltage window.
+- [x] Spread the 75 positions across a 20 mm strip. Keep the four
+  mounting centres 5 mm from each edge. Check the revised outline,
+  connector access, supply pad spacing and inherited copper in KiCad.
 - [ ] Carry 192 open connections, physical review and qualification into 14R–U.
   Keep C frozen as a reference only.
 
@@ -487,6 +490,7 @@ or quotes. Never treat missing approval as a pass.
 
 - [ ] Add coordinated J9 transient protection. Place the clock tap at its
   source. Check U301 paste apertures and both buck switching loops.
+  Verify the longer protected 20 V feed past the clock section.
   Complete power and sense routing, ground and power
   planes, thermal vias, tap loading and return paths. Refill and require
   zero opens, parity errors and DRC errors. Check enclosure and access.

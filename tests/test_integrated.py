@@ -2,6 +2,7 @@
 
 import csv
 from collections import Counter
+from math import dist
 import unittest
 
 from scripts.integrated import Board, Supply, SOURCE
@@ -17,6 +18,8 @@ class Integrated(unittest.TestCase):
         supply = Supply(b)
         supply.input()
         supply.rails()
+        with (SOURCE/"placement.csv").open() as stream:
+            cls.rows = list(csv.DictReader(stream))
         cls.parts = {i[0]: (i[1], [p.net for p in i[5]]) for i in b.items["Supply"]
                      if isinstance(i, tuple)}
         cls.shared = {n for n, sheets in b.nets.items() if "Supply" in sheets and len(sheets) > 1}
@@ -103,12 +106,34 @@ class Integrated(unittest.TestCase):
         self.assertGreater(enabled / ratio, 2.5)
 
     def test_placement_inventory(self):
-        with (SOURCE/"placement.csv").open() as stream:
-            rows = list(csv.DictReader(stream))
+        rows = self.rows
         self.assertEqual(len(rows), len(self.parts))
         self.assertEqual({r["ref"]: r["value"] for r in rows},
                          {r: v for r, (v, _) in self.parts.items()})
         self.assertEqual(Counter(r["ref"][0] for r in rows),
                          dict(U=8, R=34, C=25, Q=4, D=1, L=1, J=2))
         for row in rows:
-            self.assertTrue(0 < float(row["x"]) < 220 and 0 < float(row["y"]) < 45)
+            self.assertTrue(0 < float(row["x"]) < 220 and 0 < float(row["y"]) < 20)
+            self.assertIn(int(row["angle"]), (-90, 0, 90, 180))
+
+    def test_north_strip(self):
+        xy = {r["ref"]: (float(r["x"]), float(r["y"])) for r in self.rows}
+        angle = {r["ref"]: int(r["angle"]) for r in self.rows}
+        self.assertEqual((xy["J9"][1], angle["J9"]), (3.675, 180))
+        self.assertLess(xy["J10"][0], xy["J9"][0])
+        self.assertLess(xy["J9"][0], 40)
+        self.assertGreater(xy["U307"][0], 180)
+        # Straight-line placement budgets only. KiCad checks the full boxes
+        # and copper separately when the board is generated.
+        x, y = xy["U302"]
+        self.assertGreaterEqual(min(y, 20-y) - 7.81, 2)
+        vin, vout = (x-9.5, y-6.35), (x-9.5, y+6.35)
+        self.assertLess(dist(vout, (160, 23)), 20)  # J1.1
+        self.assertLess(dist(vin, xy["C310"]), 5)
+        self.assertLess(dist(vout, xy["C314"]), 5)
+        self.assertEqual(angle["L300"], 180)
+        x, y = xy["U306"]
+        lx, ly = xy["L300"]
+        self.assertLess(dist((x-1.4625, y), (lx+1.35, ly)), 3.5)  # SW2 to L300.1
+        self.assertLess(dist(xy["C323"], xy["L300"]), 6)
+        self.assertLess(dist(xy["C322"], xy["U306"]), 5)
