@@ -1,5 +1,8 @@
 # Schematic and service access
 
+**Revision C reference.** See [Revision D](integrated-power.md) for the larger
+single motherboard with onboard USB-C power. Keep both revisions on hold.
+
 **Step 9 · Design complete.** Open `hardware/leo68k.kicad_pro` in KiCad 9.
 The root sheet indexes five circuits. Boxed labels connect sheets, plain
 labels stay local and # marks active low. Each 74-series symbol shows a

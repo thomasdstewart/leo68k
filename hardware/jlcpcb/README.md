@@ -3,7 +3,7 @@
 **HOLD · Revision C · Do not upload, order or reuse an earlier order.**
 The files represent a five-board estimate. The power assembly, supplier
 approvals and [release checklist](../../docs/fabrication.md#release-checklist-in-dependency-order)
-remain open. Only 14P can freeze a reviewed revision.
+remain open. Only 14V can freeze a reviewed revision.
 
 ## Upload fields after approval
 

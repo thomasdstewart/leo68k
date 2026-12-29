@@ -1,5 +1,8 @@
 # Fabrication review
 
+**Revision C reference.** See [Revision D](integrated-power.md) for the larger
+single motherboard with onboard USB-C power. Keep both revisions on hold.
+
 **HOLD both bare boards and assembly.** Revision C retains four layers
 and measures 220 × 135 mm. [Step 14B](mechanical.md) replaces
 both trial patterns. The U1 depth conflict, J2 locator tolerance and
@@ -315,7 +318,7 @@ U187 and X1. Verify printed legends, polarity, revision and fixture access.
 
 ### 6 · Issue a new reviewed package
 
-**Step 14P.** [Step 14O](../PLAN.md#before-fabrication) prepares the
+**Step 14V.** [Step 14O](../PLAN.md#before-fabrication) prepares the
 tracked order files. Keep them on hold until this final review.
 Use [Standard double-sided PCBA](https://jlcpcb.com/capabilities/pcb-assembly-capabilities).
 Agree rails, fiducials, stencil windows and X-ray inspection of hidden

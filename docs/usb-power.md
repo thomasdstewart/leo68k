@@ -1,5 +1,8 @@
 # USB-C main supply
 
+**Revision C reference.** See [Revision D](integrated-power.md) for the larger
+single motherboard with onboard USB-C power. Keep both revisions on hold.
+
 **14K · Engineering prototype, dummy loads only.** The USB-C inlet is
 on a separate panel assembly, LEO-PD-01. J1 on the CPU board is the
 soldered end of its captive output cable. **Never apply VBUS to J1.**
@@ -166,7 +169,7 @@ against the 4 W allocation.
 before resistor errors. Screen and trim dividers and injection over
 temperature, line and load. Reject modules outside the table or with
 unstable compensation. Require a precision regulation redesign before
-14P if the screen cannot be guaranteed. Never rely on ADC polling to
+14V if the screen cannot be guaranteed. Never rely on ADC polling to
 protect a load from overshoot.
 
 ### Interlocks

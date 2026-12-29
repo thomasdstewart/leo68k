@@ -69,7 +69,7 @@ multiples, presale eligibility and price. No stock or preorder is reserved.
   first, then [consignment](https://jlcpcb.com/help/article/how-to-consign-parts-to-jlcpcb).
   Get written agreement on tube or cut tape handling, losses, lot traceability
   and inspection. If declined, remove those refs from both supplier files,
-  arrange local fitting and repeat verification in 14P. No substitutions
+  arrange local fitting and repeat verification in 14V. No substitutions
   without rechecking logic levels, timing, load, power, pinout and footprint.
 - JLCPCB lists `manualWeld` for 18 bussed networks, J3, J6–8, JP1–4 and
   the U3 **socket** [C72122](https://jlcpcb.com/partdetail/C72122).

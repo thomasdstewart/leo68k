@@ -1,0 +1,267 @@
+ref,value,footprint,group,x,y
+J9,USB4105-GF-A,PD:USB4105,USB-C   /   fixed 20 V 4 A,161.0,3.675
+U300,TPS25730DREFR,PD:REF0038A,USB-C   /   fixed 20 V 4 A,161.0,14.0
+C300,330p,Capacitor_SMD:C_0603_1608Metric,USB-C   /   fixed 20 V 4 A,161.0,19.0
+C301,330p,Capacitor_SMD:C_0603_1608Metric,USB-C   /   fixed 20 V 4 A,154.0,14.0
+C302,10u,Capacitor_SMD:C_1210_3225Metric,USB-C   /   fixed 20 V 4 A,156.0,20.0
+C303,10u,Capacitor_SMD:C_1210_3225Metric,USB-C   /   fixed 20 V 4 A,166.0,20.0
+C304,10u,Capacitor_SMD:C_1210_3225Metric,USB-C   /   fixed 20 V 4 A,161.0,25.0
+C305,4u7 50V,Capacitor_SMD:C_1210_3225Metric,USB-C   /   fixed 20 V 4 A,155.0,25.0
+C306,47u 35V,Capacitor_SMD:CP_Elec_8x10,USB-C   /   fixed 20 V 4 A,170.0,28.0
+R300,23k2,Resistor_SMD:R_0603_1608Metric,USB-C   /   fixed 20 V 4 A,154.0,11.0
+R301,10k,Resistor_SMD:R_0603_1608Metric,USB-C   /   fixed 20 V 4 A,153.0,8.0
+R302,23k2,Resistor_SMD:R_0603_1608Metric,USB-C   /   fixed 20 V 4 A,169.0,6.0
+R303,10k,Resistor_SMD:R_0603_1608Metric,USB-C   /   fixed 20 V 4 A,153.0,5.0
+R304,83k,Resistor_SMD:R_0603_1608Metric,USB-C   /   fixed 20 V 4 A,169.0,3.0
+R305,10k,Resistor_SMD:R_0603_1608Metric,USB-C   /   fixed 20 V 4 A,161.0,29.0
+R306,4k7,Resistor_SMD:R_0603_1608Metric,USB-C   /   fixed 20 V 4 A,156.0,29.0
+R307,4k7,Resistor_SMD:R_0603_1608Metric,USB-C   /   fixed 20 V 4 A,161.0,32.0
+R308,4k7,Resistor_SMD:R_0603_1608Metric,USB-C   /   fixed 20 V 4 A,156.0,32.0
+F300,5A DC,Fuse:Fuse_1206_3216Metric,Input disconnect and control bias,181.0,14.0
+D300,STPS5L60S,Diode_SMD:D_SMC,Input disconnect and control bias,181.0,8.0
+Q300,IRF4905,Package_TO_SOT_THT:TO-220-3_Vertical,Input disconnect and control bias,181.0,20.0
+Q301,2N7002,Package_TO_SOT_SMD:SOT-23,Input disconnect and control bias,175.0,15.0
+R309,470k,Resistor_SMD:R_0603_1608Metric,Input disconnect and control bias,192.0,14.0
+R310,4k7,Resistor_SMD:R_0603_1608Metric,Input disconnect and control bias,186.0,24.0
+R311,10k,Resistor_SMD:R_0603_1608Metric,Input disconnect and control bias,189.0,6.0
+D301,BZT52C12,Diode_SMD:D_SOD-123,Input disconnect and control bias,187.0,14.0
+D302,SS16,Diode_SMD:D_SMA,Input disconnect and control bias,173.0,20.0
+D303,SS16,Diode_SMD:D_SMA,Input disconnect and control bias,171.0,10.0
+U301,TLV70433DBVR,Package_TO_SOT_SMD:SOT-23-5,Input disconnect and control bias,189.0,10.0
+C307,1u 50V,Capacitor_SMD:C_1210_3225Metric,Input disconnect and control bias,193.0,18.0
+C308,2u2,Capacitor_SMD:C_0603_1608Metric,Input disconnect and control bias,194.0,11.0
+U302,TLV70433DBVR,Package_TO_SOT_SMD:SOT-23-5,Input disconnect and control bias,181.0,25.0
+C309,1u 50V,Capacitor_SMD:C_1210_3225Metric,Input disconnect and control bias,191.0,25.0
+C310,2u2,Capacitor_SMD:C_0603_1608Metric,Input disconnect and control bias,189.0,3.0
+U303,TPS3700DDCR,Package_TO_SOT_SMD:SOT-23-6,Input disconnect and control bias,169.0,15.0
+C311,100n,Capacitor_SMD:C_0603_1608Metric,Input disconnect and control bias,186.0,27.0
+R312,435k,Resistor_SMD:R_0603_1608Metric,Input disconnect and control bias,194.0,8.0
+R313,10k,Resistor_SMD:R_0603_1608Metric,Input disconnect and control bias,181.0,29.0
+R314,515k,Resistor_SMD:R_0603_1608Metric,Input disconnect and control bias,194.0,5.0
+R315,10k,Resistor_SMD:R_0603_1608Metric,Input disconnect and control bias,197.0,14.0
+R316,10k,Resistor_SMD:R_0603_1608Metric,Input disconnect and control bias,186.0,30.0
+R317,10m,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,164.0,38.0
+U304,INA301A1IDGKR,Package_SO:VSSOP-8_3x3mm_P0.65mm,Charge paths   /   surge rated,172.0,43.0
+C312,100n,Capacitor_SMD:C_0603_1608Metric,Charge paths   /   surge rated,172.0,52.0
+R318,9k50,Resistor_SMD:R_0603_1608Metric,Charge paths   /   surge rated,177.0,51.0
+Q302,IRF4905,Package_TO_SOT_THT:TO-220-3_Vertical,Charge paths   /   surge rated,172.0,38.0
+Q303,2N7002,Package_TO_SOT_SMD:SOT-23,Charge paths   /   surge rated,172.0,48.0
+R319,47k,Resistor_SMD:R_0603_1608Metric,Charge paths   /   surge rated,167.0,52.0
+R320,4k7,Resistor_SMD:R_0603_1608Metric,Charge paths   /   surge rated,162.0,46.0
+R321,10k,Resistor_SMD:R_0603_1608Metric,Charge paths   /   surge rated,162.0,49.0
+D304,BZT52C12,Diode_SMD:D_SOD-123,Charge paths   /   surge rated,165.0,43.0
+R322,160,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,172.0,56.0
+R323,160,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,185.0,37.0
+R324,160,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,181.0,55.0
+R325,160,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,186.0,49.0
+R326,160,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,160.0,53.0
+R327,160,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,155.0,43.0
+R328,160,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,163.0,58.0
+R329,160,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,155.0,38.0
+R330,160,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,155.0,48.0
+R331,160,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,172.0,61.0
+R332,160,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,181.0,60.0
+R333,160,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,192.0,43.0
+R334,160,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,190.0,54.0
+R335,160,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,163.0,63.0
+R336,160,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,194.0,38.0
+R337,160,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,172.0,66.0
+Q304,IRF4905,Package_TO_SOT_THT:TO-220-3_Vertical,Charge paths   /   surge rated,179.0,44.0
+Q305,2N7002,Package_TO_SOT_SMD:SOT-23,Charge paths   /   surge rated,167.0,48.0
+R338,47k,Resistor_SMD:R_0603_1608Metric,Charge paths   /   surge rated,178.0,32.0
+R339,4k7,Resistor_SMD:R_0603_1608Metric,Charge paths   /   surge rated,183.0,33.0
+R340,10k,Resistor_SMD:R_0603_1608Metric,Charge paths   /   surge rated,188.0,33.0
+D305,BZT52C12,Diode_SMD:D_SOD-123,Charge paths   /   surge rated,178.0,48.0
+R341,720m,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,195.0,48.0
+R342,720m,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,181.0,65.0
+R343,720m,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,190.0,59.0
+R344,720m,Resistor_SMD:R_2512_6332Metric,Charge paths   /   surge rated,154.0,60.0
+C313,10000u 35V,Capacitor_THT:CP_Radial_D25.0mm_P10.00mm_SnapIn,Hold-up   /   100 mF nominal,20.0,16.0
+C314,10000u 35V,Capacitor_THT:CP_Radial_D25.0mm_P10.00mm_SnapIn,Hold-up   /   100 mF nominal,48.0,16.0
+C315,10000u 35V,Capacitor_THT:CP_Radial_D25.0mm_P10.00mm_SnapIn,Hold-up   /   100 mF nominal,76.0,16.0
+C316,10000u 35V,Capacitor_THT:CP_Radial_D25.0mm_P10.00mm_SnapIn,Hold-up   /   100 mF nominal,104.0,16.0
+C317,10000u 35V,Capacitor_THT:CP_Radial_D25.0mm_P10.00mm_SnapIn,Hold-up   /   100 mF nominal,132.0,16.0
+C318,10000u 35V,Capacitor_THT:CP_Radial_D25.0mm_P10.00mm_SnapIn,Hold-up   /   100 mF nominal,20.0,44.0
+C319,10000u 35V,Capacitor_THT:CP_Radial_D25.0mm_P10.00mm_SnapIn,Hold-up   /   100 mF nominal,48.0,44.0
+C320,10000u 35V,Capacitor_THT:CP_Radial_D25.0mm_P10.00mm_SnapIn,Hold-up   /   100 mF nominal,76.0,44.0
+C321,10000u 35V,Capacitor_THT:CP_Radial_D25.0mm_P10.00mm_SnapIn,Hold-up   /   100 mF nominal,104.0,44.0
+C322,10000u 35V,Capacitor_THT:CP_Radial_D25.0mm_P10.00mm_SnapIn,Hold-up   /   100 mF nominal,132.0,44.0
+R345,1k,Resistor_SMD:R_2512_6332Metric,Hold-up   /   100 mF nominal,75.0,60.0
+F301,4A DC,Fuse:Fuse_1206_3216Metric,VCC   /   conversion and limits,136.0,84.0
+U305,LMZ23610TZ,Package_TO_SOT_SMD:Texas_NDY0011A,VCC   /   conversion and limits,151.0,84.0
+R346,10k,Resistor_SMD:R_0603_1608Metric,VCC   /   conversion and limits,137.0,76.0
+R347,4k10,Resistor_SMD:R_0603_1608Metric,VCC   /   conversion and limits,143.0,74.0
+R348,806,Resistor_SMD:R_0603_1608Metric,VCC   /   conversion and limits,143.0,94.0
+C323,6u8,Capacitor_SMD:C_1210_3225Metric,VCC   /   conversion and limits,138.0,95.0
+C324,22u 50V,Capacitor_SMD:C_1210_3225Metric,VCC   /   conversion and limits,148.0,73.0
+C325,22u 50V,Capacitor_SMD:C_1210_3225Metric,VCC   /   conversion and limits,148.0,95.0
+C326,22u 50V,Capacitor_SMD:C_1210_3225Metric,VCC   /   conversion and limits,138.0,72.0
+C327,22u 50V,Capacitor_SMD:C_1210_3225Metric,VCC   /   conversion and limits,130.0,85.0
+C328,330u 10V,Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D,VCC   /   conversion and limits,128.0,91.0
+C329,330u 10V,Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D,VCC   /   conversion and limits,146.0,67.0
+C330,47u 10V,Capacitor_SMD:C_1210_3225Metric,VCC   /   conversion and limits,128.0,80.0
+R349,5m,Resistor_SMD:R_2512_6332Metric,VCC   /   conversion and limits,148.0,100.0
+U306,INA301A1IDGKR,Package_SO:VSSOP-8_3x3mm_P0.65mm,VCC   /   conversion and limits,135.0,80.0
+C331,100n,Capacitor_SMD:C_0603_1608Metric,VCC   /   conversion and limits,153.0,74.0
+R350,6k56,Resistor_SMD:R_0603_1608Metric,VCC   /   conversion and limits,153.0,94.0
+U307,TPS3700DDCR,Package_TO_SOT_SMD:SOT-23-6,VCC   /   conversion and limits,136.0,89.0
+C332,100n,Capacitor_SMD:C_0603_1608Metric,VCC   /   conversion and limits,133.0,73.0
+R351,115k,Resistor_SMD:R_0603_1608Metric,VCC   /   conversion and limits,141.0,99.0
+R352,10k,Resistor_SMD:R_0603_1608Metric,VCC   /   conversion and limits,133.0,96.0
+R353,121k,Resistor_SMD:R_0603_1608Metric,VCC   /   conversion and limits,153.0,71.0
+R354,10k,Resistor_SMD:R_0603_1608Metric,VCC   /   conversion and limits,139.0,68.0
+R355,10k,Resistor_SMD:R_0603_1608Metric,VCC   /   conversion and limits,136.0,99.0
+R356,44,Resistor_SMD:R_2512_6332Metric,VCC   /   conversion and limits,157.0,98.0
+R357,44,Resistor_SMD:R_2512_6332Metric,VCC   /   conversion and limits,160.0,73.0
+F302,1A DC,Fuse:Fuse_1206_3216Metric,AUX   /   conversion and limits,95.0,84.0
+U308,LMZ23610TZ,Package_TO_SOT_SMD:Texas_NDY0011A,AUX   /   conversion and limits,110.0,84.0
+R358,10k,Resistor_SMD:R_0603_1608Metric,AUX   /   conversion and limits,102.0,74.0
+R359,3k214,Resistor_SMD:R_0603_1608Metric,AUX   /   conversion and limits,102.0,94.0
+R360,1k,Resistor_SMD:R_0603_1608Metric,AUX   /   conversion and limits,96.0,93.0
+C333,680n,Capacitor_SMD:C_1210_3225Metric,AUX   /   conversion and limits,107.0,73.0
+C334,22u 50V,Capacitor_SMD:C_1210_3225Metric,AUX   /   conversion and limits,107.0,95.0
+C335,22u 50V,Capacitor_SMD:C_1210_3225Metric,AUX   /   conversion and limits,89.0,85.0
+C336,22u 50V,Capacitor_SMD:C_1210_3225Metric,AUX   /   conversion and limits,97.0,97.0
+C337,22u 50V,Capacitor_SMD:C_1210_3225Metric,AUX   /   conversion and limits,101.0,70.0
+C338,330u 10V,Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D,AUX   /   conversion and limits,87.0,91.0
+C339,330u 10V,Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D,AUX   /   conversion and limits,88.0,74.0
+C340,47u 10V,Capacitor_SMD:C_1210_3225Metric,AUX   /   conversion and limits,87.0,80.0
+R361,10m,Resistor_SMD:R_2512_6332Metric,AUX   /   conversion and limits,105.0,100.0
+U309,INA301A3IDGKR,Package_SO:VSSOP-8_3x3mm_P0.65mm,AUX   /   conversion and limits,94.0,80.0
+C341,100n,Capacitor_SMD:C_0603_1608Metric,AUX   /   conversion and limits,112.0,74.0
+R362,2k125,Resistor_SMD:R_0603_1608Metric,AUX   /   conversion and limits,112.0,94.0
+U310,TPS3700DDCR,Package_TO_SOT_SMD:SOT-23-6,AUX   /   conversion and limits,95.0,89.0
+C342,100n,Capacitor_SMD:C_0603_1608Metric,AUX   /   conversion and limits,96.0,71.0
+R363,68k75,Resistor_SMD:R_0603_1608Metric,AUX   /   conversion and limits,106.0,69.0
+R364,10k,Resistor_SMD:R_0603_1608Metric,AUX   /   conversion and limits,92.0,96.0
+R365,76k25,Resistor_SMD:R_0603_1608Metric,AUX   /   conversion and limits,112.0,71.0
+R366,10k,Resistor_SMD:R_0603_1608Metric,AUX   /   conversion and limits,112.0,97.0
+R367,10k,Resistor_SMD:R_0603_1608Metric,AUX   /   conversion and limits,96.0,68.0
+R368,18R8,Resistor_SMD:R_2512_6332Metric,AUX   /   conversion and limits,96.0,102.0
+R369,18R8,Resistor_SMD:R_2512_6332Metric,AUX   /   conversion and limits,103.0,65.0
+R370,18R8,Resistor_SMD:R_2512_6332Metric,AUX   /   conversion and limits,113.0,67.0
+R371,18R8,Resistor_SMD:R_2512_6332Metric,AUX   /   conversion and limits,119.0,73.0
+Q306,AO3400A,Package_TO_SOT_SMD:SOT-23,AUX   /   conversion and limits,96.0,75.0
+F303,2A DC,Fuse:Fuse_1206_3216Metric,3V3   /   conversion and limits,180.0,84.0
+U311,LMZ23610TZ,Package_TO_SOT_SMD:Texas_NDY0011A,3V3   /   conversion and limits,195.0,84.0
+R372,10k,Resistor_SMD:R_0603_1608Metric,3V3   /   conversion and limits,187.0,74.0
+R373,3k214,Resistor_SMD:R_0603_1608Metric,3V3   /   conversion and limits,187.0,94.0
+R374,1k,Resistor_SMD:R_0603_1608Metric,3V3   /   conversion and limits,181.0,93.0
+C343,680n,Capacitor_SMD:C_1210_3225Metric,3V3   /   conversion and limits,192.0,73.0
+C344,22u 50V,Capacitor_SMD:C_1210_3225Metric,3V3   /   conversion and limits,192.0,95.0
+C345,22u 50V,Capacitor_SMD:C_1210_3225Metric,3V3   /   conversion and limits,174.0,85.0
+C346,22u 50V,Capacitor_SMD:C_1210_3225Metric,3V3   /   conversion and limits,182.0,97.0
+C347,22u 50V,Capacitor_SMD:C_1210_3225Metric,3V3   /   conversion and limits,186.0,70.0
+C348,330u 10V,Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D,3V3   /   conversion and limits,172.0,91.0
+C349,330u 10V,Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D,3V3   /   conversion and limits,173.0,74.0
+C350,47u 10V,Capacitor_SMD:C_1210_3225Metric,3V3   /   conversion and limits,172.0,80.0
+R375,10m,Resistor_SMD:R_2512_6332Metric,3V3   /   conversion and limits,190.0,100.0
+U312,INA301A1IDGKR,Package_SO:VSSOP-8_3x3mm_P0.65mm,3V3   /   conversion and limits,179.0,80.0
+C351,100n,Capacitor_SMD:C_0603_1608Metric,3V3   /   conversion and limits,197.0,74.0
+R376,5k25,Resistor_SMD:R_0603_1608Metric,3V3   /   conversion and limits,197.0,94.0
+U313,TPS3700DDCR,Package_TO_SOT_SMD:SOT-23-6,3V3   /   conversion and limits,180.0,89.0
+C352,100n,Capacitor_SMD:C_0603_1608Metric,3V3   /   conversion and limits,181.0,71.0
+R377,71k75,Resistor_SMD:R_0603_1608Metric,3V3   /   conversion and limits,191.0,69.0
+R378,10k,Resistor_SMD:R_0603_1608Metric,3V3   /   conversion and limits,177.0,96.0
+R379,76k25,Resistor_SMD:R_0603_1608Metric,3V3   /   conversion and limits,197.0,71.0
+R380,10k,Resistor_SMD:R_0603_1608Metric,3V3   /   conversion and limits,197.0,97.0
+R381,10k,Resistor_SMD:R_0603_1608Metric,3V3   /   conversion and limits,183.0,101.0
+R382,18R8,Resistor_SMD:R_2512_6332Metric,3V3   /   conversion and limits,190.0,65.0
+R383,18R8,Resistor_SMD:R_2512_6332Metric,3V3   /   conversion and limits,204.0,73.0
+R384,18R8,Resistor_SMD:R_2512_6332Metric,3V3   /   conversion and limits,204.0,95.0
+R385,18R8,Resistor_SMD:R_2512_6332Metric,3V3   /   conversion and limits,174.0,100.0
+Q307,AO3400A,Package_TO_SOT_SMD:SOT-23,3V3   /   conversion and limits,181.0,75.0
+R386,12k,Resistor_SMD:R_0603_1608Metric,VCC   /   clock plateau,123.0,69.0
+U314,TLV9061DBVR,Package_TO_SOT_SMD:SOT-23-5,VCC   /   clock plateau,128.0,69.0
+C353,100n,Capacitor_SMD:C_0603_1608Metric,VCC   /   clock plateau,133.0,69.0
+C354,1u,Capacitor_SMD:C_0603_1608Metric,VCC   /   clock plateau,123.0,66.0
+Q308,BSS84,Package_TO_SOT_SMD:SOT-23,VCC   /   clock plateau,128.0,64.0
+Q309,2N7002,Package_TO_SOT_SMD:SOT-23,VCC   /   clock plateau,128.0,74.0
+R387,1k,Resistor_SMD:R_0603_1608Metric,VCC   /   clock plateau,133.0,66.0
+R388,27k,Resistor_SMD:R_0603_1608Metric,VCC   /   clock plateau,123.0,63.0
+R389,47k,Resistor_SMD:R_0603_1608Metric,VCC   /   clock plateau,133.0,63.0
+R390,47k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,22.0,70.0
+R391,47k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,22.0,88.0
+R392,47k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,32.0,79.0
+R393,47k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,17.0,70.0
+R394,47k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,17.0,88.0
+R395,47k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,27.0,70.0
+R396,47k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,27.0,88.0
+R397,47k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,32.0,76.0
+R398,70k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,32.0,82.0
+R399,10k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,12.0,75.0
+C355,1n,Capacitor_SMD:C_0603_1608Metric,Power controller   /   HSI,12.0,83.0
+R400,70k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,32.0,73.0
+R401,10k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,32.0,85.0
+C356,1n,Capacitor_SMD:C_0603_1608Metric,Power controller   /   HSI,22.0,67.0
+R402,10k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,22.0,91.0
+R403,10k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,12.0,72.0
+C357,1n,Capacitor_SMD:C_0603_1608Metric,Power controller   /   HSI,12.0,86.0
+R404,10k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,17.0,67.0
+R405,10k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,17.0,91.0
+C358,1n,Capacitor_SMD:C_0603_1608Metric,Power controller   /   HSI,27.0,67.0
+R406,10k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,27.0,91.0
+R407,10k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,32.0,70.0
+C359,1n,Capacitor_SMD:C_0603_1608Metric,Power controller   /   HSI,32.0,88.0
+R408,10k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,12.0,69.0
+R409,10k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,12.0,89.0
+C360,1n,Capacitor_SMD:C_0603_1608Metric,Power controller   /   HSI,22.0,64.0
+U315,STM32F401RET6,Package_QFP:LQFP-64_10x10mm_P0.5mm,Power controller   /   HSI,22.0,79.0
+C361,100n,Capacitor_SMD:C_0603_1608Metric,Power controller   /   HSI,22.0,94.0
+C362,100n,Capacitor_SMD:C_0603_1608Metric,Power controller   /   HSI,37.0,83.0
+C363,100n,Capacitor_SMD:C_0603_1608Metric,Power controller   /   HSI,32.0,67.0
+C364,100n,Capacitor_SMD:C_0603_1608Metric,Power controller   /   HSI,32.0,91.0
+C365,100n,Capacitor_SMD:C_0603_1608Metric,Power controller   /   HSI,17.0,64.0
+C366,1u,Capacitor_SMD:C_0603_1608Metric,Power controller   /   HSI,17.0,94.0
+C367,4u7,Capacitor_SMD:C_0603_1608Metric,Power controller   /   HSI,27.0,64.0
+C368,2u2,Capacitor_SMD:C_0603_1608Metric,Power controller   /   HSI,27.0,94.0
+C369,100n,Capacitor_SMD:C_0603_1608Metric,Power controller   /   HSI,37.0,73.0
+J10,POWER SWD,Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical,Power controller   /   HSI,5.0,76.0
+U316,TLV9061DBVR,Package_TO_SOT_SMD:SOT-23-5,Power controller   /   HSI,12.0,79.0
+C370,100n,Capacitor_SMD:C_0603_1608Metric,Power controller   /   HSI,12.0,66.0
+R410,47k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,12.0,92.0
+R411,47k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,7.0,72.0
+R412,47k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,37.0,86.0
+R413,47k,Resistor_SMD:R_0603_1608Metric,Power controller   /   HSI,37.0,70.0
+R414,1k,Resistor_SMD:R_0603_1608Metric,Interlocks   /   fail closed,69.0,78.0
+R415,1k,Resistor_SMD:R_0603_1608Metric,Interlocks   /   fail closed,52.0,90.0
+R416,1k,Resistor_SMD:R_0603_1608Metric,Interlocks   /   fail closed,62.0,90.0
+R417,1k,Resistor_SMD:R_0603_1608Metric,Interlocks   /   fail closed,50.0,66.0
+U317,SN74LVC14APWR,Package_SO:TSSOP-14_4.4x5mm_P0.65mm,Interlocks   /   fail closed,57.0,78.0
+C371,100n,Capacitor_SMD:C_0603_1608Metric,Interlocks   /   fail closed,64.0,66.0
+U318,SN74LVC1G123DCUR,Package_SO:VSSOP-8_2.3x2mm_P0.5mm,Interlocks   /   fail closed,57.0,72.0
+C372,100n,Capacitor_SMD:C_0603_1608Metric,Interlocks   /   fail closed,57.0,93.0
+R418,100k,Resistor_SMD:R_0603_1608Metric,Interlocks   /   fail closed,72.0,75.0
+C373,100n,Capacitor_SMD:C_0603_1608Metric,Interlocks   /   fail closed,72.0,81.0
+U319,SN74LVC1G123DCUR,Package_SO:VSSOP-8_2.3x2mm_P0.5mm,Interlocks   /   fail closed,57.0,84.0
+C374,100n,Capacitor_SMD:C_0603_1608Metric,Interlocks   /   fail closed,47.0,90.0
+R419,10k,Resistor_SMD:R_0603_1608Metric,Interlocks   /   fail closed,67.0,90.0
+C375,470p,Capacitor_SMD:C_0603_1608Metric,Interlocks   /   fail closed,42.0,73.0
+U320,TPS3808G33DBVR,Package_TO_SOT_SMD:SOT-23-6,Interlocks   /   fail closed,50.0,78.0
+C376,100n,Capacitor_SMD:C_0603_1608Metric,Interlocks   /   fail closed,42.0,83.0
+R420,10k,Resistor_SMD:R_0603_1608Metric,Interlocks   /   fail closed,52.0,93.0
+R421,10k,Resistor_SMD:R_0603_1608Metric,Interlocks   /   fail closed,62.0,93.0
+R422,10k,Resistor_SMD:R_0603_1608Metric,Interlocks   /   fail closed,72.0,72.0
+C377,100n,Capacitor_SMD:C_0603_1608Metric,Interlocks   /   fail closed,72.0,84.0
+U321,SN74LVC1G17DBVR,Package_TO_SOT_SMD:SOT-23-5,Interlocks   /   fail closed,64.0,78.0
+C378,100n,Capacitor_SMD:C_0603_1608Metric,Interlocks   /   fail closed,50.0,63.0
+U322,SN74LVC74APWR,Package_SO:TSSOP-14_4.4x5mm_P0.65mm,Interlocks   /   fail closed,49.0,71.0
+C379,100n,Capacitor_SMD:C_0603_1608Metric,Interlocks   /   fail closed,64.0,63.0
+U323,SN74LVC08APWR,Package_SO:TSSOP-14_4.4x5mm_P0.65mm,Interlocks   /   fail closed,49.0,85.0
+C380,100n,Capacitor_SMD:C_0603_1608Metric,Interlocks   /   fail closed,45.0,66.0
+U324,SN74LVC08APWR,Package_SO:TSSOP-14_4.4x5mm_P0.65mm,Interlocks   /   fail closed,65.0,71.0
+C381,100n,Capacitor_SMD:C_0603_1608Metric,Interlocks   /   fail closed,69.0,66.0
+U325,SN74LVC08APWR,Package_SO:TSSOP-14_4.4x5mm_P0.65mm,Interlocks   /   fail closed,65.0,85.0
+C382,100n,Capacitor_SMD:C_0603_1608Metric,Interlocks   /   fail closed,42.0,70.0
+U326,SN74LVC08APWR,Package_SO:TSSOP-14_4.4x5mm_P0.65mm,Interlocks   /   fail closed,43.0,78.0
+C383,100n,Capacitor_SMD:C_0603_1608Metric,Interlocks   /   fail closed,42.0,86.0
+U327,SN74LVC08APWR,Package_SO:TSSOP-14_4.4x5mm_P0.65mm,Interlocks   /   fail closed,57.0,64.0
+C384,100n,Capacitor_SMD:C_0603_1608Metric,Interlocks   /   fail closed,74.0,78.0
+R423,10k,Resistor_SMD:R_0603_1608Metric,Interlocks   /   fail closed,72.0,69.0
+C385,1n,Capacitor_SMD:C_0603_1608Metric,Interlocks   /   fail closed,72.0,87.0
+U328,SN74LVC1G17DBVR,Package_TO_SOT_SMD:SOT-23-5,Interlocks   /   fail closed,57.0,89.0
+C386,100n,Capacitor_SMD:C_0603_1608Metric,Interlocks   /   fail closed,57.0,96.0
+R424,47k,Resistor_SMD:R_0603_1608Metric,Default reset clamp,146.0,104.0
+Q310,2N7002,Package_TO_SOT_SMD:SOT-23,Default reset clamp,141.0,103.0
+R425,10k,Resistor_SMD:R_0603_1608Metric,Default reset clamp,131.0,103.0
+Q311,BSS138,Package_TO_SOT_SMD:SOT-23,Default reset clamp,136.0,103.0

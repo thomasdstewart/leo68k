@@ -1,5 +1,8 @@
 # Power and protection
 
+**Revision C reference.** See [Revision D](integrated-power.md) for the larger
+single motherboard with onboard USB-C power. Keep both revisions on hold.
+
 **Step 14D · Revision C design complete. Fabrication remains on hold.**
 Start at 16 MHz, JP2 fitted, JP1, JP3 and JP4 open. The external supply controls
 MR# without depending on RP firmware, USB or the monitor. All limits

@@ -2,13 +2,18 @@
 
 **Engineering hold.** Run `make jlc-review` for a local engineering package. See the [fabrication checklist](../docs/fabrication.md) before using any plots or parts lists.
 
+Generate the [Revision D single-board design](../docs/integrated-power.md)
+separately. Its J9 is USB-C power. Leave J1 unpopulated.
+
+## Revision C reference
+
 J1 is a soldered loom. Use [the panel supply drawing and limits](../docs/usb-power.md) and [wire list](pd-wiring.csv).
 
 The [schematic](../docs/schematic.md) has five populated child sheets.
 The [routed board](../docs/layout.md) uses four layers in a 220 × 135 mm
 outline. Edit placement and tracks directly in `hardware/leo68k.kicad_pcb`.
 The [mechanical review](../docs/mechanical.md) records socket and process limits.
-Follow [Steps 14A–14P](../PLAN.md#before-fabrication) before fabrication.
+Follow [Steps 14A–14V](../PLAN.md#before-fabrication) before fabrication.
 Revision C implements the [four indicators](../docs/board-review.md#four-indicators)
 and [power and protection changes](../docs/power.md). The 3D views use
 generic 0603 LED models. Missing bodies and approximate package models

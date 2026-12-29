@@ -1,5 +1,8 @@
 # Mechanical interfaces
 
+**Revision C reference.** See [Revision D](integrated-power.md) for the larger
+single motherboard with onboard USB-C power. Keep both revisions on hold.
+
 **Step 14B · Drawing review complete. Fabrication remains on hold.**
 The board now uses individual receptacles for U1 and a keyed TE socket
 for J2. Neither old drill pattern is interchangeable with the new one.

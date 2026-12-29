@@ -6,6 +6,11 @@ leo68k is a homebrew Motorola 68030 computer for NetBSD. Standard 74-series logi
 
 **First test** — Hold the RP2354B southbridge in reset. The 68030 must still fetch its reset vectors, test all 32 MiB of DRAM and run code from RAM. A local LED shows the result. Run `make bringup` to exercise the [test ROM](docs/rom.md) against the [board models](docs/bringup.md) without hardware.
 
+**Revision D is a single motherboard.** The [onboard USB-C supply](docs/integrated-power.md)
+extends the four-layer board to 220 × 245 mm. Power routing and
+qualification are open. Published fabrication files and parts counts
+below describe the held Revision C baseline.
+
 **Fabrication on hold.** Read the [JLCPCB review and release checklist](docs/fabrication.md) before ordering. The socket, power, signal integrity and sourcing reviews remain open.
 
 The [build plan](PLAN.md) records completed design work for Steps 1–14 and
@@ -41,7 +46,7 @@ concurrent I/O. Fabrication remains on hold.
 
 ```mermaid
 flowchart TB
-  pwr["USB-C PD supply · J1 loom"] -->|AUX 3.3 V · TP4| clocks
+  pwr["Rev D · J9 USB-C PD supply"] -->|AUX 3.3 V · TP4| clocks
   subgraph clocks["Clock distribution"]
     osc["16 MHz oscillator"] --> clk["Clock buffer"]
   end
@@ -167,8 +172,8 @@ flowchart TB
 
 ## Power-up, refresh and arbitration
 
-[Step 14K](docs/usb-power.md) uses a panel USB-C inlet and a dedicated
-sequencer. Keep J4 for data. **Never connect USB voltage to the J1 pads.**
+[Revision D](docs/integrated-power.md) integrates the sink and dedicated
+sequencer from the [14K prototype](docs/usb-power.md). Keep J4 for data. **Never connect USB voltage to the J1 pads.**
 Supply qualification remains open.
 
 ```mermaid

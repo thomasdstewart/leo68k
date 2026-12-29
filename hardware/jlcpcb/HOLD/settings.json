@@ -28,7 +28,7 @@
     "hardware/build-list.csv": "a791f806d8c0f2b0fbccce7de717d0b91614000eab641b0156e1d0d03bc89c80",
     "hardware/footprints.csv": "a626a401bac3ac64854cf2fd040fc37d418573bce17169b7f77a680014b8986f",
     "hardware/jlcpcb.csv": "c976ba0428d091b58082fb9225eab1c54c760c4e1ef6ccc826581b3d305320e2",
-    "hardware/jlcpcb/README.md": "2cc080bf6abbb33cf12252aa463c2e8acf47eee378d6fb5f7a476c6b0877501e",
+    "hardware/jlcpcb/README.md": "ec97c7fd2adb55ea96ebaca88e9ad5c022ba8293636a0bb0038abf9c89dc838b",
     "hardware/leo68k-assembly.pdf": "954eba639eca784d371a428d9255a9fd70e9489952897b2ac63d147d773efd9f",
     "hardware/leo68k-board.pdf": "0d496517a9468f5bad14d3538cbcfa829286a877202fd91d7387b3e505c45d61",
     "hardware/leo68k.kicad_dru": "6118071b69b483d72208ae4bde66d0e79372eaa98e78cf84263cff7306b1864e",

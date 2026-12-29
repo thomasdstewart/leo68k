@@ -8,7 +8,7 @@ The [build plan](../PLAN.md#completed-design-work-and-outstanding-actions)
 tracks what each step delivered and what remains. Steps 1–14 have design
 or simulation evidence. All physical checks below remain open. The
 [four-layer Revision C layout](layout.md) passes project DRC and parity.
-[Steps 14A–14P](../PLAN.md#before-fabrication) cover the next board revision
+[Steps 14A–14V](../PLAN.md#before-fabrication) cover the next board revision
 and supplier review. [Steps 15–19](../PLAN.md#netbsd-and-networking) cover
 the [NetBSD port](netbsd.md), storage, networking and reproducible boot.
 
@@ -50,11 +50,12 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 14G · [Candidate verification](fabrication.md#5--close-design-verification) | Hot DC model, return paths, timing, placements and concurrent I/O reviewed. Three extra waits exceed the service budget | [Open](fabrication.md#bench-results--open) |
 | 14I · [Error log](review-findings.md) | All 17 IDs reviewed. U4 and L1 qualification open | [Open](review-findings.md#bench-checks-open) |
 | 14J · [Controls and pinout](layout.md#external-controls-and-pin-legends) | Four six-pin headers, switches, jumpers and first-start legend checked in assembly views | [Open](layout.md#bench-checks--open) |
-| 14K · [USB-C supply](usb-power.md) | Panel sink, captive loom, independent controller and fault tests. Regulation and tray qualification open | [Open](usb-power.md#bench-checks-open) |
+| 14K · [USB-C supply](usb-power.md) | Panel sink, captive loom, independent controller and fault tests. Superseded by 14P | [Open](usb-power.md#bench-checks-open) |
 | 14L · [USB roles](management.md#usb-port-choice) | Keep dual CDC on J4 and independent PD power | [Open](management.md#limits-and-recovery) |
 | 14M · [Mounting](mechanical.md#corner-mounting) | Four M3 NPTHs on a 210 × 125 mm grid. Service and copper clearances checked | [Open](mechanical.md#bench-checks--open) |
 | 14N · [Assembly mapping](qualification.md#procurement) | 374 proposed factory positions and three local. Five-board loss estimate | Supplier quote and lot approval open |
 | 14O · [Order worksheet](../hardware/jlcpcb/README.md) | Reproducible HOLD files and separate design BOM | CAM, assembly and supplier approval open |
+| 14P–Q · [Single-board power](integrated-power.md) | D schematic, placement and preserved routing | Copper, protection, fit and qualification open |
 | 15A · [NetBSD baseline](netbsd.md) | Pinned checkout, reference ports and monitor handoff reviewed. Unextended Unicorn 2.1.0 fails the PMOVE probe. See 15C | [Open](netbsd.md#bench-checks-open) |
 | 15B · [Cross-build](netbsd.md#15b-reference-build) | Built virt68k GENERIC. Host and ROM rejected its low address | [Open](netbsd.md#bench-checks-open) |
 | 15C · [Supervisor MMU](netbsd.md#15c-supervisor-emulation) | Linked page walks, remapping, write protection and restart through both bus fault frame formats | [Open](netbsd.md#bench-checks-open) |
