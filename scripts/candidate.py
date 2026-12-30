@@ -134,10 +134,10 @@ def main():
     files = [PCB, OUT / "SHA256SUMS", OUT / "HOLD.json", REVIEW / "erc.rpt", REVIEW / "layout/drc.json"]
     # D uses the autonomous onboard sink. Old C controller files can linger
     # in an incremental build and must never enter the candidate archive.
-    files.extend((Path("docs/electrical.md"), Path("hardware/rev-d/routes.csv")))
+    files.append(Path("hardware/rev-d/routes.csv"))
     files.extend(REVIEW / name for name in ("kicad-version.txt", "netlist.xml", "layout/routing.csv",
                                             "firmware/leo_io.dis"))
-    files.extend(OUT / name for name in ("integrated-power.md", "rev-d-sourcing.md", "power-budget.csv",
+    files.extend(OUT / name for name in ("usb-power.md", "power.md", "sourcing.md", "power-budget.csv",
                                          "component-limits.csv", "routed-timing.csv", "routed-margins.csv", "loads.csv",
                                          "via-mask.csv", "via-paste.csv", "pickups.csv", "transitions.csv",
                                          "supply-paths.csv", "all-plane-spans.csv"))

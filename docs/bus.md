@@ -1,6 +1,6 @@
 # Physical bus and reset
 
-**Step 2 · Bus contract and decode tests complete.** The 68030 must boot with the RP2354B
+**Bus contract and decode tests complete.** The 68030 must boot with the RP2354B
 held in reset. A 5 V, standard 74-series northbridge owns address decoding,
 the overlay and LED, memory sequencing, refresh and all CPU responses.
 Only an access to the I/O block may wait for the southbridge.
@@ -111,13 +111,13 @@ Level zero, malformed IACK, breakpoint and absent coprocessor accesses
 receive BERR#. A fault on a real IACK would produce spurious vector 24.
 
 I/O offsets 00–BF select the implemented blocks. C0–FF and everything else
-in the E window fault locally. [Step 8](southbridge.md#register-contract) defines individual register behavior.
+in the E window fault locally. The [register contract](southbridge.md#register-contract) defines individual register behavior.
 Synchronize the external ACK and accept only a fresh response for the
 current request. On timeout, remove the request, isolate the data bus
 and require ACK to return inactive before rearming. A timed-out I/O write
 may already have reached the device. Do not blindly retry it.
 
-**Timeout.** The [Step 6 circuit](local.md#timeout-and-response-exclusion)
+**Timeout.** The [local timeout circuit](local.md#timeout-and-response-exclusion)
 starts its six elapsed bits at edge 0, the synchronized acceptance of AS#. A legal response can win
 through edge 63. At edge 64 force BERR# if the cycle still waits, even
 if ACK arrives on that edge. Stop counting on termination. Illegal decodes
@@ -177,7 +177,7 @@ so a latch write passes the byte on D31–D24. Ready defaults to immediate
 for unit tests. Use `ready=None` for no response. A returned offset is
 relative to the device, including when reading the reset alias.
 The model does not execute instructions or store memory. See
-[Step 7](timing.md) for the separate timed gate simulation.
+[timing](timing.md) for the separate timed gate simulation.
 
 ## Bench checks — open
 
@@ -201,7 +201,7 @@ Keep the RP2354B in reset except when injecting I/O responses. Use the
   caching, 7-69–7-74 for CPU space and autovectors, 7-75–7-79 for
   exception control and 7-103–7-105 for reset.
 - [MC68030EC/D Rev. 1][rw], pp. 7–9, specs 27, 47A/B, 60 and 61,
-  note 13. See [Step 1](parts.md) for flash and DRAM limits.
+  note 13. See [core parts](parts.md) for flash and DRAM limits.
 
 [map]: https://github.com/thomasdstewart/leo68k/blob/main/spec/map.json
 [fc]: ../datasheets/mc68030um-06-section-04-processing-states.pdf

@@ -1,9 +1,9 @@
 # ROM monitor and SD boot
 
-**Step 14 · Design complete in simulation.** The monitor starts after
-the independent 68030 diagnostic. The [Step 13 service model](firmware.md#calculations-and-timing-limits)
-passes. Physical operation remains open. [Step 14E](../PLAN.md#before-fabrication)
-adds a short dark pulse on STATUS once a second at the online prompt.
+**Design complete in simulation.** The monitor starts after
+the independent 68030 diagnostic. The [RP service model](firmware.md#calculations-and-timing-limits)
+passes. Physical operation remains open. STATUS gives a [short dark
+pulse](#status-heartbeat) once a second at the online prompt.
 
 ## Key findings
 
@@ -33,7 +33,7 @@ cat console.log
 disassembly, stack usage report, `payload.elf`, `sd.img` and checksums.
 `make monitor-test` adds the serial transcript. CI runs these tests as
 part of `make check` and saves the review directory. Use `make bringup`
-for the separate Step 12 boot with the southbridge held in reset.
+for the separate [core bring-up](bringup.md) with the southbridge held in reset.
 
 ## Console
 
@@ -53,7 +53,7 @@ invalid control byte or line over 79 characters discards the command.
 | `write 10000 AF` | Write one byte and check readback. |
 | `memtest 10000 100` | Destructively fill and verify 256 bytes twice, using the low offset byte XOR 55 then AA. Report the first failing address. |
 | `load` | Read the boot image from SD and report the validated entry address. |
-| `sd` | Clear the entry and idle staging. Park for a [CDC 1 update](management.md#step-17-firmware-and-ownership). Commands return `SD busy` while parked or updating. |
+| `sd` | Clear the entry and idle staging. Park for a [CDC 1 update](management.md#firmware-and-ownership). Commands return `SD busy` while parked or updating. |
 | `go` | Jump to the most recently loaded entry. A write, destructive test, media generation change, maintenance grant or failed load invalidates it. |
 
 Only `00010000–01FEFFFF` is available to the commands and loader.
@@ -169,7 +169,7 @@ payload owns the machine until external reset.
 ## Simulation
 
 Fourteen tests execute the cross-built monitor in Unicorn's M68030 model.
-The fixture links the Step 13 C register engine and connects its FIFOs
+The fixture links the [RP firmware's](firmware.md) C register engine and connects its FIFOs
 to a simulated terminal. It supplies actual disk image sectors in place
 of the SPI worker. The tests include dual-slot fallback, parking and entry invalidation. Tests
 also check delayed console attachment, bad ID, RX overflow, injected
@@ -188,13 +188,13 @@ The `make monitor-test` fixture starts from the image vectors with flat RAM enab
 overlay removal. It omits physical reset sequencing, BERR stack frames,
 MMU circuitry, instruction timing, USB enumeration and SPI signalling.
 The tests check the installed vector addresses. The separate
-[Step 15D board tests](netbsd.md#15d-board-and-peripherals) exercise
+[board tests](netbsd.md#board-and-peripherals) exercise
 vector 2 dispatch, MMU translation and SPI commands in simulation.
-The [LEO68K kernel test](netbsd.md#15e-leo68k-kernel) also checks the
+The [LEO68K kernel test](netbsd.md#leo68k-kernel) also checks the
 entry registers, all loaded bytes and the zero-filled tail before the
 first kernel instruction. It verifies both monitor reservations again
-after the [MMU handoff and fault tests](netbsd.md#15f-mmu-handoff).
-The [single-user boot](netbsd.md#16-single-user-shell) uses the same
+after the [MMU handoff and fault tests](netbsd.md#mmu-handoff).
+The [single-user boot](netbsd.md#single-user-shell) uses the same
 monitor and raw image format. It loads a kernel with an embedded FFS
 root, exercises the shell and rechecks both reservations. Use
 `build/netbsd/shell/sd.img` for that test. The standalone `md.img`

@@ -1,21 +1,18 @@
 # Fabrication review
 
-**HOLD · Revision D.** The current four-layer board measures 204 × 155 mm.
-See [14R](rev-d-routing.md) for copper, DC sensitivity and assembly risks
-and [14S](rev-d-sourcing.md) for the 453 factory placements and 43 exceptions.
-Use [J9](integrated-power.md) for power only after qualification. J1 and J10
-remain bare. Numerical review results below labelled C or through 14O
-describe the [archived baseline](https://github.com/thomasdstewart/leo68k/tree/56a1eb4/hardware).
-The [14T electrical review](electrical.md) found voltage and power-loss risks. Keep the 14U package on hold.
+**HOLD.** The four-layer board measures 204 × 155 mm.
+See the [layout](layout.md) for copper and assembly risks
+and [sourcing](sourcing.md) for the 453 factory placements and 43 exceptions.
+Use [J9](usb-power.md) for power only after qualification. J1 and J10
+remain bare. The [supply review](usb-power.md#voltage-limits) found voltage
+and power-loss risks.
 
 Match the full board SHA-256 in
 `HOLD.json` before comparing results. The checklist is for a **16 MHz first
 article**. Keep the standard-logic northbridge and the independent CPU boot
-path. [Step 14D](power.md) adds the indicators and USB clamps.
-Start with the [JLCPCB order worksheet](../hardware/jlcpcb/README.md)
-for upload fields, supplier limits and the new 14O blockers. Keep
+path. Start with the [JLCPCB order worksheet](../hardware/jlcpcb/README.md)
+for upload fields, supplier limits and open blockers. Keep
 the [design BOM](../hardware/jlcpcb/design-bom.csv) separate from PCBA.
-The [build plan](../PLAN.md#before-fabrication) tracks the production routing review and outstanding physical tests.
 
 ## Key findings
 
@@ -23,9 +20,9 @@ The [build plan](../PLAN.md#before-fabrication) tracks the production routing re
 | --- | --- | --- |
 | Generated sheets, netlist, board | KiCad 9 project ERC, DRC, connectivity and schematic parity pass. 555 schematic references including 98 probe pads, plus four mechanical holes. | Logical agreement only. Review manufacturer pin drawings independently. |
 | JLCPCB process | Zero markers in the KiCad rule subset. Minimum track and clearance 0.10 mm. | Obtain approval for the 0.22 mm QFN lands, drill process and stackup. |
-| Assembly | 2,911 vias, zero centres in SMD pads. [Placement comparison](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
+| Assembly | 2,911 vias, zero centres in SMD pads. See the [board figures](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
 | Electrical | All 399 load estimates meet the model limits. Twelve routed timing cases pass. CIIN# has only 0.091 pF spare. | Extract return paths, timing, power and USB geometry before release. |
-| Sourcing | 426 SMT, 27 proposed factory through-hole, two local, two bare interfaces and 98 test pads. [43 placements need quotes or approval](rev-d-sourcing.md). | No approved purchasing BOM. |
+| Sourcing | 426 SMT, 27 proposed factory through-hole, two local, two bare interfaces and 98 test pads. [43 placements need quotes or approval](sourcing.md#procurement). | No approved purchasing BOM. |
 | Firmware and boot | ROM, monitor, RP firmware and 74-series simulations test separate layers. | NetBSD and PPP pass in simulation. Board boot and radio measurements remain open. |
 
 ## Reproduce the review
@@ -40,9 +37,9 @@ make verify-candidate
 sha256sum --quiet -c build/verification/SHA256SUMS
 ```
 
-The candidate check enforces the [D AUX drop limit](rev-d-routing.md#distribution-screen). It runs `power-controller`, `check`, `timing`, `bringup`, `pico-sdk`, `firmware`,
+The candidate check enforces the [AUX drop limit](power.md#routed-distribution). It runs `check`, `timing`, `bringup`, `pico-sdk`, `firmware`,
 `jlc-review` and `site`, verifies the JLC review checksums, solves the
-[DC model](rev-d-routing.md#distribution-screen) and writes
+[DC model](power.md#dc-simulation) and writes
 `build/verification/HOLD-evidence.zip`. Run from the repository root.
 Keep this local archive with the corresponding Git revision. It contains
 the PCB, executable images, monitor log, traces, margins, registration
@@ -64,13 +61,13 @@ The following files are in `build/jlcpcb/leo68k-HOLD-review.zip`.
 | review.html | Offline map of via centres and searchable sourcing table. Filter by net, reference, part number or supply status. Links open JLCPCB online. |
 | HOLD.json, SHA256SUMS, fabrication.md | Board identity, counts, integrity and this assessment. Follow documentation links in the source checkout. |
 | HOLD-Gerbers.zip | 11 Gerber X2 layers and two separate metric Excellon files at ZIP root. Inspect the PTH file including all eight J4/J9 G85 slots. Check four USB-C locators, three J2 locators and four M3 NPTH hits against the drawing. |
-| HOLD-BOM.csv, HOLD-CPL.csv | Matching assembly designators. Top 194, bottom 180. Blank part codes are unresolved. Absolute mm, Y up, same origin as copper, positive CCW rotation. No supplier rotation offsets applied. |
+| HOLD-BOM.csv, HOLD-CPL.csv | Matching assembly designators. Top 267, bottom 186. Blank part codes are unresolved. Absolute mm, Y up, same origin as copper, positive CCW rotation. No supplier rotation offsets applied. |
 | sourcing.csv, purchasing.csv, manual.csv, sockets.csv, footprints.csv | Per-board quantities, links, unmatched and short items, manual subset, separate socket requirements and 59 assignments. Keep the manual parts off the SMT line. |
 | U1-spacer.svg, mechanical.md | Top-view spacer template, dimensional limits and open sample checks. |
 | HOLD-quote.csv | Subset of purchasing.csv for sourcing and lot review. |
-| build-list.csv, integrated-power.md, rev-d-sourcing.md | Equipment, USB-C and J10 fixture. Exclude from SMT placements. |
-| power.md, power-budget.csv | Lot requirements, interlock, harness and rail calculations. Indicators are in the fitted BOM. |
-| management.md | JP3 reset, JP4 flash programming, recovery checks and planned SD upload. |
+| build-list.csv, usb-power.md, sourcing.md | Equipment, USB-C supply and J10 fixture. Exclude from SMT placements. |
+| power.md, power-budget.csv | Lot requirements, copper distribution and rail calculations. Indicators are in the fitted BOM. |
+| management.md | JP3 reset, JP4 flash programming, recovery checks and SD upload. |
 | qualification.md, component-limits.csv | Parts decisions and electrical screening calculations. |
 | schematic.pdf, board.pdf, placement.pdf | Schematic, four copper layers and front/back assembly views. Back view mirrored for visual inspection only. |
 | erc.rpt, drc.json, screen.json | Project checks and separate screening violations with coordinates. |
@@ -80,7 +77,7 @@ The following files are in `build/jlcpcb/leo68k-HOLD-review.zip`.
 | test-points.csv | Test pad centres from the top left of each face as viewed. Flip left to right to read the back. |
 | planes.csv, plane-spans.csv | [Adjacent pour totals and locations](layout.md#plane-coverage) for selected fast nets in KiCad page coordinates. |
 | all-planes.csv, all-plane-spans.csv, transitions.csv | Whole-board [return review](layout.md#return-paths-across-the-board), signal via and bypass locations. |
-| supply-paths.csv | [Plane width screen](power.md#routed-distribution) from the feed banks to each supply and ground via. |
+| supply-paths.csv | [Plane width screen](power.md#plane-necks) from the feed banks to each supply and ground via. |
 | via-paste.csv, via-mask.csv | Signed drill and land edge gaps on both faces and remaining clearance under the assumed registration errors. |
 | loads.csv, routed-timing.csv, routed-margins.csv | Load screen per modelled net and timing results by frequency and corner. |
 
@@ -89,9 +86,8 @@ The following files are in `build/jlcpcb/leo68k-HOLD-review.zip`.
 Use the [JLCPCB PCB limits](https://jlcpcb.com/capabilities/pcb-capabilities)
 for ordinary 1 oz multilayer routing. The minimum track and space are
 0.09/0.09 mm. The local 3 mil BGA escape exception cannot cover this board.
-The [revision C rules](layout.md) set a 0.10 mm floor with 0.12 mm
-plane clearances. The old 0.075 mm routes and the 907 via centres
-in SMD pads at `97c35b0` have been replaced.
+The [board rules](layout.md#layers-and-placement) set a 0.10 mm floor with 0.12 mm
+plane clearances. No via centres sit in SMD pads.
 
 The separate KiCad run retains stricter project settings. It checks
 0.09 mm solder mask opening clearance to neighbouring traces,
@@ -149,7 +145,7 @@ area, solder wicking, bridges or unapproved land exposure.
   The 3V3 tracks total 62.23 mm across branches plus the pours and 49 vias.
   1V1 has 54.41 mm of track and six vias.
   These sums do not give point-to-point resistance. Check current sharing,
-  hot copper, contacts and ground return under peak load. The [AUX feed](rev-d-routing.md#distribution-screen) now meets the 20 mV allocation in the hot DC model.
+  hot copper, contacts and ground return under peak load. The [AUX feed](power.md#routed-distribution) meets the 20 mV allocation in the hot DC model.
 - The R1/R2 candidates specify ±0.1% initial and ±25 ppm/°C. At 45°C
   from nominal, allow ±0.2125% before ageing. The [supervisor
   equations](local.md) give 4.8084 V falling minimum and 4.9848 V
@@ -157,7 +153,7 @@ area, solder wicking, bridges or unapproved land exposure.
   tighter grades. Startup has only 15.2 mV to spare at 5.00 V in this example.
 - For each modelled net subtract the original 4 pF or 5 pF allowance,
   then add 0.12 pF/mm of track and a provisional 0.30 pF per through via.
-  [Geometry and assumptions](layout.md#calculations) cover whole nets
+  [Geometry and assumptions](layout.md#trace-estimates) cover whole nets
   including branches. The 399 rows include boundary inputs and exclude
   internal RP logic. These are engineering budgets.
 
@@ -205,10 +201,10 @@ vias, coupling and receiver paths. Check slew, ringing and setup/hold.
   leave just one cycle. Bound actual arbitration
   latency and repeat on the assembled board.
 - The [monitor](monitor.md) tests console, RAM loading and SD handoff.
-  [NetBSD port](netbsd.md#17-persistent-sd-root) boots a shell from writable
+  [NetBSD port](netbsd.md#persistent-sd-root) boots a shell from writable
   SD in simulation. [PPP](network.md) recovered from a simulated Wi-Fi
-  outage. The [Step 19 clean rebuild](verification.md)
-  and [14U repeat](verification.md#revision-d-recheck) cover the C reference and routed D. Board boot, radio operation and card recovery under
+  outage. The [clean rebuild](verification.md) covers the
+  routed board. Board boot, radio operation and card recovery under
   power loss still need measurements.
 
 ## Sourcing
@@ -219,22 +215,22 @@ the CONNFLY DS1009-32AT1WX-0A2 socket only. Its [Rev E drawing](../datasheets/co
 specifies 0.85 ±0.05 mm holes. Confirm finished size after plating.
 The SST39SF040-70-4C-PHE flash must be sourced and programmed separately.
 
-Use the [14N purchasing review](qualification.md#procurement) for exact
+Use the [purchasing review](sourcing.md#procurement) for exact
 codes, dated quantities, loss allowance, approved packing and reasons for
 each exception. U3 appears in both operations. Install the socket at
 the factory and insert the programmed flash locally. Keep U4 on hold.
 
 ## Release checklist in dependency order
 
-**All six checks remain open.** Use the [plan](../PLAN.md#before-fabrication)
-to track completion. Steps 14A and 14E cover indicator feasibility and
-monitor behaviour alongside these supplier and hardware checks.
+**All six checks remain open.** [Indicator loads](board-review.md#indicator-load-check)
+and [monitor behaviour](monitor.md#simulation) are checked separately from
+these supplier and hardware checks.
 
 ### 1 · Freeze parts and mechanical interfaces
 
-**Step 14B.** The [mechanical record](mechanical.md) covers
+The [mechanical record](mechanical.md) covers
 the [59 assignments](../hardware/footprints.csv), socket drawings,
-drill changes, service access, height and harness requirements. Require
+drill sizes, service access, height and harness requirements. Require
 supplier resolution of the U1 contact depth discrepancy, evidence for the
 matched MT16D832M-6 module, locator and plating tolerances, both USB-C connectors
 and [sample checks](mechanical.md#bench-checks--open) before release.
@@ -242,26 +238,25 @@ Source CPU, memory and flash separately from the sockets.
 
 ### 2 · Qualify every electrical choice
 
-**Step 14C.** The [design review](qualification.md) records the packing
-change, exact quote lines, clocks, silicon acceptance, reset, networks,
-regulator parts and indicators. Apply the [revised acceptance limits](power.md#regulator-and-reset). Obtain lot evidence, consignment acceptance and carrier drawings.
+[Parts qualification](qualification.md) records the clocks, silicon
+acceptance, reset, networks, regulator parts and indicators.
+[Sourcing](sourcing.md) has the exact quote lines. Apply the [acceptance limits](power.md#regulator-and-reset). Obtain lot evidence, consignment acceptance and carrier drawings.
 Requalify any substitutions and complete the [open tests](qualification.md#bench-checks--open).
 
 ### 3 · Qualify footprints and power
 
-**Step 14D.** [Power and protection](power.md) records the U187 stencil
-comparison, C26 feedback and L1 cutout, USB clamps, four fitted indicators
-and sequenced supply budget. U4 uses the recommended 0.22 × 0.78 mm
+[Board power](power.md) records the U187 stencil
+comparison, C26 feedback and L1 cutout, USB clamps and supply budget. U4 uses the recommended 0.22 × 0.78 mm
 lands below JLCPCB’s general 0.25 mm minimum pad dimension. Obtain
 explicit fine-pitch acceptance, mask registration and paste approval.
 Confirm J9 plug clearance, electrical limits, supply sequencing and
-[bench checks](electrical.md#bench-checks-open) before release.
+[bench checks](usb-power.md#bench-checks--open) before release.
 
-### 4 · Qualify the new routing
+### 4 · Qualify the routing
 
-**Step 14F reviewed again in 14U. Qualification open.** Use four layers
-at 204 × 155 mm. The [routing edits](layout.md#plane-coverage) remove the
-two D25 supply crossings and shorten both clock gaps. The [plot review](layout.md#plot-inspection)
+**Qualification open.** Use four layers
+at 204 × 155 mm. The [plane review](layout.md#plane-coverage) locates the
+remaining clock and data gaps. The [plot review](layout.md#plot-inspection)
 covers both faces. Require JLCPCB to confirm the proposed 1.6 mm FR-4
 [35 µm four-layer construction](layout.md#usb-pair), ENIG finish, dielectrics, mask,
 impedance, drill and stencil options. Keep checks 1–3 open for drawings,
@@ -274,7 +269,7 @@ surcharge. Tenting alone cannot seal vias in paste areas.
 
 ### 5 · Close design verification
 
-**Step 14G repeated on D. Qualification open.** KiCad found
+**Qualification open.** KiCad found
 zero opens, parity errors or project rule violations. The extra process
 screen was clear. All 399 estimates and 12 routed cases pass. Review the
 672 individual margins in `routed-margins.csv`. The independent 68030
@@ -291,9 +286,9 @@ edge limit. A lumped model omits branching, distributed return paths,
 coupling, clamps and driver nonlinearity. Obtain a coupled extraction
 and actual driver models before accepting the edges. Review the
 [signal gaps](layout.md#return-paths-across-the-board) and the
-[AUX and VCC changes](rev-d-routing.md#distribution-screen) together.
+[AUX and VCC distribution](power.md#routed-distribution) together.
 
-**D assembly review.** All 453 placements match PCB side, checked centre and angle. For the 27 through-hole parts transform pin 1 to pin-grid centre and independently average the actual pad positions.
+**Assembly review.** All 453 placements match PCB side, checked centre and angle. For the 27 through-hole parts transform pin 1 to pin-grid centre and independently average the actual pad positions.
 In the Y-up CPL frame LED1–4 cathodes are 0.70 mm left of centre.
 U4 at 180° has pin 1 at (+4.8965, −3.8) mm relative to its origin.
 Review the carrier orientation and the 91 bounding-box offsets before
@@ -301,7 +296,7 @@ any supplier correction. `registration.csv` combines both surfaces
 and both aperture types into 840 unique via locations with nonpositive
 reserve under the assumed tolerances. No nominal overlap was found.
 
-**Flash service.** Verify JP4 isolation, the new load and timing at U182 and U3, and [external recovery](management.md#bench-checks-open) before approving writes.
+**Flash service.** Verify JP4 isolation, the load and timing at U182 and U3, and [external recovery](management.md#bench-checks-open) before approving writes.
 
 **Remote reset.** Include the [JP3 and reset fault checks](management.md#bench-checks-open).
 Review U4.39 escape, RP_READY and RP_RUN loading and the 3V3 neck.
@@ -318,7 +313,7 @@ U187 and X1. Verify printed legends, polarity, revision and fixture access.
 
 ### 6 · Issue a new reviewed package
 
-**Step 14V.** [Step 14O](../PLAN.md#before-fabrication) prepares the
+The [order worksheet](../hardware/jlcpcb/README.md) describes the
 tracked order files. Keep them on hold until this final review.
 Use [Standard double-sided PCBA](https://jlcpcb.com/capabilities/pcb-assembly-capabilities).
 Agree rails, fiducials, stencil windows and X-ray inspection of hidden
@@ -334,14 +329,14 @@ respective order fields. Never upload this review archive.
 ## Bench results — open
 
 No measurements exist. Commission the following first-article tests
-before authorising a production run. For a revised board, include the
+before authorising a production run. Include the
 [indicator and heartbeat checks](board-review.md#verification).
 Record component lots, rail and clock extrema, temperature, probe loading,
 captures and software hashes.
 
 | Procedure and probes | Required result |
 | --- | --- |
-| Power off, gauge every socket and plug. Fit JP2, leave JP1, JP3 and JP4 open. Use a protected sequenced supply and monitor TP2–4, TP104, U4.61 and U187.6 through power cycles. | No forced fit or interference. [Rail sequence and limits](schematic.md#bench-checks--open), VCC 4.75–5.25 V, AUX 3.135–3.465 V, 3V3 3.25–3.465 V, AVREG 3.135–3.63 V and DVDD 1.05–1.16 V with no back-power. |
+| Power off, gauge every socket and plug. Fit JP2, leave JP1, JP3 and JP4 open. Use a protected supply at J9 and monitor TP2–4, TP104, U4.61 and U187.6 through power cycles. | No forced fit or interference. [Rail sequence and limits](schematic.md#bench-checks--open), VCC 4.75–5.25 V, AUX 3.135–3.465 V, 3V3 3.25–3.465 V, AVREG 3.135–3.63 V and DVDD 1.05–1.16 V with no back-power. |
 | Start at 16 MHz. Deskew active probes at TP21–24, U1.E1 and receiving logic. Capture TP10/11, TP30–35, TP92/93/95 and U3 at cold boot. | [Clock and reset limits](layout.md#bench-checks--open), ≤0.5 ns receiver skew, ≥520 valid reset clocks, [correct vectors and overlay release](bringup.md#bench-checks--open), two error-free RAM passes and steady success LED from DRAM with RP held. |
 | Exercise both banks and alternating transfers. Capture U117/118, SIMM MA and WE#, U1.L1/G2/F1 and U124.2/.3. | [Timing limits](timing.md#bench-checks--open) including MA ≤25 ns, WE# ≤30 ns, CIIN# setup/hold ≥2/8 ns, DSACK skew ≤7 ns and no contention. |
 | With power off remove JP2, program via J3, restart and stress USB, SD and IRQs. Capture GP25/26/28, TP99/100 and U144.17. Boot a known SD payload. | [Service checks](firmware.md#bench-checks--open) ≤280 clocks and ACK stable ≥5 ns before edge 61. [Monitor](monitor.md#bench-checks--open) loads the correct image and rejects corrupt media. |

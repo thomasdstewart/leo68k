@@ -1,9 +1,9 @@
 # NetBSD port
 
-**Steps 15–18 complete in simulation.** The [SHELL kernel](#16-single-user-shell)
+**Complete in simulation.** The [SHELL kernel](#single-user-shell)
 boots via the ROM and SD loader to a single-user NetBSD shell. The separate
-[LEO68K diagnostic](#15f-mmu-handoff) recovers from two controlled faults.
-[SDROOT](#17-persistent-sd-root) boots a persistent SD volume. [NETWORK](network.md) adds PPP.
+[LEO68K diagnostic](#mmu-handoff) recovers from two controlled faults.
+[SDROOT](#persistent-sd-root) boots a persistent SD volume. [NETWORK](network.md) adds PPP.
 Hardware stays on hold.
 
 ## Key findings
@@ -52,7 +52,7 @@ overwriting work. For a pin update, preserve the old checkout elsewhere
 and rerun the fetch. Keep port edits and objects outside the clean checkout. Ordinary project tests use a local Git fixture
 and require no NetBSD download.
 
-## 15B reference build
+## Reference build
 
 The unmodified [GENERIC configuration][generic] cross-builds for
 `MACHINE=virt68k`, `MACHINE_ARCH=m68k`. It includes 68030 and 68040
@@ -111,7 +111,7 @@ directories on this host produced byte-identical kernels (`cmp`).
 The 4,423,908-byte ELF has SHA-256
 `98fd3a897adbbe28e1a09ff76e340743aad2a97fe7bf46bc2c9a1e796f465c58`.
 
-[Step 19](verification.md) changed the source directory as well.
+The [clean build](verification.md) used a different source directory.
 GENERIC embeds the absolute configuration path. Its hash differed in
 the new clone, with the same size, entry and monitor rejection.
 
@@ -156,7 +156,7 @@ Changing the link address alone leaves three startup problems.
 
 ### Monitor simulation
 
-The linked Step 14 monitor ran with the real GENERIC ELF packed by
+The linked [monitor](monitor.md) ran with the real GENERIC ELF packed by
 `rom/mkimage.py` and SD sectors supplied by the test fixture.
 
 ```text
@@ -168,7 +168,7 @@ load first
 ```
 
 Only LBAs 0 and 1 were requested. The low 64 KiB compared byte-for-byte
-equal before and after `load`. The kernel never executed. A valid Step 14
+equal before and after `load`. The kernel never executed. A valid test
 payload still loads and runs. The next CPU test is the [PMMU probe](#emulator-probe).
 
 ## Startup review
@@ -181,7 +181,7 @@ Paths in this comparison refer to the pinned tree under `sys/arch/`.
 | Link and stack | [Makefile.virt68k][link] sets TEXTADDR to 2000. Startup computes relocation in A5, switches stacks and clears BSS with a bounded DBRA loop. | Link virtual and physical addresses equal. Test BSS larger than 256 KiB. The monitor already zeroes segment tails. Switch to a kernel stack and install vectors before enabling interrupts. |
 | CPU and memory | [Atari][init] loads the 68030 supervisor root and TC. Its [page size][atparam] is 8 KiB. [virt68k][param] uses 4 KiB pages and reserves at least 16 MiB of kernel malloc **virtual space** for its device mix. | Select M68030 only. Begin with 4 KiB pages, no physical FPU and soft-float kernel code. Review the virtual arena separately from physical memory. The SHELL build enables software FPU emulation. |
 | MMU transition | [Shared pmap][pmap] builds tables in two phases. [mmu_enable.s][enable] loads SRP, TT registers, TC and cache control. [virt68k I/O][vio] uses transparent translation at FF000000. | Reuse the two phases with zero relocation. Start with TT disabled. Use `PMBM_F_CI` and a kernel VA allocated by pmap for the bridge. Switch the console pointer at the transition. A fixed VA needs preallocated page tables. |
-| Faults and devices | [buserr_2030.s][fault] examines the format, status and fault address. [virt68k][devices] attaches Goldfish and virtio devices. | Reuse the m68k fault path. Model both format A and B, including the status word at offset 0xA. Use the [Step 8 registers](southbridge.md#register-contract) and local level 2 autovector. |
+| Faults and devices | [buserr_2030.s][fault] examines the format, status and fault address. [virt68k][devices] attaches Goldfish and virtio devices. | Reuse the m68k fault path. Model both format A and B, including the status word at offset 0xA. Use the [southbridge registers](southbridge.md#register-contract) and local level 2 autovector. |
 
 ## Calculations and assumptions
 
@@ -194,7 +194,7 @@ Paths in this comparison refer to the pinned tree under `sys/arch/`.
   bits and 12 offset bits. With the [TC fields][fields], supervisor
   root enabled and translation off give `0x02c0aa00`. Setting bit 31
   gives `0x82c0aa00`. The original probe uses the disabled value.
-  The kernel loads the enabled value in 15F.
+  The kernel loads the enabled value at the [MMU handoff](#mmu-handoff).
 - One page covers physical E0000000–E0000FFF. Hardware accepts only
   supervisor data bytes at offsets 00–BF. Preserve faults on all other
   offsets and avoid wider or speculative accesses. Keep devices
@@ -202,7 +202,7 @@ Paths in this comparison refer to the pinned tree under `sys/arch/`.
   and Motorola [MC68030 User's Manual, pp. 8-8 and 8-28][exceptions]
   for bus faults and the saved status word.
 
-## 15C supervisor emulation
+## Supervisor emulation
 
 **Complete in simulation for the tested supervisor operations.** The
 [CPU adapter][backend] runs integer instructions in Unicorn's M68030
@@ -213,7 +213,7 @@ translation cache (ATC) entries and the corresponding host mappings.
 The [linked program][supervisor] creates its own tables, sets VBR,
 handles vector 2, repairs descriptors, flushes and returns with `RTE`.
 The host loads the segments directly and checks the result. For the ROM boot path see
-[15D board and peripherals](#15d-board-and-peripherals).
+[board and peripherals](#board-and-peripherals).
 
 ### Emulator probe
 
@@ -226,7 +226,7 @@ make mmu-test
 cat build/review/mmu/trace.txt
 ```
 
-The original 15A supervisor `MOVE.L` control and `PMOVE` TC round trip
+The original supervisor `MOVE.L` control and `PMOVE` TC round trip
 pass with the adapter. To reproduce the original failure separately,
 `/usr/bin/python3 -m netbsd.probe --native` exits nonzero on Unicorn
 2.1.0 at PC 00010000 with `UC_ERR_EXCEPTION` on the first `PMOVE`.
@@ -235,7 +235,7 @@ The short probe keeps translation disabled. The linked test enables it.
 `make check` builds the same `supervisor.elf` and runs the ten
 [MMU tests][mmutests]. The review artifact includes the disassembly,
 ELF and trace with its checksum and both stack frames. Debian binutils
-2.44 and the Step 15B NetBSD toolchain produced identical flat images
+2.44 and the [reference build's](#reference-build) toolchain produced identical flat images
 with `objcopy -O binary`. SHA-256 of those bytes was
 `11132688144ec514f59466bdb23a4ecb0623f2d8cadf3b27996e57fa0e493e70`.
 
@@ -250,7 +250,7 @@ See Motorola [MC68030UM §9][mmu], pp. 9-15–19 for ATC behaviour,
 9-21–26 and 9-41–44 for descriptors and history bits, 9-52–56 for SRP
 and TC, and 9-59–64 for PTEST status and flushing.
 
-**SRP prototype corrected in 15E.** In the pinned GENERIC ELF,
+**SRP prototype corrected in the port.** In the pinned GENERIC ELF,
 `protorp` at 00303B64 starts with 80000202. NetBSD's [shared
 definition][layout] includes the 68851 globally shared bit (bit 9).
 The 68030 lacks that feature and specifies zero for these unused bits
@@ -300,18 +300,18 @@ SP+0A, the data address at SP+10 and the output buffer at SP+18.
   and boundary write cases explicitly. Opaque pipeline words are zero.
   It cannot predict which frame real silicon will select for a store.
   Unsupported cycles, layouts and restart forms stop the run.
-- [15F](#15f-mmu-handoff) extends the supervisor operations. User
-  translation and general trap handling use the [Step 16 model](#16-single-user-shell).
+- The [MMU handoff](#mmu-handoff) extends the supervisor operations. User
+  translation and general trap handling use the [shell model](#single-user-shell).
 
-## 15D board and peripherals
+## Board and peripherals
 
 **Complete in functional simulation.** The [board adapter][board] runs
-the original ROM images on the 15C CPU. The local gate model supplies
+the original ROM images on the [supervisor CPU model](#supervisor-emulation). The local gate model supplies
 the eight reset-vector bytes and four prefetch bytes. The CPU starts
 with SP 02000000 and PC F0000008. With JP2 fitted there is no RP
 instance. With JP2 open, the [host fixture][fixture] runs the same C
-register handlers and device workers as [Step 13](firmware.md).
-The [Step 8 contract](southbridge.md#register-contract) supplies the
+register handlers and device workers as the [RP firmware](firmware.md).
+The [register contract](southbridge.md#register-contract) supplies the
 register offsets, block size and interrupt level.
 
 Run `make board-test` from the repository root with the
@@ -322,7 +322,7 @@ artifact contains the following files under `build/review/board/`.
 | File | Evidence |
 | --- | --- |
 | `diagnostic.txt`, `offline.txt` | JP2 boot traces, ROM hashes and the offline fault frame |
-| `console.log`, `console.txt` | Step 14 console bytes, ROM and card hashes, SPI sector order and final CPU state |
+| `console.log`, `console.txt` | Monitor console bytes, ROM and card hashes, SPI sector order and final CPU state |
 | `board.elf`, `board.lst`, `sd.img` | Second SD payload, its disassembly and boot image for the interrupt and fault tests |
 | `devices.log`, `devices.txt` | Second handoff, hashes, local IACK and exception frames |
 
@@ -350,7 +350,7 @@ artifact contains the following files under `build/review/board/`.
    stayed in RAM. The monitor took vector 2 once at the ID read
    E0000000 after 64 clocks (format B, SSW 0155). It reached the
    offline loop with STATUS lit.
-2. **SD boot.** The SPI fixture served the Step 14 image to the C
+2. **SD boot.** The SPI fixture served the monitor's test image to the C
    card reader. CMD17 read sectors 0, 1, 1, 2, 3. The payload checked
    its entry registers, initialized data and zeroed BSS. A separate
    run with corrupt CRC returned `SD error` and refused `go`.
@@ -397,25 +397,25 @@ artifact contains the following files under `build/review/board/`.
   caches, flash service and master-mode interrupts are outside this run.
 - Timer and panel samples are injected explicitly. The worker runs
   between bus accesses, exposing BUSY for one access. UART and USB
-  end at the FIFOs. Since 15E the SPI fixture rounds capacity up
-  to groups of 1,024 sectors and rejects reads outside the supplied image. The [Step 17 adapter](#17-persistent-sd-root) adds writable media.
-- Use [Step 12](bringup.md) for the timed replay and [Step 13](firmware.md)
+  end at the FIFOs. The SPI fixture rounds capacity up
+  to groups of 1,024 sectors and rejects reads outside the supplied image. The [SD root adapter](#persistent-sd-root) adds writable media.
+- Use [core bring-up](bringup.md) for the timed replay and the [firmware](firmware.md)
   for service and cancellation tests. These runs give no physical
   timing, media reliability or USB enumeration results.
 
-## 15E LEO68K kernel
+## LEO68K kernel
 
 **The kernel reached its first polled message in simulation.** The
 unchanged monitor read the NetBSD ELF from the simulated card. The
 kernel saved the monitor registers, ran the shared m68k page-table
 builder and wrote its release and configuration to the console.
-The 15E build (commit `d5eca61`) waited at `leo_wait` with translation
+That first build (commit `d5eca61`) waited at `leo_wait` with translation
 off. Its layout, hashes and results below are historical. The commands
-now build [15F](#15f-mmu-handoff) and check both milestones in one boot.
+now build the [MMU handoff](#mmu-handoff) and check both milestones in one boot.
 
 ### Build and repeat
 
-Start with the [15B dependencies](#reproduce). Run the first two
+Start with the [reference build dependencies](#reproduce). Run the first two
 commands once per NetBSD pin or toolchain change. Run the third after
 port edits. The fourth repeats the boot with the existing kernel.
 
@@ -426,7 +426,7 @@ NETBSD_JOBS=5 make netbsd-kernel
 make netbsd-boot
 ```
 
-The [build script][leobuild] uses NetBSD's `nbconfig` and the 15B
+The [build script][leobuild] uses NetBSD's `nbconfig` and the reference
 m68k cross tools. It overrides the make wrapper's machine with
 `MACHINE=leo68k`. Each build gets fresh source and object directories.
 The private source tree links to the verified pin, adds
@@ -443,11 +443,11 @@ Find the following local files under `build/netbsd/leo68k/`.
 | --- | --- |
 | `netbsd`, `netbsd.map`, `elf.txt`, `SHA256SUMS` | Unstripped kernel, linker map, ELF inspection and kernel hash |
 | `kernel.log`, `versions.txt`, `assym.h`, `opt_m68k_arch.h` | Build output, source pin, tools, assembly constants and CPU options |
-| `sd.img`, `console.log`, `boot.txt` | Raw Step 14 image, captured console bytes, ROM/ELF/card hashes and boot checks |
+| `sd.img`, `console.log`, `boot.txt` | Raw monitor image, captured console bytes, ROM/ELF/card hashes and boot checks |
 
 The build is opt-in. `make check` runs [offline tests][leotests] for the
 private source tree, rejection of writable executable segments and a
-large-offset load. The last test moves the Step 14 data past the old
+large-offset load. The last test moves the test payload's data past the old
 card limit and checks 262,148 zero-filled bytes, including a deliberate
 corruption of the last byte. The ROM clears the segment tail once.
 The kernel has no second clear loop with a 16-bit iteration count.
@@ -524,13 +524,13 @@ Use the regular board tests for missing responders and fault injection.
 The simulated card capacity follows the firmware's CSD v2 calculation.
 Physical card conformance remains [open](firmware.md#sources-and-open-checks).
 
-## 15F MMU handoff
+## MMU handoff
 
 **Complete in functional simulation.** Reuse the [build commands](#build-and-repeat).
 The current kernel continues from `leo_handoff` after the first message.
 It stops at `leo_wait` with translation on, interrupts masked and caches
 off. The full console, clock and delay hooks still fail explicitly.
-The [SHELL configuration](#16-single-user-shell) supplies those drivers
+The [SHELL configuration](#single-user-shell) supplies those drivers
 and continues through the general trap path into user mode.
 
 ### Handoff and assumptions
@@ -586,7 +586,7 @@ through the final loop.
 
 ### Simulated SD boot
 
-With the Step 17 shared configuration the diagnostic issued 2,125 CMD17 reads
+With the configuration it shares with [SDROOT](#persistent-sd-root) the diagnostic issued 2,125 CMD17 reads
 through LBA 2,143. The additional read covers the longer RX segment.
 The console results are unchanged. The SSW check now masks internal
 restart bits with `0xF1F7`. The two CPU models saved 0145/0105 and
@@ -637,7 +637,7 @@ to avoid invalidating live host code during a memory callback.
 [model limits](#model-limits) still apply. This diagnostic model omits user
 execution and cache timing. Physical fault measurements remain open.
 
-## 16 Single-user shell
+## Single-user shell
 
 **Complete in functional simulation.** The ROM boots NetBSD 11.99.12
 from the simulated card. After the post-MMU message, the
@@ -648,7 +648,7 @@ unauthenticated root console on an isolated development system.
 
 ### Build and boot
 
-Use the [15B prerequisites](#reproduce) plus CMake 3.12 or later,
+Use the [reference build prerequisites](#reproduce) plus CMake 3.12 or later,
 pkg-config and SDL2 development headers (`libsdl2-dev` on Debian).
 Use the same checkout path for all stages. Skip the first two commands
 if the pinned NetBSD checkout and reference tools are already present.
@@ -680,7 +680,7 @@ make netbsd-shell
 - Use `make netbsd-shell-run` for a live session. Wait for `leo# `,
   type `check` and press Enter. `exit` restarts the guest shell.
   Host EOF (Ctrl-D on an empty line) stops the emulator. Use
-  `make netbsd-kernel` to rebuild and boot the separate 15F diagnostic.
+  `make netbsd-kernel` to rebuild and boot the separate [MMU diagnostic](#mmu-handoff).
 - Under `build/netbsd/shell/`, see `userland.log`, `kernel/kernel.log`,
   `kernel/elf.txt`, `md.img`, `netbsd`, `sd.img`, `SHA256SUMS`,
   `console.log`, `cpu.log` and `boot.txt`. Only `sd.img` is a complete
@@ -700,7 +700,7 @@ receive BERR# alone to enter vector 11. See [MC68030UM §7][buscycles],
 pp. 7-70 and 7-74, and [§8][exceptions], pp. 8-10–11.
 
 The [bridge driver][shelldriver] uses supervisor byte accesses through
-the cache-inhibited mapping and the [Step 8 ABI](southbridge.md#register-contract).
+the cache-inhibited mapping and the [register ABI](southbridge.md#register-contract).
 
 - Local level 2 autovector 26 dispatches timer, console and
   network sources.
@@ -789,19 +789,19 @@ exceptions directly. Unsupported physical accesses stop the simulation.
 The separate [pin test][localtest] checked BERR# alone for reads and
 writes at all 16 word offsets in the absent 68881 interface, then a
 normal user RAM read and a level 2 IACK. These checks complement the
-[15D bus tests](#15d-board-and-peripherals). They do not measure real
+[board bus tests](#board-and-peripherals). They do not measure real
 time, USB transport, SPI electrical behaviour or exception timing.
 
-## 17 Persistent SD root
+## Persistent SD root
 
-**Complete in functional simulation.** SDROOT uses the Step 16 shell,
+**Complete in functional simulation.** SDROOT uses the [same shell](#single-user-shell),
 TTY and clock with a separate FFS volume. Use expendable media only.
-The single-user root console is unauthenticated. The [management guide](management.md#step-17-firmware-and-ownership)
+The single-user root console is unauthenticated. The [management guide](management.md#firmware-and-ownership)
 covers offline provisioning, boot updates and recovery.
 
 ### Reproduce the two cold boots
 
-Use the [Step 16 prerequisites](#build-and-boot). Reuse the pinned source,
+Use the [shell build prerequisites](#build-and-boot). Reuse the pinned source,
 reference tools and userland if already built. Rebuild the emulator
 after changing firmware, register definitions or its board adapter.
 
@@ -820,7 +820,7 @@ The kernel build uses a private overlay. The image builder makes a
 big-endian FFS1 filesystem with 4 KiB blocks and 512-byte fragments.
 Only the test copy `disposable.img` is opened for simulated writes.
 The separate SHELL and LEO68K targets still exercise RAM disk boot
-and the 15F diagnostic.
+and the MMU diagnostic.
 
 | Artifact | Purpose | SHA-256 for the simulated run |
 | --- | --- | --- |
@@ -861,7 +861,7 @@ and the 15F diagnostic.
    00010000. NetBSD reports 32,768 KiB total and 30,836 KiB available,
    mounts FFS on `leosd0a` and starts the shell. `persist write` checks
    the read-only flag and a failed create with EROFS, remounts writable,
-   creates `/step17` exclusively and writes `leo68k persistent root`
+   creates its test file exclusively and writes `leo68k persistent root`
    including its terminating zero. It calls fsync, closes, syncs,
    remounts read-only and checks the exact file and EOF. The test
    verifies changes in root and byte-for-byte preservation before it.
@@ -889,7 +889,7 @@ power-cut behaviour remain open.
 
 ## Bench checks open
 
-**17 remains unmeasured.** After hardware release repeat the independent
+**The SD root remains unmeasured.** After hardware release repeat the independent
 JP2 test below first. Power down, open JP1–JP4 and begin at 16 MHz.
 Use the matched ROM, RP firmware and a disposable card. Log both J4
 ports, probe J5.2 CS#, .3 CMD, .4 supply, .5 SCK, .7 DAT0 and .9 detect.
@@ -903,7 +903,7 @@ Capture TP99/100, TP33–35, U1 address, FC, AS#, D31–24 and CIIN#.
    mounted attempt upload and management reset. Require BUSY, no
    overlapping SPI writes and no reset pulse.
 2. Once read-only, power down and restart into the monitor. Park,
-   [install B](management.md#step-17-firmware-and-ownership), confirm
+   [install B](management.md#firmware-and-ownership), confirm
    `go` alone cannot jump, then cold boot B and run `persist read`.
    Require exact bytes through EOF, zero CMD24 on this boot and
    unchanged root across the update. Repeat the [power interruption
@@ -916,9 +916,9 @@ Capture TP99/100, TP33–35, U1 address, FC, AS#, D31–24 and CIIN#.
    the [interface checks](southbridge.md#bench-checks--open) before
    repeating at 25 MHz. Keep these tests open until measured.
 
-**16 remains unmeasured.** After release, repeat the [independent JP2
+**The shell remains unmeasured.** After release, repeat the [independent JP2
 and monitor tests](monitor.md#bench-checks--open) at 16 MHz. With
-power off leave JP1–JP4 open. Use the verified monitor, Step 13
+power off leave JP1–JP4 open. Use the verified monitor, RP
 firmware and a disposable card with the SHELL `sd.img` at LBA 0.
 Connect J4 CDC 0 with DTR asserted. Capture J5 GP32–35, TP99/100,
 TP33–35, GP30, U1 G12/G13/H13, FC, address, AS#, R/W, D31–24,
@@ -942,10 +942,10 @@ CIIN# and AVEC#. Record hashes, clock and traces.
    [interface limits](southbridge.md#bench-checks--open) before any
    higher clock trial. Keep all measurements open until captures exist.
 
-**15E remains unmeasured.** After board release, follow the
+**The first kernel message remains unmeasured.** After board release, follow the
 [independent JP2 boot check](monitor.md#bench-checks--open) first.
 Power down, remove JP2 and keep JP1, JP3 and JP4 open. Use the verified
-monitor and a disposable card containing the 15E raw image at LBA 0.
+monitor and a disposable card containing that build's raw image at LBA 0.
 Start at 16 MHz. Assert DTR on J4 CDC 0, issue `load` and `go` and
 capture J5 GP32–35, U1 address, FC, AS#, R/W, D31–24, CIIN# and
 TP33–35. Require entry 00010000, one exact pre-MMU line as above,
@@ -954,10 +954,10 @@ low on those cycles and no BERR#. With caches off, confirm repeated
 fetches at `leo_wait` and no further I/O. Repeat at the upper clock
 only after timing qualification.
 
-**15F remains unmeasured.** Repeat the [independent boot and
+**The MMU handoff remains unmeasured.** Repeat the [independent boot and
 monitor checks](monitor.md#bench-checks--open) at 16 MHz first. With
 power off remove JP2, leave JP1, JP3 and JP4 open, then boot the
-15F image over the monitor's SD path. Capture J4 CDC 0, TP99/100,
+diagnostic image over the monitor's SD path. Capture J4 CDC 0, TP99/100,
 TP33–35, U1 FC2–0, CIIN#, address and D31–24. Require exactly one
 pre-MMU and one post-MMU message in order, matching the
 [simulated SD boot](#simulated-sd-boot).
@@ -965,24 +965,24 @@ Console transactions must be supervisor data bytes to E0000010/11,
 CIIN# low, with no BERR# or simultaneous responders. Confirm the
 controlled fault separately against the [bus limits](bus.md#bench-checks--open).
 
-For the 15C cases on a first article, use the 15F diagnostic with
+For the supervisor faults on a first article, use the MMU diagnostic with
 the handler logging SR, PC, SSW, fault address, SP and result on J4.
 Probe U1 AS#, FC2–0, R/W, address and data, TP35 BERR# and TP92
 ROM_OFF. Inhibit caches for the capture. Repeat the two remaps and
 data faults above. Require the two return values and data words in
 order, one vector 2 per fault, no external BERR# for an MMU violation,
 no write to 0011B008 during the protected access, then a single
-successful store of 89ABCDEF after repair. The standalone 15C address
+successful store of 89ABCDEF after repair. The standalone test's address
 00023008 falls in kernel text here. Use the physical page addresses
-in the 15F transcript. Check MMUSR 0402 then 0802 and results ABCDEF01
+in the [handoff transcript](#simulated-sd-boot). Check MMUSR 0402 then 0802 and results ABCDEF01
 then 89ABCDEF. Decode the actual frames against Table 8-6. A format B
 store can save PC 000100BE instead of the format A boundary PC 000100C0.
 Require the final return from the LWP0 stack at 00125FB0 to the loop at
 000100A2, with SP restored to 00125FB4 and no further I/O. Keep these
 checks open until captures exist.
 
-For 15D, repeat the [JP2 and SD procedures](monitor.md#bench-checks--open)
-with the Step 14 image. Require latch 01 then 03, one offline fault
+For the board and peripherals, repeat the [JP2 and SD procedures](monitor.md#bench-checks--open)
+with the monitor's test image. Require latch 01 then 03, one offline fault
 with JP2 fitted and exactly one `payload OK` with JP2 open. Repeat
 the [edge 63/64 test](bus.md#bench-checks--open) using scratch only.
 Then use `build/review/board/sd.img` with the radio disconnected.

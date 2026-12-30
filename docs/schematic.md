@@ -1,9 +1,9 @@
 # Schematic and service access
 
-**Revision D · engineering hold.** Use [onboard USB-C power](integrated-power.md).
-Leave J1 and J10 unpopulated. No external rail harness is fitted.
+**Design complete. Engineering hold.** The board takes [USB-C power](usb-power.md)
+at J9. Leave J1 and J10 unpopulated.
 
-**Step 9 · Design complete.** Open `hardware/leo68k.kicad_pro` in KiCad 9.
+Open `hardware/leo68k.kicad_pro` in KiCad 9.
 The root sheet indexes six circuits. Boxed labels connect sheets, plain
 labels stay local and # marks active low. Each 74-series symbol shows a
 complete package, including its power pins. Follow the number at the
@@ -19,15 +19,14 @@ wire to find the corresponding column in the gate list.
   programs the RP2354B only.
 - ERC found **zero errors and zero warnings**. The exported XML covers
   all **1,694 pins of the 107 logic packages**, including unused pins.
-  Thirteen schematic tests check the exported circuit and BOM.
+  The schematic tests check the exported circuit and BOM.
 - U2's skew specification applies to equal 10 pF loads. Our four branches
   budget 35–45 pF. Receiver skew remains a qualification risk. The
   filtered RP supply also needs headroom at the low rail corner.
-- [Step 14D](power.md) changes C27 to 10 µF. Screen C26, C27,
-  L1 and both divider resistors across their full operating range.
-- The 553 BOM references include 98 probe pads. [Step 14B](mechanical.md)
-  reviewed 50 assignments and changed U1, J2, RN1–18, U5, U187, X1, Y1
-  and LED1 lands. Do not order from this BOM.
+- Screen C26, C27, L1 and both divider resistors across their full
+  [operating range](power.md#regulator-and-reset).
+- The 555 BOM references include 98 probe pads. The [mechanical
+  review](mechanical.md) covers 59 land assignments. Do not order from this BOM.
 - The [four indicators](board-review.md#four-indicators) include
   PERIPH_OK from IO to Control on a sheet connection.
 
@@ -71,20 +70,22 @@ AUX supplies the clock and watchdog. Require
 3.3 V ±5% AUX. Design 3V3 for 3.25–3.465 V at R35. It feeds the
 interface and peripherals. No energy comes from J4 VBUS or SWD VTREF.
 The [core estimate](parts.md#loading-and-supply) of 1.621 A excludes
-logic, switching and peripherals. Size the supply, cable, contacts and
-protection after the complete load and inrush review.
+logic, switching and peripherals. See [board power](power.md#supply-calculations)
+for the complete load and inrush budget.
 
-1. Assert MR# before raising VCC. Bring VCC above the maximum AUX
-   output swing but below 4.75 V while starting AUX. The external
-   sequencer must allow X1 and U2 to settle before VCC reaches 4.75 V.
+The [onboard supply](usb-power.md#startup-clock-and-reset) must meet this sequence.
+
+1. Assert MR# before raising VCC. Start AUX with VCC above the maximum AUX
+   output swing but below 4.75 V. U302's soft start must allow
+   X1 and U2 to settle before VCC reaches 4.75 V.
    Qualify this ramp and the clock input voltage against actual devices.
 2. Finish the ramp to 5.00–5.25 V at startup. Enable 3V3 only with
    VCC valid and the bus idle in reset. After all rails and clocks
-   qualify, release MR# following at least 100 µs low. U187 and the
+   qualify, release MR# after at least 100 µs low. U187 and the
    [startup chain](local.md#power-and-external-reset) then release the CPU.
-3. Shut down in reverse. Assert MR#, wait for reset and bus isolation,
-   remove 3V3 before VCC leaves tolerance, then stop AUX as VCC falls
-   below operating voltage while still above the clock swing. Discharge
+3. On loss of power MR# must assert and the bus drivers isolate before
+   3V3 or VCC leaves tolerance. There is no stored energy for an ordered
+   stop, so [qualify the decay](usb-power.md#energy-and-heat). Discharge
    U4.61 below 0.87 V before a new cold start. Disconnect external
    drivers or leave them high impedance while their target rail is off.
 
@@ -108,7 +109,7 @@ from the operating envelope. Verify ramps and rail faults before release.
 | AVREG | With the original 3.135 V lower limit any R35 drop could violate U4.61. Assume ≤3 mA, compared with the manufacturer's 220 µA USB idle example. At 3.25 V, 3.25 − 33 × 1.01 × 0.003 = 3.150 V, about 15 mV above minimum. Verify current and ripple. Nominal R35 × C28 is 155 µs. |
 | Crystal | Y1 ABM8-272-T3, 12 MHz, 10 pF load. Two 15 pF capacitors in series give 7.5 pF. Assume 2.5 pF stray and 1 kΩ damping. Verify oscillation, drive and USB frequency across corners. |
 
-Carry the [Step 7 margins](timing.md) and [Step 8 load limits](southbridge.md#electrical-limits)
+Carry the [timing margins](timing.md) and [interface load limits](southbridge.md#electrical-limits)
 forward. Include socket, pack, pad, probe and routing capacitance in
 the existing allowances, especially 4 pF total on D24 and D25. Use
 in-line pads with no long stubs. The RC calculations and DC checks
@@ -121,7 +122,7 @@ do not establish transient performance.
   programmer with a 600 mil DIP socket, erase, blank-check, program and compare
   all 524,288 bytes. Refit with correct pin 1 orientation. The board drives pins 22, 24 and 31 separately. The programmer must control
   those three pins separately. Never drive the installed memory bus
-  with a programmer. See the [socket drawing and outstanding checks](layout.md#mechanical-assumptions).
+  with a programmer. See the [socket drawing and outstanding checks](mechanical.md#u3-flash).
 - **RP supply.** Use shielded, marked L1 AOTA-B201610S3R3-101-T
   (3.3 µH ±20%, DCR ≤250 mΩ, saturation ≥1.5 A). C27 10 µF nominal, ≥4.7 µF effective,
   ESR ≤50 mΩ. C26 is 4.7 µF ±20%, ESR ≤250 mΩ and ESL ≤6 nH.
@@ -152,8 +153,8 @@ Run `make check-schematic erc review` then
 `/usr/bin/python3 -m unittest discover -s tests -p test_schematic.py -v`.
 Use the [full workflow](../hardware/README.md#local-checks) for regressions.
 
-**Static checks.** KiCad 9.0.2 exported a seven-page schematic, 553 BOM
-entries, 587 named nets and 170 isolated contacts. The XML comparison
+**Static checks.** KiCad 9.0.2 exported a seven-page schematic, 555 BOM
+entries, 589 named nets and 171 isolated contacts. The XML comparison
 checks every numbered column in `dram.csv`, `refresh.csv`, `local.csv`
 `interface.csv` and `reset.csv` against its actual U reference. CLK is the only
 split signal and the four physical loads are checked separately.
@@ -172,7 +173,7 @@ The 98 test points remain in the BOM and are excluded from machine placement.
 both banks, refresh and timeout with the peer absent. These are digital
 models of the pin lists. They omit analog ramps, oscillator startup,
 regulator stability, parasitics, module behavior and instruction execution.
-The test ROM and emulated boot belong to Steps 10 and 12.
+See the [test ROM](rom.md) and [core bring-up](bringup.md) for the emulated boot.
 
 ## Bench checks — open
 
@@ -185,7 +186,7 @@ at 16 MHz and repeat at the upper target only after timing qualification.
 | With power disconnected check U1, J2, U3 and U4 orientation and continuity against the XML. Lift U3 and verify programmer access. | All intended contacts continuous, all documented opens isolated. Full image byte comparison identical. U3.31 high with JP4 open. |
 | With JP2 fitted, capture TP2/3/4, U4.61, TP104 and J1.9 through slow and fast power cycles with USB present and absent. Monitor supply currents and U189.19, U190.1. | Sequence above, VCC 4.75–5.25 V in operation, AUX 3.135–3.465 V, 3V3 3.25–3.465 V, AVREG 3.135–3.63 V and DVDD 1.05–1.16 V. No back-power, spurious ACK or bus enable during reset. |
 | Deskew active probes at TP21–24 and receivers U1.E1, U188.1/.13, U129.2, U134.11 and U179.11. Trigger on supply rise. Check TP8, TP10, TP11 and TP106. | Clock stable by 4.75 V, 40–80 ns period, 19–61 ns phases, ≤4 ns edges and ≤0.5 ns receiver skew. Reset held ≥520 valid clocks and ≥100 µs, HALT# released first, RUN ≤0.8 V. |
-| Capture TP93/94, TP30–35, TP40–48 and TP92 during independent boot. Repeat with U4 absent and a stalled I/O read. Then short JP1 for ≥100 µs. | Correct vectors, eight initial refreshes per bank then ≥2048 per bank per 32 ms, 64-clock stall decision, no simultaneous DSACK and BERR, reset restores alias. Run the [independent RAM test](bringup.md#bench-checks--open) with the Step 10 image. |
+| Capture TP93/94, TP30–35, TP40–48 and TP92 during independent boot. Repeat with U4 absent and a stalled I/O read. Then short JP1 for ≥100 µs. | Correct vectors, eight initial refreshes per bank then ≥2048 per bank per 32 ms, 64-clock stall decision, no simultaneous DSACK and BERR, reset restores alias. Run the [independent RAM test](bringup.md#bench-checks--open) with the test ROM. |
 | Remove JP2 and attach 3.3 V SWD at J3. Read the device ID twice. Capture GP47 with J4 unplugged and plugged. Pulse RUN during traffic and repeat the [interface checks](southbridge.md#bench-checks--open). | Both ID reads identify the target, GP47 ≤0.8 V absent and ≥2.0 V present, never above 3V3. RUN alone never asserts TP10 or changes TP92. No stale ACK or contention. |
 
 ## Sources

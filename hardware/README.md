@@ -2,19 +2,21 @@
 
 **Engineering hold.** Run `make jlc-review` for a local engineering package. See the [fabrication checklist](../docs/fabrication.md) before using any plots or parts lists.
 
-## Revision D motherboard
+## Motherboard
 
-Open `leo68k.kicad_pro`. J9 is the [onboard USB-C supply](../docs/integrated-power.md).
-Leave J1 and J10 unpopulated. The [sourcing and programming review](../docs/rev-d-sourcing.md)
-specifies the fixture. The C loom, wire list and controller are historical only.
+Open `leo68k.kicad_pro`. J9 takes [USB-C power](../docs/usb-power.md).
+Leave J1 and J10 unpopulated. [Sourcing and programming](../docs/sourcing.md)
+specifies the J10 fixture. `pd-wiring.csv`, `J1-guide.scad` and
+`firmware/power/` belong to a retired external supply. Never use them with
+this board.
 
 The [schematic](../docs/schematic.md) has six populated child sheets.
-The [routed board](../docs/rev-d-routing.md) uses four layers in a 204 × 155 mm
+The [routed board](../docs/layout.md) uses four layers in a 204 × 155 mm
 outline. Edit placement and tracks directly in `hardware/leo68k.kicad_pcb`.
 The [mechanical review](../docs/mechanical.md) records socket and process limits.
-Follow [Steps 14A–14V](../PLAN.md#before-fabrication) before fabrication.
-Revision D retains the [four indicators](../docs/board-review.md#four-indicators)
-and [power and protection changes](../docs/power.md). The 3D views use
+Work through the [release checklist](../docs/fabrication.md#release-checklist-in-dependency-order)
+before fabrication. See also the [four indicators](../docs/board-review.md#four-indicators)
+and [board power](../docs/power.md). The 3D views use
 generic 0603 LED models. Missing bodies and approximate package models
 make them unsuitable for fit checks. Use the drawings and assembly PDFs.
 
@@ -33,16 +35,15 @@ in the [design record](../docs/README.md).
 
 The [leo68k artwork](../docs/leo68k.svg) is embedded in the root schematic
 and drawn as a single colour on the front silkscreen. The board title block
-and silkscreen identify Revision D dated 2026-12-29. Keep these in sync when
-issuing a revision. The date identifies the design, independent of the plot
+and silkscreen carry the design's revision letter and date. Keep these in sync when
+issuing a new one. The date identifies the design, independent of the plot
 or fabrication date. Both pages of the assembly PDF include the
 [corresponding silkscreen](../docs/layout.md#assembly-legends). The back
 view is mirrored for reading from the underside. Use the [test point
 map](../docs/layout.md#finding-a-test-point) and [header and control guide](../docs/layout.md#external-controls-and-pin-legends) to locate the 98 numbered
 probe pads. Keep their reference fields visible on the same side as the pad.
 
-[Step 14S](../docs/rev-d-sourcing.md) updates the sourcing and electrical
-checks. Run `make jlc-review` for the quote subset, component limits and
+Run `make jlc-review` for the quote subset, component limits and
 rail budgets. The separate build list covers equipment, harnesses
 and modules. Only the candidate lists and drawings are published on Pages.
 
@@ -68,7 +69,7 @@ and keeps CLI preferences under build/home.
 | make check-schematic | Verify the committed sheets and symbol library against the source tables |
 | make review | Schematic and four-page copper PDFs, XML netlist and CSV BOM |
 | make layout | Review exports plus assembly drawings, positions, routed lengths, spans and bypass distances in layout/ |
-| make verify-candidate | [Step 14G verification](../docs/fabrication.md#reproduce-the-review) including DC meshes, contention and checksummed evidence under `build/verification/`. Requires SciPy and Pillow in the KiCad Python environment, both cross toolchains and the site tools. |
+| make verify-candidate | [Candidate verification](../docs/fabrication.md#reproduce-the-review) including DC meshes, contention and checksummed evidence under `build/verification/`. Requires SciPy and Pillow in the KiCad Python environment, both cross toolchains and the site tools. |
 | make order-snapshot | Refresh the drawings and [HOLD files](jlcpcb/README.md) after committing design inputs. Requires full Git history. |
 | make order-check | Compare a fresh review against the tracked candidate without updating it. |
 | make jlc-review | Local engineering archive under `build/jlcpcb/`, including routed loads and timing, return paths, supply necks, USB and via registration screens. Never submit the HOLD archive. |

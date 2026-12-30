@@ -174,6 +174,6 @@ def draw_supply(board):
     supply = Supply(board)
     supply.input()
     supply.rails()
-    board.note(17, 275, "J9 only   /   Program U300 via J10 with J9 at 5 V. Use 3V3 I2C. PDO2 = 20 V 3 A. See integrated-power.md.")
+    board.note(17, 275, "J9 only   /   Program U300 via J10 with J9 at 5 V. Use 3V3 I2C. PDO2 = 20 V 3 A. See usb-power.md.")
     board.note(17, 283, "JP2 independent boot   /   U304 watches CLK.0. U305 inhibits VCC above 4.4 V without clock.")
     board.note(17, 291, "U306 PG and U307 clamp MR#   /   No shutdown hold-up. Check rail decay before release.")

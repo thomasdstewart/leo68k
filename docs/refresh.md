@@ -1,6 +1,6 @@
 # DRAM refresh and arbitration
 
-**Step 5 · Design complete.** The [normal controller](dram.md) and
+**Design complete.** The [normal controller](dram.md) and
 refresh logic share the continuous local CPU clock. The RP2354B can
 remain in reset. No interrupt, software service or external bus grant
 is needed.
@@ -28,8 +28,8 @@ PGOOD is a **local** active-high supervisor output. Keep it low until
 Require at least one full valid clock period of clear before release.
 Keep memory selects inactive during the rail ramp. The [startup circuit](local.md#power-and-external-reset)
 holds CPU RESET# and HALT# through CPU_OK, including ≥520 valid clocks
-and ≥100 µs. Qualify the [external sequencer](schematic.md#power-and-clock)
-and repeat the release checks with the proposed indicator loads.
+and ≥100 µs. Qualify the [supply sequence](schematic.md#power-and-clock)
+and repeat the release checks with the indicator loads.
 The RESET# net in the DRAM pin list clears the normal sequencer only.
 Do not feed the bidirectional CPU reset pin, a peripheral RESET
 instruction, HALT or I/O wait back into PGOOD.
@@ -105,7 +105,7 @@ sufficient supply capacity. Check equivalents individually.
 
 ## CPU arbitration
 
-The Step 6 interface supplies one synchronous, one-clock REQ per
+The [local controller](local.md) supplies one synchronous, one-clock REQ per
 legal, initialized DRAM beat, including each split transfer. Allow
 up to eight clocks from [bus acceptance](bus.md#interrupts-and-faults)
 through sampling REQ. Qualify address, function code, overlay, SIZ,
@@ -155,7 +155,7 @@ The divider is exact in CLK cycles. Its only time uncertainty is the
 input clock and pin delay. Include frequency tolerance, drift and
 jitter in **every** 40–80 ns period, with high and low each 19–61 ns.
 At 16 MHz −50 ppm the period is about 62.5031 ns before jitter.
-A nominal 25 MHz +50 ppm fails the 40 ns limit. The Step 1 example
+A nominal 25 MHz +50 ppm fails the 40 ns limit. The [example](parts.md#clock-and-reset)
 of 24.9 MHz ±50 ppm allows about 0.159 ns of period shortening.
 
 After warm-up the low seven bits visit each phase exactly once per
@@ -188,7 +188,7 @@ of one refresh per frame.
 
 ### Pin timing and load budgets
 
-Use [Step 4's allocation method](dram.md#calculations). All values
+Use the [DRAM controller's allocation method](dram.md#calculations). All values
 below are ns at 4.75–5.25 V and 0–70 °C. For CBR budget U134, U140,
 U127/128 and routing at 11 + 8.5 + 9 + 5 = **33.5**. For normal
 RAS#, CAS# and WE# use 43, 51 and 71.1. At each boundary subtract
@@ -221,7 +221,7 @@ at least 7T − 33.5 = 246.5 ns (minimum 5). After allowing tOFF of
 | Longest phase decode to register | 11 + 8.5 + 5.5 + 5 + 4 | 6 |
 | PEND via AND and OR | 11 + 9 + 9 + 5 + 4 | 2 |
 | WINDOW# to GO | 11 + 8.5 + 9 + 5 + 4 | 2.5 |
-| GO to Step 4 input including its 22 ns requirement | 11 + 4 + 22 | 3 |
+| GO to DRAM sequencer input including its 22 ns requirement | 11 + 4 + 22 | 3 |
 | DONE via U133 to SYNC8 | 11 + 14 + 5 + 4 | 6 |
 
 REQ must be stable 9 + 9 + 5 + 4 = 27 ns before its sampling edge.
@@ -267,7 +267,7 @@ for the following checks, also included in `make check`.
 This is settled logic with a qualified CPU interface. The model omits
 analog effects, gate delays, power ramps, CPU execution and DRAM cells.
 The 32 ms result follows from periodicity and Micron's internal address
-counter. Step 6 supplies local bus gates. See [Step 7](timing.md) for skew,
+counter. The [local controller](local.md) supplies the bus gates. See [timing](timing.md) for skew,
 loads, pulse checks and reset timing.
 
 ## Bench checks — open
@@ -290,7 +290,7 @@ Use a scope at the receivers and a logic analyzer for long captures.
   Fast Page Mode AC table, ICC8 and notes 4, 6–10, 13, 24–25.
   See the [32 MB diagram][block] and [CBR waveform][cbr].
 - Motorola MC68030EC/D Rev. 1 [p. 5][clk] and [pp. 6–9][ec],
-  [UM][um] pp. 7-36, 7-42 and 7-103. See [Step 1](parts.md)
+  [UM][um] pp. 7-36, 7-42 and 7-103. See [core parts](parts.md)
   for clock tolerance and reset assumptions.
 - TI [SN74F161A SDFS056B][161] pp. 1, 6–7. CLK to Q 2.7–11 ns,
   carry 4.2–15 ns, ENP setup up to 11.5 ns, hold 0, clear recovery
@@ -300,7 +300,7 @@ Use a scope at the receivers and a logic analyzer for long captures.
 - TI [SN74AHCT164 SCAS980][164] pp. 3–6. CLK to Q 1–14 ns,
   data setup/hold 4.5/0 ns, clear recovery 2.5 ns, pulses ≥5 ns.
   [SN74AHCT08 SCLS237P][08] pp. 3, 5–6, AND 1–9 ns.
-  For U134–136, U139–140 and U142 see the [Step 4 TI tables](dram.md#ti-pin-and-timing-references)
+  For U134–136, U139–140 and U142 see the [DRAM controller TI tables](dram.md#ti-pin-and-timing-references)
   for SCLS375G pp. 3, 5–6, SCLS232R pp. 3, 5 and SCLS248O pp. 3, 5.
 
 [pins]: https://github.com/thomasdstewart/leo68k/blob/main/spec/refresh.csv

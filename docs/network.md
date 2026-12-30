@@ -1,6 +1,6 @@
 # NetBSD PPP and Wi-Fi gateway
 
-**Step 18 complete in simulation.** The ESP32-C3 firmware also
+**Complete in simulation.** The ESP32-C3 firmware also
 cross-builds for RISC-V. Physical USB, UART, carrier and RF checks
 remain [open](#bench-checks-open). The [fabrication hold](fabrication.md)
 still applies.
@@ -27,9 +27,9 @@ still applies.
 
 ## Build and repeat
 
-Use Linux with the [Step 16 prerequisites](netbsd.md#build-and-boot).
+Use Linux with the [shell build prerequisites](netbsd.md#build-and-boot).
 Reuse the pinned source, reference tools and userland if current.
-Rebuild the emulator for the new serial adapter. Run these commands
+Rebuild the emulator so it includes the serial adapter. Run these commands
 from the repository root.
 
 ```sh
@@ -88,7 +88,7 @@ IDF_COMPONENT_MANAGER=0 IDF_PYTHON_CHECK_CONSTRAINTS=no make esp32c3
 ```
 
 A fresh output directory reproduced the bootloader, partition table
-and application hashes from the initial cross-build. The [Step 19 build](verification.md)
+and application hashes from the initial cross-build. The [clean build](verification.md)
 also reproduced the application hash with these pins. The vendor
 constraints download still returned HTTP 403. Repeat the dependency
 check with that file before release.
@@ -236,8 +236,8 @@ USB enumeration and the real UART clocks, peripheral drivers and RF.
 
 See `build/netbsd/network/` for `boot.txt`, `usb.log`, `uart.log`,
 the corresponding `.cpu` counters, build logs and checksums. Repacking
-the same kernel and root reproduced all three image hashes. See [Step 19](verification.md)
-for the independent rebuild and boot results.
+the same kernel and root reproduced all three image hashes. See [clean build
+verification](verification.md) for the independent rebuild and boot results.
 
 | Artifact | SHA-256 |
 | --- | --- |
@@ -252,14 +252,14 @@ for the independent rebuild and boot results.
 No measurements exist. After release, record board, carrier and chip
 revisions, image hashes, clock, probe skew, captures and console logs.
 Start at 16 MHz, JP1, JP3 and JP4 open. Change jumpers, cables and
-carriers with power off. Use the [power procedure](power.md) and do
+carriers with power off. Use the [power procedure](usb-power.md#bench-checks--open) and do
 not drive an unpowered board.
 
 | Procedure and probe points | Pass limits |
 | --- | --- |
 | Fit JP2 and run the [independent diagnostic](bringup.md#bench-checks--open) with the radio absent. Observe LED1, RESET# and HALT#. Repeat with the approved carrier. Remove JP2 for the monitor tests. | CPU tests all 32 MiB and executes from RAM with U4 held in reset. No unintended CPU reset or halt. With the bridge running, reach the shell before starting PPP. |
 | With no carrier, connect isolated 3.3 V USB UART RX to J6.3, TX to J6.4 and ground to J6.2/6. Leave VCC and EN disconnected. Scope both directions. Use Linux `pppd` on the adapter with `115200 local noauth nocrtscts nodetach 10.68.0.1:10.68.0.2 novj noccp` in the isolated lab. | 8N1, 8.51–8.85 µs bit period (provisional ±2% screen), no framing errors or back-power. Negotiate the expected addresses. J4 CDC 0 accepts shell input and CDC 1 answers `?` independently. |
-| Substitute the commissioned carrier. Probe J6.1 relative to J6.2/6, J6.5 and J6.3/4 during startup, association and transmit bursts. Check antenna clearance east of X 220 from the northwest edge. | Stay within the proposed 600 mA allocation and 3.25–3.465 V screen at J6 and the approved carrier limits. No brownout, unintended reset, serial diagnostics on UART1 or traffic before guest negotiation. |
+| Substitute the commissioned carrier. Probe J6.1 relative to J6.2/6, J6.5 and J6.3/4 during startup, association and transmit bursts. Check antenna clearance beyond the east edge against the [carrier envelope](mechanical.md#harness-and-enclosure). | Stay within the proposed 600 mA allocation and 3.25–3.465 V screen at J6 and the approved carrier limits. No brownout, unintended reset, serial diagnostics on UART1 or traffic before guest negotiation. |
 | On each path route DNS at 1.1.1.1 to a controlled lab resolver and supply the echo service above. Run `netcheck`, drop one response and capture the uplink. Disable the AP through LCP termination, type shell arithmetic, restore the AP and repeat. | Exact address and 256-byte response on attempt 2 after loss. On Wi-Fi the uplink sees only the station source. Console stays responsive. Automatic reconnection and successful first-attempt echo within 60 s of AP restoration (proposed limit). |
 | Stream both ways while exercising console and SD reads. Repeat during controlled writes on disposable media. Capture GP30, TP99/100, TP33–35, supervisor accesses to E0000020–23 and CDC 1 service maximum. | No overrun, lost bytes, unexpected BERR or cross-port data. Drain RX before queue capacity is exhausted. Only level 2 vector 26. Service ≤280 RP clocks at 144 MHz and IO_ACK stable ≥5 ns before edge 61. Apply all [bridge limits](firmware.md#bench-checks--open). |
 

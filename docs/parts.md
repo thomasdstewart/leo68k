@@ -1,6 +1,6 @@
 # Core parts and clock limits
 
-**Step 1 · Data sheet review complete.** Start at 16 MHz. The parts below have been
+**Data sheet review complete.** Start at 16 MHz. The parts below have been
 checked against manufacturer specifications. Physical samples, [socket
 fit](mechanical.md) and electrical measurements remain open.
 
@@ -21,7 +21,7 @@ fit](mechanical.md) and electrical measurements remain open.
   flash startup. Initialize DRAM separately before the first RAM access.
 - **Boot flash.** Two periods from the CPU clock edge leave a 12 ns
   deficit at 25 MHz before decode or routing delays. The
-  [local controller](local.md#timing-calculations) now waits four clocks
+  [local controller](local.md#timing-calculations) waits four clocks
   from FSEL to ROM_ACK. Verify the loaded path at U3 and U182.
 - **DRAM.** The CPU guarantees a high of 2.4 V and the SIMM requires
   2.4 V. Direct writes have **zero guaranteed high-level noise margin**.
@@ -40,7 +40,8 @@ All [bench checks](#bench-record--all-open) remain open.
 | Boot | Microchip SST39SF040-70-4C-PHE | Removable commercial PDIP. Confirm socket and flash availability separately. |
 
 The [bus decoder](local.md) and [DRAM controller](dram.md) use these inputs.
-See the [Step 14C parts review](qualification.md) for procurement and qualification.
+See [parts qualification](qualification.md) for electrical limits and
+[sourcing](sourcing.md) for procurement.
 Keep clock, reset supervision, flash selection, reset overlay,
 refresh, timeout and LED on the 5 V side. Use ordinary 74-series counters,
 flip-flops, muxes, buffers and gates. Keep the I/O transceivers disabled by
@@ -128,7 +129,7 @@ PH
 ```
 
 Connect A0–A18 directly in bit order. Route DQ0–DQ7 to CPU D24–D31
-through the [Step 6 buffer](local.md#flash-and-local-outputs).
+through the [flash buffer](local.md#flash-and-local-outputs).
 Use CE# for decode, OE# for qualified reads and default WE# high even
 while the bus floats. Provide a way to program the flash before first
 boot without depending on the I/O controller. UM p. 7-7 Table 7-1 gives
@@ -336,8 +337,8 @@ minimum RAS precharge, leaving no allowance for skew.
 
 ## Simulation
 
-Step 1 covers part limits and arithmetic checks. See [Step 5](refresh.md)
-for arbitration and refresh coverage and [Step 7](timing.md) for gate
+This page covers part limits and arithmetic checks. See [refresh](refresh.md)
+for arbitration and refresh coverage and [timing](timing.md) for gate
 delays, fan-out and bus turnaround.
 
 ## Bench record — all open
@@ -355,7 +356,7 @@ Repeat at the upper target only after clock and bus budgets pass.
 | Flash and overlay | Probe PDIP 22, 24, 31, A0–A18, D31–D24, CPU AS J2, DS K2, DSACK1 G2 and DSACK0 F1. Trigger on reset release with known vectors and capture the first fetch in high ROM. | No reads before 100 µs. WE# high, DSACK1:0 = 10 in physical levels. Bytes 0–7 equal the programmed vectors in order. First instruction address matches the high-ROM PC. Meet the read, setup and release limits above with no overlap. |
 | Current | Measure individual CPU, flash and SIMM rail shunts at idle, repeated reads and refresh. For data-sheet comparison reproduce the specified temperature, frequency and loading in a fixture. | Under SF Table 7 conditions read ≤25 mA, program/erase ≤35 mA. EC p. 5 CPU dissipation ≤2.6 W at 0 °C under specified conditions. SIMM ≤1048 mA average at ICC4 or ICC8 conditions. Total supply limit open. No acceptance from estimated current alone. |
 | SIMM interface | Probe DQ at the module and CPU, address, WE#, CAS# and RAS# during alternating reads and writes to both banks. Measure at the receiver under worst loading. | SIMM inputs ≤0.8 V low and ≥2.4 V high with positive measured margin. Check every timing limit above, including output release before the next driver enables. |
-| Independent RAM | Probe module supplies 10/30/59 against 1/39/72, RAS 33/34/44/45, CAS 40–43 and WE 47 after pin verification. Capture initialization and rolling refresh during RAM traffic and HALT. Run the ROM test with I/O held reset and observe the local LED and RAM instruction fetch. | ≥8 startup refreshes per bank after ≥100 µs, WE high, then ≥2048 per bank in every 32 ms. Zero mismatches across 32 MiB, pass LED and execution from DRAM. Use the [Step 12 procedure](bringup.md#bench-checks--open). |
+| Independent RAM | Probe module supplies 10/30/59 against 1/39/72, RAS 33/34/44/45, CAS 40–43 and WE 47 after pin verification. Capture initialization and rolling refresh during RAM traffic and HALT. Run the ROM test with I/O held reset and observe the local LED and RAM instruction fetch. | ≥8 startup refreshes per bank after ≥100 µs, WE high, then ≥2048 per bank in every 32 ms. Zero mismatches across 32 MiB, pass LED and execution from DRAM. Use the [core bring-up procedure](bringup.md#bench-checks--open). |
 
 [sig]: ../datasheets/mc68030um-07-section-05-signal-description.pdf
 [bus]: ../datasheets/mc68030um-09-section-07-bus-operation.pdf

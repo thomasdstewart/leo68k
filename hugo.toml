@@ -91,14 +91,6 @@ source = "hardware/build-list.csv"
 target = "static/downloads/build-list.csv"
 
 [[module.mounts]]
-source = "hardware/pd-wiring.csv"
-target = "static/downloads/pd-wiring.csv"
-
-[[module.mounts]]
-source = "hardware/J1-guide.scad"
-target = "static/downloads/J1-guide.scad"
-
-[[module.mounts]]
 source = "hardware/mounting.svg"
 target = "static/downloads/mounting.svg"
 

@@ -1,16 +1,16 @@
 # RP2354B I/O firmware
 
-**Step 13 · Service timing checked in the linked-image model.** The
+**Service timing checked in the linked-image model.** The
 RP2354B image builds and the register handlers pass simulation.
 The physical timing and peripheral checks remain open.
 
 ## Key findings
 
-- The 14T base model gives **201 cycles at 144 MHz**. Three additional
+- The base model gives **201 cycles at 144 MHz**. Three additional
   waits per memory instruction use 279 of 280 cycles. One cycle is
   about 6.94 ns. Qualify actual arbitration and timing before release.
 - The linked Cortex-M33 code returns ID `4C`, ABI `01` and features `7F`.
-  All 192 decoded offsets match the [Step 8 reset image](southbridge.md#register-contract).
+  All 192 decoded offsets match the [register contract's reset image](southbridge.md#register-contract).
   Scratch at `03` and diagnostic scratch at `A1` are independent.
 - Core 1 polls PIO0 SM0 from SRAM. Core 0 runs USB, UART1, SPI0 and I²C1.
   An SD timeout leaves the CPU register path available. The register
@@ -47,7 +47,7 @@ and initializes its TinyUSB submodule. For an existing checkout set
 `PICO_SDK_PATH` and run `make firmware`. The custom board selects
 the B package, Arm secure target, 12 MHz crystal and 2 MiB internal
 flash. Use A3 or later silicon. The build uses the generated register
-header and assembles the same eight instructions as Step 8.
+header and assembles the eight instructions of the [PIO program](southbridge.md#pins-and-pio).
 
 The review artifact under `build/review/firmware/` includes
 `leo_io.elf` for SWD, `leo_io.bin`, `leo_io.dis`, `instructions.csv`, `service.csv`
@@ -100,7 +100,7 @@ The 68030 has 56 periods from request to the last ACK setup edge.
 At 25 MHz this gives 2,240 ns. Subtract 74.7 ns for logic, wiring
 and setup per the [interface calculation](southbridge.md#time-budgets).
 At 144 MHz the remaining 2,165.3 ns fits 311 whole RP clocks.
-Reserve 20 for PIO, synchronization and pads. The new 280-cycle service
+Reserve 20 for PIO, synchronization and pads. The 280-cycle service
 allocation uses 1,944.4 ns, leaving 82.0 ns after all allowances.
 At 16 MHz the margin rises to 1,342.0 ns. A 100 ppm slow RP clock
 would consume another 0.21 ns. Confirm actual clocks before release.
@@ -132,7 +132,7 @@ Clearing the last event or starting a new job clears its bit. Serial
 and diagnostic causes are evaluated when read. Each queue operation
 uses one snapshot of its producer and consumer indices.
 
-14T stages the tick check once per idle sweep, then runs the timer and
+The loop stages the tick check once per idle sweep, then runs the timer and
 panel on successive empty polls when due. It still updates IRQ after TX.
 The poll boundary is at the RX status read. Both return paths include
 the next timestamp sample. Serial IRQ evaluation uses one snapshot of
@@ -193,7 +193,7 @@ check sampled up to 49 instructions in a handler. It omits elapsed time.
 
 The [SD tests](management.md#interrupted-uploads-and-rom-changes)
 exercise ownership, write completion and publication failures. See the
-[separate two-boot test](netbsd.md#17-persistent-sd-root) for file persistence.
+[separate two-boot test](netbsd.md#persistent-sd-root) for file persistence.
 
 The device fixtures exercise RTC leap dates and limits, invalid BCD,
 oscillator stop and an absent RTC. The SPI fixture supplies CSD and

@@ -1,6 +1,6 @@
 # Independent boot ROM
 
-**Step 10 · Design complete.** The destructive diagnostic runs on the
+**Design complete.** The destructive diagnostic runs on the
 MC68030 with the RP2354B held in reset. It needs no serial port, interrupt,
 stack access or peripheral firmware. It replaces the entire contents of
 both DRAM banks. Use it only on a cold start with expendable RAM contents.
@@ -15,7 +15,7 @@ The separate [monitor image](management.md#rom-update) supports protected in-sys
   every longword twice with complementary patterns. Only the routine
   copied to DRAM can light the steady success LED.
 - The built image passed in Unicorn's M68030 CPU model. All 14 diagnostic
-  codes produced the expected groups of LED writes. [Step 12](bringup.md)
+  codes produced the expected groups of LED writes. [Core bring-up](bringup.md)
   also passes with the board models. Physical operation remains open.
 
 ## Build and inspect
@@ -58,7 +58,7 @@ as an ordinary subroutine or enable interrupts.
 
 The image spans `F0000000–F007FFFF`, or 2¹⁹ = 524,288 bytes. Unused
 space after the aligned payload reads `FF`. The linker uses separate
-flash load and RAM execution addresses. In the Step 10 build the copy
+flash load and RAM execution addresses. In this build the copy
 starts at `F0000158`, spans 48 bytes including alignment, and the
 success loop is at `00001026`.
 
@@ -72,7 +72,7 @@ the electrical timing of a real SIMM.
 
 The [monitor heartbeat](board-review.md#monitor-heartbeat) applies only to
 the online monitor prompt. Keep this standalone image independent of USB,
-the RP timer and all new indicators.
+the RP timer and the other indicators.
 
 Count flashes between long dark gaps. A pulse has one unit on and one
 off. Each group adds five dark units. One unit is 65,536 iterations
@@ -115,7 +115,7 @@ the branch back to repeat it.
 
 This model seeds reset state directly and uses flat memory. It does
 not simulate reset-vector bus cycles, cache circuitry, MMU timing,
-CAS wiring, refresh, BERR or waits. Step 12 connects the CPU to the
+CAS wiring, refresh, BERR or waits. [Core bring-up](bringup.md) connects the CPU to the
 board models and replays gate timing at 16 and 25 MHz. The CPU test
 alone makes no clock-rate claim.
 

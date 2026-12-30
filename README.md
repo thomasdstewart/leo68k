@@ -6,33 +6,31 @@ leo68k is a homebrew Motorola 68030 computer for NetBSD. Standard 74-series logi
 
 **First test** — Hold the RP2354B southbridge in reset. The 68030 must still fetch its reset vectors, test all 32 MiB of DRAM and run code from RAM. A local LED shows the result. Run `make bringup` to exercise the [test ROM](docs/rom.md) against the [board models](docs/bringup.md) without hardware.
 
-**Revision D is a single motherboard.** The [onboard USB-C supply](docs/integrated-power.md)
+**One motherboard, two USB-C ports.** The [USB-C supply](docs/usb-power.md)
 uses a 60 W charger offering fixed 20 V at 3 A on J9. J4 USB-C carries console
-and management data. The four-layer board is 204 × 155 mm. The [power routing and inspection](docs/rev-d-routing.md) are complete offline.
-The [14T electrical review](docs/electrical.md) found overlapping regulator and supervisor limits. Assembly qualification remains open. The KiCad project, drawings and [sourcing review](docs/rev-d-sourcing.md) now describe D.
+and management data. The four-layer board is 204 × 155 mm. The [layout](docs/layout.md) is routed and inspected offline.
+The [supply review](docs/usb-power.md#voltage-limits) found overlapping regulator and supervisor limits. Assembly qualification and [sourcing](docs/sourcing.md) remain open.
 
 **Fabrication on hold.** Read the [JLCPCB review and release checklist](docs/fabrication.md) before ordering. The socket, power, signal integrity and sourcing reviews remain open.
 
-The [build plan](PLAN.md) records completed design work for Steps 1–14 and
-the actions each step left open. The [design record](docs/README.md) links
+The [build plan](PLAN.md) records completed and outstanding work. The
+[design record](docs/README.md) links
 the calculations, simulations and unmeasured bench checks. The [NetBSD port](docs/netbsd.md)
-has a working m68k cross-build. [Supervisor MMU tests](docs/netbsd.md#15c-supervisor-emulation)
-and [board boot tests](docs/netbsd.md#15d-board-and-peripherals) pass in
+has a working m68k cross-build. [Supervisor MMU tests](docs/netbsd.md#supervisor-emulation)
+and [board boot tests](docs/netbsd.md#board-and-peripherals) pass in
 simulation. Run `make board-test` to boot the monitor and SD payload.
-The [single-user shell](docs/netbsd.md#16-single-user-shell) boots in
+The [single-user shell](docs/netbsd.md#single-user-shell) boots in
 simulation with either a 3 MiB RAM disk or an [8 MiB persistent SD
-root](docs/netbsd.md#17-persistent-sd-root). [PPP networking](docs/network.md)
+root](docs/netbsd.md#persistent-sd-root). [PPP networking](docs/network.md)
 works in simulation on a second TTY. The [LEO68K
-diagnostic](docs/netbsd.md#15f-mmu-handoff) remains a separate test of
+diagnostic](docs/netbsd.md#mmu-handoff) remains a separate test of
 MMU switching and fault recovery.
 
-**Revision D.** The [four indicators](docs/board-review.md) show 5V,
-RESET, HALT and CPU status. [Step 14D](docs/power.md) adds USB protection,
-revises regulator feedback and specifies the sequenced supply. Check the
-[socket drawings](docs/mechanical.md) and [parts restrictions](docs/qualification.md)
-before release. The [monitor heartbeat](docs/monitor.md#status-heartbeat) shows when the prompt is active.
-[Step 14G](docs/fabrication.md#5--close-design-verification) revises the power routing and tests
-concurrent I/O. Fabrication remains on hold.
+**On the board.** [Board power](docs/power.md) covers the rail budgets,
+copper distribution and USB data protection. The [four indicators](docs/board-review.md) show 5V,
+RESET, HALT and CPU status. The [monitor heartbeat](docs/monitor.md#status-heartbeat) shows when the prompt is active.
+Check the [socket drawings](docs/mechanical.md) and [parts restrictions](docs/qualification.md)
+before release.
 
 ## Design choices
 
@@ -40,13 +38,13 @@ concurrent I/O. Fabrication remains on hold.
 - Start with an RC25 at 16 MHz. Aim for 25 MHz. The RC25 covers both nominal speeds. Allow for tolerance and jitter so no cycle is shorter than 40 ns. The RC33, RC40 and RC50 have higher minimum clocks. Omit the FPU on the first board.
 - Build the northbridge from standard 74-series parts. No FPGA, CPLD or GAL. Each control signal can be traced on the schematic and probed on the board.
 - Keep the CPU clock, reset circuit, flash and DRAM refresh independent of the southbridge.
-- Revision D uses four layers on a 204 × 155 mm board. Plan for double-sided SMT assembly.
+- Use four layers on a 204 × 155 mm board. Plan for double-sided SMT assembly.
 
 ## Architecture
 
 ```mermaid
 flowchart TB
-  pwr["Rev D · J9 USB-C PD supply"] -->|AUX 3.3 V · TP4| clocks
+  pwr["J9 USB-C PD supply"] -->|AUX 3.3 V · TP4| clocks
   subgraph clocks["Clock distribution"]
     osc["16 MHz oscillator"] --> clk["Clock buffer"]
   end
@@ -172,8 +170,8 @@ flowchart TB
 
 ## Power-up, refresh and arbitration
 
-[Revision D](docs/integrated-power.md) integrates the sink and dedicated
-sequencer from the [14K prototype](docs/usb-power.md). Keep J4 for data. **Never connect USB voltage to the J1 pads.**
+The [USB-C supply](docs/usb-power.md#startup-clock-and-reset) starts the clock before
+VCC reaches its operating range and holds reset until the rails are valid. Keep J4 for data. **Never connect USB voltage to the J1 pads.**
 Supply qualification remains open.
 
 ```mermaid
@@ -238,9 +236,9 @@ flowchart TB
 
 ## Parts
 
-Revision D has **121 ICs** across **47 part numbers**. Of the 109 standard 74-series ICs, 91 form the northbridge, 12 connect the southbridge, four qualify remote reset, one senses USB power and one watches the clock. Seven ICs handle power conversion and supervision. The remaining five are the CPU, clock buffer, flash, microcontroller and reset supervisor.
+The board has **121 ICs** across **47 part numbers**. Of the 109 standard 74-series ICs, 91 form the northbridge, 12 connect the southbridge, four qualify remote reset, one senses USB power and one watches the clock. Seven ICs handle power conversion and supervision. The remaining five are the CPU, clock buffer, flash, microcontroller and reset supervisor.
 
-The table groups identical schematic values across both sides of the board. Use the schematic references to find a chip on the [assembly drawing](hardware/leo68k-assembly.pdf). The [sourcing review](docs/rev-d-sourcing.md) covers order suffixes and availability.
+The table groups identical schematic values across both sides of the board. Use the schematic references to find a chip on the [assembly drawing](hardware/leo68k-assembly.pdf). The [sourcing review](docs/sourcing.md) covers order suffixes and availability.
 
 | Qty | Part | Name | Function | Schematic references | JLCPCB |
 | ---: | --- | --- | --- | --- | --- |
@@ -284,7 +282,7 @@ The table groups identical schematic values across both sides of the board. Use 
 | 2 | [SN74LVC244APWR](https://www.ti.com/lit/ds/symlink/sn74lvc244a.pdf) | Octal three-state buffer/driver | Translate I/O address and request signals to 3.3 V | U191, U192 | [C7668](https://jlcpcb.com/partdetail/C7668) |
 | 1 | [SN74LVC245APWR](https://www.ti.com/lit/ds/symlink/sn74lvc245a.pdf) | Octal three-state bus transceiver | Transfer I/O data | U189 | [C7848](https://jlcpcb.com/partdetail/C7848) |
 | 1 | [SN74LVC574APWR](https://www.ti.com/lit/ds/symlink/sn74lvc574a.pdf) | Octal D-type flip-flops with three-state outputs | Capture read data on ACK | U190 | [C7672](https://jlcpcb.com/partdetail/C7672) |
-| 1 | [STUSB4500QTR](docs/integrated-power.md) | USB PD sink | Negotiate J9 power | U300 | [C2678061](https://jlcpcb.com/partdetail/C2678061) |
+| 1 | [STUSB4500QTR](docs/usb-power.md#pd-contract-and-one-time-configuration) | USB PD sink | Negotiate J9 power | U300 | [C2678061](https://jlcpcb.com/partdetail/C2678061) |
 | 1 | [TPS259474LRPWR](https://www.ti.com/lit/ds/symlink/tps25947.pdf) | Latching eFuse | Gate and protect 20 V input | U301 | [C2864845](https://jlcpcb.com/partdetail/C2864845) |
 | 1 | [LMZ23610TZ](https://www.ti.com/lit/ds/symlink/lmz23610.pdf) | 10 A buck module | Supply VCC | U302 | [C2872752](https://jlcpcb.com/partdetail/C2872752) |
 | 1 | [TPS7A2033PDBVR](https://www.ti.com/lit/ds/symlink/tps7a20.pdf) | 3.3 V LDO | Supply AUX | U303 | [C2862740](https://jlcpcb.com/partdetail/C2862740) |
@@ -306,8 +304,8 @@ The schematic has **457 component positions** plus 98 probes. Of these, 426 SMT 
 | J2 | TE 5822021-4 and [Micron MT16D832M-6][simm] | 72-pin, 5 V, 32 MiB, 60 ns FPM SIMM |
 | JP1, JP2, JP3, JP4 | Two-pin shunt headers | Board hold, RP hold, remote reset enable and flash write permission. Ship only JP2 fitted. |
 | Q1 | [JSCJ 2N7002](datasheets/jscj-2n7002.pdf) | Open-drain reset request |
-| J1, J10 | Bare test pads and programming holes | Rail measurement and [U300 programming](docs/rev-d-sourcing.md). Never supply power here. |
-| J9 | [USB-C PD inlet](docs/integrated-power.md) | Fixed 20 V at 3 A |
+| J1, J10 | Bare test pads and programming holes | Rail measurement and [U300 programming](docs/sourcing.md#j10-fixture-and-acceptance). Never supply power here. |
+| J9 | [USB-C PD inlet](docs/usb-power.md#inlet) | Fixed 20 V at 3 A |
 | J3, J8 | SWD and panel headers | Check keying and cable clearance |
 | J4, J5 | USB-C (USB 2.0) and microSD sockets | Console and storage |
 | J6, J7 | ESP32-C3 and [DS3231][rtc] headers | External Wi-Fi and RTC modules |
@@ -351,7 +349,7 @@ The [southbridge](docs/southbridge.md) adds 12 interface packages. It uses a sha
 
 The [DRAM controller](docs/dram.md) uses the [SIMM wiring and byte enables](docs/simm.md). From a qualified grant it launches RAS at edge 1, column select at 3, CAS at 5 and DSACK at 7. Run `make dram` for the read and write traces and timing budgets.
 
-The original Step 1 baseline below excludes gate and board delays. Its single clock from column selection to CAS misses the Step 4 address budget at 25 MHz.
+The baseline below excludes gate and board delays. Its single clock from column selection to CAS misses the [controller's address budget](docs/dram.md#key-findings) at 25 MHz.
 
 | Clock edge | Action | 16 MHz | 25 MHz |
 | ---: | --- | ---: | ---: |
@@ -365,7 +363,7 @@ For the reference SIMM, wait at least 100 µs after power-up. Issue eight refres
 
 ## Console, monitor and network
 
-The [RP2354B firmware](docs/firmware.md) implements the Step 8 register
+The [RP2354B firmware](docs/firmware.md) implements the southbridge register
 interface. Run `make firmware-test` for simulated devices and
 `make pico-sdk firmware` for the Arm build and linked handler checks.
 The linked service model passes at 144 MHz. Bench checks remain open.
@@ -375,16 +373,15 @@ simulation, exercise its commands and start a test ELF from a raw SD
 image. The standalone LED diagnostic remains available with `make rom`.
 
 - **USB console** — The ROM monitor runs on the 68030. Use it to test RAM, inspect memory, load an image and start it. The NetBSD diagnostic polls the same console.
-- **SD update** — Park the monitor with `sd` on CDC 0. [Upload a boot image](docs/management.md#step-17-firmware-and-ownership) over CDC 1 to the inactive slot. The uploader leaves root alone. A mounted SD root blocks updates and remote reset.
+- **SD update** — Park the monitor with `sd` on CDC 0. [Upload a boot image](docs/management.md#firmware-and-ownership) over CDC 1 to the inactive slot. The uploader leaves root alone. A mounted SD root blocks updates and remote reset.
 - **ROM update** — [Program the socketed flash](docs/management.md#rom-update) from the monitor through management CDC 1. Leave JP4 open for write protection. Keep an external programmer and a verified spare.
 - **USB management** — [CDC 1 on J4](docs/management.md#find-and-open-both-ports) talks to the RP2354B while CDC 0 carries the console. Check status with `?`. With JP3 fitted, send [`RESET 68030`](docs/management.md#remote-reset) followed by a newline to restart the board. Leave JP3 open for independent boot. The local LED works with both USB ports offline.
 - **[Network](docs/network.md)** — NetBSD `pppd` uses UART1 through the RP2354B. J6 accepts a 3.3 V USB serial adapter for a Linux peer or an ESP32-C3 Wi-Fi carrier. Both paths have virtual tests. Physical tests remain open.
 
 ## NetBSD boot target
 
-[Step 19 verification](docs/verification.md) records the clean rebuild,
-image checksums and emulated boots. The [14U repeat](docs/verification.md#revision-d-recheck)
-covers routed D. Power faults, physical service timing and 25 MHz
+[Clean build verification](docs/verification.md) records the rebuild,
+image checksums and emulated boots. Power faults, physical service timing and 25 MHz
 qualification remain open. No physical boot
 has been demonstrated.
 
@@ -392,8 +389,8 @@ The `leo68k` machine port reuses [NetBSD/m68k][m68k] startup and MMU code. [virt
 
 1. The ROM monitor reads an ELF kernel from microSD into DRAM.
 2. All four kernels print before and after enabling the MMU. The diagnostic checks remapping and fault recovery.
-3. The [SHELL build](docs/netbsd.md#16-single-user-shell) mounts FFS on `md0a` and runs NetBSD `/bin/sh` on the USB console. Tests exercise the clock, processes, emulated floating point and shell restart.
-4. Run `make netbsd-sd` after the [build prerequisites](docs/netbsd.md#17-persistent-sd-root). SDROOT writes and syncs a file on `leosd0a`, then verifies it on a second cold boot.
+3. The [SHELL build](docs/netbsd.md#single-user-shell) mounts FFS on `md0a` and runs NetBSD `/bin/sh` on the USB console. Tests exercise the clock, processes, emulated floating point and shell restart.
+4. Run `make netbsd-sd` after the [build prerequisites](docs/netbsd.md#persistent-sd-root). SDROOT writes and syncs a file on `leosd0a`, then verifies it on a second cold boot.
 5. Follow the [network build](docs/network.md#build-and-repeat) to run `make netbsd-network` and cross-build the gateway with `make esp32c3`. The console remains available during PPP loss and reconnection in simulation.
 
 [cpu]: datasheets/mc68030-1991.pdf
@@ -412,7 +409,7 @@ Review the [schematic](hardware/leo68k.pdf), [routed PCB](hardware/leo68k-board.
 and [assembly drawings](hardware/leo68k-assembly.pdf) as PDFs without installing KiCad.
 To edit the design, open [hardware/leo68k.kicad_pro](hardware/leo68k.kicad_pro) in KiCad 9.
 The [seven-sheet schematic](docs/schematic.md) includes service access
-and [98 numbered test points](docs/layout.md#finding-a-test-point). The [four-layer board](docs/rev-d-routing.md) is routed with zero
+and [98 numbered test points](docs/layout.md#finding-a-test-point). The [four-layer board](docs/layout.md) is routed with zero
 open connections. Socket fit, signal integrity and manufacturing
 qualification remain open.
 Run `make check` to validate the project and generate review files in

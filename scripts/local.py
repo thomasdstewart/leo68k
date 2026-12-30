@@ -110,7 +110,7 @@ def margins(period):
         "Byte ACK release": 40 - (5.5 + 7.5 + 7.4 + 5.5 + 6.6 + 4),
         "Timeout release from AS": 40 - (4.5 + 7.5 + 13 + 4.5 + 4),
         "RAM request register": t - (11 + 7.3 + 5.5 + 5 + 4),
-        "Request to Step 5": t - (11 + 27),
+        "Request to refresh arbiter": t - (11 + 27),
         "Counter stop": t - (11 + 6.5 + 5.5 + 11.5 + 4),
         "Counter cascade": t - (15 + 5.5 + 11.5 + 4),
         "Last chance IO decision": t - (11 + 5.5 + 4.5 + 4.5 + 5 + 4),

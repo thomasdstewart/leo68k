@@ -1,6 +1,6 @@
 # Timed northbridge verification
 
-**Step 7 · Design complete.** The [simulator][sim] uses the three
+**Design complete.** The [simulator][sim] uses the three
 pin lists for all 91 standard logic packages. It starts at the digital
 supervisor output. Boot, memory, refresh, termination and recovery from
 an absent peripheral work with the RP2354B held in reset in the model.
@@ -8,10 +8,10 @@ an absent peripheral work with the RP2354B held in reset in the model.
 ## Key findings
 
 - Releasing the timeout counters directly from AS# can violate clear
-  recovery. U188 now releases both local clear chains on falling CLK.
+  recovery. U188 releases both local clear chains on falling CLK.
   Faster registers at U178–179 keep flash and ACK release within budget.
-- The former address and write buffers exceeded the estimated delay
-  budgets under SIMM loading. U117–118 now use ACT244s. The loaded
+- AHCT address and write buffers would exceed the estimated delay
+  budgets under SIMM loading. U117–118 are ACT244s instead. The loaded
   delays still need measurement.
 - At 25 MHz the smallest simulated CIIN# setup margin is **0.5 ns**.
   Register hold has **0.6 ns** spare. Keep the clock and routing limits
@@ -35,7 +35,7 @@ timed runs cannot cover.
 An AS# or DS# assertion 18 after CLK falls leaves only 19 − 18 = 1
 before the next rise in the shortest low phase. Even before decode,
 this misses F161A recovery of 6 and AHCT273 recovery of 2.5.
-For a normal transfer, ASLIVE and XFER now release U188's two clears.
+For a normal transfer, ASLIVE and XFER release U188's two clears.
 Each F112 sets on the **following fall**. At 25 MHz allow
 40 − 18 − 5.5 decode − 2 routing/skew − 5 recovery = **9.5** spare.
 From that fall to the next rise allow 19 − 7.5 clock to Q − 2
@@ -46,7 +46,7 @@ At transfer end each F112 clears asynchronously. Keeping AHCT273s
 would take 5.5 + 7.5 + 12.6 + 5.5 + 3 = 34.1 to deselect flash
 against 30, and 41.7 to release byte ACK against 40 including the
 extra gate and routing. ABT273 clear to Q takes at most 7.4. This
-leaves **1.1** for deselect and **3.5** for ACK. The new hold
+leaves **1.1** for deselect and **3.5** for ACK. The ABT273 hold
 requirement is 1.2. U179's direct feedback has 2.5 − 1.2 = 1.3
 before wiring. Its first stage receives a signal through U177 and U178.
 
@@ -77,9 +77,9 @@ probe. These are engineering allowances. Include 20 pF per CPU input,
 6 pF per flash input, 32 pF per module strobe and 16 pF per SIMM DQ.
 Allow 130 pF on CPU address, AS#, DS# and R/W. Screen other paths at
 50 pF except MA and WE# above. **D24 and D25 reach 50 pF** including
-the [Step 8 transceiver](southbridge.md#electrical-limits). The original
-5 pF allowance is now 6 pF with wiring and probe limited to 4 pF
-on these two nets. Recalculate before adding any receiver.
+the [southbridge transceiver](southbridge.md#electrical-limits). On these
+two nets allow the transceiver 6 pF instead of 5 pF and limit wiring
+and probe to 4 pF. Recalculate before adding any receiver.
 
 Use four matched clock outputs. The undivided input sum is 140 pF
 before wiring. Limit differential skew, including traces, to 0.5 ns
@@ -179,8 +179,8 @@ Positive values are spare time after subtracting the requirement.
 The stalled read accepts the first legal BERR# sample. The clock-64
 tie deliberately waits another falling edge and checks that the fault
 persists without ACK. Both use a 2 ns setup check. The model makes no
-guarantee of first-edge recognition on a board. See [Step 5](refresh.md#deadline-proof)
-for the rolling refresh proof and [Step 6](local.md#simulation) for
+guarantee of first-edge recognition on a board. See [refresh](refresh.md#deadline-proof)
+for the rolling refresh proof and [local bus](local.md#simulation) for
 the wider settled transaction sweep.
 
 These are scripted external cycles. They omit CPU execution, the I/O
@@ -189,10 +189,9 @@ metastability, power ramps and extracted board parasitics. A short
 pulse can be filtered by the model. Recheck measured loads and
 propagation before relying on these margins.
 
-The [separate Revision C sweep](fabrication.md#simulation-and-software-review)
-uses estimated routed loads. All twelve cases pass for the existing board.
-Step 14G repeated both sweeps and the separate
-[revised indicator checks](board-review.md#indicator-load-check).
+The [separate routed sweep](fabrication.md#simulation-and-software-review)
+uses estimated routed loads. All twelve cases pass, as do the
+[indicator checks](board-review.md#indicator-load-check).
 Preserve the 50 pF limit on F12 and H2.
 
 ## Bench checks — open

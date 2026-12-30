@@ -1,13 +1,13 @@
 # DRAM controller
 
-**Step 4 · Normal-cycle design and simulation complete.** This 5 V 74-series controller serves one
+**Normal-cycle design and simulation complete.** This 5 V 74-series controller serves one
 [decoded CPU beat](bus.md) at a time. Both clocks use the same circuit.
 No signal comes from the RP2354B. Reset, grant arbitration, initialization
 and refresh are local northbridge functions.
 
 ## Key findings
 
-- The [original schedule](../README.md#dram-timing) allows one clock
+- The [baseline schedule](../README.md#dram-timing) allows one clock
   from mux select to CAS#. With a 53 ns address path budget it misses
   column setup by **13 ns at 25 MHz**. Move column selection to edge 3,
   CAS# to 5 and the DSACK launch to 7. Keep RAS# at edge 1.
@@ -22,7 +22,7 @@ and refresh are local northbridge functions.
 - The [pin list][pins] uses 26 packages for normal cycles and two
   more to combine the [refresh strobes](refresh.md). These final gates
   and their routes add 10 ns to the original RAS# and CAS# budgets.
-  At 25 MHz read data now precedes ACK launch by just **1.5 ns**.
+  At 25 MHz read data precedes ACK launch by just **1.5 ns**.
 
 ## Grant and recovery
 
@@ -85,8 +85,8 @@ captured controls, so a change cannot select another bank or lane.
 CAS# rises at E11. Allow another 15 ns after the pin rises for SIMM
 outputs to float. RAS# rises at E13, WE# returns high at E17 and
 BUSY falls after E21. Earliest next E0 is E22 if grant setup permits.
-The normal-only minimum spacing is 1.375 µs or 880 ns. Step 5
-spaces grants by 32 clocks and checks the intervening CBR separately.
+The normal-only minimum spacing is 1.375 µs or 880 ns. The [refresh
+arbiter](refresh.md#cpu-arbitration) spaces grants by 32 clocks and checks the intervening CBR separately.
 Apply arbitration to every
 [split beat](simm.md#split-cycles). No late writes or FPM page hits.
 
@@ -132,7 +132,7 @@ with suitable clock slew. Never clock a register from a decode glitch.
 
 ### Byte selection and address
 
-Implement the [Step 3 table](simm.md#deriving-the-enables) as four
+Implement the [byte enable table](simm.md#deriving-the-enables) as four
 layers of 157 muxes. In each row below the outputs are pins 4, 7,
 9 and 12, in order. The select is pin 1. Choose the left tuple at 0
 and the right at 1. U106.4 supplies !S1. FULL at U109.3 is RW AND
@@ -179,7 +179,7 @@ DSACK0# = ACK# & ACK8#                 U109.11
 LIVE low clears both U104 halves asynchronously at pins 1 and 13.
 Both D inputs and presets are high. Neither half can retrigger until
 its next clock edge. A new request cannot revive an old ACK. Match the
-two U109 output paths and loads. ACK8# is the Step 6 active-low
+two U109 output paths and loads. ACK8# is the [local controller's](local.md) active-low
 8-bit response, held high during RAM and reset. The RAM response is
 00 and idle is 11. Never wire push-pull responses together.
 
@@ -215,10 +215,10 @@ For the shift feedback allow 11 + 12 + 5 + 4 = 32 ns per clock.
 
 Use the [TI switching tables](#sources-and-qualification-limits) at
 50 pF with the SN74 limits covering 0–70 °C. For bipolar parts the
-tables specify 500 Ω test loads. [Step 7](timing.md#buffer-loading) changes U117–118 to ACT.
+tables specify 500 Ω test loads. The heavily [loaded](timing.md#buffer-loading) U117–118 are ACT.
 Confirm actual loads, threshold crossings and slew. Even 10 ns at 50 pF cannot
 qualify **95 pF per MA and 127 pF on WE#** before adding wiring.
-The [Revision C estimates](layout.md#calculations) pass the 25 and 30 ns
+The [routed estimates](layout.md#trace-estimates) pass the 25 and 30 ns
 budgets. Verify extracted delays and actual receiver transitions.
 
 The 273 needs ≥6.5 ns high and low pulses, ≥6 ns clear, 2.5 ns
@@ -244,7 +244,7 @@ using the largest listed static ICC tests. Budget switching separately.
 At −8 mA the 245 guarantees ≥3.8 V against the SIMM's 2.4 V threshold.
 At 8 mA it guarantees ≤0.44 V against 0.8 V, leaving 0.36 V low margin.
 Keep each DQ load and CPU data load within the 245 test load or recheck
-the timing. The [Step 6 buffer](local.md#flash-and-local-outputs) isolates the
+the timing. The [flash buffer](local.md#flash-and-local-outputs) isolates the
 12 pF flash pins. Include its disabled outputs, the 20 pF CPU load,
 local latch inputs, I/O, sockets, traces and probes on D24–31. Each RAS# has its
 own gate to avoid combining two 32 pF loads.
@@ -310,7 +310,7 @@ Run `make dram` for both edge traces and all static margins. Run
 `python3 -m unittest discover -s tests -p test_dram.py -v` for the
 pin checks. The settled logic model reads the pin list, samples the
 registers together and propagates derived clocks. It agrees with the
-Step 3 model over 256 combinations of bank, offset, SIZ, direction,
+[SIMM mapping model](simm.md#functional-model-and-tests) over 256 combinations of bank, offset, SIZ, direction,
 CIOUT# and first or second fall recognition. Tests also cover all
 address inputs, data paths, back-to-back grants, idle, reset and
 independent strobe release.
@@ -318,8 +318,8 @@ independent strobe release.
 The model assumes qualified GO. It does not execute CPU instructions,
 store DRAM data or simulate propagation, transient hazards or
 metastability. The standalone traces hold refresh inactive.
-[Step 5](refresh.md) simulates both pin lists together. Reset can truncate strobes. Treat RAM as invalid and
-repeat initialization. See [Step 7](timing.md) for reset ordering. Brownout
+The [refresh tests](refresh.md#simulation) simulate both pin lists together. Reset can truncate strobes. Treat RAM as invalid and
+repeat initialization. See [timing](timing.md) for reset ordering. Brownout
 and clock integrity need physical checks.
 
 ## Bench checks — open
@@ -341,7 +341,7 @@ scope at the receiving pins for timing.
 
 - Motorola [MC68030 UM][um] pp. 7-22–23, 7-27, 7-36 and 7-42.
   [MC68030EC/D Rev. 1][ec] pp. 6–9, specifications 9, 12–17, 23–31A,
-  47A/B and 55, notes 2, 3 and 12. See [Step 1](parts.md) for DC limits.
+  47A/B and 55, notes 2, 3 and 12. See [core parts](parts.md) for DC limits.
 - Micron [MT16D832M-6, 1998][ram], unpaginated FPM AC table and
   notes 6–9, 13–19 and 21, [read][read] and [early write][write] diagrams.
 

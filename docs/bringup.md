@@ -1,6 +1,6 @@
 # Core bring-up
 
-**Step 12 · Simulation complete.** The [test ROM](rom.md) boots on the
+**Simulation complete.** The [test ROM](rom.md) boots on the
 MC68030 model with the RP2354B held in reset. [Board qualification](layout.md)
 and all physical validation remain open.
 
@@ -76,7 +76,7 @@ the branch back to repeat it. The separate [ROM tests](rom.md#simulation)
 also cover codes 11–14.
 
 The timed model separately replays 35 transactions at each rate using
-the Step 7 slow-delay case with 19 ns high time. It includes a DRAM
+the [slow-delay case](timing.md#test-conditions) with 19 ns high time. It includes a DRAM
 write delayed by refresh, byte writes and reads in both banks, the last
 longword, program fetch, LED write and a synthetic stalled I/O read.
 The model checks control signals and timing budgets. It does not execute
@@ -94,17 +94,16 @@ relative to model startup and do not predict boot duration.
 
 Keep the tighter [six-corner margins](timing.md#results) for design
 decisions. In particular, CIIN# setup has just 0.5 ns spare at 25 MHz.
-Post-route extraction and signal quality remain open. Step 14G repeated this replay
-at both clocks. The [new indicators](board-review.md#verification) have their
-own checks. The independent pass still requires the DRAM fetch, scratch
+Post-route extraction and signal quality remain open. The
+[indicators](board-review.md#verification) have their own checks. The independent pass still requires the DRAM fetch, scratch
 readback and steady LED1 with no peripheral access.
 
 ## Bench checks — open
 
 No measurements exist. Start at **16 MHz** on a qualified board with
 expendable RAM. Fit JP2, leave JP1, JP3 and JP4 open, disconnect external drivers and
-verify all 524,288 programmed U3 bytes. Use a current-limited sequenced
-supply, deskewed active probes and a logic analyser. Record board, parts,
+verify all 524,288 programmed U3 bytes. Power the board from J9 once the
+[supply checks](usb-power.md#bench-checks--open) pass. Use deskewed active probes and a logic analyser. Record board, parts,
 ROM checksum, actual clock, rail extrema, temperature, probe loads and
 capture references. Stop on any failed limit.
 
@@ -130,5 +129,5 @@ in the 40 ns minimum period. Repeat the full procedure at the upper rate.
   MC68030EC/D Rev. 1 pp. 5–10 for clock, strobes and termination.
 - [Microchip DS20005022C](parts.md#evidence) pp. 5–6, 11–14 and the
   Micron MT16D832M-6 32 MB diagram and unpaginated [refresh and AC
-  tables](refresh.md#sources). The board-specific [probe assignments
-  and supervisor references](schematic.md#sources) follow Step 9.
+  tables](refresh.md#sources). See the schematic for the board-specific [probe
+  assignments and supervisor references](schematic.md#sources).

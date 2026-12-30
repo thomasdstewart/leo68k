@@ -1,5 +1,7 @@
 /* Standalone NUCLEO-F401RE, reset HSI 16 MHz, no runtime or interrupts.
- * See hardware/pd-wiring.csv and docs/usb-power.md before connecting. */
+ * For the retired external supply. See hardware/pd-wiring.csv and
+ * https://github.com/thomasdstewart/leo68k/blob/a6ab2b5/docs/usb-power.md
+ * before connecting. */
 #include "policy.h"
 
 #define REG(addr) (*(volatile uint32_t *)(addr))
