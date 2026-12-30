@@ -1,5 +1,6 @@
 refs,qty,mpn,package,lcsc,status,quote_url,boards,installed,loss,target,stock,preorder_min,presale,pack,manufacturer,catalogue_package,fit,checked_utc
-R317,1,0402WGF2200TCE,R_0402_1005Metric,C25091,stock,https://jlcpcb.com/partdetail/C25091,5,5,11,20,1311139,7519,1079872,10000,UNI-ROYAL(Uniroyal Elec),0402,smt,2026-12-29
+R70,1,0201WMF120JTCE,R_0201_0603Metric,C270807,preorder,https://jlcpcb.com/partdetail/C270807,5,5,11,10000,0,10000,0,10000,UNI-ROYAL(Uniroyal Elec),0201,smt,2026-12-30
+R317,1,0402WGF3900TCE,R_0402_1005Metric,C25109,stock,https://jlcpcb.com/partdetail/C25109,5,5,11,20,443696,10000,424695,10000,UNI-ROYAL(Uniroyal Elec),0402,smt,2026-12-30
 "R33, R36, R37, R38, R51, R52, R53, R58",8,0603WAF1001T5E,R_0603_1608Metric,C21190,stock,https://jlcpcb.com/partdetail/C21190,5,40,11,51,29092878,5000,22598044,5000,UNI-ROYAL(Uniroyal Elec),0603,smt,2026-12-29
 "R10, R11, R12, R13, R14, R15, R16, R17, R18, R19, R20, R21, R22, R23, R24, R25, R26, R27, R28, R29, R3, R30, R31, R318, R4, R48, R49, R50, R56, R57, R59, R60, R62, R63, R64",35,0603WAF1002T5E,R_0603_1608Metric,C25804,stock,https://jlcpcb.com/partdetail/C25804,5,175,11,186,50998465,5000,40382107,5000,UNI-ROYAL(Uniroyal Elec),0603,smt,2026-12-29
 "R302, R304, R45",3,0603WAF1003T5E,R_0603_1608Metric,C25803,stock,https://jlcpcb.com/partdetail/C25803,5,15,11,26,14774096,5000,12474567,5000,UNI-ROYAL(Uniroyal Elec),0603,smt,2026-12-29
@@ -40,6 +41,8 @@ C318,1,CL10C471JB8NNNC,C_0603_1608Metric,C27694,stock,https://jlcpcb.com/partdet
 "C305, C321, C323, C327, C328",5,CL32A226KAJNNNE,C_1210_3225Metric,C52306,stock,https://jlcpcb.com/partdetail/C52306,5,25,3,28,70397,72,45913,1000,Samsung Electro-Mechanics,1210,smt,2026-12-29
 "C24, C50",2,CL32B226KAJNNNE,C_1210_3225Metric,C309062,stock,https://jlcpcb.com/partdetail/C309062,5,10,3,13,112445,84,81640,1000,Samsung Electro-Mechanics,1210,smt,2026-12-29
 C300,1,CL32B475KBJNNNE,C_1210_3225Metric,C47783,stock,https://jlcpcb.com/partdetail/C47783,5,5,3,8,627,36,545,1000,Samsung Electro-Mechanics,1210,smt,2026-12-29
+"R72, R73, R74",3,CRCW020110R0FNED,R_0201_0603Metric,C2092258,preorder,https://jlcpcb.com/partdetail/C2092258,5,15,11,1880,13,1880,13,10000,Vishay Intertech,0201,smt,2026-12-30
+R71,1,CRCW020127R0JNED,R_0201_0603Metric,C4340198,preorder,https://jlcpcb.com/partdetail/C4340198,5,5,6,4512,0,4512,0,10000,Vishay Intertech,0201,smt,2026-12-30
 J5,1,DM3AT-SF-PEJM5,microSD_HC_Hirose_DM3AT-SF-PEJM5,C114218,stock,https://jlcpcb.com/partdetail/C114218,5,5,1,6,12,7,0,1500,HRS(Hirose),SMD,smt,2026-12-29
 U3,1,DS1009-32AT1WX-0A2,DS1009-32AT1WX-0A2,C72122,stock,https://jlcpcb.com/partdetail/C72122,5,5,1,6,174,15,158,15,CONNFLY Elec,DIP-32,tht,2026-12-29
 C7,1,GRM1885C1H103JA01D,C_0603_1608Metric,C85973,stock,https://jlcpcb.com/partdetail/C85973,5,5,11,20,661822,370,610018,4000,Murata Electronics,0603,smt,2026-12-29
