@@ -95,8 +95,8 @@ def generate(root):
         if digest(HW / f"leo68k-{pdf}.pdf") != digest(Path(f"build/review/{source}.pdf")):
             raise ValueError("Refresh drawings with make snapshot")
     if (report["board_sha256"] != digest(DESIGN[0]) or report["screen_markers"]
-            or report["short_legends"] != 881 or report["checked_pickups"] != 453 or report["assembly"]["sides"] !=
-            {"Top": 267, "Bottom": 186} or report["assembly"]["quote"] != 43):
+            or report["short_legends"] != 886 or report["checked_pickups"] != 457 or report["assembly"]["sides"] !=
+            {"Top": 271, "Bottom": 186} or report["assembly"]["quote"] != 47):
         raise ValueError("Review board, supplier rules and assembly worksheet before refresh")
     hold = root / "HOLD"
     hold.mkdir()

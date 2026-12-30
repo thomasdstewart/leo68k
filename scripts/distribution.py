@@ -83,10 +83,18 @@ def loads(board):
                     raise ValueError(f"No {net} terminal for {ref}")
                 for point in points:
                     taps[net].append((ref, point, amps / len(points)))
-    # Concentrate all AUX current at the far end. Include the X1 return as a probe.
-    for ref, a in (("U2", .11845), ("X1", 0)):
-        point = {"U2": (159.6, 112.4), "X1": (163, 106.8)}[ref]
-        taps["GND"].append((ref, point, a))
+    # Use actual supply/return pads as sheet taps, with the separate
+    # short trace and via allowance below. Moving the board moves the taps.
+    for ref, pin, net, tag, amps in (
+        ("U2", "4", "GND", "U2", .11845), ("X1", "2", "GND", "X1", 0),
+        ("R328", "1", "3V3", "IO_UV", 0), ("R329", "2", "GND", "IO_UV", 0),
+        ("R332", "1", "VCC", "UV5", 0), ("R333", "2", "GND", "UV5", 0),
+        ("R35", "1", "3V3", "AVREG_IN", 0), ("C28", "2", "GND", "AVREG_IN", 0),
+    ):
+        pad = board.FindFootprintByReference(ref).FindPadByNumber(pin)
+        if pad.GetNetname() != net:
+            raise ValueError(f"Check sheet tap {ref}.{pin}")
+        taps[net].append((tag, location(pad), amps))
     return taps
 
 

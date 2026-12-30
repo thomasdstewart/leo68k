@@ -281,6 +281,21 @@ class SouthbridgeTests(unittest.TestCase):
         self.assertTrue(self.cpu.nets["ROM_OFF"] and self.cpu.nets["LED"])
         self.assertTrue(self.cpu.nets["CPU_OK"])
 
+    def test_power_loss_without_another_clock(self):
+        # Model the SUP_OK edge after MR# propagation. No RP cooperation,
+        # CPU tick or PIO service is allowed between the fault and isolation.
+        for write, ack, phase in product((None, 0x80), (False, True), range(13)):
+            with self.subTest(write=write, ack=ack, phase=phase):
+                self.setUp()
+                self.connect(self.cpu.start(IO+3, write=write))
+                for tick in range(phase):
+                    self.peer.ack = ack and tick >= 8
+                    self.connect(self.cpu.tick())
+                out = self.connect(self.cpu.update({"SUP_OK": 0}))
+                self.assertEqual(response(self.cpu.nets), IDLE)
+                self.assertTrue(out["BUS_OE#"] and out["READ_OE#"])
+                self.assertFalse(any(out[k] for k in ("PENDING", "OFFER", "IO_ACK", "TO_RP", "TO_CPU")))
+
     def test_external_reset_in_flight(self):
         for write, ack in product((None, 0x80), (False, True)):
             self.cpu = deepcopy(self.base)

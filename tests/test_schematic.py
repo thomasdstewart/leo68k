@@ -36,7 +36,7 @@ class SchematicTests(unittest.TestCase):
     def test_population_and_isolation(self):
         with Path("build/review/bom.csv").open() as f:
             bom = list(csv.DictReader(f))
-        self.assertEqual(len(bom), 555)
+        self.assertEqual(len(bom), 559)
         self.assertCountEqual([row["Refs"] for row in bom], self.parts)
         self.assertEqual(set(self.parts), set(self.pads))
         for row in bom:
@@ -230,7 +230,8 @@ class SchematicTests(unittest.TestCase):
         self.assertEqual(self.pads["U4"]["39"], "RST_REQ")
         self.assertEqual(self.pads["U4"]["31"], "XOUT")
         self.assertEqual(self.members["MR#"], {
-            ("U187", "3"), ("J1", "9"), ("R4", "2"), ("SW1", "1"), ("JP1", "1"), ("TP7", "1"), ("JP3", "2"), ("U306", "4"), ("U307", "1"), ("U307", "6")})
+            ("U187", "3"), ("J1", "9"), ("R4", "2"), ("SW1", "1"), ("JP1", "1"), ("TP7", "1"), ("JP3", "2"), ("U306", "4"), ("U307", "1"), ("U307", "2"),
+            ("U307", "13"), ("U307", "14")})
         self.assertEqual(self.members["P_RESET#"], {("U192", "12"), ("U4", "28"), ("R37", "1")})
         self.assertEqual(self.pads["U3"]["31"], "FLASH_WE#")
         self.assertEqual(self.members["FLASH#"], {

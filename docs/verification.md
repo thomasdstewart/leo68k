@@ -1,7 +1,13 @@
 # Clean build verification
 
-**Engineering checks only. Fabrication remains on hold.** The
-[tested design](https://github.com/thomasdstewart/leo68k/tree/7878bf0a8a72ee608e99db766bb81939814db8de)
+**Engineering checks only. Fabrication remains on hold.** This is the
+14U baseline before the [reset monitor change](usb-power.md#power-loss-isolation).
+The archived counts, hashes and clean-clone evidence apply only to that
+build. Use the [current layout](layout.md), [procurement review](sourcing.md)
+and [order worksheet](../hardware/jlcpcb/README.md) for the revised board.
+Repeat the full clean build before freeze.
+
+The [tested design](https://github.com/thomasdstewart/leo68k/tree/7878bf0a8a72ee608e99db766bb81939814db8de)
 was rebuilt from a fresh Git clone and compared with the tracked files.
 The run reused the pinned upstream source trees, host tools, SDKs and
 NetBSD cross tools. The [voltage limits](usb-power.md#voltage-limits)

@@ -13,13 +13,15 @@ class ElectricalTests(unittest.TestCase):
             self.assertLess(t[node][1], 17.8)
         self.assertGreater(t["EF_OV"][0], 21)
         self.assertLess(t["no clock"][1], 4.75)
+        self.assertAlmostEqual(t["AUX at load"][0] - 3.135, .0955)
+        self.assertAlmostEqual(3.465 - t["AUX at load"][1], .1155)
         # Unscreened parts can inhibit startup or miss a falling rail.
         self.assertLess(t["VCC"][0], t["IO_EN"][1])
         self.assertGreater(t["VCC"][1], t["clock OK"][0])
-        self.assertLess(t["3V3"][0], t["IO release"][1])
-        self.assertGreater(t["3V3"][1], t["IO high"][0])
-        self.assertLess(t["IO falling"][0], 3.25)
-        self.assertGreater(t["IO high"][1], 3.465)
+        self.assertLess(t["3V3"][0], t["IO falling"][1])
+        self.assertGreater(t["3V3 PSM"][1], t["IO high"][0])
+        self.assertGreater(t["IO falling"][0], 3.29)
+        self.assertLess(t["IO high"][1], 3.445)
 
     def test_tolerance_and_bias(self):
         ideal = e.bounds(5.4, 1, (.775, .815), 0, error=0)
@@ -40,12 +42,46 @@ class ElectricalTests(unittest.TestCase):
         self.assertAlmostEqual(decay, 287.71, places=2)
 
     def test_isolation_screen(self):
-        # Even the highest predicted falling threshold cannot give 20 mV
-        # of wiring allowance. A faster comparator alone will not suffice.
         t = dict(e.thresholds(REVIEW / "netlist.xml"))
-        def screen(falling, delay):
-            return e.screen((5.05, 5.13), (3.315, 3.365), falling, 3.30,
-                            3.42, trip_delay_us=delay, effective_uf=100)
-        self.assertFalse(screen(t['IO falling'][1], .1))
-        self.assertTrue(screen(3.29, .5))
-        self.assertFalse(screen(3.29, 1))
+        vcc = t["VCC selected"]
+        io = t["3V3 selected"]
+        good = dict(t=t, vcc=vcc, io=io, delay_us=1, vcc_uf=750, io_uf=110)
+        self.assertTrue(e.screen(**good))
+        for key, bad in dict(vcc=t["VCC"], io=t["3V3 PSM"], delay_us=1.1,
+                             vcc_uf=749, io_uf=109).items():
+            self.assertFalse(e.screen(**(good | {key: bad})), key)
+        trip = t["IO falling"][0]
+        self.assertGreater(e.isolation("3V3", trip, 1, 110), .002)
+        self.assertLess(e.isolation("3V3", trip, 1.2, 110), 0)
+        self.assertLess(e.isolation("3V3", 3.268, .01, 110), 0)
+        self.assertGreater(e.isolation("VCC", t["VCC falling"][0], 1, 750), .07)
+        self.assertGreater(e.input_reserve(t["PG falling"][0]), 45)
+
+    def test_hot_load(self):
+        self.assertTrue(all(j < 115 for _, _, j in e.heat()))
+        for corner in (dict(air=45), dict(efficiency=.87), dict(aux_a=.2)):
+            self.assertTrue(any(j > 115 for _, _, j in e.heat(**corner)))
+        self.assertLess(e.inductor(2, .8)[1], 2.6)
+        self.assertGreater(e.inductor(1.25, .8)[1], 2.6)
+
+    def test_clock_corners(self):
+        from scripts.clock_integrity import branches, edge, sweep
+        tree = dict((net, args) for net, *args in branches())
+        self.assertEqual(set(tree), {f"CLK.{i}" for i in range(4)})
+        self.assertAlmostEqual(tree["CLK.0"][-1], 19.351, places=3)
+        self.assertEqual(sum(args[-1] != 0 for args in tree.values()), 1)
+        # Preserve the as-routed undershoot warning and the damping trade-off.
+        actual, damped = [], []
+        for voltage in (3.135, 3.3, 3.465):
+            actual.extend(sweep(0, voltage))
+            damped.extend(sweep(4.7, voltage))
+        for _, _, skew, width, _, crossings in actual + damped:
+            self.assertLess(skew, .5)
+            self.assertLess(width, 4.)
+            self.assertEqual(crossings, 1)
+        self.assertGreater(max(row[4] for row in actual), .5)
+        self.assertLess(max(row[4] for row in damped), .35)
+        self.assertGreater(edge("slow", True, *tree["CLK.0"], 10)[1], 4)
+        for args in tree.values():
+            for a, b in zip(edge("fast", False, *args), edge("fast", False, *args, step=.0025)):
+                self.assertAlmostEqual(a, b, places=4)

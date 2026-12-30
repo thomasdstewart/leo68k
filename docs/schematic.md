@@ -25,7 +25,7 @@ wire to find the corresponding column in the gate list.
   filtered RP supply also needs headroom at the low rail corner.
 - Screen C26, C27, L1 and both divider resistors across their full
   [operating range](power.md#regulator-and-reset).
-- The 555 BOM references include 98 probe pads. The [mechanical
+- The 559 BOM references include 98 probe pads. The [mechanical
   review](mechanical.md) covers 59 land assignments. Do not order from this BOM.
 - The [four indicators](board-review.md#four-indicators) include
   PERIPH_OK from IO to Control on a sheet connection.
@@ -34,7 +34,7 @@ wire to find the corresponding column in the gate list.
 
 | Sheet | Follow these paths |
 | --- | --- |
-| Supply | J9 inlet, U300–307 and J10 programming pads |
+| Supply | J9 inlet, U300–308 and J10 programming pads |
 | Power | J1 test pads, U187 supervisor, SW1 and JP1 to MR#, R5 to CPU_RESET#. C1–C6 provide bulk and local bypass. U201–204 qualify [GPIO31 reset requests](management.md#remote-reset) to Q1 and JP3. |
 | CPU | U1 socket, X1 oscillator, U2 fan-out, C10–19 at the ten CPU VCC contacts, C20 bulk, R10–21 and RN1–9 for idle levels. |
 | DRAM | U101–128, J2 72-pin socket, C21–24, RN10–13 on DQ, R22–30 on the four RAS#, four CAS# and WE# lines. |
@@ -153,7 +153,7 @@ Run `make check-schematic erc review` then
 `/usr/bin/python3 -m unittest discover -s tests -p test_schematic.py -v`.
 Use the [full workflow](../hardware/README.md#local-checks) for regressions.
 
-**Static checks.** KiCad 9.0.2 exported a seven-page schematic, 555 BOM
+**Static checks.** KiCad 9.0.2 exported a seven-page schematic, 559 BOM
 entries, 589 named nets and 171 isolated contacts. The XML comparison
 checks every numbered column in `dram.csv`, `refresh.csv`, `local.csv`
 `interface.csv` and `reset.csv` against its actual U reference. CLK is the only
@@ -165,7 +165,7 @@ It checks all 128 PGA positions with pins, 72 SIMM contacts, 32 PH pads,
 onboard rail boundary and at L1.2 the buck output. The filtered AVREG input
 is passive for ERC and checked by netlist and voltage budget. Bidirectional
 pads, jumpers and header contracts need the explicit tests above.
-The routed board passes strict `make parity` with 555 schematic footprints and four mounting holes.
+The routed board passes strict `make parity` with 559 schematic footprints and four mounting holes.
 The 98 test points remain in the BOM and are excluded from machine placement.
 
 **Simulation.** The full suite replays six timing cases per clock with

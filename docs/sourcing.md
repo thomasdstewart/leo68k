@@ -21,11 +21,11 @@ Run `python3 -m scripts.sourcing` for the exceptions and target quantities.
 | ---: | --- | --- |
 | 410 | Listed stock | Covers the planning allowance below, including J5. U302 has only seven listed for six required including loss. |
 | 22 | Preorder or quote | U5, U107, U125, U143, U146, U148, U160–161, U168–169, U176, U185, U193–195, U201, U203, U206–207, R306, R312 and L300. Check minimum buys before accepting any reel. |
-| 7 | Global sourcing or consignment | Exact SN74AS27D and SN74AHCT164PWR. Allow 22 and 17 respectively for the lot including two spare of each. |
+| 9 | Global sourcing or consignment | Exact SN74AS27D, SN74AHCT164PWR, TLV9024PWR and REF3425IDBVR. Allow 22, 17, 7 and 7 respectively including two spare of each. |
 | 1 | Restricted lot | U4 [C39843328](https://jlcpcb.com/partdetail/C39843328). Requires RP2354B A3+ evidence before allocation. Never accept the catalogue code as stepping evidence. |
-| 13 | No verified ordering code | R300–301, R308, R315, R326, R330, C306–309 and C311–313. Obtain selections and engineering approval. |
+| 15 | No verified ordering code | R300–301, R308, R315, R326, R328, R330, R332, C306–309 and C311–313. Obtain selections and engineering approval. |
 
-The 453 factory placements include 426 SMT, 27 through-hole and the U3
+The 457 factory placements include 430 SMT, 27 through-hole and the U3
 socket within that through-hole count. The remaining two positions use
 local U1 contacts and J2 socket. Install the CPU, SIMM and programmed
 flash locally. Leave J1 and J10 empty. The 98 probes and four mounting
@@ -91,15 +91,17 @@ multiples, presale eligibility and price.
 - **Missing selections.** R300/301 require 1 kΩ 2512, at least 0.5 W
   after derating (21.72² / 1000 = 0.472 W nominal). Request 1 W or
   higher and check fault pulses. Require 171 kΩ R308, 5.40 kΩ R315,
-  31.7 kΩ R326 and 75.6 kΩ R330 in 0603. Do not round to the nearest
+  31.7 kΩ R326, 3.24 kΩ R328, 3.65 kΩ R330 and 9.76 kΩ R332 in 0603. Do not round to the nearest
   stocked value. Require 0.1% **total** divider error per resistor.
   A ±0.1% part at 25 ppm/°C could reach ±0.25% over 60 °C before ageing.
   See the [voltage limits](usb-power.md#voltage-limits). Divider precision alone cannot qualify the rails.
 - **Capacitors.** C306–309 require 22 µF 50 V in 1210, retaining ≥30 µF
   together at working bias. C311–313 require 330 µF 10 V polymer in
   7343-31 case D. Reject 6.3 V or taller cases. Check surge, polarity,
-  ESR and ripple. C305/321/323 propose 25 V X5R 1210 against a 10 V
-  floor. Verify C305 retains 15–26 µF and confirm output stability.
+  ESR and ripple. C305/321/323/327/328 propose 25 V X5R 1210 against a 10 V
+  floor. Verify C305 retains 15–26 µF. Screen direct 3V3 storage at 110–200 µF
+  including removable modules, C311–313 together ≥750 µF and C326 ≥0.1 µF.
+  Check stability over bias, ESR, load and temperature.
   Check biased capacitance and temperature for all ceramics. C300 is
   1210, 50 V. C303 and C318 are C0G. See the
   [regulator limits and data sheet pages](usb-power.md#startup-clock-and-reset).
@@ -113,7 +115,10 @@ multiples, presale eligibility and price.
   as SOD523 in the [TI electrical table, pp. 3–5](https://www.ti.com/lit/ds/symlink/tpd1e10b06.pdf).
   Check [CC protection and return vias](usb-power.md#inlet-protection).
 - **Clock and output.** R317 is 220 Ω 0402 on the back beside TP21.
-  Check U303 DBV, U304 DCU, U305/307 DDC and U306 RGT exposed pad.
+  Check U303 DBV, U304 DCU, U305 DDC, U306 RGT exposed pad,
+  U307 PW and U308 six-pin DBV. Reject REF3425T with different pinout.
+  Require post-assembly [voltage screening](usb-power.md#voltage-limits).
+  Search links for U307/308 do not establish stock or exact order codes.
   Preserve the TPS62130A suffix. L300 C553992 lists 1 µH, 20 mΩ and
   4.5 A with zero stock. Obtain hot saturation, ripple and rise limits.
   Keep [L1 and C26/27](qualification.md#supply-components) open too.
@@ -123,8 +128,8 @@ multiples, presale eligibility and price.
   Review [fit and plating](mechanical.md), U1 usable depth, J2 retention,
   U3 finished holes and extraction access before solder. Continue the
   [lot checks](qualification.md#bench-checks--open) for U4 and L1.
-  Qualify 91 placement origins, the three back-to-back pairs, 840 via
-  risks and 881 small legends before release. Require written approval of any
+  Qualify 90 placement origins, the three back-to-back pairs, 840 via
+  risks and 886 small legends before release. Require written approval of any
   alternative after electrical, timing, thermal and mechanical review.
 
 ## J10 fixture and acceptance

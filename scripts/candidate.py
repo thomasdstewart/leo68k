@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 from zipfile import ZipFile, ZIP_DEFLATED
 
+from scripts import clock_integrity, clock_tree, electrical
 from scripts.jlcpcb import HOLD, OUT, PCB, REVIEW, read, write
 
 DEST = REVIEW.parent / "verification"
@@ -82,6 +83,32 @@ def signals():
     return sum(row[1] for row in returns)
 
 
+def electrical_review():
+    """Keep model failures in the HOLD report, even when digital timing passes."""
+    trips = dict(electrical.thresholds(REVIEW / "netlist.xml"))
+    corners = [(v, r, *row) for v in (3.135, 3.3, 3.465) for r in (0, 4.7, 10)
+               for row in clock_integrity.sweep(r, v)]
+    write(DEST / "clock.csv", ["V", "added_ohms", "driver", "edge", "skew_ns",
+                               "edge_ns", "excursion_V", "crossings"], corners)
+    failures = [f"{v} V {model} {edge}" for v, r, model, edge, skew, width, peak, n in corners
+                if r == 0 and (skew > .5 or width > 4 or peak >= .5 or n != 1)]
+    trees = [row for r in (0, 4.7, 10) for row in clock_tree.sweep(r)]
+    write(DEST / "receivers.csv", ["V", "added_ohms", "driver", "edge", "first", "last",
+                                   "skew_ns", "edge_ns", "peak_pin", "excursion_V",
+                                   "crossings", "recrossing_pins"], trees)
+    write(DEST / "cpu-damping.csv", ["added_ohms", "edge_ns", "crossings"], list(clock_tree.damping()))
+    fitted = [row for row in trees if row[1] == 0]
+    return dict(receiver_max_skew_ns=max(row[6] for row in fitted),
+                receiver_max_crossings=max(row[10] for row in fitted),
+                calculated_V=trips, lumped_clock_flags=failures,
+                selected_example=electrical.screen(trips, trips["VCC selected"], trips["3V3 selected"],
+                                                  delay_us=1, vcc_uf=750, io_uf=110),
+                isolation_spare_V={rail: electrical.isolation(rail, trips[detector][0], 1, cap)
+                                   for rail, detector, cap in (("3V3", "IO falling", 110),
+                                                               ("VCC", "VCC falling", 750))},
+                thermal_W_and_C=list(electrical.heat()), measurements="OPEN")
+
+
 def summarize():
     report = json.loads((OUT / "HOLD.json").read_text())
     if report["board_sha256"] != sha256(PCB.read_bytes()).hexdigest():
@@ -111,7 +138,8 @@ def summarize():
         raise ValueError("Incomplete AUX sweep")
     if not all(0 < float(row["loop_mV"]) <= 20 for row in aux):
         raise ValueError("Check AUX startup and steady voltage drop")
-    return dict(status=HOLD, board_sha256=report["board_sha256"], dual_supply_signals=signals(),
+    return dict(status=HOLD, electrical=electrical_review(),
+                board_sha256=report["board_sha256"], dual_supply_signals=signals(),
                 vias_requiring_review=len(risks), checked_pickups=report["checked_pickups"],
                 worst_aux_mV=max(float(row["loop_mV"]) for row in aux), service=contention)
 
@@ -146,7 +174,8 @@ def main():
                                             "firmware/contention.csv", "firmware/instructions.csv"))
     for folder in ("bringup", "timing"):
         files.extend(p for p in (REVIEW / folder).iterdir() if p.suffix in (".json", ".csv", ".vcd"))
-    files.extend(DEST / name for name in ("aux.csv", "plane-dc.csv", "steps.csv", "returns.csv",
+    files.extend(DEST / name for name in ("aux.csv", "plane-dc.csv", "clock.csv", "receivers.csv",
+                                         "cpu-damping.csv", "steps.csv", "returns.csv",
                                          "registration.csv", "HOLD-summary.json"))
     check_review_files(files, OUT)
     manifest = DEST / "SHA256SUMS"

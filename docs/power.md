@@ -20,7 +20,7 @@ even when U4 is absent. Start at 16 MHz, JP2 fitted, JP1, JP3 and JP4 open.
 - The calculated VCC demand including startup allowance is 4.709 A at
   16 MHz and 5.218 A at the 25 MHz stress corner. The latter leaves
   **82 mA** to the proposed limit.
-- The worst modelled AUX startup drop is **19.001 mV** against 20 mV with
+- The worst modelled AUX startup drop is **18.817 mV** against 20 mV with
   the proposed 35 µm copper on all four layers. See [routed
   distribution](#routed-distribution).
 - C27 is 10 µF. C26 feeds a separate feedback trace. D1–3 clamp
@@ -61,8 +61,8 @@ U302](usb-power.md#power-budget).
   50 mA panel and 40 mA pulls and reserve. Require module vendors
   to confirm peak limits or resize the supply.
 - **Inrush.** Budget 0.026 V/ms on VCC, rounded up from the [0.0257 V/ms
-  soft start](usb-power.md#startup-clock-and-reset), and 1 V/ms on AUX
-  and 3V3. The VCC rate needs C305 to retain 15–26 µF. At 0.08 V/ms the
+  soft start](usb-power.md#startup-clock-and-reset), 1 V/ms on AUX
+  and 0.8 V/ms on 3V3. The VCC rate needs C305 to retain 15–26 µF. At 0.08 V/ms the
   1,158 µF on VCC would push the 25 MHz startup total 13.2 mA over the
   5.3 A limit. Verify slow ramp behaviour of all parts and interlocks
   before applying power. Add I = C × dV/dt to the full running load. Take
@@ -72,9 +72,9 @@ U302](usb-power.md#power-budget).
 
 | Rail | Local µF | Run mA at 16 / 25 MHz | Startup extra mA | Limit mA | Spare mA at 16 / 25 MHz |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| VCC | 1,158.0 | 4,663 / 5,173 | 45.7 | 5,300 | 591 / 82 |
+| VCC | 1,158.1 | 4,663 / 5,173 | 45.7 | 5,300 | 591 / 82 |
 | AUX | 12.3 | 100 / 100 | 18.5 | 200 | 82 / 82 |
-| 3V3 | 128.3 | 1,700 / 1,700 | 292.5 | 2,200 | 208 / 208 |
+| 3V3 | 172.3 | 1,700 / 1,700 | 286.8 | 2,200 | 213 / 213 |
 
 Static currents in mA per package use the larger test corner in the
 [pinned TI PDFs](../datasheets/README.md#texas-instruments). AS00 17.4
@@ -87,13 +87,13 @@ one input at a specified voltage. Verify aggregate current in circuit.
 
 ### Thermal limits
 
-At the rail upper limits the startup totals come to 32.04 W at 16 MHz and
-34.71 W at 25 MHz. Budget the full allocation, 5.25 × 5.3 + 3.465 × 2.4
+At the rail upper limits the startup totals come to 32.02 W at 16 MHz and
+34.69 W at 25 MHz. Budget the full allocation, 5.25 × 5.3 + 3.465 × 2.4
 = 36.14 W including the loads. Allow at least 45 W of enclosure heat
 removal once [converter losses](usb-power.md#energy-and-heat) are included.
-Target ≤70 °C local ambient and ≥15 °C junction margin to each absolute
-maximum within all operating ratings. Derate ambient or add forced
-air if necessary. Check the [U145 estimate](board-review.md#electrical-estimates).
+Keep local air at or below 40 °C with forced cooling. Stay below
+115 °C junction temperature and retain at least 15 °C to each absolute
+maximum within all operating ratings. Check the [U145 estimate](board-review.md#electrical-estimates).
 
 ## Routed distribution
 
@@ -136,17 +136,21 @@ remainder at U4. Divide loads equally among each package's supply pins
 and among its returns. Concentrate the full 118.45 mA of AUX startup
 current, 100 mA plus 12.3 µF × 1.5 × 1 V/ms, at the U2 return. For each
 AUX endpoint charge the entire run or startup current to that feed and
-local return, then add its simulated ground shift.
+local return, then add its simulated ground shift. Use U2.4 and X1.2
+from the PCB as the ground taps. At 4 and 6 cells/mm the combined
+3V3 and ground drop at R35.1/C28.2 exceeds that at R328.1/R329.2 by
+6.07 and 5.96 mV. This leaves about 14 mV of the [isolation allowance](usb-power.md#power-loss-isolation)
+for local copper, ESR, transient error and measurement uncertainty.
 
 | Cells/mm | Worst GND / VCC / 3V3 sheet drop, mV | X1 run / start, mV | U2 run / start, mV |
 | ---: | ---: | ---: | ---: |
-| 4 | 4.901 / 8.638 / 5.454 | 12.76 / 14.39 | 16.68 / 19.00 |
-| 6 | 4.825 / 8.948 / 5.388 | 12.72 / 14.36 | 16.64 / 18.97 |
+| 4 | 4.895 / 8.634 / 5.457 | 12.57 / 14.21 | 16.49 / 18.82 |
+| 6 | 4.820 / 8.951 / 5.388 | 12.55 / 14.18 | 16.46 / 18.79 |
 
 **Conditional pass.** AUX has about 1 mV spare against 20 mV. With 5 mV
-reserved for ground instead of the modelled 4.07 mV the total is
+reserved for ground instead of the modelled 3.89 mV the total is
 19.93 mV. Adding the largest supply and ground drops across both grids
-gives 13.85 mV for VCC and 10.36 mV for 3V3 before local connections.
+gives 13.85 mV for VCC and 10.35 mV for 3V3 before local connections.
 Combined sheet loss is about 73 mW. Treat this as a sensitivity check.
 Grid spacing can erase narrow paths. The solver projects pins onto the
 nearest connected cell (see `snap_mm` in `plane-dc.csv`) and omits the
@@ -167,9 +171,9 @@ It estimates neither current capacity nor voltage drop.
 
 | Plane | Vias | 0.20 mm path | 0.50 mm path |
 | --- | ---: | ---: | ---: |
-| In1 GND | 575 | 575 | 538 |
-| In2 VCC | 367 | 355 | 288 |
-| In2 3V3 | 49 | 48 | 43 |
+| In1 GND | 580 | 580 | 543 |
+| In2 VCC | 369 | 357 | 290 |
+| In2 3V3 | 52 | 51 | 46 |
 | In2 IN20 | 22 | 22 | 22 |
 | In2 PD20 | 16 | 16 | 12 |
 

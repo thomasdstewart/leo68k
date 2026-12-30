@@ -2,10 +2,11 @@
 
 **HOLD.** The four-layer board measures 204 × 155 mm.
 See the [layout](layout.md) for copper and assembly risks
-and [sourcing](sourcing.md) for the 453 factory placements and 43 exceptions.
+and [sourcing](sourcing.md) for the 457 factory placements and 47 exceptions.
 Use [J9](usb-power.md) for power only after qualification. J1 and J10
-remain bare. The [supply review](usb-power.md#voltage-limits) found voltage
-and power-loss risks.
+remain bare. The [supply review](usb-power.md#voltage-limits) requires screened regulators, a verified reset path and thermal qualification.
+The [clock model](layout.md#clock-integrity) flags excess skew, repeated
+threshold crossings and fast-corner undershoot.
 
 Match the full board SHA-256 in
 `HOLD.json` before comparing results. The checklist is for a **16 MHz first
@@ -18,11 +19,11 @@ the [design BOM](../hardware/jlcpcb/design-bom.csv) separate from PCBA.
 
 | Check | Evidence | Decision |
 | --- | --- | --- |
-| Generated sheets, netlist, board | KiCad 9 project ERC, DRC, connectivity and schematic parity pass. 555 schematic references including 98 probe pads, plus four mechanical holes. | Logical agreement only. Review manufacturer pin drawings independently. |
+| Generated sheets, netlist, board | KiCad 9 project ERC, DRC, connectivity and schematic parity pass. 559 schematic references including 98 probe pads, plus four mechanical holes. | Logical agreement only. Review manufacturer pin drawings independently. |
 | JLCPCB process | Zero markers in the KiCad rule subset. Minimum track and clearance 0.10 mm. | Obtain approval for the 0.22 mm QFN lands, drill process and stackup. |
-| Assembly | 2,911 vias, zero centres in SMD pads. See the [board figures](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
+| Assembly | 2,923 vias, zero centres in SMD pads. See the [board figures](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
 | Electrical | All 399 load estimates meet the model limits. Twelve routed timing cases pass. CIIN# has only 0.091 pF spare. | Extract return paths, timing, power and USB geometry before release. |
-| Sourcing | 426 SMT, 27 proposed factory through-hole, two local, two bare interfaces and 98 test pads. [43 placements need quotes or approval](sourcing.md#procurement). | No approved purchasing BOM. |
+| Sourcing | 430 SMT, 27 proposed factory through-hole, two local, two bare interfaces and 98 test pads. [47 placements need quotes or approval](sourcing.md#procurement). | No approved purchasing BOM. |
 | Firmware and boot | ROM, monitor, RP firmware and 74-series simulations test separate layers. | NetBSD and PPP pass in simulation. Board boot and radio measurements remain open. |
 
 ## Reproduce the review
@@ -43,7 +44,11 @@ The candidate check enforces the [AUX drop limit](power.md#routed-distribution).
 `build/verification/HOLD-evidence.zip`. Run from the repository root.
 Keep this local archive with the corresponding Git revision. It contains
 the PCB, executable images, monitor log, traces, margins, registration
-exceptions and checksums. The summary retains failed sensitivity cases.
+exceptions and checksums. In `build/verification/`, compare the four lumped
+branches in `clock.csv` with the individual pins in `receivers.csv`.
+See `cpu-damping.csv` for the separate CLK.0 sweep.
+`HOLD-summary.json` retains electrical warnings and the assumptions
+for the selected converter example.
 **A successful run does not authorise manufacture.**
 
 `make jlc-review` regenerates the schematic and board **exports** after
@@ -61,7 +66,7 @@ The following files are in `build/jlcpcb/leo68k-HOLD-review.zip`.
 | review.html | Offline map of via centres and searchable sourcing table. Filter by net, reference, part number or supply status. Links open JLCPCB online. |
 | HOLD.json, SHA256SUMS, fabrication.md | Board identity, counts, integrity and this assessment. Follow documentation links in the source checkout. |
 | HOLD-Gerbers.zip | 11 Gerber X2 layers and two separate metric Excellon files at ZIP root. Inspect the PTH file including all eight J4/J9 G85 slots. Check four USB-C locators, three J2 locators and four M3 NPTH hits against the drawing. |
-| HOLD-BOM.csv, HOLD-CPL.csv | Matching assembly designators. Top 267, bottom 186. Blank part codes are unresolved. Absolute mm, Y up, same origin as copper, positive CCW rotation. No supplier rotation offsets applied. |
+| HOLD-BOM.csv, HOLD-CPL.csv | Matching assembly designators. Top 271, bottom 186. Blank part codes are unresolved. Absolute mm, Y up, same origin as copper, positive CCW rotation. No supplier rotation offsets applied. |
 | sourcing.csv, purchasing.csv, manual.csv, sockets.csv, footprints.csv | Per-board quantities, links, unmatched and short items, manual subset, separate socket requirements and 59 assignments. Keep the manual parts off the SMT line. |
 | U1-spacer.svg, mechanical.md | Top-view spacer template, dimensional limits and open sample checks. |
 | HOLD-quote.csv | Subset of purchasing.csv for sourcing and lot review. |
@@ -99,7 +104,7 @@ The results do not cover every supplier rule.
 
 ### Via edges and paste
 
-`make jlc-review` checks both paste layers against the 2,911 through
+`make jlc-review` checks both paste layers against the 2,923 through
 vias. For each axis-aligned rectangle, rounded rectangle or oval, measure
 the shortest signed distance from the via centre to the nominal stencil
 boundary. Subtract each via’s drill or land radius (0.075 and 0.150 mm on the smallest vias).
@@ -288,10 +293,10 @@ and actual driver models before accepting the edges. Review the
 [signal gaps](layout.md#return-paths-across-the-board) and the
 [AUX and VCC distribution](power.md#routed-distribution) together.
 
-**Assembly review.** All 453 placements match PCB side, checked centre and angle. For the 27 through-hole parts transform pin 1 to pin-grid centre and independently average the actual pad positions.
+**Assembly review.** All 457 placements match PCB side, checked centre and angle. For the 27 through-hole parts transform pin 1 to pin-grid centre and independently average the actual pad positions.
 In the Y-up CPL frame LED1–4 cathodes are 0.70 mm left of centre.
 U4 at 180° has pin 1 at (+4.8965, −3.8) mm relative to its origin.
-Review the carrier orientation and the 91 bounding-box offsets before
+Review the carrier orientation and the 90 bounding-box offsets before
 any supplier correction. `registration.csv` combines both surfaces
 and both aperture types into 840 unique via locations with nonpositive
 reserve under the assumed tolerances. No nominal overlap was found.

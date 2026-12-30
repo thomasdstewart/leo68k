@@ -179,7 +179,7 @@ def assembly(dest, parts, bom, positions):
         counts[flag] += len(refs)
         modes[p["fit"]] += len(refs)
         code = p["lcsc"]
-        family = ti_part(p)
+        family = ti_part(p) or {"TLV9024PWR": "TLV9024", "REF3425IDBVR": "REF3425"}.get(mpn)
         url = (f"https://www.ti.com/product/{family}/part-details/{mpn}"
                if not code and family else p["url"])
         row = [", ".join(refs), len(refs), p["mpn"], p["package"], code, flag, url,

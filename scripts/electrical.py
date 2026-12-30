@@ -27,17 +27,33 @@ def thresholds(netlist, error=.001):
         s = values[f"R{i}"]
         return float(s.replace("k", ".")) if "k" in s else float(s)/1000
 
+    # TPS7A20 DBV, SBVS338H p. 6. VIN >= 3.6 V, 1 to 300 mA in regulation.
+    # Budget the full 20 mV DC loop loss at minimum output, zero at maximum.
+    if values["U303"] != "TPS7A2033PDBVR":
+        raise ValueError("Review AUX tolerance")
+    yield "AUX at load", (3.3 * .985 - .020, 3.3 * 1.015)
+
+    # REF3425 allocation includes drift and assembly. Add 3 mV for
+    # comparator offset and common-mode error, plus 25 nA at each tap.
+    trip = (2.5 * .9985 - .003, 2.5 * 1.0015 + .003)
     # Biases are swept in both directions. The 5 nA U302 term is typical.
     for name, first, limits, bias in [
         ("EF_EN", 306, (1.183, 1.223), 100), ("EF_OV", 308, (1.183, 1.223), 100),
         ("PGTH", 310, (1.183, 1.223), 300), ("VCC", 315, (.775, .815), 5),
         ("3V3", 326, (.788, .8128), 100), ("IO_EN", 320, (.396, .404), 25),
         ("no clock", 323, (.396, .404), 15), ("clock OK", 323, (.396, .404), 15),
-        ("IO release", 328, (.396, .404), 25), ("IO falling", 328, (.387, .400), 25),
-        ("IO high", 330, (.396, .404), 15),
+        ("VCC selected", 315, (.793, .797), 5),
+        ("3V3 selected", 326, (.8035, .8055), 100),
+        ("3V3 PWM", 326, (.7856, .8144), 100),
+        ("3V3 PSM", 326, (.7816, .8224), 100),
+        ("IO falling", 328, trip, 25), ("IO high", 330, trip, 25),
+        ("VCC falling", 332, trip, 25),
+        ("PG falling", 310, (1.076, 1.116), 300),
     ]:
-        yield name, bounds(resistance(first), resistance(first+1), limits, bias, error,
+        low, high = bounds(resistance(first), resistance(first+1), limits, bias, error,
                            resistance(325) if name == "clock OK" else None)
+        dynamic = {"VCC selected": .009, "3V3 selected": .010}.get(name, 0)
+        yield name, (low - dynamic, high + dynamic)
 
 
 def startup(css_uf):
@@ -51,23 +67,66 @@ def fault(cap_uf, voltage, discharge_ohm, target):
     return cap_uf * voltage**2 / 2000, cap_uf * discharge_ohm * log(voltage/target) / 1000
 
 
-def screen(vcc, io, falling, release, upper, *, trip_delay_us, effective_uf):
-    """Proposed hot/cold lot limits in volts, including measurement errors.
+def input_reserve(pg, cap_uf=30, watts=42.5, end=10):
+    """Microseconds before IN20 reaches end, assuming constant power after detach."""
+    return cap_uf * (pg**2 - end**2) / (2 * watts)
 
-    Reserve 20 mV between the detector and R35. Assume 2.2 A constant
-    discharge. This is a necessary screen, not proof of short protection.
-    """
-    return (5.05 <= vcc[0] <= vcc[1] <= 5.13 and
-            3.315 <= io[0] <= io[1] <= 3.365 and
-            3.25 + .020 < falling <= release <= 3.30 and
-            3.38 <= upper <= 3.45 and
-            0 < trip_delay_us * 2.2 < effective_uf * (falling - .020 - 3.25))
+
+def isolation(rail, threshold, delay_us, effective_uf):
+    """Volts left above minimum at high-Z. Excludes fast shorts and reverse loads."""
+    # A 5 mV comparator overdrive is referred back through the worst divider.
+    load, floor, path, gain = {
+        "3V3": (2.2, 3.25, .020, 1.325),
+        "VCC": (7.25, 4.75, .080, 1.978),
+    }[rail]
+    if min(threshold, delay_us, effective_uf) <= 0:
+        raise ValueError("Invalid isolation corner")
+    return threshold - .005 * gain - path - load * delay_us / effective_uf - floor
+
+
+def screen(t, vcc, io, *, delay_us, vcc_uf, io_uf):
+    """Require inclusive measured ranges with uncertainty over the operating envelope."""
+    return (5.05 <= vcc[0] <= vcc[1] <= 5.12 and
+            3.33 <= io[0] <= io[1] <= 3.38 and
+            vcc[0] > max(4.9763, t["IO_EN"][1], t["VCC falling"][1]) and
+            vcc[1] < t["clock OK"][0] and
+            t["IO falling"][1] < io[0] and io[1] < t["IO high"][0] and
+            t["IO high"][1] + .020 < 3.465 and
+            0 < delay_us <= 1 and vcc_uf >= 750 and 110 <= io_uf <= 200 and
+            isolation("3V3", t["IO falling"][0], delay_us, io_uf) > 0 and
+            isolation("VCC", t["VCC falling"][0], delay_us, vcc_uf) > 0)
+
+
+def heat(air=40, efficiency=.90, aux_a=.11845):
+    """Simultaneous allocation. Return W lost and estimated junction °C."""
+    buck = 3.465 * 2.2
+    # Retain the original 200 mA input reservation even at lower LDO load.
+    module = 5.25 * (5.3 + .2) + buck / efficiency
+    for part, watts, theta in (
+        ("U302", module * (1 / efficiency - 1), 17),
+        ("U303", (5.25 - 3.135) * aux_a + 5.25 * .001, 187.1),
+        ("U306", buck * (1 / efficiency - 1), 45),
+    ):
+        yield part, watts, air + watts * theta
+
+
+def inductor(mhz, uh):
+    """Peak-to-peak ripple and peak current at 5.25 V to 3.25 V in CCM."""
+    ripple = (5.25 - 3.25) * 3.25 / (5.25 * mhz * uh)
+    return ripple, 2.2 + ripple / 2
 
 
 def main():
     xml = jlcpcb.REVIEW / "netlist.xml"
-    for name, (low, high) in thresholds(xml):
+    t = dict(thresholds(xml))
+    for name, (low, high) in t.items():
         print(f"{name:12} {low:.5f} to {high:.5f} V")
+    vcc, io = t["VCC selected"], t["3V3 selected"]
+    print("IN20 reserve us", input_reserve(t["PG falling"][0]))
+    print("Screen", screen(t, vcc, io, delay_us=1, vcc_uf=750, io_uf=110))
+    for rail, detector, cap in (("3V3", "IO falling", 110), ("VCC", "VCC falling", 750)):
+        print(rail, "isolation spare mV", isolation(rail, t[detector][0], 1, cap) * 1000)
+    print("Thermal", list(heat()), "L300", inductor(2, .8))
     for cap in (10, 15, 26):
         slope, ready = startup(cap)
         print(f"C305 {cap} uF, {slope:.6f} V/ms, clock at {ready:.4f} V")

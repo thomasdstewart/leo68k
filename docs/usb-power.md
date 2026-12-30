@@ -11,7 +11,7 @@ power](power.md) covers the rails after the converters.
 [Full schematic, supply on sheet 7](../hardware/leo68k.pdf)
 · [Placement drawing](../hardware/leo68k-assembly.pdf)
 · [Copper layers](../hardware/leo68k-board.pdf)
-· [78 supply positions](https://github.com/thomasdstewart/leo68k/blob/main/hardware/rev-d/placement.csv)
+· [82 supply positions](https://github.com/thomasdstewart/leo68k/blob/main/hardware/rev-d/placement.csv)
 
 ```text
 J9 ── U301 reverse-blocking breaker ── U302 5 V buck ─┬─ CPU, DRAM, logic
@@ -28,10 +28,15 @@ unpopulated rail test point. Never feed power into J1 or J4.
 
 ## Key findings
 
-- **The voltage windows overlap.** The unselected regulator and supervisor
-  [ranges](#voltage-limits) overlap, so a board built from in-specification
-  parts could fail to start or trip. Even a screened supply needs a safe
-  response to loss of input, clock or regulation.
+- **Use screened converters only.** The revised [voltage windows](#voltage-limits)
+  separate the selected operating ranges from all three rail trips.
+  The full catalogue ranges still overlap. Reject assemblies outside
+  the specified limits, including at light load.
+- **Isolation has 2.74 mV calculated 3V3 margin** at 110 µF and 1 µs.
+  The [four-channel clamp](#power-loss-isolation) works independently of
+  firmware. Its complete delay and effective capacitance need measurement.
+- **Limit local air to 40 °C** and qualify forced cooling at maximum
+  load. See [heat](#energy-and-heat) and the [clock undershoot warning](layout.md#clock-integrity).
 - **The breaker margin is tight.** The assumed trip range starts at 2.42 A
   against a 2.39 A demand.
 - **The inlet clamp can exceed a pin limit.** D301 is specified to
@@ -43,8 +48,8 @@ unpopulated rail test point. Never feed power into J1 or J4.
 
 ## Power budget
 
-The [rail budget](power.md#supply-calculations) estimates 32.04 W at
-16 MHz and 34.71 W at the upper stress case. Keep the 25 MHz option on
+The [rail budget](power.md#supply-calculations) estimates 32.02 W at
+16 MHz and 34.69 W at the upper stress case. Keep the 25 MHz option on
 hold. Budget the maximum rail allocations together, including 0.2 A on
 AUX for X1, U2 and the clock detector. Assume each buck is at least 90%
 efficient under this load. Confirm against parts and copper.
@@ -160,7 +165,7 @@ show where the tolerances break the sequence.
    resistors for feedback and threshold dividers. Even ideal resistors
    give 4.960–5.216 V across the reference range. That overlaps both
    U187's 4.9763 V maximum rising trip and the high cutoff below.
-   Screen or revise regulation. Target 5.09 ±0.04 V at U302 under load.
+   Accept 5.05–5.12 V at U302 and the monitor over the entire load range.
 2. C305 must retain 15–26 µF. At 60 µA, the estimated fastest VCC
    ramp is 6.42 × 0.060 / 15 = 0.0257 V/ms. U303
    [TPS7A20 pp. 3–7](https://www.ti.com/lit/ds/symlink/tps7a20.pdf)
@@ -172,7 +177,7 @@ show where the tolerances break the sequence.
 3. U304 [SN74LVC1G123 pp. 1, 12](https://www.ti.com/lit/ds/symlink/sn74lvc1g123.pdf)
    retriggers from CLK.0 through R317. The 10 kΩ / 470 pF network
    targets a 1–5 µs missing-edge timeout. It cannot certify frequency,
-   skew or duty cycle. U305 and U307 use the
+   skew or duty cycle. U305 uses the
    [TPS3700 pp. 3, 6–7, 10–11](https://www.ti.com/lit/ds/symlink/tps3700.pdf).
    U305 OUTB pulls V_EN down above 4.40 V without retriggers. Q302
    adds the 49.9 kΩ leg when clock is present, raising the nominal
@@ -183,11 +188,12 @@ show where the tolerances break the sequence.
    saturation, ripple and effective output capacitance. C320 gives
    about 11 ms soft start. The A variant pulls PG low when disabled
    with input power. Its rising threshold can be as low as 92%, so
-   U307 adds a nominal 3.260–3.424 V window. Loss of V_EN turns Q303
-   off, raising IO_OV to assert MR# while 3V3 is still charged. The
-   low detector takes over as 3V3 collapses. Check gate thresholds
-   and leakage over temperature against the [2N7002 data](../datasheets/jscj-2n7002.pdf).
-5. U306 PG and both U307 outputs share MR# with SW1 and JP1.
+   U307 adds independent trips at nominal 3.310 and 3.4125 V. Require
+   3V3 slew ≤0.8 V/ms. At 2.7 µA into ≥12 nF effective C320, even a
+   0.68 tracking ratio and 4.18 divider gain give 0.640 V/ms. This
+   extrapolates the 350 mV tracking point. Verify the actual slope,
+   startup into pre-bias and current limiting below 0.5 V.
+5. U306 PG and all four open drains of U307 share MR# with SW1 and JP1.
    [U187 and the reset path](local.md#power-and-external-reset)
    supply the reset delay. Clock loss also inhibits U302. Verify trip
    tolerance, hysteresis, propagation and restart with the actual
@@ -215,8 +221,11 @@ trace loss and dynamic line/load error.
 | U305 I/O enable | 4.859–4.981 | TPS3700 pp. 6–7, 0.396–0.404 V, 25 nA |
 | U305 veto without / with clock | 4.347–4.454 / 5.139–5.265 | Same rising range, 15 nA |
 | U306 3V3 | 3.278–3.398 | TPS62130A pp. 5–6, initial 0.788–0.8128 V, 100 nA |
-| U307 release / falling | 3.220–3.3002 / 3.147–3.268 | TPS3700 pp. 6–7, rising as above, falling 0.387–0.400 V, 25 nA |
-| U307 upper trip | 3.383–3.46549 | Same rising range, 15 nA |
+| U306 PWM / power save | 3.268–3.404 / 3.251–3.438 | Same data sheet p. 6, 0.7856–0.8144 / 0.7816–0.8224 V |
+| U301 PG falling on IN20 | 15.211–15.916 | TPS259474L pp. 10–11, 1.076–1.116 V, 300 nA |
+| U307 VCC low | 4.922–4.958 | R332/R333, 9.76 kΩ / 10 kΩ |
+| U307 3V3 low | 3.299–3.321 | R328/R329, 3.24 kΩ / 10 kΩ |
+| U307 3V3 high | 3.401–3.424 | R330/R331, 3.65 kΩ / 10 kΩ |
 
 The comparator bias specifications use other test voltages. Confirm them
 near the trip points. Do not combine independent worst cases into a
@@ -238,23 +247,78 @@ prediction for one specific device.
   the allocation. Absence of edges lowers the static cutoff below
   4.75 V but stored energy, retriggering and startup overshoot remain
   unbounded.
-- **Voltage screening.** Low VCC can miss U187 or U305 release. High
-  VCC can trip the clock veto. Specify 5.05–5.13 V at U302 including
-  ripple and verify the actual veto threshold with margin. Low 3V3
-  can miss release and high 3V3 can already trip U307. The upper trip
-  can exceed 3.465 V. Match or revise the thresholds and regulation
-  before release. A reset cannot protect against a shorted high-side
-  switch.
-- **Isolation.** As a design screen, allow 20 mV from monitor to R35
-  including ground and uncertainty. Require 3.315–3.365 V at the
-  monitor, release ≤3.30 V and upper trip 3.38–3.45 V. Falling trip
-  must exceed 3.270 V even with zero propagation time. The present
-  divider misses this screen even at 3.268 V. Simply increasing the
-  ratio also raises release. Use earlier independent power-fail
-  detection or revise the window and isolation path before release.
-  `screen()` tests proposed measured limits. For example, even with
-  a 3.29 V falling trip and 100 µF effective, the total detection and
-  isolation delay must be below 0.91 µs at 2.2 A. A short can be faster.
+
+### Converter selection
+
+Use the fitted feedback values. Select U302 for 793–797 mV effective
+feedback and U306 for 803.5–805.5 mV across temperature, including
+power save. After the divider and bias sweep, allow a further ±9 mV on
+VCC and ±10 mV on 3V3 for line/load change, ripple and uncertainty.
+That gives **5.0576–5.1184 V** and **3.3323–3.3772 V**. Reject outside
+5.05–5.12 V and 3.33–3.38 V including transients at the converter and
+monitor. Verify at both supervisor inputs too. The 5.139 V minimum
+clock veto assumes ideal Q302, so measure that cutoff on each assembly.
+These are procurement and final test requirements. No vendor bin or
+yield is assumed. If the selection cannot be supplied, change the
+feedback solution and repeat the sweep before release.
+
+U308 is the six-pin [REF3425, SBAS804G pp. 3–6 and §9.2.2.1](https://www.ti.com/lit/ds/symlink/ref34.pdf).
+Connect force to sense at each end, EN to IN, with C325 at the input
+and C326 retaining ≥0.1 µF at the output. Require ±0.15% total at
+U307 after assembly, including ground difference, ageing, 0.05%
+initial accuracy and up to 6 ppm/°C drift. Allocate ±3 mV input
+error including ±2 mV comparator offset and common-mode effects, plus
+±25 nA per divider for bias and leakage. Check the resulting limits
+at actual trip voltages in both directions. No hysteresis credit.
+See [TLV9024, SNOSDA3H pp. 5–7, 13–14 and 21](https://www.ti.com/lit/ds/symlink/tlv9024.pdf)
+for the PW pinout, open drains, fail-safe inputs and timing.
+
+### Power-loss isolation
+
+U307.5 compares VCC, .7 monitors V_EN directly, .9 checks low 3V3
+and .10 checks high 3V3 with reversed polarity. Outputs .1, .2, .13
+and .14 can each pull TP7 low. U306 PG still holds reset during
+initialisation. The previous falling threshold could reach only 3.268 V,
+less than the 3.270 V needed even before propagation. The new circuit
+removes the Q303 gate dependency. No RP2354B command or clock edge
+is needed for the asynchronous clear path.
+
+- **Input loss.** With 100 kΩ / 24 kΩ and net pin current from −10 to
+  +30 µA into V_EN, require 2.51–5.0 V when enabled, ≤1 V when
+  clamped. Include U302 EN hysteresis current. Require U301 PG to drop
+  on loss of IN20. At 30 µF retained, 15.211 V down to an assumed 10 V
+  regulation floor leaves 46.37 µs at 42.5 W constant power, from
+  C × (Vstart² − Vend²) / (2P). Compare 12 µs typical PG deglitch plus
+  the isolation time. Verify PG as its own supply disappears. No
+  reliance on PG alone, including for overcurrent. See
+  [TPS25947 pp. 7–11, 40–41](https://www.ti.com/lit/ds/symlink/tps25947.pdf)
+  and LMZ23610 p. 5.
+- **Rail loss.** From the lowest trip allow another 5 mV at the
+  comparator input to develop overdrive, then ≤1 µs total to high
+  impedance. Subtract path error including ESR and ground, then
+  I × time / C. C327 and C328 add 44 µF nominal directly to 3V3.
+  Require 110–200 µF effective directly connected, without relying on
+  removable loads or capacitance behind R35 or the core converter.
+  Check fitted modules against the 200 µF ceiling and verify stability.
+  TPS62130A table 9-2 tests nominal combinations up to 200 µF at 1 µH.
+  The [inrush budget](power.md#supply-calculations) includes additional
+  downstream and removable capacitance and does not qualify the loop.
+
+| Rail | Minimum trip | Overdrive allowance | Path | Load and effective C | Spare above minimum at 1 µs |
+| --- | ---: | ---: | ---: | --- | ---: |
+| VCC | 4.92156 V | 9.89 mV | 80 mV | 7.25 A, ≥750 µF at C311–313 | 72.00 mV above 4.75 V |
+| 3V3 | 3.29937 V | 6.625 mV | 20 mV | 2.2 A, ≥110 µF | 2.74 mV above 3.25 V |
+
+Allocate 450 ns for the divider and U307, 400 ns for U187, and
+150 ns through U143, U136, U135, U144, U170, U147, U188, U177 and
+U195 to U189/U190 high impedance. U307's 100 ns at 100 mV and
+[U187's 250 ns MR delay, pp. 6–7](https://www.ti.com/lit/ds/symlink/tps3890.pdf)
+are typical under different conditions. Neither guarantees this budget.
+Check MR# low ≥1 µs and ≥100 µs for full CT discharge. Shorter dips,
+fast shorts, reference failure, upstream back-feed and a failed high-side
+switch require separate fault tests. Reset cannot prevent overvoltage.
+The 3V3 corner **fails** at 1.2 µs. A failed screen requires more
+retained charge or faster isolation before freeze.
 
 ## Energy and heat
 
@@ -266,18 +330,35 @@ prediction for one specific device.
   energy from the source. The [D301 hot clamp](#inlet-protection)
   can exceed 28 V by 0.35 V even before parasitics. Define the surge
   envelope and change the protection if that corner is required.
-  With ideal nominal capacitance and constant load, losing 250 mV
-  on VCC at 5.3 A takes 54.6 µs. Losing 86 mV on 3V3 at 2.2 A takes
-  5.0 µs. There is no shutdown reserve for an SD write.
-- **Heat.** At 40 °C ambient and a 125 °C design ceiling, 37.345 W
-  output at 90% efficiency dissipates 4.15 W in U302, requiring
-  ≤20.5 K/W. Its 9.9 K/W example uses different copper. U306 loses
-  0.847 W, about 38 K at 45 K/W. With 0.8 µH and typical 2.5 MHz,
-  5.25 V to 3.3 V gives 0.61 A peak-to-peak and 2.51 A peak at 2.2 A.
-  Qualify L300 saturation and losses hot, including minimum frequency.
-  U303 at (5.25 − 3.135) × 0.2 W rises about 79 K at 187.1 K/W
-  (TPS7A20 DBV pp. 5–6). That leaves only 6 K at 40 °C before
-  neighbouring heat and bias losses. Verify the enclosure and L1 too.
+  There is no shutdown reserve for an SD write.
+
+**Cooling specification.** Keep local air ≤40 °C with forced flow across
+U302, U303 and U306. Start qualification at 225 linear feet/minute
+(1.14 m/s). Require junction estimates below 115 °C or the part limit
+if lower. Keep at least 45 W of enclosure heat rejection. Verify with
+all loads active and stop on fan loss. No automatic fan interlock is
+fitted. The numbers below are conditional calculations using Tj = Tair
++ loss × effective thermal resistance.
+
+| Device | Loss | Required or assumed K/W | Estimated junction |
+| --- | ---: | ---: | ---: |
+| U302 | 4.149 W at 37.345 W out, 90% | ≤17 | 110.54 °C |
+| U303 | 0.256 W at 118.45 mA plus 1 mA bias allowance | 187.1 | 87.85 °C |
+| U306 | 0.847 W at 2.2 A, 90% | 45 | 78.12 °C |
+
+The U302 budget retains 200 mA for AUX input sizing. Limit actual AUX
+to 100 mA running and 118.45 mA during startup. A sustained 200 mA fails
+the thermal screen. At 87% converter efficiency or 45 °C local air the
+module misses its target too. Require measured cooling performance on
+this PCB. LMZ23610 p. 4 and §10.3 use heavier outer copper and 210 vias.
+See TPS7A20 DBV pp. 5–6 and TPS62130A pp. 5–6 for the package data.
+
+With L300 ≥0.8 µH hot and ≥2 MHz full-load PWM, 5.25 V to 3.25 V
+gives 0.774 A peak-to-peak and 2.587 A peak at 2.2 A. Require hot
+saturation current ≥3 A and DCR ≤40 mΩ (about 0.196 W copper loss
+including ripple). Check core loss and actual frequency. FSW is grounded
+for 2.5 MHz typical. Reject 1.25 MHz operation at this load. See
+TPS62130A pp. 12–16 and the [L1 limits](power.md#regulator-and-reset).
 
 ## Checks and simulation
 
@@ -289,11 +370,18 @@ make check-schematic erc drc
 python3 -m unittest discover -s tests -p test_integrated.py
 ```
 
-The supply has eight ICs, 34 resistors, 25 capacitors, four MOSFETs,
+The supply has nine ICs, 34 resistors, 29 capacitors, three MOSFETs,
 four diodes, one inductor and two connector footprints. The placement
 CSV gives mm from KiCad (50, 20). Subtract 10 from X for the left edge.
 The supply uses passive pin types for connectivity checks and retains
 rail flags at J1.
+
+**Digital simulation.** The local and interface gate lists receive a
+falling SUP_OK during reads and writes at 13 different phases each,
+both with and without ACK after the offer. All 52 cases disable
+BUS_OE# and READ_OE#, clear the handshake and return idle without
+another CPU tick. This checks logic after supervisor assertion.
+The propagation budget above still requires measurement.
 
 **Simulation scope.** The tests check the net boundary, pin maps,
 contract gates, DC limits, startup estimates, reset network and
@@ -317,9 +405,11 @@ parts, lots, temperature, probe loading and scope captures. See the
 | Kelvin probe J9 VBUS, U301.5/.6 and U302.1 to local grounds under 2.39 A input and load steps. Thermal soak the breaker, module, L300 and vias. | Complete onboard path ≤0.20 V and within the 1 W allowance. U302 ≥17.8 V at the low corner. All parts within qualified junction, ripple and current limits. |
 | With an approved transient fixture, monitor J9 CC1/2, U300.24 and U301.5 on attach, reverse, detach and controlled strikes. Start below the agreed stress and stop before a pin limit. | VBUS below 28 V at both ICs and all pins within positive and negative limits. Correct negotiation, no false enables, damage or leakage change. No release without a defined stress profile. |
 | Sweep and step all loads together. Scope C305, J1.1/.5/.7, TP2–4, U1.C6, X1 and R35. Log hot and cold starts. | VCC 4.75–5.25 V in operation, AUX 3.135–3.465 V, R35 3.25–3.465 V. No nuisance trip. Meet the efficiency, thermal and slew allocations above and all junction limits. |
+| With current-limited rails, sweep line, hot/cold, no load through full load, light-load mode and steps. Capture U302 FB, U306.5, C305, C320, C326 and U307.4–11. Repeat with JP2 alone and U4 absent. | Meet selected converter and trip ranges, VREF 2.49625–2.50375 V, no false release, chatter or overshoot. Record effective capacitance and ESR under bias. |
+| Interrupt J9, force clock loss and ramp down each rail separately during reads and writes. Trigger at 5 mV overdrive at U307. Probe TP7, U187.6, U144.15, U189.19, U190.1 and both data directions with weak bias to detect high impedance. | Meet all three delay allocations and ≤1 µs to actual high impedance. Confirm MR# duration and CT discharge, reset before invalid voltage and safe restart. Reject an earlier loss of regulation. |
 | Kelvin probe U302 output, U305 inputs, U307 inputs and R35. Sweep hot/cold load and inject slow ramps and fast input loss. Deskew MR#, TP10, U189.19, U190.1 and TP104. | Meet the screening windows above with uncertainty. Reset and isolate before R35 falls below 3.25 V or VCC below 4.75 V. No simultaneous drive or false ACK. |
-| Instrument U301–303, U306, L1 and L300 during load steps and enclosure soak. Log breaker current and both sides of D301 under approved stresses only. | Junction estimates below the lower of rated limits and 125 °C, no saturation, latch on overload, U300/301 below 28 V and all pins within ratings. |
+| Instrument U301–303, U306, L1 and L300 during load steps and enclosure soak. Log breaker current and both sides of D301 under approved stresses only. | At thermal equilibrium, meet the cooling table and hot L300 limits including uncertainty. Junctions below the lower of rated limits and 115 °C, no saturation, latch on overload, U300/301 below 28 V and all pins within ratings. |
 | Stop and restart CLK.0. Capture TP21–24, U1.E1, U304.5, U305.6, TP7–11, U1.F12/H2. | Without clock VCC stays below 4.75 V. Require 1–5 µs detector timeout, 40–80 ns period, 19–61 ns phases, ≤4 ns edges and ≤0.5 ns skew. RESET stays low ≥100 µs and ≥520 clocks after valid power, HALT high at release. |
-| Unplug at each ramp stage and under load, interrupt an SD write, inject undervoltage and overload. Scope U301.3, U307.1/.6, U189.19, U190.1, TP10 and TP104. | MR# asserts and bus drivers isolate before unsafe levels. No back-power, spurious ACK, uncontrolled restart or excessive rail voltage. Breaker must latch on overcurrent. Verify recovery from the last valid boot slot. Redesign if decay is too fast. |
+| Unplug at each ramp stage and under load, interrupt an SD write, inject undervoltage and overload. Scope U301.3, U307.1/.7, U189.19, U190.1, TP10 and TP104. | MR# asserts and bus drivers isolate before unsafe levels. No back-power, spurious ACK, uncontrolled restart or excessive rail voltage. Breaker must latch on overcurrent. Verify recovery from the last valid boot slot. Redesign if decay is too fast. |
 | With J4 attached both ways, remove J9 during negotiation, reset, SD upload and slot activation. Repeat with J4 only and with JP2 fitted and U4 absent. Monitor J4 VBUS, J9, IN20, TP2–4 and J5 CS/CLK. | No reverse feed or unsolicited bus activity. IN20 <0.2 V after discharge. Only a complete verified image may boot. Read back the old and new slots and check recovery. |
 | Finally fit only JP2 at 16 MHz, leave J4 unplugged, hold U4 reset or omit it and run the [independent diagnostic](bringup.md#bench-checks--open). | Normal vector fetch, two full 32 MiB passes and LED1 pass indication without RP firmware. |

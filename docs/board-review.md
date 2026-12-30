@@ -181,8 +181,8 @@ RESET pulse. Human vision cannot reliably detect either.
 
 ## Logic count
 
-The [parts table](../README.md#parts) and placement export cover **121 U references**. Of these, 91 implement
-the northbridge, 12 the interface, four the reset qualifier and eight the [USB-C supply](usb-power.md). The other six are U1 CPU, U2
+The [parts table](../README.md#parts) and placement export cover **122 U references**. Of these, 91 implement
+the northbridge, 12 the interface, four the reset qualifier and nine the [USB-C supply](usb-power.md). The other six are U1 CPU, U2
 clock buffer, U3 flash, U4 RP2354B, U5 USB sense buffer and U187 supervisor.
 The SIMM and plug-in modules are counted as connectors. X1 is separate.
 
@@ -193,7 +193,7 @@ The SIMM and plug-in modules are counted as connectors. X1 is separate.
 | Local decode, reset and bus control | 49 | U143–186, U188 and U205–208 |
 | I/O interface | 12 | U189–200 |
 | [Management reset](management.md#remote-reset) | 4 | U201–204 |
-| [USB-C supply](usb-power.md) | 8 | U300–307 |
+| [USB-C supply](usb-power.md) | 9 | U300–308 |
 
 Run `make layout` then `python3 -m scripts.gate_review`. The script
 uses the pin lists, existing logic functions and KiCad placement export.

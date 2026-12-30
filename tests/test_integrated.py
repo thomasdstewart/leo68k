@@ -34,7 +34,7 @@ class Integrated(unittest.TestCase):
             ref = row["ref"]
             if ref.startswith("U"):
                 self.assertTrue(row["legend"].startswith(ref + " PWR"))
-            elif ref in {"C303", "D301", "D302", "D303"}:
+            elif ref in {"C303", "C326", "R332", "D301", "D302", "D303"}:
                 self.assertEqual(row["legend"], "ref")
             else:
                 self.assertIn(row["legend"], ("stack", "line"))
@@ -102,23 +102,23 @@ class Integrated(unittest.TestCase):
         self.assertGreater(.815 * main, .396 * fast)  # Unscreened overlap is still open.
 
     def test_reset_window_and_early_loss(self):
-        self.assertEqual(self.parts["U307"][1], "MR# GND IO_UV IO_OV VCC MR#".split())
-        self.assertEqual(self.parts["Q303"][1], ["RUN_GATE", "GND", "OV_LOW"])
-        io = .8 * self.gain(326, "3V3", "FB3")
-        uv = self.gain(328, "3V3", "IO_UV")
-        ov = self.gain(330, "3V3", "IO_OV", "OV_LOW")
-        self.assertLess(.92 * io, .396 * uv)  # Internal PG alone can release early.
-        self.assertLess(.404 * uv, io)
-        self.assertLess(io, .396 * ov)
-        self.assertLess(.404 * ov, 3.465)
-        ratio = self.gain(332, "V_EN", "RUN_GATE")
-        self.assertLess(1 / ratio, 1)  # PG low, assume worst-case 1 V.
-        # Loaded EN divider, 3 uA PG leakage, ignoring internal pull-up.
+        self.assertEqual(self.parts["U307"], ("TLV9024PWR",
+            "MR# MR# VCC VREF UV5 VREF V_EN VREF IO_UV IO_OV VREF GND MR# MR#".split()))
+        self.assertEqual(self.parts["U308"], ("REF3425IDBVR", "GND GND VCC VCC VREF VREF".split()))
+        for i, value, rail in ((324, "100n", "VCC"), (325, "100n", "VCC"),
+                               (326, "1u", "VREF"), (327, "22u 10V", "3V3"),
+                               (328, "22u 10V", "3V3")):
+            self.assertEqual(self.parts[f"C{i}"], (value, [rail, "GND"]))
+        self.assertAlmostEqual(2.5 * self.gain(328, "3V3", "IO_UV"), 3.31)
+        self.assertAlmostEqual(2.5 * self.gain(330, "3V3", "IO_OV"), 3.4125)
+        self.assertAlmostEqual(2.5 * self.gain(332, "VCC", "UV5"), 4.94)
         top = self.resistance("R313", "IN20", "V_EN")
         bottom = self.resistance("R314", "V_EN")
-        gate = self.resistance("R333", "RUN_GATE") * ratio
-        enabled = (17.8 / top - 3e-6) / (1/top + 1/bottom + 1/gate)
-        self.assertGreater(enabled / ratio, 2.5)
+        # Require combined leakage from -10 to +30 uA including EN hysteresis.
+        for supply, sign in ((17.8, -1), (22.2, 1)):
+            a, b = top * (1 - sign*.001), bottom * (1 + sign*.001)
+            voltage = (supply/a + (30e-6 if sign > 0 else -10e-6)) / (1/a + 1/b)
+            self.assertTrue(2.51 < voltage < 5.0)
 
     def test_placement_inventory(self):
         rows = self.rows
@@ -126,7 +126,7 @@ class Integrated(unittest.TestCase):
         self.assertEqual({r["ref"]: r["value"] for r in rows},
                          {r: v for r, (v, _) in self.parts.items()})
         self.assertEqual(Counter(r["ref"][0] for r in rows),
-                         dict(U=8, R=34, C=25, Q=4, D=4, L=1, J=2))
+                         dict(U=9, R=34, C=29, Q=3, D=4, L=1, J=2))
         for row in rows:
             ref = row["ref"]
             self.assertEqual(row["side"], "B" if ref in ("D301", "D302", "D303", "R317") else "F")
@@ -197,4 +197,4 @@ class Integrated(unittest.TestCase):
         self.assertEqual(vias["CLK_TAP"], 14)
         self.assertLess(.12 * lengths["CLK_TAP"] + .30 * vias["CLK_TAP"] + 3, 20)
         self.assertEqual([vias[n] for n in ("PD20", "IN20", "VCC", "3V3", "GND")],
-                         [16, 22, 22, 6, 98])
+                         [16, 22, 24, 9, 103])

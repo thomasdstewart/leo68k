@@ -10,7 +10,7 @@ class Power(unittest.TestCase):
     def test_supply_and_inrush(self):
         for mhz in (16, 25):
             rows = list(budget(j.REVIEW / "netlist.xml", j.routing(), mhz))
-            self.assertEqual([row[1] for row in rows], [1158.047, 12.3, 128.3])
+            self.assertEqual([row[1] for row in rows], [1158.147, 12.3, 172.3])
             for rail, _, run, extra, limit, spare in rows:
                 self.assertGreater(spare, {"VCC": 80, "3V3": 200, "AUX": 80}[rail], rail)
                 self.assertAlmostEqual(run + extra + spare, limit, places=2)

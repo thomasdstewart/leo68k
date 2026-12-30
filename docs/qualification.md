@@ -7,8 +7,8 @@ JP4 open. This page sets the limits each part must meet. See
 
 ## Key findings
 
-- **453 of 457 positions are proposed for factory assembly.** Of those,
-  [43 need action](sourcing.md#procurement) before an order.
+- **457 of 461 positions are proposed for factory assembly.** Of those,
+  [47 need action](sourcing.md#procurement) before an order.
 - C27 is 10 µF because a 4.7 µF part fails its minimum at initial tolerance
   alone. Require [lot evidence](power.md#regulator-and-reset)
   for both regulator capacitors, L1 and the divider.

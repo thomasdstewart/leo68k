@@ -1,4 +1,4 @@
-"""Revision C sizing assumptions. See docs/power.md for sources and release gates."""
+"""Revision D sizing assumptions. See docs/power.md for sources and release gates."""
 from collections import Counter
 from xml.etree import ElementTree
 
@@ -53,7 +53,7 @@ def budget(netlist, routing, mhz=25, slew=None):
         ("AUX", 200, 0, 100),
         ("3V3", 2200, 100, 600 + 6 * 25 + 600 + 250 + 10 + 50 + 40),
     ):
-        ramp = (.026 if rail == "VCC" else 1) if slew is None else slew
+        ramp = {"VCC": .026, "3V3": .8, "AUX": 1}[rail] if slew is None else slew
         start = (1.5 * caps[rail] + extra) * ramp
         yield rail, round(caps[rail], 3), round(run, 3), round(start, 3), limit, round(limit-run-start, 3)
 

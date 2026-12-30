@@ -68,12 +68,16 @@ C320,22n,Capacitor_SMD:C_0603_1608Metric,3V3   /   I/O 3 A,179,12,0,F
 C321,22u 10V,Capacitor_SMD:C_1210_3225Metric,3V3   /   I/O 3 A,179,8,0,F
 C322,100n,Capacitor_SMD:C_0603_1608Metric,3V3   /   I/O 3 A,174,5,180,F
 C323,22u 10V,Capacitor_SMD:C_1210_3225Metric,3V3   /   I/O 3 A,167,14,180,F
-U307,TPS3700DDCR,Package_TO_SOT_SMD:SOT-23-6,Reset   /   wire OR with PG,192,9,0,F
-C324,100n,Capacitor_SMD:C_0603_1608Metric,Reset   /   wire OR with PG,197,9,0,F
-R328,71k5,Resistor_SMD:R_0603_1608Metric,Reset   /   wire OR with PG,187,9,0,F
-R329,10k,Resistor_SMD:R_0603_1608Metric,Reset   /   wire OR with PG,187,12,0,F
-R330,75k6,Resistor_SMD:R_0603_1608Metric,Reset   /   wire OR with PG,192,13,0,F
-R331,10k,Resistor_SMD:R_0603_1608Metric,Reset   /   wire OR with PG,192,16,0,F
-R332,47k,Resistor_SMD:R_0603_1608Metric,Reset   /   wire OR with PG,202,12,0,F
-R333,300k,Resistor_SMD:R_0603_1608Metric,Reset   /   wire OR with PG,202,15,0,F
-Q303,2N7002,Package_TO_SOT_SMD:SOT-23,Reset   /   wire OR with PG,197,14,0,F
+U307,TLV9024PWR,Package_SO:TSSOP-14_4.4x5mm_P0.65mm,Fast reset   /   wired OR,194.4,8,0,F
+U308,REF3425IDBVR,Package_TO_SOT_SMD:SOT-23-6,Fast reset   /   wired OR,185,7,0,F
+C324,100n,Capacitor_SMD:C_0603_1608Metric,Fast reset   /   wired OR,189,5,90,F
+C325,100n,Capacitor_SMD:C_0603_1608Metric,Fast reset   /   wired OR,185,10,180,F
+C326,1u,Capacitor_SMD:C_0603_1608Metric,Fast reset   /   wired OR,185,4,180,F
+C327,22u 10V,Capacitor_SMD:C_1210_3225Metric,Fast reset   /   wired OR,181,16,180,F
+C328,22u 10V,Capacitor_SMD:C_1210_3225Metric,Fast reset   /   wired OR,188,16,180,F
+R328,3k24,Resistor_SMD:R_0603_1608Metric,Fast reset   /   wired OR,200,13.2,0,F
+R329,10k,Resistor_SMD:R_0603_1608Metric,Fast reset   /   wired OR,200,10.2,180,F
+R330,3k65,Resistor_SMD:R_0603_1608Metric,Fast reset   /   wired OR,204,13.2,180,F
+R331,10k,Resistor_SMD:R_0603_1608Metric,Fast reset   /   wired OR,204,10.2,0,F
+R332,9k76,Resistor_SMD:R_0603_1608Metric,Fast reset   /   wired OR,188.8,8,0,F
+R333,10k,Resistor_SMD:R_0603_1608Metric,Fast reset   /   wired OR,188.8,11,180,F

@@ -21,8 +21,8 @@ is archived for comparison.
 | 14N–O | Revision C sourcing map and reproducible JLCPCB HOLD package | Requalify all changed parts and regenerate all outputs |
 | 14P–Q | Single-board power requirements and integrated design | Qualify startup and fault response |
 | 14R | [Routed D and inspected both faces](docs/layout.md) | Resolve tap return paths, AUX measurements, clamping and assembly exceptions |
-| 14S | [D sourcing and fixture](docs/sourcing.md) reviewed offline | 43 placement exceptions, lot evidence and actual fixture results |
-| 14T | [AUX rerouted and service path revised](docs/usb-power.md#voltage-limits) | Screen voltage windows, resolve faults, qualify hot parts and actual latency |
+| 14S | [D sourcing and fixture](docs/sourcing.md) reviewed offline | 47 placement exceptions, lot evidence and actual fixture results |
+| 14T | [AUX, reset monitor, regulator and thermal budgets revised](docs/usb-power.md#voltage-limits) | Screen lots, prove isolation, resolve clock skew and ringing, qualify cooling and latency |
 | 14U | [Routed D rebuilt and compared](docs/verification.md) | Review CAM, assembly, power and physical limits before 14V |
 | 14V | Open | Freeze only after release blockers close |
 | 15A–F | NetBSD reference, emulator and diagnostic kernel with MMU and fault recovery | Check real CPU and devices |
@@ -438,8 +438,8 @@ or quotes. Never treat missing approval as a pass.
 - [x] [Hardware Actions](hardware/README.md#github-actions) refresh
   changed files from one export. Check repeat generation, hashes, stale
   sources, missing files and the Pages BOM. Review the first hosted run.
-- [ ] Before release resolve the 881 current short silk text items, three pairs
-  of opposing centres, 91 pickup offsets, U4 lands, 840 via risks,
+- [ ] Before release resolve the 886 current short silk text items, three pairs
+  of opposing centres, 90 pickup offsets, U4 lands, 840 via risks,
   sourcing, panel and stack approvals. Inspect supplier CAM and confirm
   first-article inspection and testing under 14V. No upload or order.
 
@@ -487,7 +487,7 @@ or quotes. Never treat missing approval as a pass.
 
 **Prompt**
 
-> Read README.md, PLAN.md and docs/integrated-power.md. Follow “Completing
+> Read README.md, PLAN.md and docs/usb-power.md. Follow “Completing
 > a step” for 14Q only. Implement the single-board schematic, parts and
 > layout extension. Check the netlist, fit and preserved copper against C.
 > Record open connections and hold all manufacturing outputs.
@@ -505,16 +505,16 @@ or quotes. Never treat missing approval as a pass.
   Inspect stencil, annular rings, polarity, keepouts and supplier rails.
 - [x] Record the [routing review](docs/layout.md). The original 14R retained 18,601 C tracks
   and vias. After the interface and 14T reroutes there are zero opens
-  and 840 via registration flags. Obtain approval for 91 origins, including 11 new ones, before 14V.
+  and 840 via registration flags. Obtain approval for 90 origins, including 10 in the supply, before 14V.
 - [x] Match the D power legends to the rest of the board. Both faces now
-  have 881 short texts in total. Obtain print acceptance before 14V.
+  have 886 short texts in total. Obtain print acceptance before 14V.
 - [ ] Verify the revised AUX feed, clock branch and return gaps,
   clamp limits and thermal margins before 14V. Verify mechanical fit,
   stencil, polarity and process exceptions before 14V and on first articles.
 
 **Prompt**
 
-> Read README.md, PLAN.md, docs/integrated-power.md and docs/fabrication.md.
+> Read README.md, PLAN.md, docs/usb-power.md and docs/fabrication.md.
 > Follow “Completing a step” for 14R only. Route D, minimise logic rerouting,
 > inspect each fabrication exception and record clean plots or blockers.
 
@@ -522,11 +522,11 @@ or quotes. Never treat missing approval as a pass.
 
 - [x] Refresh the [catalogue and sourcing review](docs/sourcing.md)
   for every position, including J9 and cable, D301–303, R317, sockets and
-  local assembly. Reconcile 453 factory placements. Specify J10 and test
+  local assembly. Reconcile 457 factory placements. Specify J10 and test
   the U300 readback checker with synthetic data.
 - [ ] Before 14V verify derating, hot L1 and L300 limits, precision grades,
   and transients. Before 14V obtain package overlays, manual fit and supplier
-  review for 22 preorder, seven consignment, 13 unselected and one
+  review for 22 preorder, nine consignment, 15 unselected and one
   restricted placement. Require U4 A3+ lot evidence. Approve every
   substitution individually before 14V. Record actual NVM image, cold
   readback and PD traces on the fixture before accepting any board.
@@ -556,16 +556,31 @@ Test both plug orientations and check the enclosure and assembly preview before 
 - [x] Repeat the 14A, D and G engineering checks. Record [corner
   limits](docs/usb-power.md#voltage-limits) and enforce [three waits](docs/firmware.md#contention-sensitivity)
   in the linked-image and candidate checks.
-- [ ] Before 14V, resolve the failed unscreened regulator and trip
-  tolerances, ramp, heat, discharge and fault energy. Verify cold PD
-  negotiation, reset on clock loss, power decay, bus isolation, back-feed
-  and SD interruption without stored shutdown energy. Check RP service
-  under three waits, clock loads, line timing, reset and bus contention.
-  Retain the 25 MHz hold until worst-case evidence supports it.
+- [x] Replace the inadequate falling trip and Q303 with
+  [U307/308 and local storage](docs/usb-power.md#power-loss-isolation).
+  Route and check all four independent reset inputs. Simulate loss of
+  SUP_OK at 13 phases of reads and writes with and without ACK and no
+  further CPU clock. Preserve JP2-only independent boot.
+- [x] Calculate [selected regulator limits](docs/usb-power.md#converter-selection)
+  including power save, the 3V3 ramp and isolation time, update the
+  hot plane model at actual ground taps and define [cooling and inductor
+  limits](docs/usb-power.md#energy-and-heat). Unselected parts can fail.
+- [x] Sweep the [clock loads](docs/layout.md#clock-integrity) with the
+  watchdog tap and compare damping values at all 16 inputs. The fitted
+  model flags 0.810 ns skew, recrossings and 0.778 V undershoot.
+  All 21 CLK.0 resistor trials fail edge time or single crossing.
+- [ ] Before 14V verify the selected regulator and reference lots, actual
+  capacitance, transient behaviour and ≤1 µs isolation. Resolve skew,
+  recrossings and undershoot with supplier stack extraction and clock
+  tree changes as needed. Neither 4.7 Ω nor 10 Ω alone passes.
+  Qualify cooling, discharge, clamp and fault energy. Check cold PD,
+  missing clock, back-feed, SD interruption, RP service under three
+  waits and contention. Keep the [bench checks](docs/usb-power.md#bench-checks--open)
+  open and 25 MHz on hold.
 
 **Prompt**
 
-> Read README.md, PLAN.md, docs/integrated-power.md and docs/firmware.md.
+> Read README.md, PLAN.md, docs/usb-power.md and docs/firmware.md.
 > Follow “Completing a step” for 14T only. Recompute worst cases from D,
 > fix failed margins, rerun tests and distinguish measurements from models.
 
@@ -575,9 +590,10 @@ Test both plug orientations and check the enclosure and assembly preview before 
   renders, BOM, CPL and fabrication files together. Repeat Step 19 on
   this revision. See the [run record and manifest](docs/verification.md).
 - [ ] Keep the [order package](hardware/jlcpcb/README.md) on HOLD.
-  Before 14V resolve the 14T voltage and isolation failures, clock and
+  Repeat the clean build after the monitor change. Before 14V qualify
+  the 14T voltage and isolation limits, clock and
   return-path limits, real arbitration, CAM acceptance of U4 and 840 via
-  locations, 881 short labels, 91 pickup offsets, 43 procurement exceptions,
+  locations, 886 short labels, 90 pickup offsets, 47 procurement exceptions,
   U300 readback, J4/J9 mating, standoffs and supplier placement preview.
   Rebuild after any change. No physical or supplier sign-off is recorded.
 

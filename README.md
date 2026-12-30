@@ -236,7 +236,7 @@ flowchart TB
 
 ## Parts
 
-The board has **121 ICs** across **47 part numbers**. Of the 109 standard 74-series ICs, 91 form the northbridge, 12 connect the southbridge, four qualify remote reset, one senses USB power and one watches the clock. Seven ICs handle power conversion and supervision. The remaining five are the CPU, clock buffer, flash, microcontroller and reset supervisor.
+The board has **122 ICs** across **49 part numbers**. Of the 109 standard 74-series ICs, 91 form the northbridge, 12 connect the southbridge, four qualify remote reset, one senses USB power and one watches the clock. Eight ICs handle power conversion and supervision. The remaining five are the CPU, clock buffer, flash, microcontroller and reset supervisor.
 
 The table groups identical schematic values across both sides of the board. Use the schematic references to find a chip on the [assembly drawing](hardware/leo68k-assembly.pdf). The [sourcing review](docs/sourcing.md) covers order suffixes and availability.
 
@@ -287,14 +287,16 @@ The table groups identical schematic values across both sides of the board. Use 
 | 1 | [LMZ23610TZ](https://www.ti.com/lit/ds/symlink/lmz23610.pdf) | 10 A buck module | Supply VCC | U302 | [C2872752](https://jlcpcb.com/partdetail/C2872752) |
 | 1 | [TPS7A2033PDBVR](https://www.ti.com/lit/ds/symlink/tps7a20.pdf) | 3.3 V LDO | Supply AUX | U303 | [C2862740](https://jlcpcb.com/partdetail/C2862740) |
 | 1 | [SN74LVC1G123DCUR](https://www.ti.com/lit/ds/symlink/sn74lvc1g123.pdf) | Retriggerable monostable | Detect missing CPU clock | U304 | [C352969](https://jlcpcb.com/partdetail/C352969) |
-| 2 | [TPS3700DDCR](https://www.ti.com/lit/ds/symlink/tps3700.pdf) | Window comparator | Supervise clock startup and reset | U305, U307 | [C33002](https://jlcpcb.com/partdetail/C33002) |
+| 1 | [TPS3700DDCR](https://www.ti.com/lit/ds/symlink/tps3700.pdf) | Window comparator | Supervise clock startup | U305 | [C33002](https://jlcpcb.com/partdetail/C33002) |
 | 1 | [TPS62130ARGTR](https://www.ti.com/lit/ds/symlink/tps62130a.pdf) | 3 A buck regulator | Supply 3V3 | U306 | [C337502](https://jlcpcb.com/partdetail/C337502) |
+| 1 | [TLV9024PWR](https://www.ti.com/lit/ds/symlink/tlv9024.pdf) | Quad open-drain comparator | Assert reset on rail or enable faults | U307 | Customer supply |
+| 1 | [REF3425IDBVR](https://www.ti.com/lit/ds/symlink/ref34.pdf) | 2.5 V reference | Set monitor thresholds | U308 | Customer supply |
 
 The northbridge splits into 26 [DRAM controller](docs/dram.md) packages, 16 for [refresh and arbitration](docs/refresh.md) and 45 for [local control](docs/local.md). The DRAM sheet includes two refresh isolation packages, U127 and U128, counted with refresh here. Run `make timing` to reproduce the [timed bus checks](docs/timing.md) at 16 and 25 MHz.
 
 ### Other components
 
-The schematic has **457 component positions** plus 98 probes. Of these, 426 SMT and 27 through-hole positions are proposed for factory assembly. Fit the CPU contacts and SIMM socket locally and leave J1 and J10 bare. The 336 positions outside the IC table comprise 186 capacitors, 96 resistors, 18 resistor networks, two inductors, seven diodes, four LEDs, ten connector or fixture positions, four jumper headers, five MOSFETs, two switches and two clock sources.
+The schematic has **461 component positions** plus 98 probes. Of these, 430 SMT and 27 through-hole positions are proposed for factory assembly. Fit the CPU contacts and SIMM socket locally and leave J1 and J10 bare. The 339 positions outside the IC table comprise 190 capacitors, 96 resistors, 18 resistor networks, two inductors, seven diodes, four LEDs, ten connector or fixture positions, four jumper headers, four MOSFETs, two switches and two clock sources.
 
 | Reference | Part or connection | Assembly notes |
 | --- | --- | --- |

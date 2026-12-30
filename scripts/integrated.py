@@ -156,17 +156,24 @@ class Supply:
         self.c("100n", "VCC")
         self.c("22u 10V", "3V3", fp=BULK)
 
-        self.group("Reset   /   wire OR with PG")
-        self.add("U", "TPS3700DDCR", SOT+"SOT-23-6", "OA GND INA INB VDD OB",
-                 "MR# GND IO_UV IO_OV VCC MR#")
+        self.group("Fast reset   /   wired OR")
+        # TLV9024 PW, outputs 2,1,4,3 (pins 1,2,13,14) all open drain.
+        # Channels 1/2 supervise VCC and breaker/clock enable. Channels
+        # 3/4 supervise 3V3 undervoltage and overvoltage respectively.
+        self.add("U", "TLV9024PWR", SO+"TSSOP-14_4.4x5mm_P0.65mm",
+                 "OUT2 OUT1 V+ IN1- IN1+ IN2- IN2+ IN3- IN3+ IN4- IN4+ V- OUT4 OUT3",
+                 "MR# MR# VCC VREF UV5 VREF V_EN VREF IO_UV IO_OV VREF GND MR# MR#")
         self.c("100n", "VCC")
-        self.divider("3V3", "IO_UV", "71k5")
-        # Loss of PG or clock opens the bottom leg. OUTB then sinks MR#
-        # while 3V3 is still high, and OUTA takes over as it falls.
-        self.r("75k6", "3V3", "IO_OV")
-        self.r("10k", "IO_OV", "OV_LOW")
-        self.divider("V_EN", "RUN_GATE", "47k", "300k")
-        self.add("Q", "2N7002", FET, "G S D", "RUN_GATE GND OV_LOW")
+        self.divider("3V3", "IO_UV", "3k24")
+        self.divider("3V3", "IO_OV", "3k65")
+        self.divider("VCC", "UV5", "9k76")
+        # REF3425 (without T) has separate force and sense pins.
+        self.add("U", "REF3425IDBVR", SOT+"SOT-23-6",
+                 "GND_F GND_S EN IN OUT_S OUT_F", "GND GND VCC VCC VREF VREF")
+        self.c("100n", "VCC")
+        self.c("1u", "VREF")
+        for _ in range(2):
+            self.c("22u 10V", "3V3", fp=BULK)
 
 
 def draw_supply(board):
@@ -176,4 +183,4 @@ def draw_supply(board):
     supply.rails()
     board.note(17, 275, "J9 only   /   Program U300 via J10 with J9 at 5 V. Use 3V3 I2C. PDO2 = 20 V 3 A. See usb-power.md.")
     board.note(17, 283, "JP2 independent boot   /   U304 watches CLK.0. U305 inhibits VCC above 4.4 V without clock.")
-    board.note(17, 291, "U306 PG and U307 clamp MR#   /   No shutdown hold-up. Check rail decay before release.")
+    board.note(17, 291, "U306 PG and U307 clamp MR#   /   VCC, 3V3 and V_EN interlock. No SD shutdown reserve.")

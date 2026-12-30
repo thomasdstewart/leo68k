@@ -26,7 +26,7 @@ class PlacementTests(unittest.TestCase):
                     for net in self.xml.findall("nets/net") for p in net.findall("node")}
         components = self.xml.findall("components/comp")
         self.assertEqual(len(self.board.GetFootprints()), len(components) + 4)
-        self.assertEqual(len(expected), 3087)
+        self.assertEqual(len(expected), 3106)
         self.assertEqual(len(set(expected.values())), 760)
         actual = {}
         for c in components:
@@ -278,7 +278,7 @@ class PlacementTests(unittest.TestCase):
 
     def test_passive_legends(self):
         # Only these crowded positions lack room for the second field.
-        short = set("C303 C6 C7 C23 R2 C8 C9 C32 C33 C39 C41 C101 C102 C106 C134 C172 C177 C183 C188 R1 R14 R17 R27 R39 R41 R44 R45".split())
+        short = set("C303 C326 R332 C6 C7 C23 R2 C8 C9 C32 C33 C39 C41 C101 C102 C106 C134 C172 C177 C183 C188 R1 R14 R17 R27 R39 R41 R44 R45".split())
         for ref, fp in self.parts.items():
             if not re.fullmatch(r"(?:RN|R|C)\d+", ref):
                 continue
@@ -353,14 +353,14 @@ class PlacementTests(unittest.TestCase):
         for sheet, block in (("dram", "DRAM"), ("refresh", "REF"), ("local", "CTRL"), ("interface", "I/O"), ("reset", "RST")):
             with Path(f"spec/{sheet}.csv").open() as f:
                 blocks.update({row["ref"]: block for row in csv.DictReader(f)})
-        blocks.update({f"U{n}": "PWR" for n in range(300, 308)})
+        blocks.update({f"U{n}": "PWR" for n in range(300, 309)})
         self.assertEqual(set(blocks), {r for r in self.parts if r.startswith("U")})
         with Path("hardware/jlcpcb.csv").open() as f:
             families = {row["value"]: ti_part(row) for row in csv.DictReader(f)}
         short = {"U301", "U2", "U129", "U136", "U177"}
         special = {"U1": "MC68030", "U3": "SST39SF040", "U4": "RP2354B", "U187": "TPS389001", "U204": "74HCT221"}
         special.update(dict(U300="STUSB4500", U302="LMZ23610", U303="TPS7A20", U304="74LVC1G123",
-                            U305="TPS3700", U306="TPS62130A", U307="TPS3700"))
+                            U305="TPS3700", U306="TPS62130A", U307="TLV9024", U308="REF3425"))
         labels = {}
         for item in self.board.GetDrawings():
             if item.GetClass() != "PCB_TEXT" or item.GetLayer() not in (k.F_SilkS, k.B_SilkS):
@@ -447,13 +447,13 @@ class PlacementTests(unittest.TestCase):
                 rows = list(csv.DictReader(stream))
             with (dest / "supply-paths.csv").open() as stream:
                 taps = list(csv.DictReader(stream))
-        self.assertEqual(len(taps), 2 * (575 + 367 + 49 + 22 + 16))
-        for key, floor in {"GND_0.20mm": 575, "VCC_0.20mm": 355, "3V3_0.20mm": 48,
-                           "GND_0.50mm": 538, "VCC_0.50mm": 288, "3V3_0.50mm": 43,
+        self.assertEqual(len(taps), 2 * (580 + 369 + 52 + 22 + 16))
+        for key, floor in {"GND_0.20mm": 580, "VCC_0.20mm": 357, "3V3_0.20mm": 51,
+                           "GND_0.50mm": 543, "VCC_0.50mm": 290, "3V3_0.50mm": 46,
                            "/Supply/PD20_0.20mm": 16, "/Supply/PD20_0.50mm": 12,
                            "/Supply/IN20_0.20mm": 22, "/Supply/IN20_0.50mm": 22}.items():
             self.assertGreaterEqual(reach[key], floor, key)
-        self.assertEqual(len(rows), 1908)
+        self.assertEqual(len(rows), 1910)
         critical = [r for r in rows if r["net"].startswith("CLK.") or r["net"] in ("D24", "D25")]
         self.assertEqual(len(critical), 11)
         for row in critical:
