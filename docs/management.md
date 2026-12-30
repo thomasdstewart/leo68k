@@ -1,6 +1,6 @@
 # USB management and recovery
 
-**Revision D engineering design.** J4 exposes the 68030 console on CDC 0
+**Engineering design.** J4 exposes the 68030 console on CDC 0
 and RP2354B management on CDC 1. CDC 1 answers `?` and accepts `RESET 68030`.
 Flash programming uses a separate exclusive session. SD upload requires an explicit monitor grant. The [standalone diagnostic](rom.md) must still
 boot with U4 absent or JP2 fitted. Leave JP1, JP3 and JP4 open for this test.
@@ -20,9 +20,9 @@ A checksum detects damage. It does not authorise an image or a reset.
 
 ## USB port choice
 
-**Revision D uses two USB-C receptacles.** J4 on the south edge
+**The board has two USB-C receptacles.** J4 on the south edge
 carries both CDC ports over one USB 2.0 pair. J9 on the north edge
-takes [fixed 20 V, 3 A PD power](integrated-power.md). They share
+takes [fixed 20 V, 3 A PD power](usb-power.md). They share
 ground. J4 uses A5 and B5 as independent sink inputs, with one
 5.1 kΩ pull-down each (R65 and R66). Leave SBU1/2 open. Tie A6/B6
 for D+ and A7/B7 for D−. The four J4 VBUS contacts feed D3, R45 and
@@ -89,8 +89,11 @@ Keep both open except for the corresponding service operation.
 For a normal restart use SW1, which resets both processors. For U4
 recovery with J4 attached and JP2 open, hold SW2 through SW1 release.
 Expect a boot volume instead of serial devices. Load trusted U4 firmware
-or release SW2 and reset. Rediscover both ports. See the [BOOTSEL
-checks](review-findings.md#bench-checks-open).
+or release SW2 and reset. Rediscover both ports. U4 holds 2 MB of flash
+in its package and U4.75 has a default pull-up. SW2 grounds it through
+R38 (1 kΩ), so leave SW2 open for a normal start. This assumes the
+default boot policy and a valid image. See [RP2350 release 9][rp] pp. 338, 340,
+1328 and 1334 and the [BOOTSEL checks](#bench-checks-open).
 
 **Simulation.** The host fixture exercises the C serial code with both
 links active, binary command strings, loss of one link mid-key and
@@ -128,18 +131,18 @@ also biased high. J5.4 has 3V3, J5.6/.10/.11 have ground. C46 and C49
 provide 100 nF and 10 µF nominal nearby. J4 A7/B7 and A6/B6 reach U4.66/.67 via
 R46/R47. The two CDC ports share that USB pair. J4 does not power the
 board. See [RP2350 release 9][rp] pp. 541, 1333–1334 and the
-[power budget](power.md#routed-distribution). Keep the 250 mA card
+[power budget](power.md#supply-calculations). Keep the 250 mA card
 allocation conditional on measured write peaks. J5 has no independent
 power switch. A wedged card may need removal or a board power cycle.
 Unattended hard power cycling would require a separate load switch and
 protection against back-feeding the card through the signal pins.
 
-### Step 17 firmware and ownership
+### Firmware and ownership
 
 **Implemented and tested in simulation.** Use a trusted host and the
 matching [monitor](monitor.md#card-layout-and-loader) and [RP firmware](firmware.md).
 Keep JP1–JP4 open for normal operation. Start with a disposable card
-provisioned offline from the [SDROOT build](netbsd.md#17-persistent-sd-root).
+provisioned offline from the [SDROOT build](netbsd.md#persistent-sd-root).
 Keep an independent backup. These commands replace only the boot image.
 They cannot initialise a card, change root or upload a whole disk.
 
@@ -255,7 +258,7 @@ data, failed readback, disconnect, expiry, removal and legacy media.
 For every write to a test image, including both record writes, the
 fixture reboots with 0, 1, 32, 256 or 511 leading bytes applied. It also
 injects rejected data, stuck busy, bad status and lost replies. Recovery
-selects the old or fully verified new image. See the [two cold boots](netbsd.md#17-persistent-sd-root),
+selects the old or fully verified new image. See the [two cold boots](netbsd.md#persistent-sd-root),
 [open SD specification review](firmware.md#sources-and-open-checks)
 and [physical interruption tests](#bench-checks-open).
 
@@ -264,8 +267,7 @@ and [physical interruption tests](#bench-checks-open).
 ### Operating procedure
 
 **Engineering build only.** Check the actual board for JP4, U205–208 and
-the U182 AHCT245. Earlier boards with a 541 and strapped WE# cannot do
-this. Use a disposable SST39SF040-70 PH, the 16 MHz oscillator and an
+the U182 AHCT245. Use a disposable SST39SF040-70 PH, the 16 MHz oscillator and an
 independently verified spare. This single-bank design cannot guarantee
 recovery after power loss. A trusted operator must verify the image's
 origin before starting. CRC32 detects corruption and offers no authentication.
@@ -382,7 +384,7 @@ Keep the [bench checks](#bench-checks-open) open.
 
 ## Remote reset
 
-**Implemented in the Revision C design and RP firmware. No ROM changes.**
+**Implemented in the board and RP firmware. No ROM changes.**
 JP3 isolates the management drain. Ship JP3 and JP1 open, JP2 fitted.
 Fit or remove shunts **only with the power off**. Never connect a
 live shunt to a timer which might already be active.
@@ -392,7 +394,7 @@ live shunt to a timer which might already be active.
 1. Save work and quiesce the CPU. A reset discards RAM state and
    disconnects both serial ports. There is no filesystem shutdown.
 2. With power off, remove JP2, leave JP1 open and fit JP3. Power up
-   normally, including the [external interlock](power.md).
+   normally, including the [supply interlock](usb-power.md#startup-clock-and-reset).
 3. Open J4's second CDC port with DTR asserted. Use `?` for status.
    Check `ready=1`. Send the exact ASCII line `RESET 68030` ending
    in LF or CRLF within one second. For example, with a terminal
@@ -417,7 +419,7 @@ command generates a reset.
 
 See [Power and IO](schematic.md), [the reset pin list](https://github.com/thomasdstewart/leo68k/blob/main/spec/reset.csv)
 and [GPIO allocation](https://github.com/thomasdstewart/leo68k/blob/main/spec/rp2354b.csv). GPIO31 is U4.39. Pin 31
-is XOUT. All 48 GPIOs now have assignments. Retain the A3 or later
+is XOUT. All 48 GPIOs have assignments. Retain the A3 or later
 silicon requirement. Reserve GP29 and GP31 from bootloader LED, OTP,
 debug and alternate peripheral functions.
 
@@ -426,8 +428,8 @@ debug and alternate peripheral functions.
   edge after KEY goes low. R40 pulls READY down. R61 loads RUN
   lightly. U201.12 inhibits U204.1 when JP2 grounds RUN. R62/C53
   and two Schmitt stages condition POR_OK. U202 permits arming only
-  with PGOOD, READY, POR_OK and no output pulse. Keep the external
-  interlock asserted during ramp and brownout. The RC alone cannot
+  with PGOOD, READY, POR_OK and no output pulse. The supply
+  interlock must stay asserted during ramp and brownout. The RC alone cannot
   guarantee a power-on state through arbitrary supply trajectories.
 - **Request.** Core 0 initialises GP31 low before asserting READY.
   It masks its own interrupts and issues three SIO highs with 75 µs
@@ -439,7 +441,7 @@ debug and alternate peripheral functions.
   second fall since a falling A with B still high can also trigger.
 - **Delivery.** PULSE_N clears the window. PULSE and POR_OK drive
   Q1 through U202.11. Q1 can only sink MR# through JP3. R60 holds
-  its gate down when undriven. SW1, JP1 and J1.9 retain priority.
+  its gate down when undriven. SW1, JP1 and the supply interlock retain priority.
   U187 drops SUP_OK. The [full startup sequence](local.md#power-and-external-reset)
   resets U1 and, through U197/U192/R37, U4. U204B clear depends on
   POR_OK alone, so loss of RUN, READY or PGOOD cannot shorten a
@@ -500,10 +502,11 @@ Leave every row open until measured.
 
 | Procedure and probe points | Pass limits |
 | --- | --- |
+| JP1–4 open, U4 programmed with the default boot policy, on an approved fixture. Capture TP106, U4.75 and J4 enumeration with a low-capacitance probe over two cold starts. Then hold SW2 through RUN release. Release SW2 and reset. | CSn high at sampling and both CDC interfaces with SW2 open. CSn low at sampling and the RP USB boot volume with SW2 held. Original firmware returns after reset. Levels within the actual QSPI supply and input limits. |
 | JP3 open, send the command. Then power down and fit JP3. Test power-up with JP2 fitted, U4 absent, BOOTSEL held, RP-only reset and watchdog restart. Capture U4.39, U201.1/.13, U202.1, U204.5, TP7, TP10, TP106 and TP92. | No added MR# low or CPU restart after normal interlock release. Independent diagnostic and 32 MiB RAM test pass with JP2. RUN low ≤0.49 V at U201, high ≥2.1 V. KEY_IN low ≤0.49 V, high ≥2.1 V. Check READY ≤0.8 or ≥2.0 V and ≤20 ns/V at U202. |
 | JP3 fitted and JP2 open. Trigger on GP31. Capture KEY, FALL, U203.8, U204.13/.5, Q1 gate, TP7–11, TP106 and TP92. Send a valid key and stop the RP via SWD after each successive transition on repeat runs. Hold each state beyond 2 ms. | No trip before rise three. KEY low before PRIMED_N falls. Window 500–1000 µs on an incomplete request. One 500–1000 µs output pulse after acceptance, even through RP reset. TP7 ≤0.25 VCC for ≥100 µs then ≥0.70 VCC with other sinks open. TP8 low for ≥7.74 ms after release with CT discharged. HALT# releases before RESET# after ≥520 valid clocks. Overlay restored, vectors fetched and both ports return. |
 | Repeat bad lines, partial key, stuck high/low and reset during read traffic. Check U200.5, U202.1, TP109/110 and TP10. | No false CPU reset, stale ACK, double edge or contention. Repeat the [bus checks](southbridge.md#bench-checks--open) at both clocks. |
-| Step 17, disposable media. Log CDC 1 and CPU accesses, capture J5.2/.3/.5/.7/.9 and rail J5.4. Cut power and remove media at each phase. | Zero conflicting transactions, ≤250 mA card allocation, 3.25–3.465 V at J5, full byte-for-byte readback on success, prior or fully verified new image after interruption and unchanged root sentinels. |
+| Upload to disposable media. Log CDC 1 and CPU accesses, capture J5.2/.3/.5/.7/.9 and rail J5.4. Cut power and remove media at each phase. | Zero conflicting transactions, ≤250 mA card allocation, 3.25–3.465 V at J5, full byte-for-byte readback on success, prior or fully verified new image after interruption and unchanged root sentinels. |
 | With JP4 open, attempt supervisor stores and unlock sequences before and after removing the alias. Repeat with JP4 fitted, software disarmed, wrong size and wrong FC. Probe TP93, U3.24/.31, U180.12, U182.1/.19 and D24–31. | Zero WE# pulses and unchanged dump. No fault on valid reads. No driver overlap. DS# to high impedance ≤25.3 ns. Independent boot with JP2 fitted and JP4 open. |
 | With a sacrificial U3 use the procedure above. Probe AS#, DS#, A0–18, U3.22/.24/.31, FD0–7, U179.9 and U207.5. Trigger on unlock, erase and byte writes. Repeat at 25 MHz only after clock qualification. | One WE# pulse per authorised byte, low ≥40 ns, high ≥30 ns. CE# low throughout. Address stable by falling edge with ≥30 ns hold. Data stable ≥40 ns before rising edge. OE# high throughout and ≥10 ns afterwards. WE# high before ACK. No contention or spurious writes. |
 | Inject bad CRC, unplug USB before and after commit, send reset bytes in payload, and interrupt power during erase and programming on separate runs. Use an external programmer for comparison. | No precommit changes or management reset. Every reported success matches all 524288 bytes. After a cut, recover externally and repeat cold boot with JP2 fitted. No guarantee of intact contents after a cut. |

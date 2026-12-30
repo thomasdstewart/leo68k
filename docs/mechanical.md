@@ -1,30 +1,25 @@
 # Mechanical interfaces
 
-**Revision D mechanical review.** See [Revision D](integrated-power.md) for the larger
-single motherboard with onboard USB-C power and the [14R review](rev-d-routing.md)
-for updated plots, coordinates and assembly risks. Keep both revisions on hold.
-
-**Step 14B · Drawing review complete. Fabrication remains on hold.**
-The board now uses individual receptacles for U1 and a keyed TE socket
-for J2. Neither old drill pattern is interchangeable with the new one.
+**Drawing review complete. Fabrication remains on hold.**
+The board uses individual receptacles for U1 and a keyed TE socket
+for J2. See the [layout](layout.md) for plots and assembly risks.
 The [59 assignments](../hardware/footprints.csv) are design choices.
 [Socket quantities](../hardware/sockets.csv) are separate from the
-removable devices. Only the U3 socket enters the [factory BOM](qualification.md#procurement). Require physical evidence before release.
+removable devices. Only the U3 socket enters the [factory BOM](sourcing.md#procurement). Require physical evidence before release.
 
 ## Key findings
 
-- The stock 128-way PGA socket has the wrong inner contacts. The new
+- The stock 128-way PGA socket has the wrong inner contacts. The
   U1 design needs a positioning fixture and an insulating spacer. **Confirm
   the usable contact depth with Mill-Max before accepting this design.**
-- Order selection for J2 changes from gold to **MT16D832M-6** to match
-  the socket plating. The memory organisation, timing grade and electrical
-  connections are unchanged. See the [14C sourcing holds](qualification.md#sockets-and-equipment).
-- J1 is a test point bank. Never fit the archived C loom. J9 supplies power.
+- J2 takes the tin/lead **MT16D832M-6** to match the socket plating. See
+  the [sourcing holds](qualification.md#sockets-and-equipment).
+- J1 is a test point bank. Never connect a supply to it. J9 takes power.
 - Dimensions are mm, component side up. For component and harness
   dimensions keep the placement grid with X east and Y south from
-  KiCad (60, 40). **Add 20 to Y** to measure from the new northwest
-  corner. The mounting drawing, LED window and probe map already use
-  the new edges. Z is height above the component face. Enclosure,
+  KiCad (60, 40). **Add 20 to Y** to measure from the northwest
+  corner. The mounting drawing, LED window and probe map already
+  measure from that corner. Z is height above the component face. Enclosure,
   carriers, plug bodies and cable limits are design requirements pending
   actual mating drawings. Board thickness target is 1.60.
 
@@ -66,7 +61,7 @@ template generated from the pads. Use a rigid nonconductive 35 square
 sheet, 128 holes Ø1.10 ±0.05, position error ≤0.10, A1 marked.
 The holes clear the leads and are smaller than the 1.778 flanges.
 Verify the 10 mm scale. Keep extraction force off the board and use
-even lift on opposite sides. Include the receptacles in Step 14G
+even lift on opposite sides. Include the receptacles in the
 capacitance extraction. CIIN# has only 0.091 pF spare in the model.
 
 ### J2 memory
@@ -116,7 +111,7 @@ Z 14 seated and match pin 1 northwest to the programmer. C25 is on the rear.
 
 ## Remaining assignments
 
-The [drawing index](../datasheets/README.md#revision-b-mechanical-drawings)
+The [drawing index](../datasheets/README.md#mechanical-drawings)
 links the source files. Values called out as reservations include design
 allowances. Confirm the exact ordered suffixes, assembly processes,
 courtyards and heights with the supplier.
@@ -127,7 +122,7 @@ courtyards and heights with the supplier.
 | C2 | Murata GRM32 p. 1, 3225, lands 1.15 × 2.7 | 2.70 max |
 | C3, C20, C49 | Samsung CL PDF pp. 4–5, CL31 3216, lands 1.15 × 1.8 | Reserve 2.0 for H. Require exact KAH drawing. |
 | C24, C50 | Samsung CL PDF pp. 4, 28, CL32 3225, lands 1.15 × 2.7 | 2.70 max |
-| C26–28, C41 | Yageo PDF pp. 3, 6, 2012, lands 1.0 × 1.45 | 1.45 max. Confirm new C27 thickness. |
+| C26–28, C41 | Yageo PDF pp. 3, 6, 2012, lands 1.0 × 1.45 | 1.45 max. Confirm C27 thickness. |
 | RN1–16, RN17–18 | Fenghua pp. 63–64 and network PDF pp. 1–2. Type A, common 1 at dot, eight branches, 2.54 pitch, body ≤22.82 × 3.00 | 5.08 max. Ø0.90 ±0.05 PTH vs 0.695 max lead diagonal |
 | SW1, SW2 | PTS810 p. B–32, outer span 5.2, inner gap 3.1, row pitch 2.15. Contacts common along each row | Reserve 3 high, 4 × 4 centred plunger access. Keep clear of TP7. |
 | X1 | Abracon ASEDV p. 5, lands 1.4 × 1.0 on 2.2 × 1.6 centres | 1.20 max, pin 1 AUX |
@@ -143,9 +138,8 @@ courtyards and heights with the supplier.
 
 - **J1 and J10** — Keep the rail test bank and programming pads bare.
   Provide insulated vertical probe clearance and isolate them from the
-  lid. Use the [J10 fixture](rev-d-sourcing.md#j10-fixture-and-acceptance)
-  before applying the full J9 input. The [external supply](usb-power.md)
-  and its loom belong to the archived C design.
+  lid. Use the [J10 fixture](sourcing.md#j10-fixture-and-acceptance)
+  before applying the full J9 input.
 - **J3, J6–8, JP1–4** — XFCN PZ254V-11 sheet 1. 2.54 pitch and 0.64 square
   tail, single rows of six or two, 2.5 body and 6.1 ±0.2 free post.
   Reserve Z 10 unmated. Mark pin 1. Use dedicated mating guides and
@@ -162,7 +156,7 @@ courtyards and heights with the supplier.
 - **J6** — Keep X 181–210, Y 19.35–45.35 free on both faces apart
   from J6. Use a supported overhanging carrier. Its antenna **and entire
   vendor keepout** must lie east of grid X 210, clear of posts, walls and
-  cables. Require a carrier drawing before closing 14F qualification.
+  cables. Require a carrier drawing before release.
 - **J8** — Require the plug within X 173.25–191.45, Y 9.25–14.75.
   Rise vertically, cross above J7 at Z ≥27 and leave north below Z 40.
   Limit the bend and strain relief to that volume. Disconnect J8 before
@@ -202,7 +196,7 @@ removable lid above Z42 except over the recessed indicator window.
 The hole pads enforce 2.3 clearance to copper on all layers. The west pair clears
 J2 insertion. The east pair clears the overhanging radio carrier,
 J3 probe, J5 travel, solder tails and startup legend. Keep the antenna
-and vendor keepout beyond the new east edge. Recheck the carrier reach.
+and vendor keepout beyond the east edge. Recheck the carrier reach.
 Support U1, J2 and U3 locally during insertion with a relieved insulating
 fixture matched to the rear assembly. The four posts alone cannot
 guarantee acceptable flex under insertion loads.

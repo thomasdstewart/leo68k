@@ -1,13 +1,13 @@
 # SIMM address and byte mapping
 
-**Step 3 · Mapping and functional tests complete.** Use the [MT16D832M-6](parts.md#simm) as a
+**Mapping and functional tests complete.** Use the [MT16D832M-6](parts.md#simm) as a
 32-bit port with two 16 MiB banks. Keep the CPU clock, DRAM selection,
 refresh and response logic local to the 74-series northbridge. The
 RP2354B can remain in reset throughout these transfers.
 
 ## Address wiring and capacity
 
-Apply the [Step 2 decode](bus.md) first on every cycle. Only a selected
+Apply the [bus decode](bus.md) first on every cycle. Only a selected
 DRAM cycle uses the following mapping. In particular, the first 512 KiB
 cannot select this SIMM while the flash overlay is active.
 
@@ -32,8 +32,8 @@ are contacts 12–18, 28, 31, 32 and 19 in that order. Pin 29 is NC.
 
 Pulse both halves of the selected bank even for a byte transfer. CAS#
 chooses the active bytes. Keep the other bank inactive. These levels
-apply during normal row access only. Idle is 1111. Refresh sequencing
-belongs to Step 5.
+apply during normal row access only. Idle is 1111. The [refresh
+logic](refresh.md) handles refresh sequencing.
 
 **Calculation.** Each row holds 2¹¹ columns × 4 bytes = 8192 bytes.
 Each bank holds 2048 rows × 8192 bytes = 16 MiB. The two banks cover
@@ -95,9 +95,9 @@ E1 = (A1 & !A0) | (!A1 & (T3 | (A0 & T2)))
 E0 = (A1 & A0) | (A1 & T2) | (A0 & T3) | T4
 ```
 
-The [Step 4 muxes](dram.md#byte-selection-and-address) implement this
-table and capture the settled terms before the column strobe. [Step 7](timing.md)
-checks delays and strobe edges for representative transfers.
+The [DRAM controller muxes](dram.md#byte-selection-and-address) implement this
+table and capture the settled terms before the column strobe. The [timed
+simulation](timing.md) checks delays and strobe edges for representative transfers.
 
 - **Writes and inhibited reads** use `CASi# = !(column_strobe & Ei)`.
   Assert WE# before CAS# for early writes. Leave WE# high for reads.
@@ -135,8 +135,8 @@ and pp. 7-20–7-22 Figs. 7-15–7-17.
 
 Run `python3 -m unittest discover -s tests -p test_simm.py -v`.
 The normal `make check` also runs these tests. In `scripts/simm.py`,
-`byte_enables` takes the raw two-bit fields. `transfer` takes a Step 2
-Bus, byte address and remaining byte count, then yields one result
+`byte_enables` takes the raw two-bit fields. `transfer` takes a `Bus`
+from `scripts/bus.py`, byte address and remaining byte count, then yields one result
 per successful DRAM beat. Three bytes can occur as the remainder of
 a longword. Non-DRAM selections stop the iterator with an error.
 The model assumes completed, sequential accesses with a stable cache
@@ -145,7 +145,7 @@ banks, and compare writes and reads against a byte array with guard bytes.
 
 The mapping model omits timing. The [buffered controller](dram.md)
 addresses the original write-high margin, direction and precharge.
-[Gate simulation](timing.md) and the [Revision C routed sweep](fabrication.md#simulation-and-software-review)
+[Gate simulation](timing.md) and the [routed sweep](fabrication.md#simulation-and-software-review)
 cover representative transfers. Socket fit, extracted loading and
 signal quality remain open.
 

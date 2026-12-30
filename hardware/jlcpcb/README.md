@@ -1,9 +1,10 @@
 # JLCPCB order worksheet
 
-**HOLD · Revision D · Do not upload, order or reuse an earlier order.**
+**HOLD · Do not upload, order or reuse an earlier order.**
 The files represent a five-board estimate. The onboard power qualification, supplier
 approvals and [release checklist](../../docs/fabrication.md#release-checklist-in-dependency-order)
-remain open. Only 14V can freeze a reviewed revision.
+remain open. Only the [final release review](../../docs/fabrication.md#6--issue-a-new-reviewed-package)
+can freeze these files.
 
 ## Upload fields after approval
 
@@ -16,7 +17,7 @@ remain open. Only 14V can freeze a reviewed revision.
 
 The [assembly drawing](../leo68k-assembly.pdf), [copper](../leo68k-board.pdf),
 [mounting pattern](../mounting.svg) and local `HOLD/U1-spacer.svg` are
-review aids. The spacer, [J10 fixture](../../docs/rev-d-sourcing.md)
+review aids. The spacer, [J10 fixture](../../docs/sourcing.md#j10-fixture-and-acceptance)
 and [other local hardware](../build-list.csv) are separate operations.
 Use `HOLD/settings.json` for the design commit, tool version, input hashes,
 settings and placement totals. From this directory run
@@ -63,7 +64,7 @@ on 2026-12-29 UTC. Use CSV as allowed by the file specifications.
    datum transfer and depanelisation. Keep panel within 250 × 250 mm.
    Check the 0.4 mm QFN pitch against 0.35 mm Standard minimum.
 2. Check the kit against `HOLD/purchasing.csv`, the [sockets](../sockets.csv)
-   and [sourcing review](../../docs/rev-d-sourcing.md). Resolve
+   and [sourcing review](../../docs/sourcing.md). Resolve
    every line of `HOLD/HOLD-quote.csv` before allocation. No alternative
    parts. Confirm actual stock, traceability, consignment approval, losses,
    carrier orientation and quantities. Keep `HOLD/manual.csv` local.

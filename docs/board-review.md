@@ -1,12 +1,12 @@
 # Status LEDs and logic count
 
-**Steps 14A and 14D · Revision C.** Keep LED1 for CPU
-status. LED2–4 show 5V, RESET and HALT along the same visible edge using the
-existing logic placement. Take RESET from **U197.8** and buffer HALT
+**Design checked in simulation.** LED1 shows CPU
+status. LED2–4 show 5V, RESET and HALT along the same visible edge.
+RESET comes from **U197.8** and HALT is buffered
 through **U185.8**. Both CPU pins stay within their estimated load limits.
 
-The [14D design](power.md) uses R51–53 for LED2–4, R54 for RESET
-and R55 for HALT. R51–55 sit on the back. [Step 14E](monitor.md#status-heartbeat) implements the prompt heartbeat.
+R51–53 feed LED2–4, with shunts R54 for RESET
+and R55 for HALT. R51–55 sit on the back. The monitor adds a [prompt heartbeat](monitor.md#status-heartbeat).
 
 ## Four indicators
 
@@ -17,13 +17,11 @@ and R55 for HALT. R51–55 sit on the back. [Step 14E](monitor.md#status-heartbe
 | HALT | U144.2 HALT# → U185.9, U185.10 grounded, U185.8 HALT_LED# → U145.9, sink U145.8 | H2 low. The sequencer drives this input. It cannot diagnose a software hang. |
 | STATUS | LED1, D25 → U180.4/5 → U170.5/6 → U145.3/4 | Independent 68030 diagnostic with JP2 fitted and no console. |
 
-A local write latches D25. U1.STATUS at J12 is intentionally open.
-Revision C removes the ground ties at U145.5, U145.9 and U185.9. Keep
-U185.10 low so the OR gate passes HALT# without inversion. Connect each
-new RESET or HALT LS07 sink to its own red LED cathode. Feed each anode from VCC
+A local write latches D25. U1.STATUS at J12 is intentionally open. Keep
+U185.10 low so the OR gate passes HALT# without inversion. Each
+RESET or HALT LS07 sink drives its own red LED cathode. Feed each anode from VCC
 through 1 kΩ and shunt each cathode to VCC with 4.7 kΩ as on
-[LED1](local.md#flash-and-local-outputs). Use ±1% resistors. This uses
-three spare outputs, leaving 31 of 176 independent channels free.
+[LED1](local.md#flash-and-local-outputs). Use ±1% resistors.
 Keep U145.1–4 and all existing loads connected.
 
 U197.9 already senses CPU_RESET# and U197.10 is tied high. Its 5 V
@@ -36,9 +34,9 @@ pin or RP GPIO. Interpret indications only with valid rails.
 ### Visibility and placement
 
 **Proposed enclosure drawing, top view.** Dimensions in mm from the
-northwest board corner, Y increasing south. Keep the existing LED1 centre.
+northwest board corner, Y increasing south. Keep the LED1 centre.
 Use the same front 0603 footprint for all four. Reserve the following
-clear top window and keep the new resistors outside it or on the back.
+clear top window and keep the resistors outside it or on the back.
 
 ```text
         X=43                                 X=65
@@ -58,8 +56,8 @@ keep the local outer aperture at Z ≤2.50 and above the tallest fitted LED.
 Verify solder height, cover thickness and offsets on samples.
 The [J8 cable](mechanical.md#harness-and-enclosure) must rise over J7
 before turning north. The window clears the other front footprint bounds.
-Step 14F rechecked the routed indicator branches and window after
-adding [component legends](layout.md#assembly-legends). Verify the
+The routed indicator branches and window are checked with the
+[component legends](layout.md#assembly-legends) in place. Verify the
 printed marks, resistor placement and clearances on the first article.
 
 ### Monitor heartbeat
@@ -91,21 +89,21 @@ Before adding U185.9, H2 started at 37.529 pF. A direct branch from U144.2 to U1
 reserve it would reach 51.34 pF even on a straight path from that pad.
 
 **Selected circuit.** Use the [receiver allowances](timing.md#fan-out-and-clock-skew),
-0.12 pF/mm and 0.30 pF per through via on all existing and added track.
-Include 2 pF per net for pads, coupling and probing. The table compares Revision B geometry
-with the actual added copper in Revision C. The last column is spare to 50 pF.
+0.12 pF/mm and 0.30 pF per through via on all track.
+Include 2 pF per net for pads, coupling and probing. The indicator branch
+is part of the net total. The last column is spare to 50 pF.
 
-| Net | Receiver pF | Existing mm / vias | Added mm / vias | Total pF | Spare pF |
+| Net | Receiver pF | Whole net mm / vias | Indicator branch mm / vias | Total pF | Spare pF |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CPU_RESET# | 30 | 105.357 / 11 | 0 / 0 | 47.943 | 2.057 |
-| PERIPH_OK | 20 | 56.198 / 5 | 13.148 / 0 | 31.821 | 18.179 |
-| HALT# | 35 | 50.242 / 5 | 19.913 / 2 | 47.519 | 2.481 |
-| HALT_LED# | 5 | 0 / 0 | 43.970 / 2 | 12.876 | 37.124 |
+| PERIPH_OK | 20 | 69.346 / 5 | 13.148 / 0 | 31.821 | 18.179 |
+| HALT# | 35 | 70.155 / 7 | 19.913 / 2 | 47.519 | 2.481 |
+| HALT_LED# | 5 | 43.970 / 2 | 43.970 / 2 | 12.876 | 37.124 |
 
-F12 gains no new pin or stub. PERIPH_OK includes U192.8 (5 pF),
+The indicators add no pin or stub to F12. PERIPH_OK includes U192.8 (5 pF),
 U196.1 (10 pF) and U145.5 (5 pF). HALT# includes the CPU (20 pF),
 U144.4 (10 pF) and U185.9 (5 pF). Only U145.9 loads the buffered
-HALT_LED# output. The pin-to-pin rectilinear spans for the three new
+HALT_LED# output. The pin-to-pin rectilinear spans for the three indicator
 branches are 12.44, 22.80 and 41.65 mm respectively. They exclude
 obstructions. Keep HALT# short. Recalculate with socket parasitics
 and probe capacitance before release.
@@ -130,16 +128,16 @@ test conditions below. They exclude switching spikes and board heating.
   including the full leakage budget against 10.7 mA.
 - **LEDs.** Assume red Vf 1.7–2.2 V. Each switched branch sinks
   ≤3.586 mA plus 1.129 mA shunt. Off leakage drops ≤1.187 V across
-  the shunt. Verify off-state glow on samples. Allow 13.1 mA extra
-  for the three new branches as a test target. [Step 14C](qualification.md#pull-networks-and-indicators)
+  the shunt. Verify off-state glow on samples. Allow 13.1 mA
+  for LED2–4 as a test target. [Parts qualification](qualification.md#pull-networks-and-indicators)
   reserves 18.2 mA for supply sizing until low-current Vf is measured.
   Include logic consumption separately.
 - **Heat.** Screen U145 at 45 mA ICC and 0.4 V on all four sinks,
   including LED1. Power is approximately 5.25 × 45 + 0.4 ×
   (7.82 + 3 × 4.715) = 245.0 mW. At 85.2 °C/W that gives 90.9 °C
   junction at 70 °C ambient against the 150 °C absolute maximum.
-  Verify mixed-output current and actual thermal resistance. U185
-  already exists. Include its full 26.6 mA ICCL in the supply budget.
+  Verify mixed-output current and actual thermal resistance. Include
+  U185's full 26.6 mA ICCL in the supply budget.
 
 ### Release timing
 
@@ -183,8 +181,8 @@ RESET pulse. Human vision cannot reliably detect either.
 
 ## Logic count
 
-The [parts table](../README.md#parts) and placement export cover **113 U references**. Of these, 91 implement
-the northbridge, 12 the interface and four the reset qualifier. The other six are U1 CPU, U2
+The [parts table](../README.md#parts) and placement export cover **121 U references**. Of these, 91 implement
+the northbridge, 12 the interface, four the reset qualifier and eight the [USB-C supply](usb-power.md). The other six are U1 CPU, U2
 clock buffer, U3 flash, U4 RP2354B, U5 USB sense buffer and U187 supervisor.
 The SIMM and plug-in modules are counted as connectors. X1 is separate.
 
@@ -195,6 +193,7 @@ The SIMM and plug-in modules are counted as connectors. X1 is separate.
 | Local decode, reset and bus control | 49 | U143–186, U188 and U205–208 |
 | I/O interface | 12 | U189–200 |
 | [Management reset](management.md#remote-reset) | 4 | U201–204 |
+| [USB-C supply](usb-power.md) | 8 | U300–307 |
 
 Run `make layout` then `python3 -m scripts.gate_review`. The script
 uses the pin lists, existing logic functions and KiCad placement export.
@@ -221,8 +220,8 @@ via barrels, obstructions and branches. No alternative has been routed.
 | AHCT04 U140 + U170 | 2 + 4 of 6 | 43.00 mm | Keep refresh strobes local. U170 serves decode, LED and AVEC#. |
 | AHCT32 U167 + U198 | 2 + 2 of 4 | 107.97 mm | Flash and I/O on opposite faces. Keep separate. |
 
-The six AHCT08 quad AND packages use 21 of 24 gates. U141, U166 and
-U197 each have one spare. Five packages would hold only 20 gates.
+The seven AHCT08 quad AND packages use 25 of 28 gates. U141, U166 and
+U197 each have one spare. Six packages would hold only 24 gates.
 The five AHCT32 packages use 11 outputs, and the four AHCT04 packages
 use 18. Ignoring location, three packages of each could suffice, saving
 at most **three packages** across these two types. The seven candidate
@@ -233,7 +232,7 @@ checks, strict DRC and independent boot replay.
 
 ## Verification
 
-**Revision C simulation.** The settled gate model lights RESET and HALT
+**Simulation.** The settled gate model lights RESET and HALT
 through edge 3977. HALT goes dark on 3978, RESET on 3982. A simulated
 CPU pull-down of F12 lights only RESET alongside a lit STATUS with
 ROM_OFF set, with RP ready or offline. External reset clears the latch
@@ -247,9 +246,9 @@ during input and after disconnect, faults, commands and handoff.
 
 **Bench checks remain open.** No readings exist.
 
-| Procedure | Pass limits for a revised board |
+| Procedure | Pass limits |
 | --- | --- |
-| With the panel and J8 cable installed, power from the sequenced supply and view each lit LED through the cover. | Each legend and light visible from normal incidence through ±25° in both axes. No cable shadow or visible glow when off. |
+| With the panel and J8 cable installed, power from J9 and view each lit LED through the cover. | Each legend and light visible from normal incidence through ±25° in both axes. No cable shadow or visible glow when off. |
 | With JP2 fitted and 5 V valid, compare TP10 to U197.8, U192.8 and U196.1, and TP11 to U185.9/.8, U144.4 and U145.9. Account for probe capacitance. Check each release at 16 MHz, then at the qualified upper rate. | Total ≤50 pF per net from extraction and measured loading. Logic low ≤0.8 V and high ≥2 V, no double crossings. U144.4 setup ≥5 ns and hold ≥0 ns. U197.9 transition ≤20 ns/V. No change to peripheral reset or independent boot. |
 | Measure branch currents and shunt drops over 4.75–5.25 V while holding reset and after release. Check U145 supply current at pin 14, return at pin 7 and case temperature after stabilisation. | Added LED branches ≤13.1 mA total, shunt drop ≤1.19 V when off. Check steady package dissipation against the 245.1 mW allocation and thermal model. Requalify if exceeded. |
 | Fit JP2, hold SW1 and ramp the rails per the [power procedure](schematic.md#bench-checks--open). Probe TP2 against TP1, TP10 at F12, TP11 at H2 and U185.8 and U145.6/.8. Release SW1 at 16 MHz. Repeat at the upper target only after qualification. | 5V visible at 4.75–5.25 V. RESET and HALT lit while asserted, sink lows ≤0.4 V, both off after release. HALT rises first. RESET transitions ≤1.5 periods. Meet all [startup limits](local.md#bench-checks--open). |

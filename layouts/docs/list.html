@@ -3,19 +3,19 @@
 {{- range .RegularPages }}{{ $pages = merge $pages (dict .File.TranslationBaseName .) }}{{ end -}}
 {{- $sections := slice
   (dict "title" "Overview and status" "intro" "Start here for progress, open checks and review results."
-    "pages" (slice "README" "review-findings" "verification"))
+    "pages" (slice "README" "verification"))
   (dict "title" "Architecture and logic" "intro" "Parts, bus contract, memory and the 74-series northbridge."
     "pages" (slice "parts" "bus" "simm" "dram" "refresh" "local" "timing" "southbridge"))
   (dict "title" "Software and firmware" "intro" "Boot ROM, I/O firmware, management and the NetBSD port."
     "pages" (slice "rom" "monitor" "firmware" "management" "netbsd" "network"))
-  (dict "title" "Power" "intro" "Supply, protection and the Revision D onboard USB-C design."
-    "pages" (slice "power" "usb-power" "integrated-power"))
+  (dict "title" "Power" "intro" "The USB-C supply and its converters, then the rails across the board."
+    "pages" (slice "usb-power" "power"))
   (dict "title" "Board design" "intro" "Schematic, routed layout, mechanical limits and indicators."
-    "pages" (slice "schematic" "layout" "rev-d-routing" "mechanical" "board-review"))
+    "pages" (slice "schematic" "layout" "mechanical" "board-review"))
   (dict "title" "Integration and bring-up" "intro" "Whole-system simulation before any board exists."
     "pages" (slice "bringup"))
   (dict "title" "Fabrication and sourcing" "intro" "Supplier qualification, order files and release blockers."
-    "pages" (slice "rev-d-sourcing" "qualification" "fabrication" "order")) -}}
+    "pages" (slice "sourcing" "qualification" "fabrication" "order")) -}}
 {{- $listed := slice -}}
 <article class="mw8 center ph3 pv3 lh-copy f4">
   <p>The design record for leo68k, grouped by subject.</p>

@@ -67,7 +67,7 @@ for record in records:
         raise SystemExit(f"Wrong datasheet revision: {name}")
 print(f"Verified {len(records)} archived reference files")
 
-for name in ("jlcpcb.csv", "sockets.csv", "footprints.csv", "build-list.csv", "pd-wiring.csv", "J1-guide.scad", "mounting.svg"):
+for name in ("jlcpcb.csv", "sockets.csv", "footprints.csv", "build-list.csv", "mounting.svg"):
     if (root / "downloads" / name).read_bytes() != (Path("hardware") / name).read_bytes():
         raise SystemExit(f"Stale sourcing file {name}")
 private_files = {"settings.json", "purchasing.csv", "manual.csv", "pickups.csv",

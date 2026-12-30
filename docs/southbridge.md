@@ -1,6 +1,6 @@
 # Southbridge interface
 
-**Step 8 · Design complete.** The 68030 owns the bus. Only a
+**Design complete.** The 68030 owns the bus. Only a
 supervisor data byte at E0000000–E00000BF reaches the peripheral
 interface. Use D31–24 with CIIN# low and caches inhibited. Local
 logic still supplies the clock, reset, memory, LED, refresh, bus
@@ -13,13 +13,13 @@ errors and autovectors. The RP2354B can be absent or held in reset.
   beat that finds the interface busy faults locally after 64 clocks.
   The old reply cannot complete it.
 - Separate GPIOs receive writes and supply reads. U190 retains the
-  acknowledged byte during an RP-only reset. U189 is the only new
-  device on CPU D31–24. The 5.5 pF typical port load required revising
-  the [Step 7 allocation](timing.md#fan-out-and-clock-skew).
+  acknowledged byte during an RP-only reset. U189 is the only interface
+  device on CPU D31–24. Its 5.5 pF typical port load sets
+  the [D24 and D25 allocation](timing.md#fan-out-and-clock-skew).
 - Use one shared **level 2** interrupt with a local autovector. A
   single active-low wire avoids intermediate encoded levels. Slow
   peripherals run asynchronously behind the byte registers.
-- At 25 MHz the [Step 13 linked service model](firmware.md#linked-service-paths)
+- At 25 MHz the [linked service model](firmware.md#linked-service-paths)
   fits a 280-cycle allocation at 144 MHz. This leaves **82.0 ns**
   before the last safe ACK input deadline. Pin measurements remain open.
 
@@ -74,7 +74,7 @@ win simultaneous clears. Reading status never clears it.
   In parked (01) or management (02) states SD_STATUS reports ERROR
   plus MEDIA if present, SD_ERROR reads 06, FIFO reads return zero and
   writes including SD_RESET are ignored. Other peripherals remain live.
-  Media changes and [lease release](management.md#step-17-firmware-and-ownership)
+  Media changes and [lease release](management.md#firmware-and-ownership)
   increment an eight-bit counter. Treat it as a change hint. A separate
   sticky flag prevents reuse of a mounted card after removal even if
   the counter wraps. Error 07 also covers uncertain write completion.
@@ -116,7 +116,9 @@ relative to the RP. ESP_RX and ESP_TX name the ESP end. Use SPI0
 with software chip select, UART1 and I²C1 with pull-ups to 3.3 V.
 Keep RTC, ESP, card and panel signals in the 3.3 V domain. Condition
 VBUS into USB_SENSE with a power-safe 3.3 V detector. GP47 cannot
-take raw VBUS. Use A3 or later silicon to avoid RP2350-E9.
+take raw VBUS. Use A3 or later silicon to avoid RP2350-E9. On A2 the
+workaround needs pull-downs of 8.2 kΩ or less (pp. 1359–1360), so the
+47 kΩ packs on REPLY and WD (RN15–16) rule it out.
 A3 and A4 both report CHIP_ID.REVISION 0x3. To distinguish them,
 read the boot ROM version byte at 0x00000013 on the RP. It is
 0x3 for A3 and 0x4 for A4.
@@ -137,7 +139,7 @@ ADC supply and bypass network. Never tie the RP reset jumper to F12.
 U197.9 senses CPU RESET# and U197.8 drives PERIPH_OK. The [indicator
 review](board-review.md#indicator-load-check) selects this buffered
 output to feed U145.5. The routed estimate including U192, U196 and
-2 pF reserve is 31.821 pF. Step 14G repeated both branch checks.
+2 pF reserve is 31.821 pF.
 U192 sends P_RESET# to
 GP27 and RUN. External reset and the CPU RESET instruction both
 restart the peripheral. Only external initialization restores the
@@ -303,7 +305,7 @@ RP absence, withdrawal of READY, a stuck ACK, a stalled reply crossing
 another request, external reset and RP reset after read commitment.
 Successful local RAM and flash responses follow absent-device faults. A peripheral-only
 reset clears the handshake without restoring the overlay. All 12
-Step 8 tests passed. The full suite also checks the generated constants
+interface tests passed. The full suite also checks the generated constants
 with the 68030 cross compiler and assembler.
 
 The eight instructions also assemble with Pico SDK 2.2.0
@@ -312,9 +314,9 @@ The eight instructions also assemble with Pico SDK 2.2.0
 `279a 401a 8020 80a0 6308 e301 201a e000`.
 The Python replay models settled logic and one service schedule.
 It omits gate hazards, metastability, reset aperture violations, analog
-effects and firmware execution. [Step 7](timing.md) includes updated
-boundary loads. The peripheral queues, actual service bound and device
-operations belong to Steps 13 and 17.
+effects and firmware execution. The [timed model](timing.md) includes the
+boundary loads. See the [firmware](firmware.md) for the peripheral queues,
+service bound and device operations.
 
 ## Bench checks — open
 
@@ -324,7 +326,7 @@ Start at 16 MHz and repeat at the qualified upper speed.
 
 | Procedure and probe points | Pass limits |
 | --- | --- |
-| Ground RUN 35, then repeat unpopulated. Probe F12, G13, IO_REQ U177.19, H1, F1, G2, CE# and RAS#. Probe ID with a bus-error handler and continue in local RAM. | Vectors and RAM work, IPL inactive. No CPU-side I/O drive. Decision TC6 at edge 64, BERR# alone, then a valid local access. Refresh meets [Step 5 limits](refresh.md#bench-checks--open). |
+| Ground RUN 35, then repeat unpopulated. Probe F12, G13, IO_REQ U177.19, H1, F1, G2, CE# and RAS#. Probe ID with a bus-error handler and continue in local RAM. | Vectors and RAM work, IPL inactive. No CPU-side I/O drive. Decision TC6 at edge 64, BERR# alone, then a valid local access. Refresh meets its [limits](refresh.md#bench-checks--open). |
 | Alternate scratch 55/AA writes and reads with immediate RAM writes. Capture U189.1/.19, U190.1/.11, U195.12, D24/31, WD0/7, GP25/26/28, U144.17 and ACK2. | Exactly one exchange per beat. Direction stable throughout enable. IO_ACK ≥5 ns before edge 61 for normal service. Reply setup/hold ≥2/1.5 ns. CPU setup ≥2 ns. High Z within 21.5 ns of release, no overlap. |
 | Stall PULL, issue another access then release the stall. Assert RUN or external reset before ACK and after IO_DONE, for both directions. Capture OFFER, PENDING, F_ACK, XFER, U189.19, RESET# and BERR#. | No stale ACK or duplicate command. Blocked requests fault by decision 64. RP-only reset after commitment preserves read data. External reset isolates the bus and restores alias. Reprobe ID after READY. |
 | Raise each interrupt and simultaneous sources. Probe GP30, G12/G13/H13, FC, A3–1 and E2. Mask, acknowledge and clear sources one at a time. | Only level 2, vector 26, AVEC# alone. Line remains asserted until last enabled source clears. No RP request on IACK. |

@@ -1654,7 +1654,7 @@
   (global_label "GND" (shape passive) (at 518.16 172.72 180) (effects (font (size 0.98 0.98)) (justify right)) (uuid "4b868438-f596-5ca9-a083-4e2b4b357a10"))
   (wire (pts (xy 546.1 170.18) (xy 548.64 170.18)) (stroke (width 0) (type default)) (uuid "5ffd0789-dff0-59a9-afd6-8e242040faf0"))
   (label "OV_LOW"  (at 548.64 170.18 0) (effects (font (size 0.98 0.98)) (justify left)) (uuid "0760a173-6d3c-52f6-9d06-a89299697c2c"))
-  (text "J9 only   /   Program U300 via J10 with J9 at 5 V. Use 3V3 I2C. PDO2 = 20 V 3 A. See integrated-power.md." (exclude_from_sim no) (at 21.59 349.25 0) (effects (font (size 1.4 1.4)) (justify left)) (uuid "787919d1-ee83-5339-bf5e-3d4737a2c31e"))
+  (text "J9 only   /   Program U300 via J10 with J9 at 5 V. Use 3V3 I2C. PDO2 = 20 V 3 A. See usb-power.md." (exclude_from_sim no) (at 21.59 349.25 0) (effects (font (size 1.4 1.4)) (justify left)) (uuid "787919d1-ee83-5339-bf5e-3d4737a2c31e"))
   (text "JP2 independent boot   /   U304 watches CLK.0. U305 inhibits VCC above 4.4 V without clock." (exclude_from_sim no) (at 21.59 359.41 0) (effects (font (size 1.4 1.4)) (justify left)) (uuid "d1dfc01b-60b6-5275-8379-75a75dc122a1"))
   (text "U306 PG and U307 clamp MR#   /   No shutdown hold-up. Check rail decay before release." (exclude_from_sim no) (at 21.59 369.57 0) (effects (font (size 1.4 1.4)) (justify left)) (uuid "534b94ae-bc17-5245-8510-dc856481ad86"))
   (embedded_fonts no)

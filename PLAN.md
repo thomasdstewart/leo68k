@@ -5,7 +5,7 @@
 **Build one four-layer motherboard. Fabrication and assembly remain on hold.**
 Revision D is the main [KiCad project](hardware/README.md). Its 204 × 155 mm
 outline extends 20 mm north of the old C logic area. Use a 60 W cable
-and fixed 20 V at 3 A on J9 for the [onboard supply](docs/integrated-power.md).
+and fixed 20 V at 3 A on J9 for the [onboard supply](docs/usb-power.md).
 J1 and J10 remain bare. Program U300 before first power. No power
 daughterboard or controller firmware is required. Use only the
 [D review package](hardware/jlcpcb/README.md) for current dimensions.
@@ -20,10 +20,10 @@ is archived for comparison.
 | 14K–M | External power prototype design superseded, dual CDC and four mounts retained | Verify the new inlet, clearance, standoffs and cable loads |
 | 14N–O | Revision C sourcing map and reproducible JLCPCB HOLD package | Requalify all changed parts and regenerate all outputs |
 | 14P–Q | Single-board power requirements and integrated design | Qualify startup and fault response |
-| 14R | [Routed D and inspected both faces](docs/rev-d-routing.md) | Resolve tap return paths, AUX measurements, clamping and assembly exceptions |
-| 14S | [D sourcing and fixture](docs/rev-d-sourcing.md) reviewed offline | 43 placement exceptions, lot evidence and actual fixture results |
-| 14T | [AUX rerouted and service path revised](docs/electrical.md) | Screen voltage windows, resolve faults, qualify hot parts and actual latency |
-| 14U | [Routed D rebuilt and compared](docs/verification.md#revision-d-recheck) | Review CAM, assembly, power and physical limits before 14V |
+| 14R | [Routed D and inspected both faces](docs/layout.md) | Resolve tap return paths, AUX measurements, clamping and assembly exceptions |
+| 14S | [D sourcing and fixture](docs/sourcing.md) reviewed offline | 43 placement exceptions, lot evidence and actual fixture results |
+| 14T | [AUX rerouted and service path revised](docs/usb-power.md#voltage-limits) | Screen voltage windows, resolve faults, qualify hot parts and actual latency |
+| 14U | [Routed D rebuilt and compared](docs/verification.md) | Review CAM, assembly, power and physical limits before 14V |
 | 14V | Open | Freeze only after release blockers close |
 | 15A–F | NetBSD reference, emulator and diagnostic kernel with MMU and fault recovery | Check real CPU and devices |
 | 16–18 | Shell, persistent SD root, upload and PPP tested in simulation | Timing, recovery, security and physical peripherals |
@@ -188,7 +188,7 @@ or quotes. Never treat missing approval as a pass.
 - [x] Check [nominal via edges against paste](docs/fabrication.md#via-edges-and-paste).
   The closest drill edge is 0.090 mm away and the closest land edge is
   0.015 mm away. Check the supplier tolerances separately.
-- [x] [Check 4 design review](docs/fabrication.md#4--qualify-the-new-routing).
+- [x] [Check 4 design review](docs/fabrication.md#4--qualify-the-routing).
   Remove the two D25 supply crossings and replace the long CLK.2 and CLK.3
   gaps. [Review return paths](docs/layout.md#return-paths-across-the-board)
   across 552 routed nets and all 1,838 signal vias. Retain the shorter
@@ -252,7 +252,7 @@ or quotes. Never treat missing approval as a pass.
 
 ### 14H · Review the existing first-article files — baseline checked in 14U
 
-- [x] Record the [Revision C source commit](docs/verification.md#baseline-comparison), review files, checksums and
+- [x] Record the [Revision C source commit](https://github.com/thomasdstewart/leo68k/blob/a6ab2b55e610369178c5ab7f24a6e718c6c94a6e/docs/verification.md#baseline-comparison), review files, checksums and
   open 14B–G and management findings. Use the [archived C package](https://github.com/thomasdstewart/leo68k/tree/56a1eb4/hardware/jlcpcb)
   as a baseline for comparison. Final approval belongs to 14V.
 - [x] Carry missing supplier evidence forward. Work on 14I can begin
@@ -267,22 +267,22 @@ or quotes. Never treat missing approval as a pass.
 ### 14I · Resolve the board review findings — offline review complete
 
 - [x] Review the five ERROR findings and six UNVERIFIED findings in order.
-  Keep all 17 source IDs in the [findings register](docs/review-findings.md).
+  Keep all 17 source IDs in the [findings register](https://github.com/thomasdstewart/leo68k/blob/a6ab2b55e610369178c5ab7f24a6e718c6c94a6e/docs/review-findings.md).
   Both original logs are archived in Git at `da4dd04`.
 - [x] Track each finding in the design record with the affected revision,
   reproduction, evidence, correction and regression result. Distinguish
   fixed, disproved, already resolved and still open. Give each open item
   a next check and state whether it blocks release.
 
-- [x] [Recorded all 11 findings](docs/review-findings.md). Added U3 to
+- [x] [Recorded all 11 findings](https://github.com/thomasdstewart/leo68k/blob/a6ab2b55e610369178c5ab7f24a6e718c6c94a6e/docs/review-findings.md). Added U3 to
   the bypass check, refreshed four verified TI pins and blocked automatic
   U4 allocation. The original 38-placement quote is superseded by 14N.
 - [ ] Before release require A3+ evidence and L1 hot limits. Carry the
-  [physical checks](docs/review-findings.md#bench-checks-open) forward.
+  [physical checks](https://github.com/thomasdstewart/leo68k/blob/a6ab2b55e610369178c5ab7f24a6e718c6c94a6e/docs/review-findings.md#bench-checks-open) forward.
 
 **Prompt**
 
-> Read README.md, PLAN.md and [the findings register](docs/review-findings.md).
+> Read README.md, PLAN.md and [the findings register](https://github.com/thomasdstewart/leo68k/blob/a6ab2b55e610369178c5ab7f24a6e718c6c94a6e/docs/review-findings.md).
 > Use the archived logs linked there. Follow “Completing a step” for 14I
 > only. Investigate one finding at a time against the current
 > design, generated netlist, source data sheets and tests. Check the STATUS
@@ -337,7 +337,7 @@ or quotes. Never treat missing approval as a pass.
 
 ### 14K · Replace the main power header with USB-C — prototype design complete, superseded by 14P
 
-- [x] [LEO-PD-01](docs/usb-power.md) replaces the J1 header with
+- [x] [LEO-PD-01](https://github.com/thomasdstewart/leo68k/blob/a6ab2b55e610369178c5ab7f24a6e718c6c94a6e/docs/usb-power.md) replaces the J1 header with
   a captive output loom from a panel USB-C sink. Compared contracts,
   allocated startup and radio loads at both clocks and selected fixed
   20 V at 4 A with a 5 A marked cable. Four-layer CPU routing retained.
@@ -346,7 +346,7 @@ or quotes. Never treat missing approval as a pass.
   Checked J4 VBUS separation in the netlist. Keep J4 dual CDC for 14L.
   Charger-only operation with JP2 fitted needs no RP firmware.
 - [x] Retired the fixture for D. Keep the 14K firmware, simulations and
-  bench procedure as C records. Apply the [D checks](docs/integrated-power.md#open-validation)
+  bench procedure as C records. Apply the [D checks](docs/usb-power.md#bench-checks--open)
   in 14V, including charger-only independent startup.
 
 **Prompt**
@@ -405,7 +405,7 @@ or quotes. Never treat missing approval as a pass.
 
 ### 14N · Match every part to JLCPCB assembly — mapping complete, sourcing on hold
 
-- [x] [Catalogue and purchasing review](docs/qualification.md#procurement).
+- [x] [Catalogue and purchasing review](docs/sourcing.md#procurement).
   Linked the [Parts table](README.md#parts), checked all 71 codes and
   reconciled 347 SMT and 27 through-hole positions with the CPL.
 - [x] Confirmed C6930 at U117/U118 and C2863859 at U204. Specified
@@ -457,7 +457,7 @@ or quotes. Never treat missing approval as a pass.
 
 ### 14P · Specify single-board power — design requirements complete
 
-- [x] [Power and mechanical budget](docs/integrated-power.md). Put the sink,
+- [x] [Power and mechanical budget](docs/usb-power.md). Put the sink,
   protection and converters directly on one four-layer PCB. Preserve
   the 68030 bus, independent boot and separate J4 data port.
 - [x] Replace the 80 W design and storage bank with a 60 W contract,
@@ -474,7 +474,7 @@ or quotes. Never treat missing approval as a pass.
 
 ### 14Q · Integrate supply and enlarge motherboard — schematic and initial placement complete
 
-- [x] Generate the [Revision D design](docs/integrated-power.md) from the
+- [x] Generate the [Revision D design](docs/usb-power.md) from the
   routed C baseline. Add component-level power circuitry and place it on
   the enlarged PCB. Verified 18,601 inherited tracks and vias, ERC and parity.
 - [x] Replace the 266 supply positions with 75. Check the inlet interlock,
@@ -503,7 +503,7 @@ or quotes. Never treat missing approval as a pass.
 - [x] Recount C exceptions including 740 small texts, 848 via risks,
   80 pickup offsets, three close XY pairs and U4 courtyard/process limits.
   Inspect stencil, annular rings, polarity, keepouts and supplier rails.
-- [x] Record the [routing review](docs/rev-d-routing.md). The original 14R retained 18,601 C tracks
+- [x] Record the [routing review](docs/layout.md). The original 14R retained 18,601 C tracks
   and vias. After the interface and 14T reroutes there are zero opens
   and 840 via registration flags. Obtain approval for 91 origins, including 11 new ones, before 14V.
 - [x] Match the D power legends to the rest of the board. Both faces now
@@ -520,7 +520,7 @@ or quotes. Never treat missing approval as a pass.
 
 ### 14S · Qualify Revision D sourcing — complete offline, purchasing hold
 
-- [x] Refresh the [catalogue and sourcing review](docs/rev-d-sourcing.md)
+- [x] Refresh the [catalogue and sourcing review](docs/sourcing.md)
   for every position, including J9 and cable, D301–303, R317, sockets and
   local assembly. Reconcile 453 factory placements. Specify J10 and test
   the U300 readback checker with synthetic data.
@@ -549,12 +549,12 @@ Test both plug orientations and check the enclosure and assembly preview before 
 ### 14T · Close electrical and timing margins — offline review complete, release blocked
 
 - [x] Resolve the U303 to U2 drop above 20 mV in the
-  [D distribution model](docs/rev-d-routing.md#distribution-screen).
+  [D distribution model](docs/power.md#routed-distribution).
   Require C305 to retain 15–26 µF for the 0.026 V/ms startup limit.
   The older 0.08 V/ms allocation no longer passes at 25 MHz.
 
 - [x] Repeat the 14A, D and G engineering checks. Record [corner
-  limits](docs/electrical.md) and enforce [three waits](docs/firmware.md#contention-sensitivity)
+  limits](docs/usb-power.md#voltage-limits) and enforce [three waits](docs/firmware.md#contention-sensitivity)
   in the linked-image and candidate checks.
 - [ ] Before 14V, resolve the failed unscreened regulator and trip
   tolerances, ramp, heat, discharge and fault energy. Verify cold PD
@@ -573,7 +573,7 @@ Test both plug orientations and check the enclosure and assembly preview before 
 
 - [x] Repeat offline 14F–O checks on D, close 14H, regenerate the design, PDFs,
   renders, BOM, CPL and fabrication files together. Repeat Step 19 on
-  this revision. See the [run record and manifest](docs/verification.md#revision-d-recheck).
+  this revision. See the [run record and manifest](docs/verification.md).
 - [ ] Keep the [order package](hardware/jlcpcb/README.md) on HOLD.
   Before 14V resolve the 14T voltage and isolation failures, clock and
   return-path limits, real arbitration, CAM acceptance of U4 and 840 via
@@ -639,23 +639,23 @@ Work in order and update the [port record](docs/netbsd.md) at each step.
 | Step | Work and completion check |
 | --- | --- |
 | 15A · Source and boot contract · complete | Pin and verify a clean NetBSD checkout. Compare virt68k and Atari 68030 startup with the monitor. Record the [emulator probe](docs/netbsd.md#emulator-probe) and the missing PMMU support for 15C. |
-| 15B · Cross-build baseline · complete | [NetBSD 11.99.12 GENERIC](docs/netbsd.md#15b-reference-build) built from the unmodified pin. The host checker and linked monitor reject its 00002000 load address. Reproduce with `make netbsd-reference`. |
-| 15C · 68030 emulation · complete in simulation | [Linked supervisor tests](docs/netbsd.md#15c-supervisor-emulation) pass for TC/SRP, code and data remapping, ATC flush, vector 2, A/B frames, saved status, restart and unsupported operations. See [model limits](docs/netbsd.md#model-limits). |
-| 15D · Board and peripherals · complete in simulation | [Board tests](docs/netbsd.md#15d-board-and-peripherals) pass for independent JP2 boot, cache clear, overlay, RAM and ROM, byte registers, timeout and level 2 autovector. The Step 14 payload boots from SD. A second payload exercises translated I/O with the Step 13 firmware. `make board-test` saves transcripts and hashes under `build/review/board/`. [Bench checks](docs/netbsd.md#bench-checks-open) remain open. |
-| 15E · LEO68K kernel · complete through first message in simulation | [NetBSD 11.99.12](docs/netbsd.md#15e-leo68k-kernel) boots via `load` and `go` with no FPU. The build and boot checks verify RX/RW segments, register handoff, zero fill, LWP0, supervisor tables and reserved RAM. The polled console prints once with translation off. `make netbsd-kernel` records hashes and logs in `build/netbsd/leo68k/`. [Bench checks](docs/netbsd.md#bench-checks-open) remain open. |
-| 15F · MMU handoff · complete in simulation | [The same kernel](docs/netbsd.md#15f-mmu-handoff) prints on both sides of the MMU switch, installs vectors, uses the cache-inhibited console and LWP0 stack, remaps code and data and logs two recovered faults. [UVM receives 7,867 pages](docs/netbsd.md#memory-budget) with both monitor regions protected. Cold boot, independent JP2 boot and missing-bridge tests pass. [Bench checks](docs/netbsd.md#bench-checks-open) remain open. |
+| 15B · Cross-build baseline · complete | [NetBSD 11.99.12 GENERIC](docs/netbsd.md#reference-build) built from the unmodified pin. The host checker and linked monitor reject its 00002000 load address. Reproduce with `make netbsd-reference`. |
+| 15C · 68030 emulation · complete in simulation | [Linked supervisor tests](docs/netbsd.md#supervisor-emulation) pass for TC/SRP, code and data remapping, ATC flush, vector 2, A/B frames, saved status, restart and unsupported operations. See [model limits](docs/netbsd.md#model-limits). |
+| 15D · Board and peripherals · complete in simulation | [Board tests](docs/netbsd.md#board-and-peripherals) pass for independent JP2 boot, cache clear, overlay, RAM and ROM, byte registers, timeout and level 2 autovector. The Step 14 payload boots from SD. A second payload exercises translated I/O with the Step 13 firmware. `make board-test` saves transcripts and hashes under `build/review/board/`. [Bench checks](docs/netbsd.md#bench-checks-open) remain open. |
+| 15E · LEO68K kernel · complete through first message in simulation | [NetBSD 11.99.12](docs/netbsd.md#leo68k-kernel) boots via `load` and `go` with no FPU. The build and boot checks verify RX/RW segments, register handoff, zero fill, LWP0, supervisor tables and reserved RAM. The polled console prints once with translation off. `make netbsd-kernel` records hashes and logs in `build/netbsd/leo68k/`. [Bench checks](docs/netbsd.md#bench-checks-open) remain open. |
+| 15F · MMU handoff · complete in simulation | [The same kernel](docs/netbsd.md#mmu-handoff) prints on both sides of the MMU switch, installs vectors, uses the cache-inhibited console and LWP0 stack, remaps code and data and logs two recovered faults. [UVM receives 7,867 pages](docs/netbsd.md#memory-budget) with both monitor regions protected. Cold boot, independent JP2 boot and missing-bridge tests pass. [Bench checks](docs/netbsd.md#bench-checks-open) remain open. |
 
 ### Steps 16–19
 
-16. **Reach a shell · complete in simulation.** The [SHELL kernel](docs/netbsd.md#16-single-user-shell) continues through NetBSD `main()`, uses the shared m68k trap and user MMU paths, and runs a static single-user shell from a 3 MiB FFS RAM disk. The bridge provides IPL2 dispatch, a 100 Hz clock and console TTY. A cache-off loop provides early delays. `make netbsd-shell` checks the 32 MiB budget, monotonic sleep, fork/wait, software FPU and shell restart. `make netbsd-kernel` retains the separate 15F diagnostic. [Physical timing and boot checks](docs/netbsd.md#bench-checks-open) remain open. Calibrate delays, add RTC and entropy support and replace the unauthenticated diagnostic init before general use.
+16. **Reach a shell · complete in simulation.** The [SHELL kernel](docs/netbsd.md#single-user-shell) continues through NetBSD `main()`, uses the shared m68k trap and user MMU paths, and runs a static single-user shell from a 3 MiB FFS RAM disk. The bridge provides IPL2 dispatch, a 100 Hz clock and console TTY. A cache-off loop provides early delays. `make netbsd-shell` checks the 32 MiB budget, monotonic sleep, fork/wait, software FPU and shell restart. `make netbsd-kernel` retains the separate 15F diagnostic. [Physical timing and boot checks](docs/netbsd.md#bench-checks-open) remain open. Calibrate delays, add RTC and entropy support and replace the unauthenticated diagnostic init before general use.
 
-17. **Boot from SD · complete in simulation.** The [SDROOT kernel](docs/netbsd.md#17-persistent-sd-root) mounts an 8 MiB FFS root read-only at LBA 196608. `make netbsd-sd` remounts it for a write, syncs, returns to read-only, installs the kernel in the other slot and cold boots again to verify the file. The monitor still handles legacy images and an empty socket.
+17. **Boot from SD · complete in simulation.** The [SDROOT kernel](docs/netbsd.md#persistent-sd-root) mounts an 8 MiB FFS root read-only at LBA 196608. `make netbsd-sd` remounts it for a write, syncs, returns to read-only, installs the kernel in the other slot and cold boots again to verify the file. The monitor still handles legacy images and an empty socket.
 
-   - The [CDC 1 uploader](docs/management.md#step-17-firmware-and-ownership) requires an idle monitor grant. A mounted root locks out uploads and management reset. Publication follows a full readback and a separate commit. `make sd-test monitor-test` covers conflicts, interrupted writes, stale requests, damaged images and fallback.
+   - The [CDC 1 uploader](docs/management.md#firmware-and-ownership) requires an idle monitor grant. A mounted root locks out uploads and management reset. Publication follows a full readback and a separate commit. `make sd-test monitor-test` covers conflicts, interrupted writes, stale requests, damaged images and fallback.
    - Before release verify [SD protocol references](docs/firmware.md#sources-and-open-checks), physical timing, card durability and [power interruption recovery](docs/netbsd.md#bench-checks-open). Measure interrupt latency during polled writes. Provide filesystem repair and orderly shutdown before using persistent data of value.
 
 18. **Connect the network · complete in simulation.** The [NETWORK kernel](docs/network.md) runs NetBSD `pppd` on a second TTY while the shell stays on the console. `make netbsd-network` tests a Linux userspace peer over a virtual USB serial link, then the ESP32-C3 gateway code and Espressif lwIP over a virtual UART. Both boots pass DNS and UDP retry. The gateway also passes address translation, outage and automatic reconnection checks.
 
    - `make esp32c3` cross-builds the Wi-Fi station and PPP server. Keep credentials outside Git. Verify the carrier, USB adapter, real Linux PPP, RF, power, service latency and sustained simultaneous traffic in the [open bench checks](docs/network.md#bench-checks-open). Resolve the diagnostic root limitations before general use.
 
-19. **Verify the build · complete offline.** The [clean rebuild](docs/verification.md) records tool versions, intended parts, clock targets and image hashes. Repeated the independent 32 MiB diagnostic, NetBSD boots, SD update, PPP, timing and KiCad checks. The [14U repeat](docs/verification.md#revision-d-recheck) covers the compact routed D board. Keep both packages on hold. Qualify the one-cycle service margin, power limits, vendor dependency check and path-dependent image hashes. Keep fitted parts, actual clock, measured timing and board boot open for the first article.
+19. **Verify the build · complete offline.** The [clean rebuild](docs/verification.md) records tool versions, intended parts, clock targets and image hashes. Repeated the independent 32 MiB diagnostic, NetBSD boots, SD update, PPP, timing and KiCad checks. The [14U repeat](docs/verification.md) covers the compact routed D board. Keep both packages on hold. Qualify the one-cycle service margin, power limits, vendor dependency check and path-dependent image hashes. Keep fitted parts, actual clock, measured timing and board boot open for the first article.

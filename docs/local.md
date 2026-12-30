@@ -1,6 +1,6 @@
 # Local bus and boot
 
-**Step 6 · Design complete.** The design uses a preprogrammed
+**Design complete.** The design uses a preprogrammed
 SST39SF040 with the RP2354B held in reset. [The local pin list][pins]
 joins the [DRAM](dram.md) and [refresh](refresh.md) pin lists. Each
 numbered column is a package pin. A trailing # indicates active low.
@@ -13,7 +13,7 @@ numbered column is a package pin. A trailing # indicates active low.
 - The two reset vectors and first instruction prefetch take **12 byte
   cycles**. Even the first 16-bit NOP arrives in a 32-bit prefetch.
 - A separate 245 isolates the bidirectional flash data bus. At 25 MHz allow
-  **50.7 ns** between latest flash data and ACK launch. The tightest new
+  **50.7 ns** between latest flash data and ACK launch. The tightest
   budget is **0.5 ns** on CIIN# setup. See [timed checks](timing.md).
 - A synchronized I/O response can win through edge 63. Edge 64 always
   faults a still-waiting cycle. Refresh continues in either case.
@@ -43,7 +43,7 @@ and rail sequencing still need qualification.
 | U144.15 ENABLE | Separate release for local decode. U170.2 supplies DISABLE. |
 
 Once powered, U187 holds SUP_OK low through startup and for about
-10.7 ms after SENSE and MR# qualify. The [Step 5 sequence](refresh.md#power-up-and-clock)
+10.7 ms after SENSE and MR# qualify. The [refresh startup sequence](refresh.md#power-up-and-clock)
 then drives CPU_OK on model edge 3977. CPU_OK clears U144 and U180
 when low. U144 shifts ones on rising CLK. HALT# rises on edge 3978
 and RESET_ALLOW and ENABLE on 3982. These edge counts start after
@@ -94,7 +94,7 @@ confirmation.
 
 ## Decode and one-shot selection
 
-Use the [Step 2 map](bus.md#address-selection). All comparisons are
+Use the [bus address map](bus.md#address-selection). All comparisons are
 on the full physical bus, with FC and size checked on each beat.
 U146–168, U183 and U205–206 implement these tests. The decode remains
 combinational until captured. No address decode clocks a flip-flop.
@@ -127,11 +127,11 @@ Changing ROM_OFF during a D-window write cannot change its selection.
 
 U169.1 ASLIVE and U147.8 XFER drive U188.15 and .14.
 ASLIVE requires ENABLE and AS# low. XFER also requires DS# low.
-[Step 7](timing.md#clear-and-release-paths) adds this dual F112.
+The [clear and release checks](timing.md#clear-and-release-paths) require this dual F112.
 With J and preset high and K low, pins 5 and 9 release AS_OK and
 DS_OK on falling CLK. Low inputs clear the respective outputs
 asynchronously. AS_OK clears U171–173 and DS_OK clears U177–179
-when low. U178 and U179 now use ABT273s for faster release.
+when low. U178 and U179 are ABT273s for faster release.
 U171 shifts AS1, ACCEPT and PERMIT. Define **edge 0** as the rising
 edge setting ACCEPT. U177 independently shifts DS1 and DS2 so writes
 wait for data. Allow the first stage of each chain a settling clock
@@ -147,7 +147,7 @@ reset. On a normal read OPEN rises at edge 2. A write with DS# sampled
 first at edge 1 opens at edge 3. Missing DS# leaves the timeout running.
 The admission cutoff allows even a late opening at 16 to finish a RAM
 beat by 16 + 2 + 33 + 10 = 61. This cutoff is a fault safeguard.
-For normal CPU timing require OPEN by edge 6 to meet Step 5's budget.
+For normal CPU timing require OPEN by edge 6 to meet the [refresh arbiter's budget](refresh.md#cpu-arbitration).
 
 | Captured output | Action |
 | --- | --- |
@@ -178,7 +178,7 @@ Confirm brightness with the fitted LED. A reset before LOCAL_ACK
 cancels the pending write. A completed write of 01 removes the alias,
 02 then lights the LED and 00 extinguishes it with RAM still visible.
 
-U145.5 now receives PERIPH_OK and U145.9 receives HALT_LED#.
+U145.5 receives PERIPH_OK and U145.9 receives HALT_LED#.
 The [routed circuit](board-review.md#indicator-load-check) uses U197.8 for
 RESET and a spare OR gate at U185.9/.10 → .8 for HALT. This leaves F12
 unchanged and keeps the long HALT indicator run off H2. Do not connect
@@ -197,7 +197,7 @@ grant and does not detect a defective memory device after grant.
 U144 samples active-high IO_ACK twice. U183 and U176 admit one request
 after IO_ARM with ACK2 low and TC5 low. ISSUED holds until DS_OK clears.
 U177.19 registers IO_REQ so clearing the timeout cannot generate a
-second request. IO_READ indicates a requested read. The [Step 8 interface](southbridge.md#gate-connections-and-cancellation)
+second request. IO_READ indicates a requested read. The [southbridge interface](southbridge.md#gate-connections-and-cancellation)
 captures direction at OPEN and waits for IO_DONE before driving the CPU.
 The reply latch holds data through request removal. On cancellation
 OFFER falls, suppressing IO_ACK while a late RAW_ACK drains privately.
@@ -215,7 +215,7 @@ DSACK0#  = ACK# & ACK8#                              U109.11
 BERR#    = !(BAD | TC6)                              U169.4
 ```
 
-A prime denotes the next rising edge. ACK# is the Step 4 RAM response.
+A prime denotes the next rising edge. ACK# is the [DRAM controller's](dram.md) RAM response.
 At count 62 an eligible ACK sets IO_DONE on edge 63, freezing the
 count at 63. A waiting cycle at count 63 has LAST# low. The next
 edge blocks IO_DONE, drops IO_REQ and sets TC6. TC6 then prevents
@@ -227,14 +227,14 @@ The six captured choices are mutually exclusive. BAD has no ACK source.
 Fixed responses stop their counter before expiry. RAM stops it on
 grant before ACK. AVSEL selects neither ACK nor BERR#. The boundary
 rule above separates I/O success from timeout. Thus no legal settled
-state asserts DSACK and BERR together. See [Step 7](timing.md) for transition skew
+state asserts DSACK and BERR together. See [timing](timing.md) for transition skew
 and asynchronous clears.
 
 ## Timing calculations
 
 Use RC25 limits at 16 and 25 MHz. Take T = 62.5 or 40 ns and a
 minimum 19 ns high time. Assume 0–70 °C, the stated load limits and
-the [Step 4 method](dram.md#calculations). All entries are ns.
+the [DRAM controller method](dram.md#calculations). All entries are ns.
 These are conditional budgets before loading and skew verification.
 
 | Margin | 16 MHz | 25 MHz |
@@ -247,7 +247,7 @@ These are conditional budgets before loading and skew verification.
 | Byte ACK release | 3.5 | 3.5 |
 | Timeout release from AS | 6.5 | 6.5 |
 | RAM request register | 29.7 | 7.2 |
-| Request to Step 5 | 24.5 | 2 |
+| Request to refresh arbiter | 24.5 | 2 |
 | Counter stop | 24 | 1.5 |
 | Counter cascade | 26.5 | 4 |
 | Last chance IO decision | 28 | 5.5 |
@@ -271,7 +271,7 @@ These are conditional budgets before loading and skew verification.
   4.5 + 7.5 + 13 + 4.5 + 4. Use AS# as the reference for a missing DS#.
 - Allow 4 ns routing and skew on internal paths. RAMSEL to REQ
   takes 11 + 7.3 + 5.5 + 5 + 4 including setup. Allow 11 + 27
-  through [Step 5 admission](refresh.md#pin-timing-and-load-budgets).
+  through [refresh admission](refresh.md#pin-timing-and-load-budgets).
   Counter stop takes 11 + 6.5 + 5.5 + 11.5 + 4, cascade
   15 + 5.5 + 11.5 + 4. Decoding the six registered bits directly
   saves 3 ns over using ripple carry for LAST#. Allow 11 + 5.5
@@ -314,8 +314,8 @@ observed at settled edges. The tests inject reset during transactions.
 
 The model starts at the digital supervisor output. It omits analog
 power and reset, synchronization failures, propagation, short glitches,
-physical data-bus resolution and the Step 8 peer. See [Step 7](timing.md) for
-digital timing. Step 12 runs the actual ROM in emulation.
+physical data-bus resolution and the I/O peer. See [timing](timing.md) for
+digital timing. [Core bring-up](bringup.md) runs the actual ROM in emulation.
 
 ## Bench checks — open
 
@@ -326,10 +326,10 @@ parts, temperature, actual clock, rail and probe loading. Start at
 
 | Probe points and procedure | Pass limits |
 | --- | --- |
-| Ramp the rail and operate MR#. Capture CPU C6/C5, CLK E1, U187.1/.6, CPU_OK, HALT# H2 and RESET# F12. Repeat with peripheral RESET. | CLK stable by 4.75 V and within [Step 1 limits](parts.md#calculations). SUP_OK delay ≥7.74 ms from qualification with CT discharged. ≥520 valid clocks, ≥100 µs and eight CBR cycles before release. HALT# high before RESET# rises. RESET# transitions ≤1.5T. Peripheral reset leaves ROM_OFF unchanged. |
+| Ramp the rail and operate MR#. Capture CPU C6/C5, CLK E1, U187.1/.6, CPU_OK, HALT# H2 and RESET# F12. Repeat with peripheral RESET. | CLK stable by 4.75 V and within the [clock limits](parts.md#clock-and-reset). SUP_OK delay ≥7.74 ms from qualification with CT discharged. ≥520 valid clocks, ≥100 µs and eight CBR cycles before release. HALT# high before RESET# rises. RESET# transitions ≤1.5T. Peripheral reset leaves ROM_OFF unchanged. |
 | With known image, capture AS# J2, DS# K2, FC, SIZ, address, [U3 PH PDIP](parts.md#flash) CE# 22, OE# 24 and WE# 31, U182.1/.19, D31–24, CIIN# L1 and both DSACK pins. Follow reads with writes. | Match the trace and image. No write enable with JP4 open. CIIN# setup/hold ≥2/8 ns. Read data setup ≥2 ns. ACK and data release ≤40 ns with no driver overlap. Buffer high Z before the next write. |
 | From high ROM write 01, 02, 00 to D0000000. Probe D24/D25, U179.19, U180.2/.5, LED_K and flash CE#. Read address zero and high ROM after each, then reset. | One latch edge per valid write. Low reads give DSACK 00 after 01, high reads 10. LED off/on/off. External reset restores low flash and LED off. No latch change on illegal access. |
-| Probe IO_REQ, IO_ACK, ACK2, TC6, BERR# H1, DSACK G2/F1 and AVEC# E2. Withhold ACK, then use a fixture for synchronized decisions at edges 63 and 64. Try unmapped accesses and IACK. | Edge 63 gives 10 only. Absent or edge 64 ACK gives BERR# only at 64. Unmapped access faults, valid IACK asserts AVEC# alone. No overlapping responses or extra request pulse. Next legal read succeeds. Refresh meets [Step 5 limits](refresh.md#bench-checks--open). |
+| Probe IO_REQ, IO_ACK, ACK2, TC6, BERR# H1, DSACK G2/F1 and AVEC# E2. Withhold ACK, then use a fixture for synchronized decisions at edges 63 and 64. Try unmapped accesses and IACK. | Edge 63 gives 10 only. Absent or edge 64 ACK gives BERR# only at 64. Unmapped access faults, valid IACK asserts AVEC# alone. No overlapping responses or extra request pulse. Next legal read succeeds. Refresh meets its [limits](refresh.md#bench-checks--open). |
 
 ## Sources
 
@@ -344,8 +344,8 @@ parts, temperature, actual clock, rail and probe loading. Start at
   [SN74LS07 SDLS021D][07] pp. 3–5.
 - TI pin and switching tables below use PDF pages, SN74 grades,
   50 pF loads and the AS columns where ALS is also listed. Use the
-  [Step 4](dram.md#ti-pin-and-timing-references), [Step 5](refresh.md#sources)
-  and [Step 7](timing.md#sources) tables for reused and revised parts.
+  [DRAM controller](dram.md#ti-pin-and-timing-references), [refresh](refresh.md#sources)
+  and [timing](timing.md#sources) tables for the shared parts.
 
 | Device | Revision and pages | Allocation |
 | --- | --- | --- |

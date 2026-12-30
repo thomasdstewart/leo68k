@@ -1,4 +1,4 @@
-"""14T corner calculations for D. See docs/electrical.md for sources and exclusions."""
+"""14T corner calculations for D. See docs/usb-power.md for sources and exclusions."""
 from itertools import product
 from math import log
 from xml.etree import ElementTree
