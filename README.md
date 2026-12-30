@@ -383,8 +383,9 @@ image. The standalone LED diagnostic remains available with `make rom`.
 ## NetBSD boot target
 
 [Step 19 verification](docs/verification.md) records the clean rebuild,
-image checksums and emulated boots. The 25 MHz service failure,
-unfinished D routing and power margins remain open. No physical boot
+image checksums and emulated boots. The [14U repeat](docs/verification.md#revision-d-recheck)
+covers routed D. Power faults, physical service timing and 25 MHz
+qualification remain open. No physical boot
 has been demonstrated.
 
 The `leo68k` machine port reuses [NetBSD/m68k][m68k] startup and MMU code. [virt68k][virt] is a reference with a different device map. Follow the [build instructions](docs/netbsd.md#build-and-repeat) to reproduce the boot.
@@ -410,8 +411,8 @@ Browse the [datasheet library](datasheets/README.md) for the component reference
 Review the [schematic](hardware/leo68k.pdf), [routed PCB](hardware/leo68k-board.pdf)
 and [assembly drawings](hardware/leo68k-assembly.pdf) as PDFs without installing KiCad.
 To edit the design, open [hardware/leo68k.kicad_pro](hardware/leo68k.kicad_pro) in KiCad 9.
-The [five-sheet schematic](docs/schematic.md) includes service access
-and [98 numbered test points](docs/layout.md#finding-a-test-point). The [four-layer board](docs/layout.md) is routed with zero
+The [seven-sheet schematic](docs/schematic.md) includes service access
+and [98 numbered test points](docs/layout.md#finding-a-test-point). The [four-layer board](docs/rev-d-routing.md) is routed with zero
 open connections. Socket fit, signal integrity and manufacturing
 qualification remain open.
 Run `make check` to validate the project and generate review files in

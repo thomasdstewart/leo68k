@@ -67,7 +67,7 @@ interfaces and omits the mounting holes.
   U3 finished holes and extraction access before solder. Continue the
   [lot checks](qualification.md#bench-checks--open) for U4 and L1.
   Qualify 91 placement origins, the three back-to-back pairs, 840 via
-  risks and 881 small legends in 14U. Require written approval of any
+  risks and 881 small legends before 14V. Require written approval of any
   alternative after electrical, timing, thermal and mechanical review.
 
 ## J10 fixture and acceptance

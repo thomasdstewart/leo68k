@@ -1,5 +1,142 @@
 # Step 19 · clean build verification
 
+## Revision D recheck
+
+**14U · Engineering checks only. Fabrication remains on hold.** The
+[tested design](https://github.com/thomasdstewart/leo68k/tree/7878bf0a8a72ee608e99db766bb81939814db8de)
+is a 204 × 155 mm four-layer board. J4 carries data over USB-C and J9
+takes USB-C PD. Use the [D order worksheet](../hardware/jlcpcb/README.md).
+The [electrical review](electrical.md) identifies failures that a clean
+build cannot clear. Start at 16 MHz, JP2 only. Do not approve 25 MHz.
+
+### Baseline comparison
+
+For 14H we unpacked [56a1eb4](https://github.com/thomasdstewart/leo68k/tree/56a1eb4/hardware/jlcpcb)
+with `git archive`. The C order settings identify design
+`87abe60a9d799b2d5ae312fad2bb269bdc55521c`. We checked all 13 package
+hashes, the ZIP contents for corruption and all 22 recorded inputs
+against the archived Git blobs. The board SHA-256 matched
+`6a6fe8b914bdb471054a1f15b80a16e803a0cc7daab91e928005fa8ba1ee0a48`.
+Retain this solely as a comparison. The socket, fine-pitch, lot,
+power, return path, reset, flash recovery and assembly issues from
+14B–G and the [findings log](review-findings.md) carry forward.
+C used 374 placements and 28 exceptions. Its files cannot build D.
+
+### Design and assembly checks
+
+- **14F–G.** KiCad 9.0.2 regenerated six child sheets and the index.
+  The schematic matched Git. ERC, project and process screens, parity
+  and open connections were clear. There are 555 references, 98 of
+  them probe pads, four additional mounting holes and 2,911 vias.
+  The [D plots and registration review](rev-d-routing.md) include both
+  board faces, 16,388 drill-to-other-plane comparisons and 840 via sites
+  needing process review. There is no supplier CAM approval.
+- **14I–M.** Rechecked the [finding dispositions](review-findings.md),
+  controls, test legends, two separate USB-C functions and all four
+  standoffs. The [USB data routing](layout.md#usb-pair) covers
+  both J4 contact pairs. The sweep for an 8 mm fastener is a drawing
+  check. Require plug travel, card ejection, enclosure and print samples.
+  The archived C controller still has regression tests. D uses U300.
+- **14N–O.** Reconciled 457 positions with 426 SMT, 27 factory
+  through-hole, two local and two bare. All 453 proposed centres and
+  rotations passed the board comparison, 267 top and 186 bottom.
+  [43 positions](rev-d-sourcing.md) require action. Review 91 origin
+  offsets, three opposed pairs, 881 short texts, U4 lands, paste windows,
+  panel rails, fiducials and all polarities with the supplier.
+  The HOLD archive contains eleven Gerbers and separate PTH and NPTH
+  drills. Checked eight plated USB slots and 11 unplated hits. All
+  28 tracked inputs and the 13 package digests passed. A second export
+  from the clean clone matched the entire order directory byte for byte.
+  No upload, purchase or supplier preview was performed.
+
+### Calculations and simulation
+
+The detailed results are in [14T](electrical.md) and the [routing
+screen](fabrication.md#5--close-design-verification). All 399 load
+estimates and 12 routed cases pass the model. The step sensitivity
+covers 1,197 combinations. CLK.3 reaches 4.44 ns at 50 Ω against a
+4 ns limit. Extract actual driver and receiver paths. Of 584 return
+summaries, 53 project over both VCC and 3V3. The worst simulated AUX
+drop was 19.0009 mV. Three extra memory waits in the linked RP image
+leave one cycle. Neither calculation bounds the actual hardware.
+
+All 313 original tests passed in both checkouts. We repeated the
+10 board tests and 13 MMU tests separately. The initial clean
+archive step then exposed a dependency on C’s retired PD loom.
+An incremental build still had that CSV. The fixed archive selects
+the onboard supply records and validates each review file against
+the active manifest. A new regression test rejects leftover and
+modified files. The final suite has 314 tests. The site check covered 37
+pages, eight KiCad downloads and 68 archived references. The clean
+checkout reproduced the three PDFs, load, timing, placement, via and
+supply reports. Both render hashes matched the tracked views.
+
+The independent ROM completed two 32 MiB sweeps, LED latch 01 then
+03, PC 00001026 and all ten injected faults. Timed replay passed at
+16 and 25 MHz. The NetBSD diagnostic entered mapped execution, changed
+translations and recovered read and write faults. The shell reported
+27,804 KiB available and passed fork, floating point and restart tests.
+SDROOT wrote and synced data, management verified 2,878 sectors and a
+cold boot read slot B generation 2. Simulated USB and UART PPP both
+recovered dropped traffic. UART reconnected once. These runs exercise
+the host register implementation and virtual devices. No hardware ran.
+
+Six normalised transcripts matched the [original evidence](https://github.com/thomasdstewart/leo68k/tree/main/verification/19)
+including independent boot, GENERIC rejection, the diagnostic,
+SD write, USB and UART. The [new shell and SD read logs](https://github.com/thomasdstewart/leo68k/tree/main/verification/14u)
+differ only in the timing or appearance of the entropy warning.
+
+### Reproduce the D run
+
+Use the [tool setup and commands below](#reproduction), omitting the
+historical D placement generator. The fresh clone used the pinned
+upstream sources and cached cross tools. The independent NetBSD
+kernels, userland, GENERIC and ESP gateway builds started on `65a5642`.
+A Git comparison confirmed identical Makefile, ROM, NetBSD, ESP,
+simulator, fixture and specification inputs at `7878bf0`. We relinked
+Hatari with the changed RP sources and repeated the diagnostic, shell,
+SD and network tests. We checked those sources byte-for-byte, then
+fast-forwarded the clone to the clean design commit for KiCad, Arm,
+ROM, candidate and board checks. The ESP build disabled component
+management and the online Python constraints check as in Step 19.
+Repeat vendor dependency validation before relying on that build.
+
+Run `make schematic` and check for a clean hardware tree. Run
+`make verify-candidate` and `make board-test mmu-test` on the design.
+Run `/usr/bin/python3 -m scripts.integrated_review`,
+`/usr/bin/python3 -m scripts.integrated_drop` and
+`/usr/bin/python3 -m scripts.electrical` for the separate supply review.
+The [manifest](https://github.com/thomasdstewart/leo68k/blob/main/verification/14u/SHA256SUMS)
+includes 53 entries for both views, three PDFs, the board, order checksums, simulation
+tables and software payloads. In a checkout containing the 14U evidence,
+use the following checks after rebuilding the same inputs.
+
+```sh
+python3 -m scripts.order verify
+python3 -m scripts.order compare
+(cd hardware/jlcpcb && sha256sum --quiet -c SHA256SUMS)
+sha256sum --quiet -c build/verification/SHA256SUMS
+sha256sum -c verification/14u/SHA256SUMS
+```
+
+Compare the tracked order snapshot with an independent export.
+Regenerate the PDFs and compare bytes. The renders are cached against
+the board SHA-256 because ray tracing varies. Both faces were rendered
+after the last copper change, then checked as cached files. The Pages check excludes private
+order files. The image hashes identify this
+run. The clean and working builds produced identical diagnostic ROM,
+monitor, board test image and contention CSV. Of 48,452 RP firmware
+bytes only 47,369–47,370 differed, the SDK date changing from Dec 28 to
+Dec 30. The numbers are one-based. SDK build dates, filesystem metadata and embedded paths can affect
+new binaries. Keep the checks of execution and the input revisions.
+
+**Bench and supplier evidence remain open.** Use the [14T probes and
+limits](electrical.md#bench-checks-open), [mechanical checks](mechanical.md#bench-checks--open)
+and [physical boot procedure](#physical-checks--open). Stop before
+fabrication until the [release review](../PLAN.md#before-fabrication).
+
+## Original Step 19 run
+
 **Engineering verification only. Fabrication remains on hold.** The
 [tested commit](https://github.com/thomasdstewart/leo68k/tree/f544c4d73357da0911b1c7db54de90f4c60b65c4)
 contains the routed C reference and the earlier 80 W D supply. The
@@ -124,7 +261,7 @@ the following sweep. Extra waits apply to each memory instruction.
 The third wait exceeds the cycle budget at both clocks. At 25 MHz it
 also misses the ACK deadline. Qualify arbitration, XIP and interrupt
 contention before releasing any clock. Keep the 25 MHz option on hold.
-Repeat the complete C qualification on [routed D](rev-d-routing.md) in 14T–U. The 14Q regulator and current
+See [14U](#revision-d-recheck) for the rerun after the service fix. The 14Q regulator and current
 limit margins remain unresolved.
 
 ## Simulation

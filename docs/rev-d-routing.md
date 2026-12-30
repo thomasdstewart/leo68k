@@ -28,7 +28,7 @@ Do not order, populate or energise either revision.
   The [14T feed](#distribution-screen) reduces the worst AUX loop drop
   to 19.001 mV. The [voltage limits](electrical.md) still block release.
 - D retains the C assembly risks. Review 91 placement origins, 840 vias,
-  the stencil and socket fit before generating the D package in 14U.
+  the stencil and socket fit before approving the [14U package](verification.md#revision-d-recheck).
   No supplier approval, electrical qualification or bench measurements exist.
 
 ## Inlet protection

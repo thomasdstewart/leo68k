@@ -7,16 +7,16 @@
     "probe_pads": 98,
     "quote": 43,
     "sides": {
-      "Bottom": 184,
+      "Bottom": 186,
       "Top": 267
     },
-    "smt": 424,
+    "smt": 426,
     "sourcing": {
       "HOLD for A3+ stepping evidence": 1,
       "customer supply": 7,
       "preorder": 22,
       "select and quote": 13,
-      "stock": 408
+      "stock": 410
     },
     "tht": 27
   },
@@ -25,29 +25,29 @@
     "hardware/CPU.kicad_sch": "2b452bf0758488188ee67552bb58aa9046e5a372a206386172b5b7371ca6f984",
     "hardware/Control.kicad_sch": "7f3ca872499bf2997c62074607d3c2e817176e9304e2a8885ff3ae8669be860e",
     "hardware/DRAM.kicad_sch": "d79099bd416d0e859faadbfd8e5ec7118fadbe8ed4dc76869bd252354175a36d",
-    "hardware/IO.kicad_sch": "29b13a1c4433eca59b5fda20f626830b1dbf401c4e5e69ca9246f3e1508b736c",
+    "hardware/IO.kicad_sch": "1c798e7728648c14865de3f43ba8be24417da7b2e3ce44d320edb77f176306fd",
     "hardware/Power.kicad_sch": "4e96dc3bad38c41a608befeeb57e373eccbfef5750b82d56b2f469b02e7beea6",
     "hardware/Supply.kicad_sch": "0af2509b5b2aa658a06c00a43d630d169468c9561d937901524198217ccef374",
-    "hardware/build-list.csv": "e3e852149fb77dc694db405c2c1c3cced00a56db4649c8a1c43c44f0379894ae",
-    "hardware/footprints.csv": "7d7ab4c943c8b330c5130a918a0d8ea9281364c04143ee6a6b245ab85297b2c8",
+    "hardware/build-list.csv": "0f3a7d3fb24dbcc0dad1b864f60e71bc5f505ee7159bf11c4ff5ea3ced2407df",
+    "hardware/footprints.csv": "76db54f6db946bc5326c4dd5651ecc230d96879f588c6250b9efc5527179e1cc",
     "hardware/fp-lib-table": "65bc2eb25da7882e8a496e08ed9258c146de7af0adade03ca923fe6db3649aa1",
-    "hardware/jlcpcb.csv": "a099ee1a3893c1859ded6bd4804ce41d2371024628ad089d60c3c4d9fc530c11",
-    "hardware/jlcpcb/README.md": "2778957dd4c0bba9031fa4c8832f6fb89109f570828ca4f56a8690d4768387ba",
-    "hardware/leo68k-assembly.pdf": "28e7c8fc4a83eefe181a4dc9c80d05fad2650b79cd796e89300368a4c3773e3b",
-    "hardware/leo68k-board.pdf": "5b9e11bdc5ed8dea9e62f76ae7fd51a0218fa526536c6f4fefeb3337b401997a",
+    "hardware/jlcpcb.csv": "537037da40fd0aa66d8fdd6448804245a38a2f2e94ec625fd2a4ac82f23e67e0",
+    "hardware/jlcpcb/README.md": "c27e302ade5f533defca81ef44141c38d39b3c669af8b03b019527d65c7c01e8",
+    "hardware/leo68k-assembly.pdf": "fd9d785ab6940628a25ffe8477384129d3c5159ead577914792b4b2e26028d1e",
+    "hardware/leo68k-board.pdf": "c0b800693f8c82b4d6153140559074933c91f1e7f262ec7b546b1d2526153562",
     "hardware/leo68k.kicad_dru": "6118071b69b483d72208ae4bde66d0e79372eaa98e78cf84263cff7306b1864e",
-    "hardware/leo68k.kicad_pcb": "98179d4cd22cdba2ee7ed681d9c15ed2e410eb6cf60b83dc753446da4eabe17f",
+    "hardware/leo68k.kicad_pcb": "7c5f36d54c212ab48380afe19cf50cff40eb0ba0519148f886199d997a224319",
     "hardware/leo68k.kicad_pro": "08183c61325dfa131cf9a1732aafbe0448c48450a718f59e6df9be6fdf41d1d8",
     "hardware/leo68k.kicad_sch": "0d1fd4a080895e8e56e5e3592e83c947273d8d5c3ec9d9dad4e47d4df4d1c523",
-    "hardware/leo68k.kicad_sym": "c556d34915ae14fa337baa602609fc8d68f041dc7abe7a308dd665298de180cc",
-    "hardware/mounting.svg": "381f1d4d9b106020569d7430595533da55cd0ca6ac7dfa83aa38f814be9c4402",
+    "hardware/leo68k.kicad_sym": "8e7c87a9f12adc060a32ea80796722eeca0a4a3cd15d8d9d49f193d3b25dc367",
+    "hardware/mounting.svg": "ceff6699d14b2a9dbe90f6d75e40e22a80f8c642700f61b2ea21c995baad683f",
     "hardware/rev-d/PD.pretty/RPW0010A.kicad_mod": "c9eb17bc472a3f58f92dcdde784780d8b6d83ee9c2cd60f15001c2683e1a5a49",
     "hardware/rev-d/PD.pretty/Rail_Test_2x05.kicad_mod": "a603bef29baf0324de50490b44ed1a61cccd23031bf3879ab45ffdf911a8c722",
     "hardware/rev-d/PD.pretty/USB4105.kicad_mod": "30064c88aea7b52aec3a28abb970f4baf1fb9551073b0f4691b88339d19b8d10",
     "hardware/sockets.csv": "8d93f1e5f593b94f18b41726f24eb031e592efed85ffd353c65125d4a0b6e4c4",
-    "scripts/jlcpcb.py": "4e17257accf2daa483bd457e439031b9943d4f05967863ba4e1a723e0bd095ea",
-    "scripts/mechanical.py": "2b0652e696cad4a19616dd09d84f97723d997faebfd3742a56acbec473106bb5",
-    "scripts/order.py": "fedbdd980e2041c6eda8009667db980e6df9bd126e8bb676c3610dc3e438ae5f",
+    "scripts/jlcpcb.py": "0882ddc72c3c8504dafcda06c4b2cad7219a0d8c2640e118437026ee927e9dbf",
+    "scripts/mechanical.py": "d203f8e91c38b3c35ca3743963ea5de17bad4396bda679e138cdac4dd2f772b8",
+    "scripts/order.py": "7ce8b37a828be4215ecf29c1746f2f71b1e8086eff0cf69a12f7b46997ebf18f",
     "scripts/sourcing.py": "cb7898ecb4ff62eacc03362907e449ce5f024eb2789716790f61aa0c09b28fd4"
   },
   "kicad": "9.0.2",
@@ -70,7 +70,7 @@
     "service": "Standard PCBA",
     "silk": "white",
     "size_mm": [
-      220,
+      204,
       155
     ],
     "thickness_mm": 1.6,
@@ -81,7 +81,7 @@
     "via_treatment": "two-sided tenting pending CAM approval"
   },
   "revision": "D",
-  "source_commit": "b6960320e50cd9f54dbff2f8f2009466e6f3fe87",
+  "source_commit": "7878bf0a8a72ee608e99db766bb81939814db8de",
   "spacing": {
     "min_same_face_mm": 1.46,
     "opposite_below_0_2_mm": [

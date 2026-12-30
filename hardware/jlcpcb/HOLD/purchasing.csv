@@ -7,8 +7,8 @@ R317,1,0402WGF2200TCE,R_0402_1005Metric,C25091,stock,https://jlcpcb.com/partdeta
 R35,1,0603WAF330JT5E,R_0603_1608Metric,C23140,stock,https://jlcpcb.com/partdetail/C23140,5,5,11,20,3622186,5000,2982467,5000,UNI-ROYAL(Uniroyal Elec),0603,smt,2026-12-29
 "R34, R39, R40, R41, R42, R43, R44, R54, R55",9,0603WAF4701T5E,R_0603_1608Metric,C23162,stock,https://jlcpcb.com/partdetail/C23162,5,45,11,56,19938092,5000,16462826,5000,UNI-ROYAL(Uniroyal Elec),0603,smt,2026-12-29
 "R319, R32, R61",3,0603WAF4702T5E,R_0603_1608Metric,C25819,stock,https://jlcpcb.com/partdetail/C25819,5,15,11,26,4437437,3008,3751130,5000,UNI-ROYAL(Uniroyal Elec),0603,smt,2026-12-29
+"R65, R66",2,0603WAF5101T5E,R_0603_1608Metric,C23186,stock,https://jlcpcb.com/partdetail/C23186,5,10,11,21,11408944,5000,10018263,5000,UNI-ROYAL(Uniroyal Elec),0603,smt,2026-12-29
 R5,1,0603WAF6800T5E,R_0603_1608Metric,C23228,stock,https://jlcpcb.com/partdetail/C23228,5,5,11,20,1263616,5000,1049655,5000,UNI-ROYAL(Uniroyal Elec),0603,smt,2026-12-29
-J4,1,10118193-0001LF,USB_Micro-B_Amphenol_10118193-0001LF_Horizontal,C132562,stock,https://jlcpcb.com/partdetail/C132562,5,5,3,8,12,33,0,1200,Amphenol ICC,SMD,smt,2026-12-29
 R308,1,,R_0603_1608Metric,,select and quote,,5,5,,,,,,,,,smt,2026-12-29
 "R300, R301",2,,R_2512_6332Metric,,select and quote,,5,10,,,,,,,,,smt,2026-12-29
 "C306, C307, C308, C309",4,,C_1210_3225Metric,,select and quote,,5,20,,,,,,,,,smt,2026-12-29
@@ -109,4 +109,4 @@ U187,1,TPS389001DSER,DSE0006A,C1509297,stock,https://jlcpcb.com/partdetail/C1509
 U306,1,TPS62130ARGTR,VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm,C337502,stock,https://jlcpcb.com/partdetail/C337502,5,5,1,6,3181,15,2875,3000,Texas Instruments,QFN-16-EP(3x3),smt,2026-12-29
 U303,1,TPS7A2033PDBVR,SOT-23-5,C2862740,stock,https://jlcpcb.com/partdetail/C2862740,5,5,2,7,69477,48,66306,3000,Texas Instruments,SOT-23-5,smt,2026-12-29
 D301,1,TVS2200DRVR,WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm,C523793,stock,https://jlcpcb.com/partdetail/C523793,5,5,1,6,459,5,95,3000,Texas Instruments,WSON-6-EP(2x2),smt,2026-12-29
-J9,1,USB4105-GF-A,USB4105,C3020560,stock,https://jlcpcb.com/partdetail/C3020560,5,5,1,6,3726,9,2639,800,Global Connector Technology,SMD,smt,2026-12-29
+"J4, J9",2,USB4105-GF-A,USB4105,C3020560,stock,https://jlcpcb.com/partdetail/C3020560,5,10,1,11,3726,9,2639,800,Global Connector Technology,SMD,smt,2026-12-29

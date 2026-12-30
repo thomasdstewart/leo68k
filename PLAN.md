@@ -16,17 +16,18 @@ is archived for comparison.
 | --- | --- | --- |
 | 1–9 | CPU, standard logic, DRAM, local boot and southbridge designed and modelled | Verify electrical corners, independent reset and real memory |
 | 10–14G | Board routed, indicators, firmware, ROM, monitor and diagnostic boot exercised offline | Fit, signal integrity, timing and actual boot |
-| 14H–J | Baseline package, findings and controls reviewed offline | Recheck the new revision and close 14H |
+| 14H–J | Baseline package, findings and controls reviewed offline | Carry unresolved supplier and first-article checks into 14V |
 | 14K–M | External power prototype design superseded, dual CDC and four mounts retained | Verify the new inlet, clearance, standoffs and cable loads |
 | 14N–O | Revision C sourcing map and reproducible JLCPCB HOLD package | Requalify all changed parts and regenerate all outputs |
 | 14P–Q | Single-board power requirements and integrated design | Qualify startup and fault response |
 | 14R | [Routed D and inspected both faces](docs/rev-d-routing.md) | Resolve tap return paths, AUX measurements, clamping and assembly exceptions |
 | 14S | [D sourcing and fixture](docs/rev-d-sourcing.md) reviewed offline | 43 placement exceptions, lot evidence and actual fixture results |
 | 14T | [AUX rerouted and service path revised](docs/electrical.md) | Screen voltage windows, resolve faults, qualify hot parts and actual latency |
-| 14U–V | Open | Reverify, freeze |
+| 14U | [Routed D rebuilt and compared](docs/verification.md#revision-d-recheck) | Review CAM, assembly, power and physical limits before 14V |
+| 14V | Open | Freeze only after release blockers close |
 | 15A–F | NetBSD reference, emulator and diagnostic kernel with MMU and fault recovery | Check real CPU and devices |
 | 16–18 | Shell, persistent SD root, upload and PPP tested in simulation | Timing, recovery, security and physical peripherals |
-| 19 | [Clean rebuild and boot checks](docs/verification.md) complete offline | Repeat for routed D and measure the first article |
+| 19 | [Clean rebuild and boot checks](docs/verification.md) complete offline | 14U repeats this on D. Measure the first article |
 | First article | No measurements | Inspect, power up under limits, boot independently, then test the full machine |
 
 First target **16 MHz**, JP2 fitted and U4 held in reset or absent.
@@ -249,12 +250,12 @@ or quotes. Never treat missing approval as a pass.
   3V3 return paths and timer component corners. Carry the [reset bench
   tests](docs/management.md#bench-checks-open) into first article.
 
-### 14H · Review the existing first-article files — open
+### 14H · Review the existing first-article files — baseline checked in 14U
 
-- [ ] Record the Revision C source commit, review files, checksums and
+- [x] Record the [Revision C source commit](docs/verification.md#baseline-comparison), review files, checksums and
   open 14B–G and management findings. Use the [archived C package](https://github.com/thomasdstewart/leo68k/tree/56a1eb4/hardware/jlcpcb)
   as a baseline for comparison. Final approval belongs to 14V.
-- [ ] Carry missing supplier evidence forward. Work on 14I can begin
+- [x] Carry missing supplier evidence forward. Work on 14I can begin
   without a quote, sample or physical board.
 
 **Prompt**
@@ -346,7 +347,7 @@ or quotes. Never treat missing approval as a pass.
   Charger-only operation with JP2 fitted needs no RP firmware.
 - [x] Retired the fixture for D. Keep the 14K firmware, simulations and
   bench procedure as C records. Apply the [D checks](docs/integrated-power.md#open-validation)
-  in 14T, including charger-only independent startup.
+  in 14V, including charger-only independent startup.
 
 **Prompt**
 
@@ -437,8 +438,8 @@ or quotes. Never treat missing approval as a pass.
 - [x] [Hardware Actions](hardware/README.md#github-actions) refresh
   changed files from one export. Check repeat generation, hashes, stale
   sources, missing files and the Pages BOM. Review the first hosted run.
-- [ ] Before release resolve the 740 short silk text items, three pairs
-  of opposing centres, 80 pickup offsets, U4 lands, 848 via risks,
+- [ ] Before release resolve the 881 current short silk text items, three pairs
+  of opposing centres, 91 pickup offsets, U4 lands, 840 via risks,
   sourcing, panel and stack approvals. Inspect supplier CAM and confirm
   first-article inspection and testing under 14V. No upload or order.
 
@@ -462,7 +463,7 @@ or quotes. Never treat missing approval as a pass.
 - [x] Replace the 80 W design and storage bank with a 60 W contract,
   a 5 V buck, a 3.3 V buck, early clock LDO and hardware reset gates.
   Drop the 100 ms hold-up assumption. Treat unplug as abrupt power loss.
-  Unmeasured margins and fault behaviour remain open in 14T.
+  Unmeasured margins and fault behaviour remain open after 14T.
 
 **Prompt**
 
@@ -504,12 +505,12 @@ or quotes. Never treat missing approval as a pass.
   Inspect stencil, annular rings, polarity, keepouts and supplier rails.
 - [x] Record the [routing review](docs/rev-d-routing.md). The original 14R retained 18,601 C tracks
   and vias. After the interface and 14T reroutes there are zero opens
-  and 840 via registration flags. Review 91 origins, including 11 new ones, in 14S and 14U.
+  and 840 via registration flags. Obtain approval for 91 origins, including 11 new ones, before 14V.
 - [x] Match the D power legends to the rest of the board. Both faces now
-  have 881 short texts in total. Obtain print acceptance in 14U.
+  have 881 short texts in total. Obtain print acceptance before 14V.
 - [ ] Verify the revised AUX feed, clock branch and return gaps,
-  clamp limits and thermal margins in 14T. Verify mechanical fit,
-  stencil, polarity and process exceptions in 14U and on first articles.
+  clamp limits and thermal margins before 14V. Verify mechanical fit,
+  stencil, polarity and process exceptions before 14V and on first articles.
 
 **Prompt**
 
@@ -523,8 +524,8 @@ or quotes. Never treat missing approval as a pass.
   for every position, including J9 and cable, D301–303, R317, sockets and
   local assembly. Reconcile 453 factory placements. Specify J10 and test
   the U300 readback checker with synthetic data.
-- [ ] In 14T verify derating, hot L1 and L300 limits, precision grades,
-  and transients. In 14U obtain package overlays, manual fit and supplier
+- [ ] Before 14V verify derating, hot L1 and L300 limits, precision grades,
+  and transients. Before 14V obtain package overlays, manual fit and supplier
   review for 22 preorder, seven consignment, 13 unselected and one
   restricted placement. Require U4 A3+ lot evidence. Approve every
   substitution individually before 14V. Record actual NVM image, cold
@@ -543,7 +544,7 @@ or quotes. Never treat missing approval as a pass.
 **D interface update before 14T.** [USB-C data](docs/management.md#usb-port-choice)
 on J4, separate J9 PD, [revised mounting](docs/mechanical.md#corner-mounting)
 and narrower outline supersede the C dimensions and connector in 14L–M.
-Test both plug orientations and check the enclosure and assembly preview in 14U.
+Test both plug orientations and check the enclosure and assembly preview before 14V.
 
 ### 14T · Close electrical and timing margins — offline review complete, release blocked
 
@@ -568,11 +569,17 @@ Test both plug orientations and check the enclosure and assembly preview in 14U.
 > Follow “Completing a step” for 14T only. Recompute worst cases from D,
 > fix failed margins, rerun tests and distinguish measurements from models.
 
-### 14U · Verify the integrated candidate — open
+### 14U · Verify the integrated candidate — offline checks complete, HOLD
 
-- [ ] Repeat 14F–O checks on D, close 14H, regenerate the design, PDFs,
+- [x] Repeat offline 14F–O checks on D, close 14H, regenerate the design, PDFs,
   renders, BOM, CPL and fabrication files together. Repeat Step 19 on
-  this revision. Retain HOLD until independent review.
+  this revision. See the [run record and manifest](docs/verification.md#revision-d-recheck).
+- [ ] Keep the [order package](hardware/jlcpcb/README.md) on HOLD.
+  Before 14V resolve the 14T voltage and isolation failures, clock and
+  return-path limits, real arbitration, CAM acceptance of U4 and 840 via
+  locations, 881 short labels, 91 pickup offsets, 43 procurement exceptions,
+  U300 readback, J4/J9 mating, standoffs and supplier placement preview.
+  Rebuild after any change. No physical or supplier sign-off is recorded.
 
 **Prompt**
 
@@ -651,4 +658,4 @@ Work in order and update the [port record](docs/netbsd.md) at each step.
 
    - `make esp32c3` cross-builds the Wi-Fi station and PPP server. Keep credentials outside Git. Verify the carrier, USB adapter, real Linux PPP, RF, power, service latency and sustained simultaneous traffic in the [open bench checks](docs/network.md#bench-checks-open). Resolve the diagnostic root limitations before general use.
 
-19. **Verify the build · complete offline.** The [clean rebuild](docs/verification.md) records tool versions, intended parts, clock targets and image hashes. Repeated the independent 32 MiB diagnostic, NetBSD boots, SD update, PPP, timing and KiCad checks. The C package remains on hold. The tested D predates the compact power circuit. Repeat after final routing in 14U. Qualify the one-cycle service margin, power limits, vendor dependency check and path-dependent image hashes. Keep fitted parts, actual clock, measured timing and board boot open for the first article.
+19. **Verify the build · complete offline.** The [clean rebuild](docs/verification.md) records tool versions, intended parts, clock targets and image hashes. Repeated the independent 32 MiB diagnostic, NetBSD boots, SD update, PPP, timing and KiCad checks. The [14U repeat](docs/verification.md#revision-d-recheck) covers the compact routed D board. Keep both packages on hold. Qualify the one-cycle service margin, power limits, vendor dependency check and path-dependent image hashes. Keep fitted parts, actual clock, measured timing and board boot open for the first article.

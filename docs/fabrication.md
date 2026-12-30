@@ -208,7 +208,7 @@ vias, coupling and receiver paths. Check slew, ringing and setup/hold.
   [NetBSD port](netbsd.md#17-persistent-sd-root) boots a shell from writable
   SD in simulation. [PPP](network.md) recovered from a simulated Wi-Fi
   outage. The [Step 19 clean rebuild](verification.md)
-  covers the C reference and D placement. Repeat it after D routing. Board boot, radio operation and card recovery under
+  and [14U repeat](verification.md#revision-d-recheck) cover the C reference and routed D. Board boot, radio operation and card recovery under
   power loss still need measurements.
 
 ## Sourcing
@@ -236,7 +236,7 @@ monitor behaviour alongside these supplier and hardware checks.
 the [59 assignments](../hardware/footprints.csv), socket drawings,
 drill changes, service access, height and harness requirements. Require
 supplier resolution of the U1 contact depth discrepancy, evidence for the
-matched MT16D832M-6 module, locator and plating tolerances, captive power wiring
+matched MT16D832M-6 module, locator and plating tolerances, both USB-C connectors
 and [sample checks](mechanical.md#bench-checks--open) before release.
 Source CPU, memory and flash separately from the sockets.
 
@@ -255,12 +255,12 @@ and sequenced supply budget. U4 uses the recommended 0.22 × 0.78 mm
 lands below JLCPCB’s general 0.25 mm minimum pad dimension. Obtain
 explicit fine-pitch acceptance, mask registration and paste approval.
 Confirm J9 plug clearance, electrical limits, supply sequencing and
-[bench checks](power.md#bench-checks--open) before release.
+[bench checks](electrical.md#bench-checks-open) before release.
 
 ### 4 · Qualify the new routing
 
-**Step 14F offline review complete. Qualification open.** Use four layers
-at 220 × 135 mm. The [routing edits](layout.md#plane-coverage) remove the
+**Step 14F reviewed again in 14U. Qualification open.** Use four layers
+at 204 × 155 mm. The [routing edits](layout.md#plane-coverage) remove the
 two D25 supply crossings and shorten both clock gaps. The [plot review](layout.md#plot-inspection)
 covers both faces. Require JLCPCB to confirm the proposed 1.6 mm FR-4
 [35 µm four-layer construction](layout.md#usb-pair), ENIG finish, dielectrics, mask,
@@ -274,7 +274,7 @@ surcharge. Tenting alone cannot seal vias in paste areas.
 
 ### 5 · Close design verification
 
-**Step 14G engineering run complete. Qualification open.** KiCad found
+**Step 14G repeated on D. Qualification open.** KiCad found
 zero opens, parity errors or project rule violations. The extra process
 screen was clear. All 399 estimates and 12 routed cases pass. Review the
 672 individual margins in `routed-margins.csv`. The independent 68030
@@ -291,12 +291,12 @@ edge limit. A lumped model omits branching, distributed return paths,
 coupling, clamps and driver nonlinearity. Obtain a coupled extraction
 and actual driver models before accepting the edges. Review the
 [signal gaps](layout.md#return-paths-across-the-board) and the
-[AUX and VCC changes](power.md#routed-distribution) together.
+[AUX and VCC changes](rev-d-routing.md#distribution-screen) together.
 
-**C assembly baseline.** All 374 placements match PCB side, checked centre and angle. For the 27 through-hole parts transform pin 1 to pin-grid centre and independently average the actual pad positions.
+**D assembly review.** All 453 placements match PCB side, checked centre and angle. For the 27 through-hole parts transform pin 1 to pin-grid centre and independently average the actual pad positions.
 In the Y-up CPL frame LED1–4 cathodes are 0.70 mm left of centre.
 U4 at 180° has pin 1 at (+4.8965, −3.8) mm relative to its origin.
-Review the carrier orientation and the 80 bounding-box offsets before
+Review the carrier orientation and the 91 bounding-box offsets before
 any supplier correction. `registration.csv` combines both surfaces
 and both aperture types into 840 unique via locations with nonpositive
 reserve under the assumed tolerances. No nominal overlap was found.

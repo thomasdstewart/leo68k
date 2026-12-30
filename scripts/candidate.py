@@ -116,15 +116,29 @@ def summarize():
                 worst_aux_mV=max(float(row["loop_mV"]) for row in aux), service=contention)
 
 
+def check_review_files(files, directory):
+    """Reject stale files left in the review directory by a prior revision."""
+    manifest = directory / "SHA256SUMS"
+    expected = {name: digest for digest, name in
+                (line.split("  ", 1) for line in manifest.read_text().splitlines())}
+    for path in files:
+        if path.parent == directory and path != manifest:
+            if path.name not in expected or sha256(path.read_bytes()).hexdigest() != expected[path.name]:
+                raise ValueError(f"Outside current review or stale: {path}")
+
+
 def main():
     report = summarize()
     (DEST / "HOLD-summary.json").write_text(json.dumps(report, indent=2) + "\n")
     # Include evidence only. Keep the fabrication plots and order files separate.
     files = [PCB, OUT / "SHA256SUMS", OUT / "HOLD.json", REVIEW / "erc.rpt", REVIEW / "layout/drc.json"]
-    files.extend((Path("build/power/control.bin"), OUT / "pd-wiring.csv", OUT / "usb-power.md"))
+    # D uses the autonomous onboard sink. Old C controller files can linger
+    # in an incremental build and must never enter the candidate archive.
+    files.extend((Path("docs/electrical.md"), Path("hardware/rev-d/routes.csv")))
     files.extend(REVIEW / name for name in ("kicad-version.txt", "netlist.xml", "layout/routing.csv",
                                             "firmware/leo_io.dis"))
-    files.extend(OUT / name for name in ("routed-timing.csv", "routed-margins.csv", "loads.csv",
+    files.extend(OUT / name for name in ("integrated-power.md", "rev-d-sourcing.md", "power-budget.csv",
+                                         "component-limits.csv", "routed-timing.csv", "routed-margins.csv", "loads.csv",
                                          "via-mask.csv", "via-paste.csv", "pickups.csv", "transitions.csv",
                                          "supply-paths.csv", "all-plane-spans.csv"))
     files.extend(REVIEW / name for name in ("rom/leo68k.bin", "monitor/monitor.bin", "monitor/sd.img",
@@ -134,6 +148,7 @@ def main():
         files.extend(p for p in (REVIEW / folder).iterdir() if p.suffix in (".json", ".csv", ".vcd"))
     files.extend(DEST / name for name in ("aux.csv", "plane-dc.csv", "steps.csv", "returns.csv",
                                          "registration.csv", "HOLD-summary.json"))
+    check_review_files(files, OUT)
     manifest = DEST / "SHA256SUMS"
     manifest.write_text("".join(f"{sha256(p.read_bytes()).hexdigest()}  {p}\n" for p in sorted(files)))
     subprocess.run(["sha256sum", "--quiet", "-c", manifest], check=True)

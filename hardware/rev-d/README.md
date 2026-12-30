@@ -24,7 +24,7 @@ HOME="$PWD/build/home" OPENBLAS_NUM_THREADS=1 /usr/bin/python3 -m scripts.integr
 
 The RPW0010A footprint follows TI SLVSFC9C p. 73, drawing 4225183/A.
 The four L-shaped lands each use two overlapping pads of the same
-number. The merged openings were inspected in 14R. Obtain supplier stencil approval in 14U.
+number. The merged openings were inspected in 14R. Obtain supplier stencil approval before 14V.
 
 The USB4105 footprint derives from the KiCad 9 Connector_USB library
 `USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal`, © KiCad
