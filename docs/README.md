@@ -19,7 +19,7 @@ USB protection and regulator changes. The [monitor heartbeat](monitor.md#status-
 [Step 14F](layout.md#assembly-legends) adds both legends and checks
 the [parts list](../README.md#parts). The [routing review](layout.md#plane-coverage) removes
 both D25 rail crossings and shortens the clock gaps. The revised
-[AUX feed](power.md#routed-distribution) passes the DC model. RP service
+[AUX feed](rev-d-routing.md#distribution-screen) passes the DC model. RP service
 under contention, return paths and via registration still block release.
 The [datasheet library](../datasheets/README.md) collects the references.
 
@@ -39,7 +39,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 10 · [Test ROM](rom.md) | Cross-build, image and disassembly checks, 32 MiB CPU test, DRAM execution and LED fault codes | [Open](rom.md#bench-checks--open) |
 | 11 · [Layout](layout.md) | Four-layer routing, connectivity, parity and trace calculations. Release checks open | [Open](layout.md#bench-checks--open) |
 | 12 · [Core bring-up](bringup.md) | Board-model boot, two full RAM passes, ten injected faults and dual-clock bus replay | [Open](bringup.md#bench-checks--open) |
-| 13 · [I/O firmware](firmware.md) | RP2354B cross-build, register and peripheral tests. 220 cycles in the base model | [Open](firmware.md#bench-checks--open) |
+| 13 · [I/O firmware](firmware.md) | RP2354B cross-build, register and peripheral tests. 201 cycles in the base model | [Open](firmware.md#bench-checks--open) |
 | 14 · [ROM monitor](monitor.md) | Console commands, protected memory, ELF validation and SD boot in simulation | [Open](monitor.md#bench-checks--open) |
 | 14A · [Indicators](board-review.md) | Buffered sensing, load, release and placement checks with `make indicators` | [Open](board-review.md#verification) |
 | 14B · [Mechanical](mechanical.md) | Drawings, socket drills, service access and spacer with `make mechanical` and `make jlc-review` | [Open](mechanical.md#bench-checks--open) |
@@ -47,7 +47,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 14D · [Power and protection](power.md) | Sequencing, rail budgets, stencil, USB clamps and routed indicators | [Open](power.md#bench-checks--open) |
 | 14E · [Prompt heartbeat](monitor.md#status-heartbeat) | Linked monitor, rollover, input, faults and handoff with `make monitor-test rom-test` | [Open](monitor.md#bench-checks--open) |
 | 14F · [Layout review](layout.md#plane-coverage) | Four-layer routing reviewed. [98 probe labels](layout.md#finding-a-test-point), [USB geometry](layout.md#usb-pair) and [via tolerances](fabrication.md#via-edges-and-paste) checked. Supplier qualification open | [Open](layout.md#bench-checks--open) |
-| 14G · [Candidate verification](fabrication.md#5--close-design-verification) | Hot DC model, return paths, timing, placements and concurrent I/O reviewed. Three extra waits exceed the service budget | [Open](fabrication.md#bench-results--open) |
+| 14G · [Candidate verification](fabrication.md#5--close-design-verification) | Hot DC model, return paths, timing, placements and concurrent I/O reviewed. 14T revises the service loop | [Open](fabrication.md#bench-results--open) |
 | 14I · [Error log](review-findings.md) | All 17 IDs reviewed. U4 and L1 qualification open | [Open](review-findings.md#bench-checks-open) |
 | 14J · [Controls and pinout](layout.md#external-controls-and-pin-legends) | Four six-pin headers, switches, jumpers and first-start legend checked in assembly views | [Open](layout.md#bench-checks--open) |
 | 14K · [USB-C supply](usb-power.md) | Historical C panel sink, captive loom, independent controller and fault tests. Superseded by 14P | [Open](usb-power.md#bench-checks-open) |
@@ -56,8 +56,9 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 14N · [Assembly mapping](qualification.md#procurement) | C baseline of 374 factory positions and three local. Five-board loss estimate | Supplier quote and lot approval open |
 | 14O · [Order worksheet](../hardware/jlcpcb/README.md) | Reproducible HOLD files and separate design BOM | CAM, assembly and supplier approval open |
 | 14P–Q · [Single-board power](integrated-power.md) | 60 W USB-C PD, hardware reset, 78 added positions including inlet protection | Electrical and sourcing checks open |
-| 14R · [Revision D routing](rev-d-routing.md) | Four copper layers, two assembly views, inlet loss estimate and exception counts | AUX drop, clamp limits, clock loading, fit and supplier process open |
+| 14R · [Revision D routing](rev-d-routing.md) | Four copper layers, two assembly views, inlet loss estimate and exception counts | AUX measurements, clamp limits, clock loading, fit and supplier process open |
 | 14S · [D sourcing](rev-d-sourcing.md) | 453 factory placements reviewed, J10 fixture and readback checker specified | Exact selections, quotes, U4 stepping, lot and fixture evidence open |
+| 14T · [Electrical limits](electrical.md) | Revised clock feed and three-wait firmware model. Unscreened voltage corners fail | [Open](electrical.md#bench-checks-open) |
 | 15A · [NetBSD baseline](netbsd.md) | Pinned checkout, reference ports and monitor handoff reviewed. Unextended Unicorn 2.1.0 fails the PMOVE probe. See 15C | [Open](netbsd.md#bench-checks-open) |
 | 15B · [Cross-build](netbsd.md#15b-reference-build) | Built virt68k GENERIC. Host and ROM rejected its low address | [Open](netbsd.md#bench-checks-open) |
 | 15C · [Supervisor MMU](netbsd.md#15c-supervisor-emulation) | Linked page walks, remapping, write protection and restart through both bus fault frame formats | [Open](netbsd.md#bench-checks-open) |

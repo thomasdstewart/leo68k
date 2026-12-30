@@ -6,7 +6,7 @@ and [14S](rev-d-sourcing.md) for the 453 factory placements and 43 exceptions.
 Use [J9](integrated-power.md) for power only after qualification. J1 and J10
 remain bare. Numerical review results below labelled C or through 14O
 describe the [archived baseline](https://github.com/thomasdstewart/leo68k/tree/56a1eb4/hardware).
-The 14T electrical checks and 14U verification are still open.
+The [14T electrical review](electrical.md) found voltage and power-loss risks. Keep the 14U package on hold.
 
 Match the full board SHA-256 in
 `HOLD.json` before comparing results. The checklist is for a **16 MHz first
@@ -21,9 +21,9 @@ The [build plan](../PLAN.md#before-fabrication) tracks the production routing re
 
 | Check | Evidence | Decision |
 | --- | --- | --- |
-| Generated sheets, netlist, board | KiCad 9 project ERC, DRC, connectivity and schematic parity pass. 475 schematic references including 98 probe pads, plus four mechanical holes. | Logical agreement only. Review manufacturer pin drawings independently. |
+| Generated sheets, netlist, board | KiCad 9 project ERC, DRC, connectivity and schematic parity pass. 555 schematic references including 98 probe pads, plus four mechanical holes. | Logical agreement only. Review manufacturer pin drawings independently. |
 | JLCPCB process | Zero markers in the KiCad rule subset. Minimum track and clearance 0.10 mm. | Obtain approval for the 0.22 mm QFN lands, drill process and stackup. |
-| Assembly | 2,716 vias, zero centres in SMD pads. [Placement comparison](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
+| Assembly | 2,911 vias, zero centres in SMD pads. [Placement comparison](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
 | Electrical | All 399 load estimates meet the model limits. Twelve routed timing cases pass. CIIN# has only 0.091 pF spare. | Extract return paths, timing, power and USB geometry before release. |
 | Sourcing | 426 SMT, 27 proposed factory through-hole, two local, two bare interfaces and 98 test pads. [43 placements need quotes or approval](rev-d-sourcing.md). | No approved purchasing BOM. |
 | Firmware and boot | ROM, monitor, RP firmware and 74-series simulations test separate layers. | NetBSD and PPP pass in simulation. Board boot and radio measurements remain open. |
@@ -40,9 +40,9 @@ make verify-candidate
 sha256sum --quiet -c build/verification/SHA256SUMS
 ```
 
-The candidate gate currently fails the [D AUX drop limit](rev-d-routing.md#distribution-screen). This runs `power-controller`, `check`, `timing`, `bringup`, `pico-sdk`, `firmware`,
+The candidate check enforces the [D AUX drop limit](rev-d-routing.md#distribution-screen). It runs `power-controller`, `check`, `timing`, `bringup`, `pico-sdk`, `firmware`,
 `jlc-review` and `site`, verifies the JLC review checksums, solves the
-[DC model](power.md#routed-distribution) and writes
+[DC model](rev-d-routing.md#distribution-screen) and writes
 `build/verification/HOLD-evidence.zip`. Run from the repository root.
 Keep this local archive with the corresponding Git revision. It contains
 the PCB, executable images, monitor log, traces, margins, registration
@@ -103,10 +103,10 @@ The results do not cover every supplier rule.
 
 ### Via edges and paste
 
-`make jlc-review` checks both paste layers against the 2,716 through
+`make jlc-review` checks both paste layers against the 2,911 through
 vias. For each axis-aligned rectangle, rounded rectangle or oval, measure
 the shortest signed distance from the via centre to the nominal stencil
-boundary. Subtract the 0.075 mm drill radius or the 0.150 mm land radius.
+boundary. Subtract each via’s drill or land radius (0.075 and 0.150 mm on the smallest vias).
 Include the separate U4 paste windows. The calculation assumes the
 uncompensated KiCad apertures with zero paste margin.
 
@@ -121,13 +121,13 @@ independently. These are assumptions pending written process limits.
 
 Subtract 0.190 mm from the nominal drill gap and 0.050 mm from the
 nominal land gap. Include every aperture within 0.190 mm of a drill edge.
-No nominal overlap was found. C104.1 on the back ends at Y 162.435 mm.
-The VCC via at (111.5, 162.6) has 0.165 mm centre clearance.
+No nominal overlap was found. C104.1 on the back ends at Y 152.435 mm.
+The VCC via at (111.5, 152.6) has 0.165 mm centre clearance.
 
 | Layer pair | Front / back pairs | Unique vias | Drill reserve ≤0 | Land reserve ≤0 |
 | --- | ---: | ---: | ---: | ---: |
-| Paste | 390 / 462 | 832 | 852 | 402 |
-| Mask | 398 / 471 | 848 | 869 | 416 |
+| Paste | 383 / 460 | 824 | 843 | 396 |
+| Mask | 391 / 469 | 840 | 860 | 410 |
 
 The minimum drill and land gaps are 0.090 and 0.015 mm on both reports.
 Worst reserves are **−0.100 and −0.035 mm**. The assumed position
@@ -146,10 +146,10 @@ area, solder wicking, bridges or unapproved land exposure.
 - At 35 µm copper and 1.72 × 10⁻⁸ Ω m resistivity, a 0.10 mm trace
   has 4.91 mΩ/mm resistance. An illustrative 50 mm run at 0.5 A drops
   123 mV. Nominal 3.30 V has only 50 mV to the lower limit at R35.
-  The 3V3 tracks total 37.72 mm across branches plus its pour and 43 vias.
-  1V1 has 13.49 mm of 0.10 mm track.
+  The 3V3 tracks total 62.23 mm across branches plus the pours and 49 vias.
+  1V1 has 54.41 mm of track and six vias.
   These sums do not give point-to-point resistance. Check current sharing,
-  hot copper, contacts and ground return under peak load. The [AUX feed](power.md#routed-distribution) now meets the 20 mV allocation in the hot DC model.
+  hot copper, contacts and ground return under peak load. The [AUX feed](rev-d-routing.md#distribution-screen) now meets the 20 mV allocation in the hot DC model.
 - The R1/R2 candidates specify ±0.1% initial and ±25 ppm/°C. At 45°C
   from nominal, allow ±0.2125% before ageing. The [supervisor
   equations](local.md) give 4.8084 V falling minimum and 4.9848 V
@@ -199,10 +199,10 @@ vias, coupling and receiver paths. Check slew, ringing and setup/hold.
   in reset. Preserve this test after every change to clock, reset or I/O.
 - The [southbridge](southbridge.md) and [firmware](firmware.md) use
   separate PIO, host, linked instruction and service-path tests.
-  The [linked model](firmware.md#linked-service-paths) gives 220 of
+  The [linked model](firmware.md#linked-service-paths) gives 201 of
   280 cycles at 144 MHz. The full allocation leaves 1,342 ns and 82 ns
   ACK margin at 16 and 25 MHz. Three extra waits per memory instruction
-  exceed the allocation and miss setup at 25 MHz. Bound actual arbitration
+  leave just one cycle. Bound actual arbitration
   latency and repeat on the assembled board.
 - The [monitor](monitor.md) tests console, RAM loading and SD handoff.
   [NetBSD port](netbsd.md#17-persistent-sd-root) boots a shell from writable
@@ -298,7 +298,7 @@ In the Y-up CPL frame LED1–4 cathodes are 0.70 mm left of centre.
 U4 at 180° has pin 1 at (+4.8965, −3.8) mm relative to its origin.
 Review the carrier orientation and the 80 bounding-box offsets before
 any supplier correction. `registration.csv` combines both surfaces
-and both aperture types into 848 unique via locations with nonpositive
+and both aperture types into 840 unique via locations with nonpositive
 reserve under the assumed tolerances. No nominal overlap was found.
 
 **Flash service.** Verify JP4 isolation, the new load and timing at U182 and U3, and [external recovery](management.md#bench-checks-open) before approving writes.

@@ -124,6 +124,7 @@ def main():
             for mhz in (16, 25):
                 ack = margins(mhz)['ACK setup'] + spare * 1000 / PIO['clock_mhz']
                 writer.writerow([mhz, wait, cycles, spare, round(ack, 3)])
+    check(analyze(names, code, 3), PIO["service_cycles"])
     print(f"Service bound: {bound} cycles at {PIO['clock_mhz']} MHz")
     for mhz in (16, 25):
         spare = margins(mhz)

@@ -58,7 +58,15 @@ void bridge_reset(bridge_t *b) {
 
 static bool serial_irq(const uint8_t *port) {
     // Fold sticky overrun into the RX interrupt source.
-    return (port[1] | ((port[1] & OVERRUN) >> 3)) & port[2] & (RX | SPACE);
+    // Snapshot the four contiguous register bytes in one SRAM load on
+    // little-endian M33. These are bus-core-owned bytes, not device IO.
+    uint32_t pair;
+    memcpy(&pair, port, sizeof pair);
+#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+    pair = __builtin_bswap32(pair);
+#endif
+    unsigned status = pair >> 8;
+    return (status | ((status & OVERRUN) >> 3)) & (pair >> 16) & (RX | SPACE);
 }
 
 // Only the bus core changes status. Maintain the four event bits at
@@ -199,7 +207,7 @@ static inline __attribute__((always_inline)) uint8_t
 sd_access(bridge_t *b, uint8_t a, bool read, uint8_t value) {
     uint8_t *r = b->reg;
     unsigned owner = b->owner;
-    if (a >= REG(SD_OWNER)) {
+    if (__builtin_expect(a >= REG(SD_OWNER), 0)) {
         if (read && a == REG(SD_OWNER)) return owner;
         return read && a == REG(SD_GENERATION) ? b->generation : 0;
     }
@@ -228,7 +236,7 @@ sd_access(bridge_t *b, uint8_t a, bool read, uint8_t value) {
         }
         return value;
     }
-    if (a == REG(SD_DATA)) {
+    if (__builtin_expect(a == REG(SD_DATA), 1)) {
         if (r[REG(SD_STATUS)] & DATA_READY) {
             protocol_error(r);
         } else if (b->cursor >= REG(BLOCK_BYTES)) {
@@ -285,7 +293,7 @@ uint8_t bridge_access(bridge_t *b, uint32_t request, bool offered) {
         r[REG(DIAG_FLAGS)] |= CANCELLED;
         return 0;
     }
-    if ((a & 0xf0) == REG(SD_COMMAND))
+    if (__builtin_expect((a & 0xf0) == REG(SD_COMMAND), 1))
         return sd_access(b, a, read, value);
     if (read && a == REG(IRQ_PENDING)) return pending(r);
     if (read && a == REG(IRQ_ACTIVE)) return bridge_irq(b);

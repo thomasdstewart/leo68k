@@ -38,7 +38,7 @@ def aux_paths(board, source=("U303", "5")):
         pad = board.FindFootprintByReference(ref).FindPadByNumber(pin)
         return [v for v in graph if v[0] == k.F_Cu and pad.HitTest(k.VECTOR2I(*v[1:]))]
 
-    # J1.7 is now a through connection from the regulator to the old clock branch.
+    # J1.7 remains a test tap. The load path branches before J1.
     hole = board.FindFootprintByReference("J1").FindPadByNumber("7")
     for a in contact("J1", "7"):
         for b in list(graph):
@@ -84,7 +84,7 @@ def loads(board):
                 for point in points:
                     taps[net].append((ref, point, amps / len(points)))
     # Concentrate all AUX current at the far end. Include the X1 return as a probe.
-    for ref, a in (("U2", .1168), ("X1", 0)):
+    for ref, a in (("U2", .11845), ("X1", 0)):
         point = {"U2": (159.6, 112.4), "X1": (163, 106.8)}[ref]
         taps["GND"].append((ref, point, a))
     return taps
@@ -230,7 +230,7 @@ def main():
             for ref, (r, length) in paths.items():
                 ground, = [v for name, *_, v in results if name == ref]
                 # Both local return tracks are <=1 mm of 0.25 mm trace plus one via.
-                for amps in (.100, .1168):
+                for amps in (.100, .1168, .11845):
                     drop = amps * (r + OUTER * 4 + BARREL) + ground
                     loops.append((resolution, ref, amps, round(length, 4), round(r, 4),
                                   round(ground, 4), round(drop, 4), round(20-drop, 4)))

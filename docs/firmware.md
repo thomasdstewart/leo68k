@@ -6,10 +6,9 @@ The physical timing and peripheral checks remain open.
 
 ## Key findings
 
-- The base model gives **220 cycles at 144 MHz**. Two additional waits
-  per memory instruction use all 280 allocated cycles. Three waits
-  exceed the allocation and miss the 25 MHz ACK deadline. Qualify
-  arbitration and memory timing before release.
+- The 14T base model gives **201 cycles at 144 MHz**. Three additional
+  waits per memory instruction use 279 of 280 cycles. One cycle is
+  about 6.94 ns. Qualify actual arbitration and timing before release.
 - The linked Cortex-M33 code returns ID `4C`, ABI `01` and features `7F`.
   All 192 decoded offsets match the [Step 8 reset image](southbridge.md#register-contract).
   Scratch at `03` and diagnostic scratch at `A1` are independent.
@@ -118,13 +117,13 @@ the build. Jump tables are disabled for this code.
 
 | Path | Modeled maximum cycles |
 | --- | ---: |
-| Empty poll through the next poll, including one background operation | 97 |
-| FIFO submission through the next poll, including IRQ and peak accounting | 93 |
-| Poll with a request through the TX FIFO store | 123 |
+| Empty poll through the next poll, including one background operation | 85 |
+| FIFO submission through the next poll, including IRQ and peak accounting | 86 |
+| Poll with a request through the TX FIFO store | 115 |
 
 The four-phase handshake allows one outstanding word. The worst arrival
 just misses a poll or follows the previous reply. Take the larger of
-97 and 93, then add 123, giving 220. Core 1 interleaves FIFO
+85 and 86, then add 115, giving 201. Core 1 interleaves FIFO
 checks with seven background phases for RX/TX state on each port,
 RTC, SD, link and overrun on each port, and media detection.
 Timer, panel and IRQ updates also run in separate polls. The bus
@@ -132,6 +131,14 @@ core records timer, panel, SD and RTC interrupt bits at the source.
 Clearing the last event or starting a new job clears its bit. Serial
 and diagnostic causes are evaluated when read. Each queue operation
 uses one snapshot of its producer and consumer indices.
+
+14T stages the tick check once per idle sweep, then runs the timer and
+panel on successive empty polls when due. It still updates IRQ after TX.
+The poll boundary is at the RX status read. Both return paths include
+the next timestamp sample. Serial IRQ evaluation uses one snapshot of
+the four bus-owned bytes. Branch hints favour SD transfers, but the
+analyser still walks both outcomes. Check timer progress under sustained
+I/O as well as the largest gap between polls.
 
 Core 1 uses local SysTick for both 1 ms scheduling and
 peak interval reporting, avoiding APB waits. A full wrap takes about
@@ -162,14 +169,14 @@ per instruction, including one charge per multiple transfer. Add
 
 | Added waits | Service cycles | Spare cycles | ACK spare at 16 MHz, ns | ACK spare at 25 MHz, ns |
 | ---: | ---: | ---: | ---: | ---: |
-| 0 | 220 | 60 | 1758.63 | 498.63 |
-| 1 | 250 | 30 | 1550.30 | 290.30 |
-| 2 | 280 | 0 | 1341.97 | 81.97 |
-| 3 | 312 | −32 | 1119.74 | −140.26 |
+| 0 | 201 | 79 | 1890.58 | 630.58 |
+| 1 | 227 | 53 | 1710.02 | 450.02 |
+| 2 | 253 | 27 | 1529.47 | 269.47 |
+| 3 | 279 | 1 | 1348.91 | 88.91 |
 
 These values use Arm GNU 14.2.1 with the bus loop compiled at `-O1`.
-The candidate check requires the first three rows to meet both limits.
-The last row demonstrates a failure boundary. Actual fetch stalls,
+The candidate check requires all four rows to meet both limits.
+Actual fetch stalls,
 arbitration and peripheral waits are unbounded by this experiment.
 Recheck after any compiler, SDK, optimisation or source change.
 

@@ -38,7 +38,7 @@ interfaces and omits the mounting holes.
   31.7 kΩ R326 and 75.6 kΩ R330 in 0603. Do not round to the nearest
   stocked value. Require 0.1% **total** divider error per resistor.
   A ±0.1% part at 25 ppm/°C could reach ±0.25% over 60 °C before ageing.
-  Screen, tighten the grade or redesign in 14T.
+  See the [14T screens](electrical.md). Divider precision alone cannot qualify the rails.
 - **Capacitors.** C306–309 require 22 µF 50 V in 1210, retaining ≥30 µF
   together at working bias. C311–313 require 330 µF 10 V polymer in
   7343-31 case D. Reject 6.3 V or taller cases. Check surge, polarity,
@@ -66,7 +66,7 @@ interfaces and omits the mounting holes.
   Review [fit and plating](mechanical.md), U1 usable depth, J2 retention,
   U3 finished holes and extraction access before solder. Continue the
   [lot checks](qualification.md#bench-checks--open) for U4 and L1.
-  Qualify 91 placement origins, the three back-to-back pairs, 848 via
+  Qualify 91 placement origins, the three back-to-back pairs, 840 via
   risks and 881 small legends in 14U. Require written approval of any
   alternative after electrical, timing, thermal and mechanical review.
 

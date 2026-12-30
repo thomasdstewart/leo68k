@@ -39,7 +39,7 @@ on 2026-12-29 UTC. Numbers refer to the PCB order instructions.
 | 4, 7, 20 | Absolute metric decimal Excellon. Check four plated G85 slots per USB-C socket (0.60 × 1.40 or 1.70 mm). NPTH includes four Ø3.4 mounts, three J2 locators and two Ø0.65 locators per USB-C socket. Confirm finished holes and retention for U1, J2 and U3 before ordering. |
 | 1, 19 | Green mask both sides, 1:1 openings, request ≥0.10 mm bridges. Inspect both masks, webs and via coverage. White legends clipped to openings. Supply top and bottom paste for SMT. Avoid paste on probes, sockets and hand-solder lands. |
 | 9 | **HOLD**. Nominal text strokes ≥0.15 mm. 881 visible text entries in `HOLD/silk-review.csv` are 0.80–0.94 mm high against 1 mm guidance. Revise or approve printed samples, letter spacing, logo detail, mask clipping and 98 probe labels on both faces. |
-| Capability and cancellation checks | 0.10 mm track/clearance against 0.09 mm multilayer. Select surcharge for 0.15/0.30 mm through vias, tent both sides pending CAM. **HOLD** for 0.22 mm QFN lands against 0.25 mm published minimum and 848 via [registration risks](../../docs/fabrication.md#via-edges-and-paste). Require CAM approval or redesign. Verify actual drill, annulus, stencil, mask and via fill/cap choices before acceptance. |
+| Capability and cancellation checks | 0.10 mm track/clearance against 0.09 mm multilayer. Select surcharge for 0.15/0.30 mm through vias, tent both sides pending CAM. **HOLD** for 0.22 mm QFN lands against 0.25 mm published minimum and 840 via [registration risks](../../docs/fabrication.md#via-edges-and-paste). Require CAM approval or redesign. Verify actual drill, annulus, stencil, mask and via fill/cap choices before acceptance. |
 
 **Proposed remarks after resolution**
 

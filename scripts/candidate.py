@@ -103,11 +103,11 @@ def summarize():
     if sorted(cases) != list(product((16, 25), range(4))):
         raise ValueError("Incomplete contention sweep")
     if any(float(row["spare_cycles"]) < 0 or float(row["ACK_spare_ns"]) <= 0
-           for row in contention if int(row["extra_wait_per_memory_instruction"]) <= 2):
-        raise ValueError("Service allocation exceeded within the two-wait sweep")
+           for row in contention):
+        raise ValueError("Service allocation exceeded within the three-wait sweep")
     aux = read(DEST / "aux.csv")
     samples = [(int(r["cells_per_mm"]), r["ref"], float(r["A"])) for r in aux]
-    if sorted(samples) != list(product((4, 6), ("U2", "X1"), (.100, .1168))):
+    if sorted(samples) != list(product((4, 6), ("U2", "X1"), (.100, .1168, .11845))):
         raise ValueError("Incomplete AUX sweep")
     if not all(0 < float(row["loop_mV"]) <= 20 for row in aux):
         raise ValueError("Check AUX startup and steady voltage drop")

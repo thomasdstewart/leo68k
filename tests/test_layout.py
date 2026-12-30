@@ -427,11 +427,11 @@ class PlacementTests(unittest.TestCase):
         for ref, (r, length) in aux_paths(self.board, ("J1", "7")).items():
             self.assertLess(length, 100, ref)
             self.assertLess(.1168 * (r + 4*OUTER + BARREL) + 5, 20, ref)
-        # The downstream branch above still meets its original allocation.
-        # The entire D feed does not. Prevent a return to the old source model.
-        resistance, length = aux_paths(self.board)["U2"]
-        self.assertAlmostEqual(length, 165.072, places=2)
-        self.assertGreater(.1168 * (resistance + 4*OUTER + BARREL) + 4, 20)
+        # Include the upstream feed, two barrels and D's 12.3 uF
+        # AUX inventory at 1.5x and 1 V/ms, including the detector.
+        for ref, (resistance, length) in aux_paths(self.board).items():
+            self.assertLess(length, 134, ref)
+            self.assertLess(.11845 * (resistance + 4*OUTER + BARREL) + 5, 20, ref)
         self.assertEqual(len(bridge(self.board)[0]), 14)
         board = Path(PCB).read_text()
         self.assertEqual(board.count('(type "copper")\n\t\t\t\t(thickness 0.035)'), 4)

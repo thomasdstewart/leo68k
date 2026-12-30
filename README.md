@@ -9,7 +9,7 @@ leo68k is a homebrew Motorola 68030 computer for NetBSD. Standard 74-series logi
 **Revision D is a single motherboard.** The [onboard USB-C supply](docs/integrated-power.md)
 uses a 60 W charger offering fixed 20 V at 3 A on J9. J4 USB-C carries console
 and management data. The four-layer board is 204 × 155 mm. The [power routing and inspection](docs/rev-d-routing.md) are complete offline.
-Electrical and assembly qualification remain open. The KiCad project, drawings and [sourcing review](docs/rev-d-sourcing.md) now describe D.
+The [14T electrical review](docs/electrical.md) found overlapping regulator and supervisor limits. Assembly qualification remains open. The KiCad project, drawings and [sourcing review](docs/rev-d-sourcing.md) now describe D.
 
 **Fabrication on hold.** Read the [JLCPCB review and release checklist](docs/fabrication.md) before ordering. The socket, power, signal integrity and sourcing reviews remain open.
 

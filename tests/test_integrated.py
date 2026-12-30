@@ -177,7 +177,7 @@ class Integrated(unittest.TestCase):
                 w, x, y, u, v = map(float, (width, x, y, u, v))
                 self.assertIn(layer, ("F", "B", "I", "V"))
                 for a, b in ((x, y), (u, v)):
-                    self.assertTrue(0 < a < 220 and 0 < b < 155)
+                    self.assertTrue(10 < a < 214 and 0 < b < 155)
                 if layer == "V":
                     self.assertEqual((x, y), (u, v))
                     self.assertNotIn((x, y), holes)

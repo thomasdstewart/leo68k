@@ -9,7 +9,7 @@ Do not order, populate or energise either revision.
 - [Schematic](../hardware/leo68k.pdf)
   sheet 7 shows the [supply](integrated-power.md). J9 takes fixed 20 V
   at 3 A. J4 remains data only. No changes to the 74-series northbridge,
-  firmware or ROM. JP2 still selects independent boot.
+  boot selection or ROM. JP2 still selects independent boot.
 - [Copper](../hardware/leo68k-board.pdf)
   runs front, ground, power, back viewed from above. The
   [assembly drawing](../hardware/leo68k-assembly.pdf)
@@ -22,12 +22,12 @@ Do not order, populate or energise either revision.
   KiCad 9.0.2 finds zero ERC messages, open connections, parity
   issues and DRC violations after refill. The generator saves and reloads
   the routed board before filling so the inner planes clear the new vias.
-  A separate check of the saved polygons passed all 16,391 comparisons
+  A separate check of the saved polygons passed all 16,388 comparisons
   of a via drill against a different net's pour at 0.20 mm clearance.
 - The inlet plane estimate uses about 26 mV of the 200 mV path allowance.
-  A separate estimate **exceeds the old 20 mV AUX allocation**. The new
-  clock branch also changes the driver load. Requalify in 14T.
-- D retains the C assembly risks. Review 91 placement origins, 848 vias,
+  The [14T feed](#distribution-screen) reduces the worst AUX loop drop
+  to 19.001 mV. The [voltage limits](electrical.md) still block release.
+- D retains the C assembly risks. Review 91 placement origins, 840 vias,
   the stencil and socket fit before generating the D package in 14U.
   No supplier approval, electrical qualification or bench measurements exist.
 
@@ -48,7 +48,7 @@ and [U301 IN, SLVSFC9C p. 7](https://www.ti.com/lit/ds/symlink/tps25947.pdf).
 At 35 A, 22 V initial bias and 125 °C the specified maximum is **28.35 V**.
 Negative strikes can also violate pin limits. D300 only protects OUT.
 Include cable ringing, trace inductance and actual shield return. Define
-the exposure and revise protection if necessary in 14T. No IEC pass claimed.
+the exposure and revise protection if necessary before 14V. No IEC pass claimed.
 
 D302 and D303 sit behind J9 on CC1 and CC2. Each CC trace has one via
 to its bidirectional clamp and a separate ground via. [TPD1E10B06,
@@ -125,14 +125,12 @@ At 2.39 A the two estimates differ by 0.71 mV. The finer grid implies
 with connector resistance, breaker, charging currents and thermal limits.
 There is no thermal, EMC, transient or converter simulation here.
 
-**Separate AUX calculation.** From U303 to the J1.7 hole, the common
+**Superseded 14R AUX calculation.** From U303 to the J1.7 hole, the common
 feed has about 60 squares of outer copper. Add three full barrels at
 1.6 mm board thickness, 0.25 mm drill and 20 µm plating. This gives
 35.3 + 6.3 = 41.6 mΩ and 4.86 mV at 116.8 mA. Adding this to C's
 18.001 mV startup case gives **22.9 mV**, above 20 mV. This sensitivity
-keeps the old J1 return assumption. Repeat the distributed solve from
-the actual regulator, including the new detector, ground and tolerances.
-Widen, relocate or re-budget the feed in 14T if necessary.
+keeps the old J1 return assumption. See the [14T reroute](#distribution-screen) below.
 
 ## Assembly and mechanical review
 
@@ -154,23 +152,23 @@ produce the per-item reports. Dimensions are nominal.
   ±5.25 mm at the corners. Retain nine paste windows, 3.4 mm exposed
   pad and 0.22 × 0.78 mm lands per [RP2350 release 9, p. 1327 fig. 150](../datasheets/rp2350-release-9.pdf).
   DRC clearance alone cannot settle nozzle access, mask webs or paste yield.
-- **Vias.** Of 2,912 through vias, diameter/drill in mm is 0.30/0.15
+- **Vias.** Of 2,911 through vias, diameter/drill in mm is 0.30/0.15
   for 2,730, 0.34/0.17 for 5, 0.36/0.18 for 27, 0.40/0.20 for 123
-  and 0.50/0.25 for 27. The minimum nominal ring is 0.075 mm.
+  and 0.50/0.25 for 26. The minimum nominal ring is 0.075 mm.
   With the [C registration assumptions](fabrication.md#via-edges-and-paste)
-  there are no nominal mask or paste overlaps. For paste, 852 drill
-  pairs and 402 land pairs flag 832 sites. For mask, 869 and 416 flag
-  848. The union remains 848. Minimum nominal gaps 0.090 and 0.015 mm
+  there are no nominal mask or paste overlaps. For paste, 843 drill
+  pairs and 396 land pairs flag 824 sites. For mask, 860 and 410 flag
+  840. The union remains 840. Minimum nominal gaps 0.090 and 0.015 mm
   become −0.100 and −0.035 mm. Check plating, tenting, registration
   and stencil compensation with the supplier. No drill waiver assumed.
-- **Placement.** Reuse C's 374 proposed factory placements, add 77,
+- **Placement.** Reuse C's 374 proposed factory placements, add 77 supply parts and two CC resistors,
   omit J1 and J10. The smallest same-face centre distance is 1.46 mm.
   U148/U165, U190/U200 and U191/U192 still share XY on opposite faces.
   Review reflow order and support. Of 91 SMD origins offset ≥0.05 mm
   on either axis from the bounding-box centre, 11 are new. They are D301,
   J9, Q300–303, U302–305 and U307. U302's X offset is −1.5875 mm.
   Check actual pickup points and rotations before changing the CPL.
-- **Legends and rails.** 740 small texts still need printer approval.
+- **Legends and rails.** 881 small texts still need printer approval.
   TP21's reference moved clear of R317. Require three asymmetric,
   non-collinear fiducials per panel face, rail clearance around J9,
   and approval of local alignment at U4. None are provided on the board.
@@ -204,8 +202,7 @@ component side. Eight PWR captions identify U300–307. U301 is the input
 breaker. The 68 other new parts beside J9 and J10 carry their references
 and, except for C303 and D301–303, their values. Check the BOM for ratings
 and tolerances. The 0.8 mm letters and 0.15 mm strokes match the logic
-section. This adds 140 texts below the 1 mm guidance, bringing the
-supplier review to 881. Clearance alone cannot guarantee a readable print.
+section. The 140 power texts contribute to the 881 below the 1 mm guidance. Clearance alone cannot guarantee a readable print.
 
 **First article, open.** With power off, compare both faces against the
 drawing under magnification. Check each of the 78 locations, especially
@@ -219,22 +216,30 @@ and free of solder openings. Record photographs before fitting parts.
 counts 1,158.047 µF on VCC. With the original 0.08 V/ms assumption the
 startup allocation exceeds 5.3 A by 13.2 mA. Rounding the D ramp estimate
 of 0.0257 V/ms up to 0.026 leaves 81.7 mA at 25 MHz or 590.9 mA at 16 MHz.
-Verify the actual capacitance and ramp in 14T. These are logic loads.
+Verify the [retained capacitance](electrical.md) and actual ramp. These are logic loads.
 Add the downstream regulators separately when sizing U302.
 
 **DC simulation.** Run `OPENBLAS_NUM_THREADS=1 /usr/bin/python3 -m scripts.distribution`
 after `make layout`. The 70 °C sheet model now drives the VCC and 3V3
 output via banks, merges both 3V3 pours and returns the simultaneous
 logic loads to the U302 ground bank. J1 is a tap. The AUX model follows
-U303.5 through J1.7 to the clock loads. It places the AUX load at U2
-and excludes switching transients, component tolerances, converter loops
-and the detector's separate branch. See `build/verification/aux.csv`.
+U303.5 to the clock loads. The initial route through J1.7 lost up to
+23.28 mV at 116.8 mA. The new 2.9 mm back run and front shortcut branch
+before J1 and remove one via. The feed to U2 is 132.69 mm and 120.18 mΩ
+using 35 µm copper and a conservative 0.15 mm barrel bore. Include a
+short local return, barrel and the computed ground rise. Concentrate
+the full 100 mA plus 12.3 µF × 1.5 × 1 V/ms at U2 for the ground solve.
+Charge the entire current to each feed in turn. This screens the common
+clock route, excluding the separate detector stub, converter losses,
+dynamic ripple and manufacturing tolerances.
 
-| Cells/mm | X1 at 116.8 mA | U2 at 100 mA | U2 at 116.8 mA |
-| ---: | ---: | ---: | ---: |
-| 4 | 18.74 mV | 20.52 mV | 23.28 mV |
-| 6 | 18.70 mV | 20.48 mV | 23.25 mV |
+| Cells/mm | X1 at 118.45 mA | U2 at 100 mA | U2 at 116.8 mA | U2 at 118.45 mA |
+| ---: | ---: | ---: | ---: | ---: |
+| 4 | 14.394 mV | 16.676 mV | 18.793 mV | 19.001 mV |
+| 6 | 14.355 mV | 16.640 mV | 18.757 mV | 18.965 mV |
 
-**Fail at U2.** The 20 mV allocation remains in force. The candidate
-gate must stay closed pending 14T. No voltage was measured. Use the
+**Conditional pass.** With 5 mV reserved for ground instead of the
+modelled 4.07 mV the total is 19.93 mV against 20 mV. Check the actual
+stack, plating and hot resistances before release. See
+`build/verification/aux.csv`. No voltage was measured. Use the
 differential probes, load sweep and limits in the bench table above.

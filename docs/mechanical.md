@@ -141,14 +141,11 @@ courtyards and heights with the supplier.
 
 ### Harness and enclosure
 
-- **J1** — 2 × 5 direct solder pattern on 2.54 pitch, pin 1 northwest.
-  Use matched 22 AWG stranded copper, tinned bundle ≤0.80 in the
-  1.00 finished holes and insulation ≤1.65. Keep the 7 × 14 comb
-  within X 147.25–155.3, Y 0.25–15.9. Chamfer northwest. Feed from
-  above, strip only the tail, solder underneath and trim to ≤1.5
-  projection. Capture the jacket to the chassis by Z25 without loading
-  the pads. Check bend, pull and [loss limits](power.md#harness-and-thermal-limits).
-  Fit the [panel assembly](usb-power.md) outside the CPU board envelope.
+- **J1 and J10** — Keep the rail test bank and programming pads bare.
+  Provide insulated vertical probe clearance and isolate them from the
+  lid. Use the [J10 fixture](rev-d-sourcing.md#j10-fixture-and-acceptance)
+  before applying the full J9 input. The [external supply](usb-power.md)
+  and its loom belong to the archived C design.
 - **J3, J6–8, JP1–4** — XFCN PZ254V-11 sheet 1. 2.54 pitch and 0.64 square
   tail, single rows of six or two, 2.5 body and 6.1 ±0.2 free post.
   Reserve Z 10 unmated. Mark pin 1. Use dedicated mating guides and

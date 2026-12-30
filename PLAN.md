@@ -20,16 +20,17 @@ is archived for comparison.
 | 14K–M | External power prototype design superseded, dual CDC and four mounts retained | Verify the new inlet, clearance, standoffs and cable loads |
 | 14N–O | Revision C sourcing map and reproducible JLCPCB HOLD package | Requalify all changed parts and regenerate all outputs |
 | 14P–Q | Single-board power requirements and integrated design | Qualify startup and fault response |
-| 14R | [Routed D and inspected both faces](docs/rev-d-routing.md) | Resolve tap return paths, AUX drop, clamping and assembly exceptions |
+| 14R | [Routed D and inspected both faces](docs/rev-d-routing.md) | Resolve tap return paths, AUX measurements, clamping and assembly exceptions |
 | 14S | [D sourcing and fixture](docs/rev-d-sourcing.md) reviewed offline | 43 placement exceptions, lot evidence and actual fixture results |
-| 14T–V | Open | Close electrical margins, reverify, freeze |
+| 14T | [AUX rerouted and service path revised](docs/electrical.md) | Screen voltage windows, resolve faults, qualify hot parts and actual latency |
+| 14U–V | Open | Reverify, freeze |
 | 15A–F | NetBSD reference, emulator and diagnostic kernel with MMU and fault recovery | Check real CPU and devices |
 | 16–18 | Shell, persistent SD root, upload and PPP tested in simulation | Timing, recovery, security and physical peripherals |
 | 19 | [Clean rebuild and boot checks](docs/verification.md) complete offline | Repeat for routed D and measure the first article |
 | First article | No measurements | Inspect, power up under limits, boot independently, then test the full machine |
 
 First target **16 MHz**, JP2 fitted and U4 held in reset or absent.
-Keep the [three-wait service failure](docs/firmware.md#linked-service-paths)
+Keep the [physical service timing check](docs/firmware.md#linked-service-paths)
 open. Neither emulated success nor Step 19 authorises fabrication.
 
 ## Completing a step
@@ -74,7 +75,7 @@ and software milestones that follow.
 | 10 · [Test ROM](docs/rom.md) | 512 KiB image, vectors, disassembly, DRAM execution and all 14 LED fault codes | Standalone simulation repeated. Verify programmed flash and fault codes on the first article. |
 | 11 · [Layout](docs/layout.md) | Revision C routed, strict DRC and parity passed, review plots and assembly exports generated | 14B–V · Socket fit, return paths, stackup, supplier rules and manufacturing release remain open. |
 | 12 · [Core bring-up](docs/bringup.md) | Emulated independent boot, two 32 MiB sweeps, ten injected faults and timed replay at both clocks | 14G replay passed. On the first article check retention, bus timing and boot with U4 held in reset, then absent. |
-| 13 · [I/O firmware](docs/firmware.md) | Arm build, simulated devices and linked service estimate of 220 of 280 cycles at 144 MHz | Bound contention and verify SD specification pages. Test physical USB, RTC and media on the first article. |
+| 13 · [I/O firmware](docs/firmware.md) | Arm build, simulated devices and linked service estimate of 201 of 280 cycles at 144 MHz | Bound contention and verify SD specification pages. Test physical USB, RTC and media on the first article. |
 | 14 · [Monitor](docs/monitor.md) | Six commands, protected memory, ELF checks and test payload handoff in simulation | 14E · Heartbeat, offline handler and media faults tested in simulation. Verify physical fault dispatch on the first article. Step 15 verified the kernel handoff in simulation. |
 
 ### Board review completed after Step 14
@@ -226,7 +227,7 @@ or quotes. Never treat missing approval as a pass.
   0.083 pF CLK.3 allowance. Qualify hot power and thermal margins.
   Repeat 14F and 14G after copper, stack or manufacturing changes.
 - [ ] Establish a worst-case RP arbitration limit or revise the service
-  path. Three additional waits give 312 cycles and miss ACK at 25 MHz.
+  path. 14T brings three additional waits down from 312 to 279 cycles.
   Verify [SD protocol pages](docs/firmware.md#sources-and-open-checks).
   Physical tests below remain open until measured.
 
@@ -244,7 +245,7 @@ or quotes. Never treat missing approval as a pass.
 - [ ] Before release confirm the new D26 load, DS# turnaround, FD bus
   timing, reset inhibition and write pulse at U3. Test interruption and
   external recovery with a sacrificial device. Recheck both board faces.
-- [ ] Confirm the VCC ramp limit of 0.08 V/ms, revised assembly quotes,
+- [ ] Confirm D’s VCC ramp limit of 0.026 V/ms, revised assembly quotes,
   3V3 return paths and timer component corners. Carry the [reset bench
   tests](docs/management.md#bench-checks-open) into first article.
 
@@ -501,12 +502,12 @@ or quotes. Never treat missing approval as a pass.
 - [x] Recount C exceptions including 740 small texts, 848 via risks,
   80 pickup offsets, three close XY pairs and U4 courtyard/process limits.
   Inspect stencil, annular rings, polarity, keepouts and supplier rails.
-- [x] Record the [routing review](docs/rev-d-routing.md). All 18,601 C tracks
-  and vias retained. Zero opens. The registration screen still flags
-  848 vias. Review 91 origins, including 11 new ones, in 14S and 14U.
+- [x] Record the [routing review](docs/rev-d-routing.md). The original 14R retained 18,601 C tracks
+  and vias. After the interface and 14T reroutes there are zero opens
+  and 840 via registration flags. Review 91 origins, including 11 new ones, in 14S and 14U.
 - [x] Match the D power legends to the rest of the board. Both faces now
   have 881 short texts in total. Obtain print acceptance in 14U.
-- [ ] Resolve the AUX drop estimate, clock branch and return gaps,
+- [ ] Verify the revised AUX feed, clock branch and return gaps,
   clamp limits and thermal margins in 14T. Verify mechanical fit,
   stencil, polarity and process exceptions in 14U and on first articles.
 
@@ -544,14 +545,17 @@ on J4, separate J9 PD, [revised mounting](docs/mechanical.md#corner-mounting)
 and narrower outline supersede the C dimensions and connector in 14L–M.
 Test both plug orientations and check the enclosure and assembly preview in 14U.
 
-### 14T · Close electrical and timing margins — open
+### 14T · Close electrical and timing margins — offline review complete, release blocked
 
-- [ ] Resolve the U303 to U2 drop above 20 mV in the
+- [x] Resolve the U303 to U2 drop above 20 mV in the
   [D distribution model](docs/rev-d-routing.md#distribution-screen).
-  Recheck the 0.026 V/ms startup assumption and capacitor retention.
+  Require C305 to retain 15–26 µF for the 0.026 V/ms startup limit.
   The older 0.08 V/ms allocation no longer passes at 25 MHz.
 
-- [ ] Repeat 14A, D and G for routed D. Resolve regulator and trip
+- [x] Repeat the 14A, D and G engineering checks. Record [corner
+  limits](docs/electrical.md) and enforce [three waits](docs/firmware.md#contention-sensitivity)
+  in the linked-image and candidate checks.
+- [ ] Before 14V, resolve the failed unscreened regulator and trip
   tolerances, ramp, heat, discharge and fault energy. Verify cold PD
   negotiation, reset on clock loss, power decay, bus isolation, back-feed
   and SD interruption without stored shutdown energy. Check RP service
@@ -616,7 +620,7 @@ image hashes before any production decision.
 ## NetBSD and networking
 
 **Steps 15–19 are complete offline.** The board remains on engineering
-hold. Next is 14T electrical and timing closure, then verification and freeze. Use the leo68k memory map and devices. Keep source pins,
+hold. Carry 14T electrical holds into verification and freeze. Use the leo68k memory map and devices. Keep source pins,
 patches and cross-build scripts in `netbsd/`, and generated trees and
 logs in `build/`. Save console logs and image hashes for each boot.
 A reference-machine boot alone cannot verify this port.
@@ -647,4 +651,4 @@ Work in order and update the [port record](docs/netbsd.md) at each step.
 
    - `make esp32c3` cross-builds the Wi-Fi station and PPP server. Keep credentials outside Git. Verify the carrier, USB adapter, real Linux PPP, RF, power, service latency and sustained simultaneous traffic in the [open bench checks](docs/network.md#bench-checks-open). Resolve the diagnostic root limitations before general use.
 
-19. **Verify the build · complete offline.** The [clean rebuild](docs/verification.md) records tool versions, intended parts, clock targets and image hashes. Repeated the independent 32 MiB diagnostic, NetBSD boots, SD update, PPP, timing and KiCad checks. The C package remains on hold. The tested D predates the compact power circuit. Repeat after final routing in 14U. Resolve the third-wait service failure, power limits, vendor dependency check and path-dependent image hashes. Keep fitted parts, actual clock, measured timing and board boot open for the first article.
+19. **Verify the build · complete offline.** The [clean rebuild](docs/verification.md) records tool versions, intended parts, clock targets and image hashes. Repeated the independent 32 MiB diagnostic, NetBSD boots, SD update, PPP, timing and KiCad checks. The C package remains on hold. The tested D predates the compact power circuit. Repeat after final routing in 14U. Qualify the one-cycle service margin, power limits, vendor dependency check and path-dependent image hashes. Keep fitted parts, actual clock, measured timing and board boot open for the first article.

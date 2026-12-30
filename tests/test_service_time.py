@@ -46,3 +46,9 @@ class ServiceTests(unittest.TestCase):
             self.code[self.p+12] = (self.p+14, op, args)
             with self.subTest(op=op, args=args), self.assertRaises(ValueError):
                 analyze(self.names, self.code)
+
+    def test_three_wait_gate(self):
+        slow = analyze(self.names, self.code, extra_wait=3)
+        self.assertEqual(check(slow, 32), 32)
+        with self.assertRaises(ValueError):
+            check(analyze(self.names, self.code, extra_wait=4), 32)

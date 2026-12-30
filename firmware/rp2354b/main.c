@@ -51,12 +51,14 @@ static void __attribute__((optimize("O1"))) bus_core(void) {
     uint32_t tick = systick_hw->cvr;
     pio_sm_set_enabled(pio0, 0, true);
     gpio_put(READY, true);
-    unsigned phase = 0;
-    bool panel_due = false;
+    // One background operation per empty poll. Keep IRQ after each TX.
+    enum { CHECK_TICK = BRIDGE_PHASES + 1, PANEL_SAMPLE, TIMER_TICK };
+    unsigned phase = 0, peak = 0;
+
     uint32_t last_poll = systick_hw->cvr;
     for (;;) {
-        __asm volatile (".global bus_poll\nbus_poll:" ::: "memory");
         uint32_t start = systick_hw->cvr;
+        __asm volatile (".global bus_poll\nbus_poll:" ::: "memory");
         if (!pio_sm_is_rx_fifo_empty(pio0, 0)) {
             uint32_t request = pio_sm_get(pio0, 0);
             uint8_t reply = bridge_access(&bridge, request, gpio_get(OFFER));
@@ -66,22 +68,28 @@ static void __attribute__((optimize("O1"))) bus_core(void) {
             // overestimates waiting when the word arrived late in the gap.
             uint32_t submitted = systick_hw->cvr;
             unsigned elapsed = (last_poll - submitted) & 0xffffff;
-            if (elapsed > longest) longest = elapsed;
+            if (elapsed > peak) longest = peak = elapsed;
             last_poll = submitted;
             gpio_put(IRQ, bridge_irq(&bridge) != 0);
             continue;
-        } else if (panel_due) {
-            bridge_panel(&bridge, gpio_get_all64() >> SW0);
-            panel_due = false;
-        } else if (((tick - start) & 0xffffff) >= (REG(CLOCK_MHZ) * 1000u)) {
-            tick -= (REG(CLOCK_MHZ) * 1000u);
+        } else if (phase < BRIDGE_PHASES) {
+            bridge_poll(&bridge, phase);
+            ++phase;
+        } else if (phase == TIMER_TICK) {
             bridge_timer(&bridge);
-            panel_due = true;
-        } else if (phase == BRIDGE_PHASES) {
-            gpio_put(IRQ, bridge_irq(&bridge) != 0);
+            phase = PANEL_SAMPLE;
+        } else if (phase == PANEL_SAMPLE) {
+            bridge_panel(&bridge, gpio_get_all64() >> SW0);
             phase = 0;
+        } else if (phase == CHECK_TICK) {
+            phase = 0;
+            if (((tick - start) & 0xffffff) >= (REG(CLOCK_MHZ) * 1000u)) {
+                tick -= REG(CLOCK_MHZ) * 1000u;
+                phase = TIMER_TICK;
+            }
         } else {
-            bridge_poll(&bridge, phase++);
+            gpio_put(IRQ, bridge_irq(&bridge) != 0);
+            ++phase;
         }
         last_poll = start;
     }

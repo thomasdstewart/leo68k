@@ -86,9 +86,11 @@ clock load uses a linear regulator.
   for minimum delay. C303 gives about 0.91 V/ms nominal, or about
   80 mA into 88 µF. PG clamps V_EN during charging. D300 limits
   negative excursions at OUT. [D301–303](rev-d-routing.md#inlet-protection)
-  protect the inlet. Qualify actual transients and CC faults in 14T. Check reverse leakage with J4 attached.
+  protect the inlet. Qualify actual transients and CC faults before 14V. Check reverse leakage with J4 attached.
 
 ### Startup, clock and reset
+
+See the [14T corner calculations](electrical.md) for the limits of the nominal sequence below.
 
 1. U302 [LMZ23610 pp. 3–5, 19–23](https://www.ti.com/lit/ds/symlink/lmz23610.pdf)
    uses 5.40 kΩ over 1 kΩ for 0.795 × 6.4 = 5.088 V nominal.
@@ -151,7 +153,7 @@ pin 1 falls from 39.7 to 19.7 mm. The first 155 mm trial put those
 pads 65.8 mm apart. Moving U302 toward J1 lengthens the lower-current
 protected 20 V feed instead. The wide path runs along the north edge
 above the clock parts. See the [routed inlet model](rev-d-routing.md#dc-simulation)
-and qualify temperature and coupling in 14T. These distances are between pad centres before routing.
+and qualify temperature and coupling before 14V. These distances are between pad centres before routing.
 
 ```sh
 make check-schematic erc drc
