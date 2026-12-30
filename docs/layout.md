@@ -400,7 +400,7 @@ all test points.
 
 Reviewed all four copper plots, both assembly faces, paste, mask and
 legends. `scripts.integrated_review` writes the per-item reports under
-`build/rev-d/`. Dimensions are nominal.
+`build/`. Dimensions are nominal.
 
 - **Paste and polarity.** U301 shows ten distinct apertures. The four
   split corner lands merge into L shapes. The two centre apertures stay

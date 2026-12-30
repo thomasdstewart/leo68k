@@ -27,12 +27,12 @@
     "hardware/DRAM.kicad_sch": "d79099bd416d0e859faadbfd8e5ec7118fadbe8ed4dc76869bd252354175a36d",
     "hardware/IO.kicad_sch": "1c798e7728648c14865de3f43ba8be24417da7b2e3ce44d320edb77f176306fd",
     "hardware/Power.kicad_sch": "4e96dc3bad38c41a608befeeb57e373eccbfef5750b82d56b2f469b02e7beea6",
-    "hardware/Supply.kicad_sch": "0af2509b5b2aa658a06c00a43d630d169468c9561d937901524198217ccef374",
-    "hardware/build-list.csv": "0f3a7d3fb24dbcc0dad1b864f60e71bc5f505ee7159bf11c4ff5ea3ced2407df",
+    "hardware/Supply.kicad_sch": "7a6f3171a4df6d35c02b501808d00722b0c2c6d5b1a5f7cdb5ab8bddd11ec1ee",
+    "hardware/build-list.csv": "d5aa2383973d9b20bd3376bcdee07f752be9549da0eb576ee8e423787a049995",
     "hardware/footprints.csv": "76db54f6db946bc5326c4dd5651ecc230d96879f588c6250b9efc5527179e1cc",
     "hardware/fp-lib-table": "65bc2eb25da7882e8a496e08ed9258c146de7af0adade03ca923fe6db3649aa1",
     "hardware/jlcpcb.csv": "537037da40fd0aa66d8fdd6448804245a38a2f2e94ec625fd2a4ac82f23e67e0",
-    "hardware/jlcpcb/README.md": "c27e302ade5f533defca81ef44141c38d39b3c669af8b03b019527d65c7c01e8",
+    "hardware/jlcpcb/README.md": "64aa2c6d7916aa4b61e56e1917b5ef1665e20afe9e937064649899f2c9122dc4",
     "hardware/leo68k-assembly.pdf": "fd9d785ab6940628a25ffe8477384129d3c5159ead577914792b4b2e26028d1e",
     "hardware/leo68k-board.pdf": "c0b800693f8c82b4d6153140559074933c91f1e7f262ec7b546b1d2526153562",
     "hardware/leo68k.kicad_dru": "6118071b69b483d72208ae4bde66d0e79372eaa98e78cf84263cff7306b1864e",
@@ -45,7 +45,7 @@
     "hardware/rev-d/PD.pretty/Rail_Test_2x05.kicad_mod": "a603bef29baf0324de50490b44ed1a61cccd23031bf3879ab45ffdf911a8c722",
     "hardware/rev-d/PD.pretty/USB4105.kicad_mod": "30064c88aea7b52aec3a28abb970f4baf1fb9551073b0f4691b88339d19b8d10",
     "hardware/sockets.csv": "8d93f1e5f593b94f18b41726f24eb031e592efed85ffd353c65125d4a0b6e4c4",
-    "scripts/jlcpcb.py": "0882ddc72c3c8504dafcda06c4b2cad7219a0d8c2640e118437026ee927e9dbf",
+    "scripts/jlcpcb.py": "aae05c7f1c0279ac62cd40aae5c0d5634187c718be831f328d87aa5389ca0304",
     "scripts/mechanical.py": "d203f8e91c38b3c35ca3743963ea5de17bad4396bda679e138cdac4dd2f772b8",
     "scripts/order.py": "7ce8b37a828be4215ecf29c1746f2f71b1e8086eff0cf69a12f7b46997ebf18f",
     "scripts/sourcing.py": "cb7898ecb4ff62eacc03362907e449ce5f024eb2789716790f61aa0c09b28fd4"
@@ -81,7 +81,7 @@
     "via_treatment": "two-sided tenting pending CAM approval"
   },
   "revision": "D",
-  "source_commit": "7878bf0a8a72ee608e99db766bb81939814db8de",
+  "source_commit": "658746616419e7c54c0a1643763acef037ed7c77",
   "spacing": {
     "min_same_face_mm": 1.46,
     "opposite_below_0_2_mm": [
