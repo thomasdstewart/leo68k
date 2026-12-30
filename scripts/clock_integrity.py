@@ -1,7 +1,7 @@
 """14T routed clock sensitivity. Linearized CDCV304, not full IBIS waveforms."""
-from xml.etree import ElementTree
+from scripts.clock_routes import TAP_OHMS, check_netlist
 
-from scripts.jlcpcb import REVIEW, read, routing
+from scripts.jlcpcb import REVIEW, routing
 from sim.routed import loads
 
 # TI SCAC024 rev 1.3, CDCV304_OUT_3p3. Package R (ohm), L (nH), C (pF),
@@ -26,7 +26,7 @@ def edge(driver, rise, flight_ps, load_pf, tap_pf, series=0, step=.005, supply=3
     ramp = (tr if rise else tf) / 600
 
     def rates(t, i, v, w):
-        branch = (v-w)/220 if tap_pf else 0
+        branch = (v-w)/TAP_OHMS if tap_pf else 0
         return ((min(1, t/ramp) - v - r*i)/l, 1000*(i-branch)/c,
                 1000*branch/tap_pf if tap_pf else 0)
 
@@ -52,13 +52,11 @@ def edge(driver, rise, flight_ps, load_pf, tap_pf, series=0, step=.005, supply=3
 
 
 def branches():
-    xml = ElementTree.parse(REVIEW / "netlist.xml")
-    if xml.findtext(".//comp[@ref='R317']/value") != "220":
-        raise ValueError("Check clock tap")
-    traces = {r["net"]: r for r in read(REVIEW / "layout/routing.csv")}
-    tap = traces["/Supply/CLK_TAP"]
+    check_netlist(REVIEW / "netlist.xml")
+    traces = routing()
+    tap = traces["CLK_TAP"]
     cap = float(tap["trace_pF"]) + .30 * int(tap["vias"]) + 3
-    for name, _, _, pf, *_ in loads(routing()):
+    for name, _, _, pf, *_ in loads(traces):
         if name.startswith("CLK."):
             yield name, float(traces[name]["barrel_and_track_ps"]), pf, cap if name == "CLK.0" else 0
 

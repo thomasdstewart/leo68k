@@ -127,7 +127,7 @@ class Supply:
         self.add("U", "SN74LVC1G123DCUR", SO+"VSSOP-8_2.3x2mm_P0.5mm",
                  "A B CLR GND Q C RC VCC", "GND CLK_TAP AUX GND CLOCK_OK CK_C CK_RC AUX")
         self.c("100n", "AUX")
-        self.r("220", "CLK.0", "CLK_TAP", fp="Resistor_SMD:R_0402_1005Metric")
+        self.r("390", "CLK.0", "CLK_TAP", fp="Resistor_SMD:R_0402_1005Metric")
         self.r("10k", "AUX", "CK_RC")
         self.c("470p", "CK_C", "CK_RC")
         self.r("47k", "CLOCK_OK")

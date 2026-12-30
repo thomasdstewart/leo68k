@@ -1198,7 +1198,7 @@
     (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
   (uuid "41c66354-6833-50d0-9fa5-55425827667b")
   (property "Reference" "R317" (at 289.56 130.81 0) (effects (font (size 1.17 1.17))))
-  (property "Value" "220" (at 289.56 133.35 0) (effects (font (size 1.17 1.17))))
+  (property "Value" "390" (at 289.56 133.35 0) (effects (font (size 1.17 1.17))))
   (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 289.56 135.89 0) (effects (font (size 1.17 1.17)) (hide yes)))
   (property "Datasheet" "" (at 289.56 135.89 0) (effects (font (size 1.17 1.17)) (hide yes)))
   (pin "1" (uuid "e0f94c3c-e11c-53d7-805d-3c93e85676a7"))

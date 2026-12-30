@@ -12,6 +12,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
+from scripts.clock_routes import aggregate
 from scripts.mechanical import check_drills, spacer_svg
 from scripts.power import budget
 from scripts.qualification import screen as component_limits, ti_part
@@ -462,7 +463,7 @@ def dashboard(dest, report):
 
 
 def routing():
-    return unique(read(LAYOUT / "routing.csv"), lambda r: r["net"].split("/")[-1])
+    return aggregate(unique(read(LAYOUT / "routing.csv"), lambda r: r["net"].split("/")[-1]))
 
 
 def routed_loads(dest):

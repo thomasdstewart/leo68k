@@ -87,7 +87,7 @@ class Integrated(unittest.TestCase):
 
     def test_early_clock_and_veto(self):
         self.assertEqual(self.parts["U304"][1], "GND CLK_TAP AUX GND CLOCK_OK CK_C CK_RC AUX".split())
-        self.assertEqual(self.parts["R317"], ("220", ["CLK.0", "CLK_TAP"]))
+        self.assertEqual(self.parts["R317"], ("390", ["CLK.0", "CLK_TAP"]))
         self.assertEqual(self.parts["Q302"][1], ["CLOCK_OK", "GND", "GUARD_LOW"])
         self.assertEqual(self.parts["U305"][1], "IO_EN GND SENSE5 GUARD VCC V_EN".split())
         slow = self.gain(323, "VCC", "GUARD")

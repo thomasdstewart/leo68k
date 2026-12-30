@@ -64,9 +64,10 @@ for probes, procedures and limits. All physical checks start after delivery.
 - [x] **14P** — Specify [onboard power](docs/usb-power.md) with no daughterboard.
 - [x] **14Q** — Integrate the sink, protection and converters into the Revision D schematic and placement.
 - [x] **14R** — Route and inspect the 204 × 155 mm board, including protection, switch loops, legends and USB-C data.
-- [x] **14S** — Reconcile 457 proposed factory placements and test the [J10 readback checker](docs/sourcing.md#j10-fixture-and-acceptance) with synthetic data.
+- [x] **14S** — Reconcile 462 proposed factory placements and test the [J10 readback checker](docs/sourcing.md#j10-fixture-and-acceptance) with synthetic data.
 - [x] **14T** — Revise the [reset monitor](docs/usb-power.md#power-loss-isolation), simulate 52 bus interruptions and check regulator, isolation, AUX and thermal budgets.
 - [x] **14T** — Identify [clock skew and ringing](docs/layout.md#clock-integrity) on the original D routes. None of 21 CPU damping trials passed both edge tests.
+- [x] **14T** — Split and damp the routed clocks. Check all 16 receivers, repeat timing and [watchdog calculations](docs/layout.md#clock-tap) at 16 MHz. The model gives one crossing, ≤0.475 ns skew, ≤3.695 ns edges and <0.365 V excursion.
 - [x] **14U** — Record the [clean baseline](docs/verification.md) and refresh drawings, renders and order files after the monitor change.
 
 ### NetBSD and networking
@@ -86,16 +87,16 @@ for probes, procedures and limits. All physical checks start after delivery.
 
 ### 14T · Electrical design
 
-- [ ] Redesign and verify the clock tree on routed copper. Check every receiver for one crossing, ≤0.5 ns skew, ≤4 ns edges and acceptable excursions. Repeat timing and watchdog checks.
+- [ ] Confirm the clock model with supplier stack, nonlinear drivers, coupling, pad and package loads. Only 25 ps skew and 0.029 pF CLK.3 wiring margin remain.
 - [ ] Review the supplier stack, return gaps, CIIN#, MA, WE#, D24–26, DS# turnaround, FD bus, U3 write timing, reset inhibition and 90 Ω USB geometry.
 - [ ] Resolve [power risks](docs/usb-power.md#voltage-limits) by design and specification. Cover the 28 V clamp limit, breaker, rail windows, 0.026 V/ms VCC ramp, effective capacitance, isolation, reverse feed and cooling. Document any prototype-only risks and stop limits.
 - [ ] Bound [RP arbitration](docs/firmware.md#linked-service-paths) or revise service. Three extra waits leave one cycle. Verify [SD protocol references](docs/firmware.md#sources-and-open-checks).
 
 ### 14U · Supplier and candidate review
 
-- [ ] Resolve [47 purchasing exceptions](docs/sourcing.md#procurement), including consignment, preorder, missing codes and restrictions. Obtain A3+ U4 evidence, regulator grades, C26/C27, divider and hot L1/L300 specifications.
+- [ ] Resolve [52 purchasing exceptions](docs/sourcing.md#procurement), including consignment, preorder, missing codes and restrictions. Obtain A3+ U4 evidence, regulator grades, C26/C27, divider and hot L1/L300 specifications.
 - [ ] Check drawings for U1 contacts, J2 plating, socket tolerances, standoffs, harnesses, panel window, carrier, J4/J9 and test access. Agree manual work and the U300 programming method.
-- [ ] Obtain JLCPCB DFM review for stack, copper, drills, mask, U4 lands, stencil, 840 via sites, 886 short labels, 90 pickup offsets and three opposed pairs. Review polarity and both placement previews.
+- [ ] Obtain JLCPCB DFM review for stack, copper, drills, mask, U4 lands, stencil, 840 via sites, 889 short labels, 90 pickup offsets and three opposed pairs. Review polarity and both placement previews.
 - [ ] Repeat 14F–G and Step 19 from a clean checkout on the final design. Run `make verify-candidate`, compare the tracked order files and review dependencies and path-dependent hashes.
 
 ### 14V · Freeze and order one first article
@@ -123,6 +124,6 @@ confirm discharge before changing jumpers or removable parts.
 
 ## Beyond the first article
 
-- [ ] Keep 25 MHz on hold. Recheck jitter, duty, CIIN#, hold and arbitration separately. No cycle may be shorter than 40 ns including tolerance.
+- [ ] Keep 25 MHz on hold. Resolve the watchdog low pulse at the 19 ns phase limit. Recheck jitter, duty, CIIN#, hold and arbitration separately. No cycle may be shorter than 40 ns including tolerance.
 - [ ] Allocate production USB identifiers, calibrate delays, add RTC and entropy support, replace diagnostic init and provide filesystem repair and safe shutdown before general use.
 - [ ] Review all measured failures, substitutions and remaining risks before any production decision.

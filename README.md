@@ -296,7 +296,7 @@ The northbridge splits into 26 [DRAM controller](docs/dram.md) packages, 16 for 
 
 ### Other components
 
-The schematic has **461 component positions** plus 98 probes. Of these, 430 SMT and 27 through-hole positions are proposed for factory assembly. Fit the CPU contacts and SIMM socket locally and leave J1 and J10 bare. The 339 positions outside the IC table comprise 190 capacitors, 96 resistors, 18 resistor networks, two inductors, seven diodes, four LEDs, ten connector or fixture positions, four jumper headers, four MOSFETs, two switches and two clock sources.
+The schematic has **466 component positions** plus 98 probes. Of these, 435 SMT and 27 through-hole positions are proposed for factory assembly. Fit the CPU contacts and SIMM socket locally and leave J1 and J10 bare. The 344 positions outside the IC table comprise 190 capacitors, 101 resistors, 18 resistor networks, two inductors, seven diodes, four LEDs, ten connector or fixture positions, four jumper headers, four MOSFETs, two switches and two clock sources.
 
 | Reference | Part or connection | Assembly notes |
 | --- | --- | --- |

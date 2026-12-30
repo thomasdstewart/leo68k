@@ -36,7 +36,7 @@ unpopulated rail test point. Never feed power into J1 or J4.
   The [four-channel clamp](#power-loss-isolation) works independently of
   firmware. Its complete delay and effective capacitance need measurement.
 - **Limit local air to 40 °C** and qualify forced cooling at maximum
-  load. See [heat](#energy-and-heat) and the [clock undershoot warning](layout.md#clock-integrity).
+  load. See [heat](#energy-and-heat) and the [clock receiver margins](layout.md#clock-integrity).
 - **The breaker margin is tight.** The assumed trip range starts at 2.42 A
   against a 2.39 A demand.
 - **The inlet clamp can exceed a pin limit.** D301 is specified to
@@ -175,7 +175,10 @@ show where the tolerances break the sequence.
    reverse current in hardware. The [MC68030 clock requirement](parts.md#clock-and-reset)
    applies **before VCC reaches 4.75 V**, even with reset asserted.
 3. U304 [SN74LVC1G123 pp. 1, 12](https://www.ti.com/lit/ds/symlink/sn74lvc1g123.pdf)
-   retriggers from CLK.0 through R317. The 10 kΩ / 470 pF network
+   retriggers from CLK.0 through [R317, 390 Ω](layout.md#clock-tap).
+   This tap precedes R70 and R71. An open resistor downstream can
+   leave U304 retriggering without a valid CPU clock, so verify U1.E1
+   independently during bring-up. The 10 kΩ / 470 pF network
    targets a 1–5 µs missing-edge timeout. It cannot certify frequency,
    skew or duty cycle. U305 uses the
    [TPS3700 pp. 3, 6–7, 10–11](https://www.ti.com/lit/ds/symlink/tps3700.pdf).

@@ -49,7 +49,7 @@ class BoardPDFTests(unittest.TestCase):
         self.assertIn("REV D", back)
         self.assertNotIn("REV C", text)
         self.assertIn("U300 PWR", front)
-        self.assertIn("R317 220", back)
+        self.assertIn("R317 390", back)
         self.assertIn("2026-12-29", front)
         self.assertNotIn("2026-12-29", back)
 

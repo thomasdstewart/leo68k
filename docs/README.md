@@ -55,7 +55,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | Subject | Design evidence | Physical checks |
 | --- | --- | --- |
 | [Schematic](schematic.md) | Seven KiCad sheets, service access, bypass, ERC and exported pin comparison | [Open](schematic.md#bench-checks--open) |
-| [Layout](layout.md) | [Clock skew and recrossing](layout.md#clock-integrity), four-layer routing, connectivity, parity, [return paths](layout.md#return-paths-across-the-board), [USB geometry](layout.md#usb-pair) and trace calculations | [Open](layout.md#bench-checks--open) |
+| [Layout](layout.md) | [Clock damping and receiver margins](layout.md#clock-integrity), four-layer routing, connectivity, parity, [return paths](layout.md#return-paths-across-the-board), [USB geometry](layout.md#usb-pair) and trace calculations | [Open](layout.md#bench-checks--open) |
 | [Controls and legends](layout.md#legends-and-test-points) | Four six-pin headers, switches, jumpers, first-start legend and [98 probe labels](layout.md#finding-a-test-point) checked in assembly views | [Open](layout.md#bench-checks--open) |
 | [Mechanical](mechanical.md) | Drawings, socket drills, service access, spacer and four M3 mounting holes with `make mechanical` | [Open](mechanical.md#bench-checks--open) |
 | [Status LEDs](board-review.md) | Buffered sensing, load, release and placement checks with `make indicators` | [Open](board-review.md#verification) |
@@ -72,7 +72,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | Subject | Design evidence | Physical checks |
 | --- | --- | --- |
 | [Parts qualification](qualification.md) | Socket, clock and regulator limits, TI order codes and fitted indicator quantities | [Open](qualification.md#bench-checks--open) |
-| [Sourcing and PD programming](sourcing.md) | 457 factory placements reviewed, J10 fixture and readback checker specified | 47 placements, U4 stepping, lots and [fixture results](sourcing.md#j10-fixture-and-acceptance) open |
+| [Sourcing and PD programming](sourcing.md) | 462 factory placements reviewed, J10 fixture and readback checker specified | 52 placements, U4 stepping, lots and [fixture results](sourcing.md#j10-fixture-and-acceptance) open |
 | [Fabrication review](fabrication.md) | Process rules, [via tolerances](fabrication.md#via-edges-and-paste), loads, timing, placements and concurrent I/O | **Release blocked.** [Open](fabrication.md#bench-results--open) |
 | [Order worksheet](../hardware/jlcpcb/README.md) | Reproducible HOLD files and separate design BOM | CAM, assembly and supplier approval open |
 

@@ -47,7 +47,7 @@ C315,1u,Capacitor_SMD:C_0603_1608Metric,AUX   /   early clock rail,101,3.9,0,F
 C316,1u,Capacitor_SMD:C_0603_1608Metric,AUX   /   early clock rail,107,3.9,0,F
 U304,SN74LVC1G123DCUR,Package_SO:VSSOP-8_2.3x2mm_P0.5mm,AUX   /   early clock rail,104,14.5,0,F
 C317,100n,Capacitor_SMD:C_0603_1608Metric,AUX   /   early clock rail,105.5,11.2,0,F
-R317,220,Resistor_SMD:R_0402_1005Metric,AUX   /   early clock rail,108.35,83.15,-90,B
+R317,390,Resistor_SMD:R_0402_1005Metric,AUX   /   early clock rail,108.35,83.15,-90,B
 R318,10k,Resistor_SMD:R_0603_1608Metric,AUX   /   early clock rail,110,10.4,0,F
 C318,470p,Capacitor_SMD:C_0603_1608Metric,AUX   /   early clock rail,110,13,0,F
 R319,47k,Resistor_SMD:R_0603_1608Metric,AUX   /   early clock rail,110,16,0,F

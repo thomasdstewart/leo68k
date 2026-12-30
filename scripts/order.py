@@ -21,6 +21,7 @@ DESIGN += sorted((HW / "rev-d/PD.pretty").glob("*.kicad_mod"))
 INPUTS = DESIGN + [*sorted(HW.glob("[A-Z]*.kicad_sch")), HW / "leo68k.kicad_sym",
                    HW / "leo68k-assembly.pdf", HW / "leo68k-board.pdf",
                    DEST / "README.md", Path("scripts/order.py"), Path("scripts/jlcpcb.py"),
+                   Path("scripts/clock_routes.py"), Path("scripts/layout.py"),
                    Path("scripts/mechanical.py"), Path("scripts/sourcing.py"), Path("Makefile")]
 FILES = ("HOLD-Gerbers.zip", "HOLD-BOM.csv", "HOLD-CPL.csv", "HOLD-quote.csv",
          "purchasing.csv", "manual.csv", "pickups.csv", "origin-review.csv", "silk-review.csv", "U1-spacer.svg")
@@ -95,8 +96,8 @@ def generate(root):
         if digest(HW / f"leo68k-{pdf}.pdf") != digest(Path(f"build/review/{source}.pdf")):
             raise ValueError("Refresh drawings with make snapshot")
     if (report["board_sha256"] != digest(DESIGN[0]) or report["screen_markers"]
-            or report["short_legends"] != 886 or report["checked_pickups"] != 457 or report["assembly"]["sides"] !=
-            {"Top": 271, "Bottom": 186} or report["assembly"]["quote"] != 47):
+            or report["short_legends"] != 889 or report["checked_pickups"] != 462 or report["assembly"]["sides"] !=
+            {"Top": 276, "Bottom": 186} or report["assembly"]["quote"] != 52):
         raise ValueError("Review board, supplier rules and assembly worksheet before refresh")
     hold = root / "HOLD"
     hold.mkdir()

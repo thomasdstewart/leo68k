@@ -9,7 +9,7 @@ import subprocess
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from scripts import clock_integrity, clock_tree, electrical
-from scripts.jlcpcb import HOLD, OUT, PCB, REVIEW, read, write
+from scripts.jlcpcb import HOLD, OUT, PCB, REVIEW, read, routing, write
 
 DEST = REVIEW.parent / "verification"
 
@@ -49,7 +49,7 @@ def signals():
         if row["net"] not in {"3V3", "VCC", "AUX", "GND", "/IO/1V1"}:
             spans[row["net"]].append(row)
     loads = {r["net"]: r for r in read(OUT / "loads.csv")}
-    traces = {r["net"]: r for r in read(REVIEW / "layout/routing.csv")}
+    traces = routing()
     returns, steps = [], []
     covered = set()
     for net, rows in sorted(spans.items()):
@@ -66,7 +66,7 @@ def signals():
         if short not in loads:
             continue
         row = loads[short]
-        flight = float(traces[net]["barrel_and_track_ps"])
+        flight = float(traces[short]["barrel_and_track_ps"])
         if flight <= 0:
             continue
         if short in covered:
@@ -92,15 +92,26 @@ def electrical_review():
                                "edge_ns", "excursion_V", "crossings"], corners)
     failures = [f"{v} V {model} {edge}" for v, r, model, edge, skew, width, peak, n in corners
                 if r == 0 and (skew > .5 or width > 4 or peak >= .5 or n != 1)]
-    trees = [row for r in (0, 4.7, 10) for row in clock_tree.sweep(r)]
+    trees = list(clock_tree.sweep())
     write(DEST / "receivers.csv", ["V", "added_ohms", "driver", "edge", "first", "last",
                                    "skew_ns", "edge_ns", "peak_pin", "excursion_V",
                                    "crossings", "recrossing_pins"], trees)
-    write(DEST / "cpu-damping.csv", ["added_ohms", "edge_ns", "crossings"], list(clock_tree.damping()))
-    fitted = [row for row in trees if row[1] == 0]
+    limits = [(scale, *row) for scale in (.95, 1, 1.05)
+              for row in clock_tree.sweep(scale=scale, corners=True)]
+    write(DEST / "clock-corners.csv", ["inductance_scale", "V", "added_ohms", "driver", "edge",
+                                       "first", "last", "skew_ns", "edge_ns", "peak_pin", "excursion_V",
+                                       "crossings", "recrossing_pins"], limits)
+    fitted = trees + [row[1:] for row in limits]
+    if any(r[6] > .5 or r[7] > 4 or r[9] >= .5 or r[10] != 1 for r in fitted):
+        raise ValueError("Receiver clock screen failed")
+    if min(clock_tree.watchdog(27.52)[1:]) < 3:
+        raise ValueError("16 MHz watchdog pulse too short")
     return dict(receiver_max_skew_ns=max(row[6] for row in fitted),
                 receiver_max_crossings=max(row[10] for row in fitted),
-                calculated_V=trips, lumped_clock_flags=failures,
+                receiver_max_edge_ns=max(row[7] for row in fitted),
+                receiver_max_excursion_V=max(row[9] for row in fitted),
+                watchdog_RC_high_low_ns={str(t): clock_tree.watchdog(t) for t in (27.52, 19)},
+                calculated_V=trips, undamped_control_flags=failures,
                 selected_example=electrical.screen(trips, trips["VCC selected"], trips["3V3 selected"],
                                                   delay_us=1, vcc_uf=750, io_uf=110),
                 isolation_spare_V={rail: electrical.isolation(rail, trips[detector][0], 1, cap)
@@ -175,7 +186,7 @@ def main():
     for folder in ("bringup", "timing"):
         files.extend(p for p in (REVIEW / folder).iterdir() if p.suffix in (".json", ".csv", ".vcd"))
     files.extend(DEST / name for name in ("aux.csv", "plane-dc.csv", "clock.csv", "receivers.csv",
-                                         "cpu-damping.csv", "steps.csv", "returns.csv",
+                                         "clock-corners.csv", "steps.csv", "returns.csv",
                                          "registration.csv", "HOLD-summary.json"))
     check_review_files(files, OUT)
     manifest = DEST / "SHA256SUMS"

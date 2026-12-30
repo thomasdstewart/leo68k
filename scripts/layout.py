@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pcbnew as k
 
+from scripts.clock_routes import branch
+
 OUT = Path("build/review/layout")
 PCB = "hardware/leo68k.kicad_pcb"
 
@@ -51,6 +53,8 @@ def plane_coverage(board, review=None):
     spans = []
     for track in board.GetTracks():
         net, layer = track.GetNetname(), track.GetLayer()
+        if review is None:
+            net = branch(net)
         if isinstance(track, k.PCB_VIA) or (review is None and net not in nets):
             continue
         length = k.ToMM(track.GetLength())
@@ -61,7 +65,7 @@ def plane_coverage(board, review=None):
         if isinstance(track, k.PCB_ARC):
             raise ValueError(f"Curved trace on {net} requires arc sampling")
         a, b = track.GetStart(), track.GetEnd()
-        step = 0.1 if net in nets else 0.25
+        step = 0.1 if branch(net) in nets else 0.25
         bins = max(1, math.ceil(length / step))
         plane = reference[layer]
         samples = []
@@ -254,7 +258,7 @@ def reports(board):
         writer = csv.writer(f)
         writer.writerow(["net", "pads", "tree_mm", "trace_pF_at_0.12_per_mm", "budget_pF"])
         for name in ("CLK.0", "CLK.1", "CLK.2", "CLK.3", "D24", "D25"):
-            points = [location(p) for p in board.GetPads() if p.GetNetname() == name]
+            points = [location(p) for p in board.GetPads() if branch(p.GetNetname()) == name]
             length = tree_length(points)
             writer.writerow([name, len(points), round(length, 3), round(length * 0.12, 3),
                              5 if name.startswith("CLK") else 4])

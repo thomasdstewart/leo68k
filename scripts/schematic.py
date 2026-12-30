@@ -43,6 +43,7 @@ CLOCKS = {
     )
     for ref in group
 }
+CLOCKS.update({188: "CLK.0F", 144: "CLK.2F", 179: "CLK.3F", 173: "CLK.3F"})
 PACKAGES = {
     int(r[1:]): (part, pins[1:])
     for name in ("dram", "local", "refresh", "interface", "reset")
@@ -229,7 +230,7 @@ class Board(Drawing):
         bias = "BR BGACK STERM CBACK CDIS MMUDIS IPL0 IPL2".split()
         inputs = set(bias + "CIIN DSACK0 DSACK1 AVEC BERR HALT IPL1 CLK".split())
         unused = "DBEN ECS OCS RMC BG STATUS REFILL CBREQ IPEND NC".split()
-        translation = {"RESET": "CPU_RESET#", "CLK": "CLK.0", "R/W": "RW", "SIZ0": "S0", "SIZ1": "S1"}
+        translation = {"RESET": "CPU_RESET#", "CLK": "CLK.0C", "R/W": "RW", "SIZ0": "S0", "SIZ1": "S1"}
 
         def cpu_net(s):
             if s in unused:
@@ -264,7 +265,7 @@ class Board(Drawing):
             numbers=numbers,
             width=13,
         )
-        self.note(92, 24, "X1   /   16 MHz start    /   24.9 MHz option    /   matched routes")
+        self.note(92, 24, "X1   /   16 MHz start    /   24.9 MHz option    /   branch damping")
         self.part("X1", "CMOS-16MHz", 117, 38, "EN GND OUT VDD", "ivov", "AUX GND XO AUX")
         self.part(
             "U2",
@@ -273,12 +274,20 @@ class Board(Drawing):
             38,
             "CLKIN OE Y0 GND Y1 VDD Y2 Y3",
             "iiovovoo",
-            "XO AUX CLK.0 GND CLK.1 AUX CLK.2 CLK.3",
+            "XO AUX CLK.0 GND CLK.1S AUX CLK.2 CLK.3",
             footprint="Package_SO:TSSOP-8_4.4x3mm_P0.65mm",
         )
         self.cap(8, 117, 53, "AUX")
         self.cap(9, 180, 53, "AUX")
         self.probes(20, 221, 39, "XO CLK.0 CLK.1 CLK.2 CLK.3 GND", 3)
+        self.note(281, 99, "Clocks   /   see R317 on Supply")
+        for i, (value, source, load) in enumerate((
+            ("12", "CLK.0", "CLK.0C"), ("27", "CLK.0", "CLK.0F"),
+            ("10", "CLK.1S", "CLK.1"), ("10", "CLK.2", "CLK.2F"),
+            ("10", "CLK.3", "CLK.3F"),
+        )):
+            self.part(f"R{70+i}", value, 301, 113+12*i, "1 2", "pp", [source, load],
+                      symbol="R", footprint="Resistor_SMD:R_0201_0603Metric")
         self.note(92, 67, "Bypass at each PGA supply pin   /   local bulk")
         for i in range(10):
             self.cap(10 + i, 110 + 37 * (i % 5), 78 + i // 5 * 10, "VCC")

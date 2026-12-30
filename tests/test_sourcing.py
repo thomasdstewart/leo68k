@@ -14,7 +14,7 @@ class Sourcing(unittest.TestCase):
             totals[status] += len(refs)
             if status == "select and quote":
                 self.assertIsNone(qty)
-        self.assertEqual(totals, {"stock": 410, "preorder": 22, "customer supply": 9,
+        self.assertEqual(totals, {"stock": 410, "preorder": 27, "customer supply": 9,
                                   "HOLD for A3+ stepping evidence": 1, "select and quote": 15})
         self.assertEqual(set(result["2N7002"][1]), {"Q1", "Q300", "Q301", "Q302"})
         self.assertEqual(result["DS1009-32AT1WX-0A2"][1], ["U3"])
@@ -22,15 +22,18 @@ class Sourcing(unittest.TestCase):
     def test_footprint_and_grade(self):
         rows = read(SOURCE / "jlcpcb.csv")
         parts = index(rows)
-        self.assertEqual(len(parts), 459)
+        self.assertEqual(len(parts), 464)
         with self.assertRaises(ValueError):
             index(rows + rows[:1])
         for ref, code in {"J9": "C3020560", "D301": "C523793", "D302": "C3712135",
-                          "D303": "C3712135", "R317": "C25091", "U300": "C2678061",
+                          "D303": "C3712135", "R317": "C25109", "U300": "C2678061",
                           "U306": "C337502", "R307": "C95204", "R318": "C25804"}.items():
             self.assertEqual(parts[ref]["lcsc"], code)
         self.assertEqual(parts["D300"]["catalogue_package"], "SMB(DO-214AA)")
         self.assertEqual(parts["R317"]["catalogue_package"], "0402")
+        for ref, code in zip(range(70, 75), ("C270807", "C4340198", "C2092258", "C2092258", "C2092258")):
+            self.assertEqual(parts[f"R{ref}"]["lcsc"], code)
+            self.assertEqual(parts[f"R{ref}"]["catalogue_package"], "0201")
 
     def test_pd_readback(self):
         data = bytes(range(40))

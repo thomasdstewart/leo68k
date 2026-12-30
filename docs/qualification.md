@@ -7,8 +7,8 @@ JP4 open. This page sets the limits each part must meet. See
 
 ## Key findings
 
-- **457 of 461 positions are proposed for factory assembly.** Of those,
-  [47 need action](sourcing.md#procurement) before an order.
+- **462 of 466 positions are proposed for factory assembly.** Of those,
+  [52 need action](sourcing.md#procurement) before an order.
 - C27 is 10 µF because a 4.7 µF part fails its minimum at initial tolerance
   alone. Require [lot evidence](power.md#regulator-and-reset)
   for both regulator capacitors, L1 and the divider.
@@ -59,8 +59,9 @@ and verify valid clocks before releasing the interlock.
 The 8 ns edge limit applies at X1. Verify the CPU's 4 ns limit after U2.
 The 5 ps RMS period jitter figure at 25 °C cannot bound the shortest
 cycle. U2's 100 ps skew applies at equal 10 pF loads. Actual branches
-model 32.43–44.92 pF. At 24.9 MHz a 45% phase is only 18.07 ns against
+model [32.97–44.97 pF](layout.md#clock-integrity). At 24.9 MHz a 45% phase is only 18.07 ns against
 19 ns. Require tighter duty and measured margin for the upper speed.
+The [watchdog](layout.md#clock-tap) also fails the 19 ns phase screen.
 The 25 MHz simulation is a timing limit only.
 
 [Y1 drawing 456603 p. 1](../datasheets/abracon-abm8-272.pdf) gives

@@ -26,8 +26,8 @@ class PlacementTests(unittest.TestCase):
                     for net in self.xml.findall("nets/net") for p in net.findall("node")}
         components = self.xml.findall("components/comp")
         self.assertEqual(len(self.board.GetFootprints()), len(components) + 4)
-        self.assertEqual(len(expected), 3106)
-        self.assertEqual(len(set(expected.values())), 760)
+        self.assertEqual(len(expected), 3116)
+        self.assertEqual(len(set(expected.values())), 765)
         actual = {}
         for c in components:
             ref = c.get("ref")
@@ -111,8 +111,8 @@ class PlacementTests(unittest.TestCase):
         self.assertGreaterEqual(min(report["segment_widths_mm"]), .1)
 
     def test_routed_lengths(self):
-        with (OUT / "routing.csv").open() as f:
-            routes = {r["net"]: r for r in csv.DictReader(f)}
+        from scripts.jlcpcb import routing
+        routes = routing()
         for name in ("CLK.0", "CLK.1", "CLK.2", "CLK.3", "D24", "D25"):
             row = routes[name]
             limit = 4 if name.startswith("D") else 5
@@ -121,8 +121,8 @@ class PlacementTests(unittest.TestCase):
             if name.startswith("CLK"):
                 self.assertLess(float(row["barrel_and_track_ps"]), 500, name)
         for i in range(11):
-            self.assertLess(float(routes[f"/DRAM/MA{i}"]["ACT_delay_ns"]), 25)
-        self.assertLess(float(routes["/DRAM/WE#"]["ACT_delay_ns"]), 30)
+            self.assertLess(float(routes[f"MA{i}"]["ACT_delay_ns"]), 25)
+        self.assertLess(float(routes["WE#"]["ACT_delay_ns"]), 30)
 
     def test_socket_orientation_and_key(self):
         cpu = self.parts["U1"]
@@ -135,7 +135,7 @@ class PlacementTests(unittest.TestCase):
             self.assertAlmostEqual(y, 97 + 2.54 * ("NMLKJHGFEDCBA".index(row) - 6))
         self.assertIsNone(cpu.FindPadByNumber("K9"))
         self.assertIn("unconnected", cpu.FindPadByNumber("K5").GetNetname())
-        self.assertEqual(cpu.FindPadByNumber("E1").GetNetname(), "CLK.0")
+        self.assertEqual(cpu.FindPadByNumber("E1").GetNetname(), "/CPU/CLK.0C")
 
     def test_supplier_lands(self):
         socket = self.parts["U3"]
@@ -278,7 +278,7 @@ class PlacementTests(unittest.TestCase):
 
     def test_passive_legends(self):
         # Only these crowded positions lack room for the second field.
-        short = set("C303 C326 R332 C6 C7 C23 R2 C8 C9 C32 C33 C39 C41 C101 C102 C106 C134 C172 C177 C183 C188 R1 R14 R17 R27 R39 R41 R44 R45".split())
+        short = set("R70 R71 R72 R73 R74 C129 C135 C303 C326 R332 C6 C7 C23 R2 C8 C9 C32 C33 C39 C41 C101 C102 C106 C134 C172 C177 C183 C188 R1 R14 R17 R27 R39 R41 R44 R45".split())
         for ref, fp in self.parts.items():
             if not re.fullmatch(r"(?:RN|R|C)\d+", ref):
                 continue
@@ -392,8 +392,12 @@ class PlacementTests(unittest.TestCase):
         self.assertEqual(labels["U143"], "CTRL 74AHCT14 HEX ST INV".split())
 
     def test_plane_coverage(self):
+        from scripts.clock_routes import branch
+        from collections import Counter
+        routes = Counter()
         with (OUT / "routing.csv").open() as f:
-            routes = {row["net"]: float(row["track_mm"]) for row in csv.DictReader(f)}
+            for row in csv.DictReader(f):
+                routes[branch(row["net"])] += float(row["track_mm"])
         totals = {}
         with (OUT / "planes.csv").open() as f:
             for row in csv.DictReader(f):

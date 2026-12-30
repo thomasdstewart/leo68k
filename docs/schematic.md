@@ -25,7 +25,7 @@ wire to find the corresponding column in the gate list.
   filtered RP supply also needs headroom at the low rail corner.
 - Screen C26, C27, L1 and both divider resistors across their full
   [operating range](power.md#regulator-and-reset).
-- The 559 BOM references include 98 probe pads. The [mechanical
+- The 564 BOM references include 98 probe pads. The [mechanical
   review](mechanical.md) covers 59 land assignments. Do not order from this BOM.
 - The [four indicators](board-review.md#four-indicators) include
   PERIPH_OK from IO to Control on a sheet connection.
@@ -153,11 +153,12 @@ Run `make check-schematic erc review` then
 `/usr/bin/python3 -m unittest discover -s tests -p test_schematic.py -v`.
 Use the [full workflow](../hardware/README.md#local-checks) for regressions.
 
-**Static checks.** KiCad 9.0.2 exported a seven-page schematic, 559 BOM
-entries, 589 named nets and 171 isolated contacts. The XML comparison
+**Static checks.** KiCad 9.0.2 exported a seven-page schematic, 564 BOM
+entries, 594 named nets and 171 isolated contacts. The XML comparison
 checks every numbered column in `dram.csv`, `refresh.csv`, `local.csv`
 `interface.csv` and `reset.csv` against its actual U reference. CLK is the only
-split signal and the four physical loads are checked separately.
+split signal. The [clock check](layout.md#clock-integrity) maps nine copper
+sections through R70–74 to four output loads and checks the R317 tap separately.
 It checks all 128 PGA positions with pins, 72 SIMM contacts, 32 PH pads,
 48 GPIOs and 33 dedicated RP pads including the exposed ground.
 
@@ -165,7 +166,7 @@ It checks all 128 PGA positions with pins, 72 SIMM contacts, 32 PH pads,
 onboard rail boundary and at L1.2 the buck output. The filtered AVREG input
 is passive for ERC and checked by netlist and voltage budget. Bidirectional
 pads, jumpers and header contracts need the explicit tests above.
-The routed board passes strict `make parity` with 559 schematic footprints and four mounting holes.
+The routed board passes strict `make parity` with 564 schematic footprints and four mounting holes.
 The 98 test points remain in the BOM and are excluded from machine placement.
 
 **Simulation.** The full suite replays six timing cases per clock with

@@ -36,7 +36,7 @@ class SchematicTests(unittest.TestCase):
     def test_population_and_isolation(self):
         with Path("build/review/bom.csv").open() as f:
             bom = list(csv.DictReader(f))
-        self.assertEqual(len(bom), 559)
+        self.assertEqual(len(bom), 564)
         self.assertCountEqual([row["Refs"] for row in bom], self.parts)
         self.assertEqual(set(self.parts), set(self.pads))
         for row in bom:
@@ -101,18 +101,19 @@ class SchematicTests(unittest.TestCase):
 
     def test_clock_branches(self):
         self.check_pins("X1", "AUX GND XO AUX")
-        self.check_pins("U2", "XO AUX CLK.0 GND CLK.1 AUX CLK.2 CLK.3")
-        for i, loads in enumerate(
-            (
-                "U1.E1 U188.1 U188.13 R317.1",
-                "U101.11 U102.11 U129.2 U130.2",
-                "U134.11 U135.11 U136.11 U144.11",
-                "U171.11 U172.2 U173.2 U177.11 U179.11",
-            )
-        ):
-            expected = {tuple(p.split(".")) for p in loads.split()}
-            expected.update({("U2", "3578"[i]), (f"TP{21+i}", "1")})
-            self.assertEqual(self.members[f"CLK.{i}"], expected)
+        self.check_pins("U2", "XO AUX CLK.0 GND CLK.1S AUX CLK.2 CLK.3")
+        for name, pins in {
+            "CLK.0": "U2.3 TP21.1 R317.1 R70.1 R71.1",
+            "CLK.0C": "R70.2 U1.E1",
+            "CLK.0F": "R71.2 U188.1 U188.13",
+            "CLK.1S": "U2.5 R72.1",
+            "CLK.1": "R72.2 TP22.1 U101.11 U102.11 U129.2 U130.2",
+            "CLK.2": "U2.7 TP23.1 R73.1 U134.11 U135.11 U136.11",
+            "CLK.2F": "R73.2 U144.11",
+            "CLK.3": "U2.8 TP24.1 R74.1 U171.11 U172.2 U177.11",
+            "CLK.3F": "R74.2 U173.2 U179.11",
+        }.items():
+            self.assertEqual(self.members[name], {tuple(pin.split(".")) for pin in pins.split()})
         self.assertNotIn("CLK", self.members)
 
     def test_cpu_bottom_view(self):
@@ -128,7 +129,7 @@ class SchematicTests(unittest.TestCase):
             ).split()
         }
         mapping.update(dict.fromkeys("DBEN ECS OCS RMC BG REFILL STATUS CBREQ IPEND".split(), "NC"))
-        mapping.update({"R/W": "RW", "RESET": "CPU_RESET#", "CLK": "CLK.0", "SIZ0": "S0", "SIZ1": "S1"})
+        mapping.update({"R/W": "RW", "RESET": "CPU_RESET#", "CLK": "CLK.0C", "SIZ0": "S0", "SIZ1": "S1"})
         self.check_pins("U1", {p: mapping.get(s, s) for p, s in table.items()})
         for i in range(10, 20):
             self.check_pins(f"C{i}", "VCC GND")

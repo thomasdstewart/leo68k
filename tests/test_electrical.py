@@ -70,18 +70,20 @@ class ElectricalTests(unittest.TestCase):
         self.assertEqual(set(tree), {f"CLK.{i}" for i in range(4)})
         self.assertAlmostEqual(tree["CLK.0"][-1], 19.351, places=3)
         self.assertEqual(sum(args[-1] != 0 for args in tree.values()), 1)
-        # Preserve the as-routed undershoot warning and the damping trade-off.
-        actual, damped = [], []
+        # Lumped control only. Receiver limits are tested in test_clock_tree.
+        undamped, damped = [], []
         for voltage in (3.135, 3.3, 3.465):
-            actual.extend(sweep(0, voltage))
+            undamped.extend(sweep(0, voltage))
             damped.extend(sweep(4.7, voltage))
-        for _, _, skew, width, _, crossings in actual + damped:
+        for _, _, skew, width, _, crossings in undamped + damped:
             self.assertLess(skew, .5)
             self.assertLess(width, 4.)
             self.assertEqual(crossings, 1)
-        self.assertGreater(max(row[4] for row in actual), .5)
+        self.assertGreater(max(row[4] for row in undamped), .5)
         self.assertLess(max(row[4] for row in damped), .35)
-        self.assertGreater(edge("slow", True, *tree["CLK.0"], 10)[1], 4)
+        # The 390 ohm tap speeds up this control relative to the old 220 ohm tap.
+        self.assertAlmostEqual(edge("slow", True, *tree["CLK.0"], 10)[1], 3.762, places=3)
+        self.assertGreater(edge("slow", True, *tree["CLK.0"], 20)[1], 4)
         for args in tree.values():
             for a, b in zip(edge("fast", False, *args), edge("fast", False, *args, step=.0025)):
                 self.assertAlmostEqual(a, b, places=4)

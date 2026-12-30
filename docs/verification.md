@@ -1,7 +1,8 @@
 # Clean build verification
 
 **Engineering checks only. Fabrication remains on hold.** This is the
-14U baseline before the [reset monitor change](usb-power.md#power-loss-isolation).
+14U baseline before the [reset monitor](usb-power.md#power-loss-isolation)
+and [clock routing](layout.md#clock-integrity) changes.
 The archived counts, hashes and clean-clone evidence apply only to that
 build. Use the [current layout](layout.md), [procurement review](sourcing.md)
 and [order worksheet](../hardware/jlcpcb/README.md) for the revised board.

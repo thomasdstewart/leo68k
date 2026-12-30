@@ -15,14 +15,14 @@ corner is at (60, 20) in KiCad page coordinates.
 ## Key findings
 
 - All [estimated loads](#trace-estimates) meet the model limits, but CLK.3
-  has only **0.083 pF** left in its wiring allowance. The
-  [clock simulation](#clock-integrity) flags excess skew, recrossing and undershoot.
+  has only **0.029 pF** left in its wiring allowance. The
+  [clock simulation](#clock-integrity) passes with just 25 ps skew margin.
 - [Return paths](#return-paths-across-the-board) still have gaps. Q0 has
-  the longest, 6.91 mm. 53 of 584 signal nets project over both supplies.
+  the longest, 6.91 mm. 53 of 589 signal nets project over both supplies.
 - The worst AUX loop drop is 18.817 mV against 20 mV. See [routed
   distribution](power.md#routed-distribution).
 - Assembly needs supplier approval for 840 via sites, 90 placement origins,
-  886 small texts, the stencil and the socket fit. See the [assembly
+  889 small texts, the stencil and the socket fit. See the [assembly
   review](#assembly-review).
 - The 68030 keeps its independent [boot path](rom.md) with JP2 fitted and
   JP1, JP3 and JP4 open. The northbridge is standard logic throughout.
@@ -31,14 +31,14 @@ corner is at (60, 20) in KiCad page coordinates.
 | Board measurement | Value |
 | --- | ---: |
 | Outline, mm | 204 × 155 |
-| Footprints (320 front, 243 back) | 563 |
+| Footprints (325 front, 243 back) | 568 |
 | Of which probe pads / mounting holes | 98 / 4 |
 | Through vias | 2,923 |
 | Signal vias including controls | 1,872 |
 | Ground vias | 580 |
 | Supply vias (369 VCC, 52 3V3, 22 IN20, 16 PD20, 6 AUX, 6 1V1) | 471 |
 | Via centres inside SMD pads | 0 |
-| Routed segments | 16,428 |
+| Routed segments | 16,444 |
 | Total track length excluding pours | 30.25 m |
 | Tracks on In2 | 2.10 m |
 
@@ -133,14 +133,15 @@ Use 6 ps/mm and 50 Ω as the initial interconnect model. Dividing
 delay per length by impedance gives 0.12 pF/mm. Sum the routed
 segments on each net. For the flight estimate add the full 1.6 mm
 per via. These totals include branches and omit pad and package paths.
-They give an initial estimate. Receiver-to-receiver skew remains open.
+Group clock sections on either side of each resistor by U2 output.
+See the [individual receiver estimates](#clock-integrity) below.
 
 | Net | Track mm | Vias | Track pF | Wiring and probe limit pF | Track and barrel ps |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| CLK.0 | 17.733 | 1 | 2.13 | 5 | 116 |
-| CLK.1 | 20.968 | 2 | 2.52 | 5 | 145 |
-| CLK.2 | 22.312 | 2 | 2.68 | 5 | 153 |
-| CLK.3 | 30.976 | 4 | 3.72 | 5 | 224 |
+| CLK.0 | 20.226 | 1 | 2.43 | 5 | 131 |
+| CLK.1 | 20.703 | 2 | 2.48 | 5 | 143 |
+| CLK.2 | 21.672 | 2 | 2.60 | 5 | 149 |
+| CLK.3 | 30.422 | 4 | 3.65 | 5 | 221 |
 | D24 | 26.144 | 1 | 3.14 | 4 | 166 |
 | D25 | 26.402 | 1 | 3.17 | 4 | 168 |
 
@@ -152,7 +153,7 @@ U2 skew before accepting the [interface limits](southbridge.md#electrical-limits
 The [ACT buffer screen](timing.md#buffer-loading) with track load alone
 gives 18.95 ns at MA0 against 25 ns and 25.11 ns at WE# against 30 ns.
 Including four vias raises the MA0 calculation to 19.18 ns.
-CLK.3 has only 5 − (30.976 × 0.12 + 4 × 0.30) = **0.083 pF**
+CLK.3 has only 5 − (30.422 × 0.12 + 4 × 0.30 + 2 × 0.06) = **0.029 pF**
 left in its wiring allowance. Include pad, barrel, package and probe
 effects in extraction. A passive probe can invalidate this budget.
 
@@ -164,22 +165,24 @@ inductance, so high-frequency impedance still needs qualification.
 
 ### Clock tap
 
-R317 feeds CLK.0 to the [clock detector](usb-power.md#startup-clock-and-reset).
-It is a 220 Ω 0402 on the back, 2.16 mm from TP21 centre to
-centre. A 1.66 mm branch before the resistor adds about 0.20 pF of
-trace, plus pad and resistor parasitics. The series resistor limits
-initial current to about 15 mA at 3.3 V with an ideal source. It cannot
-remove this load.
+**Calculation.** R317, 390 Ω on the back beside TP21, isolates U2.3
+from the [clock detector](usb-power.md#startup-clock-and-reset). Both
+CPU and logic paths split off **before** R317. The separate CLK_TAP load
+is 101.259 mm × 0.12 pF/mm + 14 vias × 0.30 pF + 3 pF typical at U304.2,
+or 19.351 pF. Nominal RC is 7.55 ns. Only the Schmitt input sees this
+slow edge. The other receivers still require ≤4 ns.
 
-Behind it, 101.26 mm × 0.12 pF/mm + 14 vias × 0.30 pF + 3 pF typical
-at U304.2 gives 19.35 pF. A lumped 220 Ω model gives 4.26 ns RC and
-about 9.4 ns 10–90% rise. Compare 31.25 ns nominal half-period at
-16 MHz and 20 ns at the 40 ns cycle limit. U304 has a Schmitt B input
-and a 3 ns minimum trigger pulse at 3.3 V ±0.3 V
-([SN74LVC1G123 pp. 1, 6–7](https://www.ti.com/lit/ds/symlink/sn74lvc1g123.pdf)).
-Verify actual pulse widths, retrigger behaviour and veto timing over
-supply ramp and corners. The CPU clock tree still needs ≤4 ns edges.
-Keep 25 MHz on hold.
+For U304.B use 2.0 V high, 0.8 V low and ≥3 ns pulse width at 3.3 V
+±0.3 V ([SN74LVC1G123 pp. 4, 6–7](https://www.ti.com/lit/ds/symlink/sn74lvc1g123.pdf)).
+Allow R317 +3%, 50 Ω drive, 2 pF stray and 100 mV residual rail drop.
+This gives τ = 9.644 ns. Reserve 4 ns per transition plus the time to
+charge from zero towards 3.035 V or discharge from 3.465 V towards 0.1 V.
+At [16 MHz](qualification.md#clock-and-crystal) budget 27.52 ns per
+phase (28.124 ns less an assumed 0.6 ns distortion and jitter allowance).
+The remaining valid high and low times are 13.14 and 8.38 ns. At the
+19 ns minimum CPU phase the same calculation gives 4.62 ns high and
+**no guaranteed low time**. Keep 25 MHz on hold. Revisit duty, jitter,
+tap load and retrigger margin before raising the clock.
 
 The plane projection in `references.csv` samples midpoints at ≤0.05 mm
 intervals. CLK_TAP has 58.20 mm over In1 on the front and 11.46 mm
@@ -190,16 +193,25 @@ bypass paths, crosstalk and source impedance before approving timing.
 
 ### Clock integrity
 
-Run `/usr/bin/python3 -m scripts.clock_integrity` after `make layout`.
-The simulation uses the [TI CDCV304 model SCAC024](https://www.ti.com/lit/zip/scac024),
-file revision 1.3, model CDCV304_OUT_3p3. It estimates driver resistance
-from the pull-up and pull-down currents at 1.6698 V drop. Use the PW
-package R, L and C and approximate the source with a linear ramp from
-the 50 Ω fixture's 20–80% time. Add 50 Ω times each branch's flight
-time as series inductance. CLK.0–3 carry 32.428, 33.116, 43.277 and
-44.917 pF from the route and pin table. Connect the separate 19.351 pF
-watchdog load through R317. Integrate at 5 ps steps. The test repeats
-fast falling edges at 2.5 ps to check convergence.
+**Revision D routing.** One series resistor at U2.3 could not damp both
+loads within the edge limit. Separate the CPU and U188 paths. Delay the
+early U102 branch at its source and damp only the far sections on the
+remaining outputs. The oscillator, fanout, reset logic and independent
+JP2 boot path are unchanged. Read the new parts on the CPU sheet and
+R317 on Supply. TP22 is downstream of R72.
+
+| U2 pin and probe | Path to receivers |
+| --- | --- |
+| 3, TP21 | CLK.0 → R70 12 Ω → CLK.0C to U1.E1, R71 27 Ω → CLK.0F to U188.1/.13, and R317 to U304.2 |
+| 5, TP22 | CLK.1S → R72 10 Ω → CLK.1 to U101.11, U102.11, U129.2 and U130.2 |
+| 7, TP23 | CLK.2 to U134–136.11, then R73 10 Ω → CLK.2F to U144.11 |
+| 8, TP24 | CLK.3 to U171.11, U177.11 and U172.2, then R74 10 Ω → CLK.3F to U179.11 and U173.2 |
+
+**Calculations.** Sum the nine copper sections by output. Including
+barrels and 0.06 pF per new pad gives 32.967, 33.204, 43.321 and
+44.971 pF before the isolated tap. At 16 MHz even 45 pF × (3.465 V)² ×
+16 MHz gives 8.65 mW per branch for ideal capacitive switching.
+Check pulse ratings and derating for the [50 mW parts](sourcing.md#procurement).
 
 **AUX calculation.** [TPS7A20 DBV p. 6](https://www.ti.com/lit/ds/symlink/tps7a20.pdf)
 gives ±1.5% at 3.6–6 V input and 1–300 mA. Once in regulation, allow
@@ -209,71 +221,54 @@ limit before transients. The full 3.135–3.465 V operating range below
 also covers disturbances. Check startup, light load and actual ripple
 separately.
 
-**Simulation, maximum across 3.135, 3.300 and 3.465 V, three driver
-corners and both polarities.** Check one crossing at 1.5 V per edge.
-Add 100 ps to the spread of the four crossings. The
-[CDCV304 pp. 3–6](https://www.ti.com/lit/ds/symlink/cdcv304.pdf)
-only specifies that skew with equal 10 pF loads. It cannot guarantee
-the unequal board loads. Use 0.5 V excursion beyond either rail as
-a screening flag and enforce each device's actual pin limits separately.
+**Receiver simulation.** After `make layout`, run
+`OPENBLAS_NUM_THREADS=1 /usr/bin/python3 -m scripts.clock_tree`.
+The [TI CDCV304 model SCAC024](https://www.ti.com/lit/zip/scac024),
+revision 1.3, CDCV304_OUT_3p3, supplies PW package RLC, source resistance
+from current at 1.6698 V drop and a linear ramp from the 50 Ω fixture
+20–80% time. Divide each exported length among the manually reduced
+sections between junctions. The tests check track length and via count
+on each side of every resistor. Merge short pad stubs. Use 6 mΩ/mm,
+50 Ω × flight time for inductance and half the wire capacitance at each
+end. Model each 0201 as 0.23 nH plus its resistance and pad loads. Use
+20 pF for U1 and 5 or 10 pF per logic input. Integrate by matrix
+exponential with 5 ps midpoint steps. A 2.5 ps repeat changes fitted
+skew and edge estimates by ≤6 ps and excursions by ≤2 mV.
 
-| Extra series resistance per output | Worst 10–90% | Skew estimate | Peak beyond rail |
-| --- | ---: | ---: | ---: |
-| Fitted circuit, 0 Ω added | 2.867 ns | 0.448 ns | 0.671 V |
-| Trial 4.7 Ω | 3.778 ns | 0.459 ns | 0.336 V |
-| Trial 10 Ω | 4.703 ns | 0.492 ns | 0.102 V |
+Compare all 16 receivers at 1.5 V, both polarities, three driver models
+and 3.135, 3.300 and 3.465 V. Add 100 ps to each crossing spread.
+[CDCV304 pp. 3–6](https://www.ti.com/lit/ds/symlink/cdcv304.pdf) specifies
+this skew only for matched 10 pF loads. Use ≤0.5 ns skew, ≤4 ns edges,
+one crossing and <0.5 V excursion as simulation screens.
 
-At 3.3 V the fitted fast falling edge flags CLK.1 and CLK.3 at
-0.618 and 0.639 V below ground. Slowing the CPU does not slow this
-edge. The linear model collapses each tree into one load and omits
-nonlinear clamps, branch reflections, coupling, return inductance,
-receiver thresholds and probe loading. The excursion at this load
-is not a measurement of the U2 pin.
-
-**Receiver sensitivity.** Run `OPENBLAS_NUM_THREADS=1 /usr/bin/python3 -m scripts.clock_tree`
-with SciPy. Keep the same 18 corners per resistance and 100 ps allowance,
-but compare first crossings at all 16 inputs. Split each branch's line
-inductance and wire capacitance in proportion to the estimated lengths
-between junctions, including barrels. The manually reduced trees merge
-short pad stubs. Assume 6 mΩ/mm, split each section's capacitance equally
-between ends, keep package capacitance at U2 and put 20 pF at the CPU
-and 5 or 10 pF at each logic input. Advance the linear network with a
-matrix exponential and midpoint ramp samples every 5 ps. Repeating
-the fitted sweep at 2.5 ps changes skew and edge estimates by ≤6 ps
-and peaks by ≤2 mV. This checks numerical resolution only.
-
-| Extra per output | Worst 10–90% | Skew estimate | Peak beyond rail | Most crossings |
+| Circuit | Worst 10–90% | Skew including allowance | Excursion | Most crossings |
 | --- | ---: | ---: | ---: | ---: |
-| Fitted circuit | 3.390 ns | 0.810 ns | 0.778 V | 3 |
-| Trial 4.7 Ω | 4.020 ns | 0.815 ns | 0.407 V | 3 |
-| Trial 10 Ω | 4.980 ns | 0.705 ns | 0.204 V | 1 |
+| Earlier Revision D, 220 Ω tap | 3.390 ns | 0.810 ns | 0.778 V | 3 |
+| New routing, R70–74 shorted, 390 Ω tap | 2.905 ns | 0.805 ns | 0.779 V | 3 |
+| Fitted values, 18 cases | 3.615 ns | 0.445 ns | 0.327 V | 1 |
+| Resistance and line inductance limits, 54 cases | 3.695 ns | 0.475 ns | 0.365 V | 1 |
 
-At 3.135 V on the fast rising edge U102.11 crosses first and U171.11
-last. Both U102.11 and U134.11 recross 1.5 V. At 3.465 V on the fast
-falling edge U188.1 recrosses and U173.2 reaches −0.778 V. The 4.7 Ω
-trial still has recrossings at U188.1 and U102.11. All three cases
-exceed 0.5 ns skew. Neither trial meets the edge limit. The model
-does not simulate full IBIS waveforms or the supplier's layer stack.
+Vary resistance independently by ±7% at R71 and ±3% elsewhere including
+R317 (tolerance plus 2% drift allowance). At each common line inductance
+scale of 95%, 100% and 105%, combine earliest and latest crossings across
+resistance choices. Signs on pin names follow R70, R71, R317 for CLK.0
+and the single resistor elsewhere. Worst skew is the fast 3.465 V rise
+from U188.1 to U102.11 with 105% inductance. Only **25 ps** remains.
 
-**Can each output have its own resistor?** On CLK.0 alone, step added
-source resistance from 0 to 10 Ω by 0.5 Ω. Up to 7 Ω at least one
-corner recrosses. The first clean result, 7.5 Ω, takes 4.42 ns in
-the slowest case. No sampled value passes both tests even before
-comparing skew with the other three branches.
+**Before freeze.** Obtain supplier stack, pad and package parasitics,
+coupled return paths, actual receiver thresholds, clamp currents and
+nonlinear driver waveforms. Recheck the small CLK.3 load reserve,
+duty distortion, skew, pin ratings and timing. The linear screen holds
+input capacitance fixed. The separate lumped `clock.csv` omits branch
+resistors and serves as a control only.
 
-**Open before freeze.** Leave the clock artwork unchanged on HOLD.
-Extract returns, pad loads and coupled lines against the supplier stack
-and nonlinear drivers and receivers. Check the long CLK.3 trunk to
-U171.11 and the early CLK.1 tap at U102.11 first. Compare shorter
-trunks and balanced loads, then re-evaluate damping at U2 pins 3, 5,
-7 and 8 and repeat timing before fabrication.
-
-On an authorised article, deskew
-active probes at U2 and each receiver against local ground, including
-U1.E1 and U179.11. Check the same crossing, ≤0.5 ns skew, ≤4 ns edges,
-pin limits and absence of recrossing at temperature and supply extremes
-with both converters switching. Include probe capacitance in extraction.
-No waveform or measured skew is available.
+**Bench results open.** After delivery, deskew low-capacitance probes
+against local ground at U2.3/.5/.7/.8 and compare each path in the table,
+including both ends of R70–74. Include probe loading in extraction.
+Repeat with the CPU installed over supply and temperature and with both
+converters switching. Require the same crossing, skew and edge limits
+and compliance with actual pin ratings. Check the [detector and clock
+loss](#bench-checks--open) separately. No waveforms have been measured.
 
 ### Plane coverage
 
@@ -287,7 +282,7 @@ impedance or actual current path.
 
 | Net | Front outside In1 GND (mm) | Back outside In2 pours (mm) | Review priority |
 | --- | ---: | ---: | --- |
-| CLK.0 | 0.92 | 0.65 | Check via transitions and the TP21 branch |
+| CLK.0 | 0.89 | 0.65 | Check via transitions and the TP21 branch |
 | CLK.1 | 0.94 | 0.57 | Check via transitions |
 | CLK.2 | 0.53 | 1.95 | Check the TP23 stub |
 | CLK.3 | 1.17 | 1.91 | Check ACK2 and four transitions |
@@ -322,7 +317,7 @@ beside the trace.
 `transitions.csv` lists 1,910 vias outside the main rails, the closest GND
 via and one capacitor per plane rail. Select the capacitor with the smallest
 distance to its farther pad from the signal via. For the 11 clock and
-D24–25 vias the largest GND distance is 3.068 mm at CLK.3, KiCad (178.1, 89.4).
+D24–25 vias the largest GND distance is 3.068 mm at CLK.3F, KiCad (178.1, 89.4).
 The largest VCC bypass radius is 5.347 mm to C13 at CLK.0, KiCad (158, 101.5).
 D25 has C182 within 4.922 mm. Distances are planar. Verify the actual
 loop through the planes, capacitor pads and vias. A GND stitch alone
@@ -330,7 +325,7 @@ cannot transfer return current between GND and a supply. Check isolation
 before adding any bypass across rails.
 
 `build/verification/returns.csv` summarises
-584 signal nets and locates the longest single sampled gap per net.
+589 signal nets and locates the longest single sampled gap per net.
 The 53 nets sampling both supplies include FD0 at the U189 branch.
 These lengths include stubs. Adjacent gaps can span more than one
 track segment. Use the individual spans to inspect continuity. Positions
@@ -342,7 +337,7 @@ in this table are KiCad mm.
 | LOWROM | 9.43 | 4.15 at X 140 |
 | A2 | 18.18 | 4.06 at X 139.6 |
 | FD0 | 5.27 | 0.98 by (185.6, 66) |
-| CLK.0 / .1 / .2 / .3 | 1.58 / 1.50 / 2.48 / 3.09 | 0.40 / 0.30 / 0.60 / 0.49 |
+| CLK.0 / .1 / .2 / .3 | 1.55 / 1.50 / 2.48 / 3.09 | 0.40 / 0.30 / 0.60 / 0.49 |
 | D24 / D25 | 1.92 / 2.45 | 0.40 / 0.60 |
 
 Check skew, ringing and induced noise with simultaneous switching. Move
@@ -450,12 +445,12 @@ remain open.
 
 ### Resistors and capacitors
 
-Each of the 96 resistors and 190 capacitors has its reference on the
+Each of the 101 resistors and 190 capacitors has its reference on the
 component side. The larger text beside the part is the silkscreen.
 The small reference inside the outline appears only on the assembly
-drawing. **257** also show their value. Look up the other 29 by reference
+drawing. **255** also show their value. Look up the other 36 by reference
 in the BOM or schematic. These are R1, R2, R14, R17, R27, R39, R41, R44,
-R45, C6, C7, C8, C9, C23, C32, C33, C39, C41, C101, C102, C106, C134,
+R45, R70–74, C6, C7, C8, C9, C23, C32, C33, C39, C41, C101, C102, C106, C129, C134, C135,
 C172, C177, C183, C188, C303, C326 and R332. Check the BOM for ratings and tolerances.
 
 All 18 nine-pin resistor networks show the reference, branch value and
@@ -513,14 +508,14 @@ legends. `scripts.integrated_review` writes the per-item reports under
   840. The union remains 840. Minimum nominal gaps 0.090 and 0.015 mm
   become −0.100 and −0.035 mm. Check plating, tenting, registration
   and stencil compensation with the supplier. No drill waiver assumed.
-- **Placement.** 457 positions go to the factory. U1 and J2 are fitted
+- **Placement.** 462 positions go to the factory. U1 and J2 are fitted
   locally and J1 and J10 stay bare. The smallest same-face centre distance
   is 1.46 mm. U148/U165, U190/U200 and U191/U192 share XY on opposite faces.
   Review reflow order and support. 90 SMD origins are offset ≥0.05 mm
   on either axis from the bounding-box centre. Ten belong to the supply, including
   D301, J9, Q300–302, U302–305 and U308. U302's X offset is −1.5875 mm.
   Check actual pickup points and rotations before changing the CPL.
-- **Legends and rails.** 886 small texts between 0.80 and 0.94 mm high
+- **Legends and rails.** 889 small texts between 0.80 and 0.94 mm high
   still need printer approval, 145 of them in the supply. Clearance alone
   cannot guarantee a readable print. Require three asymmetric,
   non-collinear fiducials per panel face, rail clearance around J9,
@@ -553,7 +548,7 @@ The [Git copies](../hardware/README.md#github-actions) include all three
 review PDFs. Under `build/review/`, `board.pdf` has one page per copper layer.
 The BOM and XML netlist come from the schematic. Under `layout/`,
 `placement.pdf` shows front and mirrored back assembly views with references and silkscreen.
-`positions.csv` contains 461 components in absolute KiCad coordinates
+`positions.csv` contains 466 components in absolute KiCad coordinates
 with Y up and excludes probe pads and mounting holes. `drc.json` includes schematic parity.
 `bypass.csv`, `spans.csv` and `routing.csv` report bypass placement,
 pad-centre tree estimates and actual track geometry respectively.
@@ -604,11 +599,11 @@ and [rail](power.md#bench-checks--open) checks first.
 
 | Procedure | Pass limits |
 | --- | --- |
-| With power off, inspect both populated faces under magnification against the assembly PDF. Read each legend and check orientation, LED windows and probe access. Check all 82 supply positions, especially R317 by TP21, the underside diodes, pin 1 and polarity. Photograph the board before fitting removable parts. | All 122 IC references and 18 connector, jumper, switch and clock labels legible on the correct side. All 24 header pin legends align with the wired contacts. All 286 R/C references and 18 network labels readable. Each pack dot matches the pin 1 mark. No ink on exposed pads, clipped characters, reversed marks or blocked service points. |
+| With power off, inspect both populated faces under magnification against the assembly PDF. Read each legend and check orientation, LED windows and probe access. Check all 82 supply positions, especially R317 by TP21, the underside diodes, pin 1 and polarity. Photograph the board before fitting removable parts. | All 122 IC references and 18 connector, jumper, switch and clock labels legible on the correct side. All 24 header pin legends align with the wired contacts. All 291 R/C references and 18 network labels readable. Each pack dot matches the pin 1 mark. No ink on exposed pads, clipped characters, reversed marks or blocked service points. |
 | With power off, gauge U1, J2 and U3 against their approved drawings. Seat and remove each with adjacent parts fitted. Mate all plugs, both USB-C sockets both ways and the J10 pogo pins, operate both switches and jumpers, cycle the card and check J6 against the antenna template. | Every pin and locator aligns, zero forced contacts, collisions or interference through the full travel. ≥6 mm rear clearance. All latches engage. No host material enters the specified antenna clearance. |
 | Inspect the stencil and X-ray hidden pads on the first assembly. | No solder bridges or opens. Require supplier-approved registration, annular ring, polarity and void limits. |
 | With power disconnected, use the test point CSV on each face. Check TP2 against J1.1 and J1.3, TP3 against J1.5, TP4 against J1.7, TP25 against J1.2 and TP104 against C26.1. Check each remaining pad against its schematic net. Check access with the intended probe and fitted hardware. | All 98 labels uniquely identify the correct pad. No missing or mirrored numbers, obscured marks, probe slips or contact with adjacent copper. Verify continuity to an independent node on each accessible net. |
-| Check rails at TP2–4 and TP104 against local grounds using the [power sequence](schematic.md#bench-checks--open). Fit JP2. Deskew active probes at TP21–24, U1.E1, U188.1/.13, U129.2, U2.7, U134–136.11, U144.11 and U179.11. Repeat at both clock targets. | Meet all rail limits, period 40–80 ns, phases 19–61 ns, edges ≤4 ns and receiver skew ≤0.5 ns. |
-| Deskew low-capacitance probes at TP21–24, R317, U304.2/.5 and U1.E1. Stress both converters, then interrupt the clock. | No spurious clock or veto. Clock limits as above. Detector times out in 1–5 µs. VCC stays below 4.75 V without startup clock. |
+| Check rails at TP2–4 and TP104 against local grounds using the [power sequence](schematic.md#bench-checks--open). Fit JP2. Deskew active probes at TP21–24, U1.E1, U188.1/.13, U129.2, U2.7, U134–136.11, U144.11 and U179.11. Start at 16 MHz. Repeat only at approved speeds. | Meet all rail limits, period 40–80 ns, phases 19–61 ns, edges ≤4 ns and receiver skew ≤0.5 ns. |
+| Deskew low-capacitance probes at TP21–24, R317, U304.2/.5 and U1.E1. Stress both converters, then interrupt the clock. | One crossing per edge, no spurious clock or veto. U304.2 high and low each ≥3 ns. Clock limits as above. Detector times out in 1–5 µs. VCC stays below 4.75 V without startup clock. |
 | Capture U1.M5/N4 and U124.2/.3 during alternating reads and writes. Account for probe load. Repeat the [RAM diagnostic](rom.md#bench-checks--open) with U4 held in reset, then absent. | ≤50 pF total per data net including ≤4 pF interconnect and probe. Meet the [bus timing limits](timing.md#bench-checks--open), zero contention, correct vectors and steady success LED after DRAM execution. |
 | On the agreed stack, measure the differential coupon by de-embedded TDR. Inspect U4.66/.67, R46/R47 and J4 A7/B7 and A6/B6 with a low-capacitance differential probe. Run sustained bidirectional full-speed USB traffic while toggling the bus. | Coupon 81–99 Ω, pass the full-speed eye mask at the applicable test plane, no errors or disconnects. Repeat [hot-plug and protection checks](power.md#bench-checks--open). |

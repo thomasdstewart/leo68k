@@ -20,19 +20,29 @@ Run `python3 -m scripts.sourcing` for the exceptions and target quantities.
 | Positions per board | Route | Disposition |
 | ---: | --- | --- |
 | 410 | Listed stock | Covers the planning allowance below, including J5. U302 has only seven listed for six required including loss. |
-| 22 | Preorder or quote | U5, U107, U125, U143, U146, U148, U160–161, U168–169, U176, U185, U193–195, U201, U203, U206–207, R306, R312 and L300. Check minimum buys before accepting any reel. |
+| 27 | Preorder or quote | R70–74, U5, U107, U125, U143, U146, U148, U160–161, U168–169, U176, U185, U193–195, U201, U203, U206–207, R306, R312 and L300. Check minimum buys before accepting any reel. |
 | 9 | Global sourcing or consignment | Exact SN74AS27D, SN74AHCT164PWR, TLV9024PWR and REF3425IDBVR. Allow 22, 17, 7 and 7 respectively including two spare of each. |
 | 1 | Restricted lot | U4 [C39843328](https://jlcpcb.com/partdetail/C39843328). Requires RP2354B A3+ evidence before allocation. Never accept the catalogue code as stepping evidence. |
 | 15 | No verified ordering code | R300–301, R308, R315, R326, R328, R330, R332, C306–309 and C311–313. Obtain selections and engineering approval. |
 
-The 457 factory placements include 430 SMT, 27 through-hole and the U3
+The 462 factory placements include 435 SMT, 27 through-hole and the U3
 socket within that through-hole count. The remaining two positions use
 local U1 contacts and J2 socket. Install the CPU, SIMM and programmed
 flash locally. Leave J1 and J10 empty. The 98 probes and four mounting
 holes need no purchases. The schematic BOM includes the probes and bare
 interfaces and omits the mounting holes.
 
-**Snapshot, 2026-12-29 UTC.** Checked the linked JLCPCB detail pages for
+**Clock parts, 2026-12-30 UTC.** R70 [12 Ω](https://jlcpcb.com/partdetail/C270807),
+R71 [27 Ω](https://jlcpcb.com/partdetail/C4340198) and R72–74
+[10 Ω](https://jlcpcb.com/partdetail/C2092258) are 0201, 50 mW.
+Check 1% for 12 Ω and 10 Ω, 5% for 27 Ω, and ±200 ppm/°C.
+Stock counts were 0, 0 and 13 respectively. Request cut tape or
+consignment pricing before accepting minimum buys. Require placement,
+paste and pulse load approval. R317 [390 Ω](https://jlcpcb.com/partdetail/C25109)
+remains 0402, 1%. Check actual values and package codes against the
+schematic at allocation.
+
+**Earlier snapshot, 2026-12-29 UTC.** Checked the linked JLCPCB detail pages for
 code, manufacturer, suffix, package and assembly mode. Searched the
 [public parts index](https://jlcpcb.com/sitemap-index.xml) (148 English
 parts maps) for unresolved numbers and packing variants. Search results
@@ -114,7 +124,7 @@ multiples, presale eligibility and price.
   D301 uses DRV WSON6. D302/303 use DYA, listed as SOT-5X3 and identified
   as SOD523 in the [TI electrical table, pp. 3–5](https://www.ti.com/lit/ds/symlink/tpd1e10b06.pdf).
   Check [CC protection and return vias](usb-power.md#inlet-protection).
-- **Clock and output.** R317 is 220 Ω 0402 on the back beside TP21.
+- **Clock and output.** R317 is 390 Ω 0402 on the back beside TP21.
   Check U303 DBV, U304 DCU, U305 DDC, U306 RGT exposed pad,
   U307 PW and U308 six-pin DBV. Reject REF3425T with different pinout.
   Require post-assembly [voltage screening](usb-power.md#voltage-limits).
@@ -129,7 +139,7 @@ multiples, presale eligibility and price.
   U3 finished holes and extraction access before solder. Continue the
   [lot checks](qualification.md#bench-checks--open) for U4 and L1.
   Qualify 90 placement origins, the three back-to-back pairs, 840 via
-  risks and 886 small legends before release. Require written approval of any
+  risks and 889 small legends before release. Require written approval of any
   alternative after electrical, timing, thermal and mechanical review.
 
 ## J10 fixture and acceptance
