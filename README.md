@@ -4,7 +4,7 @@
 
 leo68k is a homebrew Motorola 68030 computer for NetBSD. Standard 74-series logic controls the memory bus. A separate microcontroller handles I/O. The board has a serial console and no video hardware.
 
-**First test** — Hold the RP2354B southbridge in reset. The 68030 must still fetch its reset vectors, test all 32 MiB of DRAM and run code from RAM. A local LED shows the result. Run `make bringup` to exercise the [test ROM](docs/rom.md) against the [board models](docs/bringup.md) without hardware.
+**First 68030 test** — Hold the RP2354B southbridge in reset. The 68030 must still fetch its reset vectors, test all 32 MiB of DRAM and run code from RAM. A local LED shows the result. Run `make bringup` to exercise the [test ROM](docs/rom.md) against the [board models](docs/bringup.md) without hardware.
 
 **One motherboard, two USB-C ports.** The [USB-C supply](docs/usb-power.md)
 uses a 60 W charger offering fixed 20 V at 3 A on J9. J4 USB-C carries console

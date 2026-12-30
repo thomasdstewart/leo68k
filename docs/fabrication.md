@@ -333,7 +333,7 @@ respective order fields. Never upload this review archive.
 
 ## Bench results — open
 
-No measurements exist. Commission the following first-article tests
+No measurements exist. After delivery, follow the [bring-up order](../PLAN.md) from power through RP2354B to independent CPU boot. Complete the following first-article tests
 before authorising a production run. Include the
 [indicator and heartbeat checks](board-review.md#verification).
 Record component lots, rail and clock extrema, temperature, probe loading,
