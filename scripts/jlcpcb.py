@@ -251,10 +251,10 @@ def store_plot(archive, name, data):
 
 def check_profile(data):
     outline = [line for line in data.splitlines() if line.startswith(b"X")]
-    if outline != [b"X50000000Y-20000000D02*", b"X270000000Y-20000000D01*",
-                   b"X270000000Y-175000000D01*", b"X50000000Y-175000000D01*",
-                   b"X50000000Y-20000000D01*"]:
-        raise ValueError("Check the single closed 220 x 155 mm profile")
+    if outline != [b"X60000000Y-20000000D02*", b"X264000000Y-20000000D01*",
+                   b"X264000000Y-175000000D01*", b"X60000000Y-175000000D01*",
+                   b"X60000000Y-20000000D01*"]:
+        raise ValueError("Check the single closed 204 x 155 mm profile")
 
 
 def plot(dest, tmp):
@@ -292,14 +292,15 @@ def plot(dest, tmp):
             if b"METRIC" not in data or not data.rstrip().endswith(b"M30"):
                 raise ValueError(f"Incomplete drill file {path}")
             check_drills(kind, data)
-            if kind == "PTH" and (b"T6C0.500" not in data or
-                    b"T6\nX228.7Y-173.9G85X228.7Y-173.2\nG05\nX235.3Y-173.9G85X235.3Y-173.2" not in data):
-                raise ValueError("Check both 0.5 x 1.2 mm plated J4 slots")
             if kind == "PTH":
-                for x in ("77.68", "86.32"):
-                    for start, end in (("23.0", "22.2"), ("27.33", "26.23")):
-                        if b"T7C0.600" not in data or f"X{x}Y-{start}G85X{x}Y-{end}".encode() not in data:
-                            raise ValueError("Check J9 shield slots")
+                for xs, slots in (
+                    (("77.68", "86.32"), (("23.0", "22.2"), ("27.33", "26.23"))),
+                    (("227.48", "236.12"), (("172.0", "172.8"), ("167.67", "168.77"))),
+                ):
+                    for x in xs:
+                        for start, end in slots:
+                            if b"T6C0.600" not in data or f"X{x}Y-{start}G85X{x}Y-{end}".encode() not in data:
+                                raise ValueError("Check J4 and J9 shield slots")
             store_plot(archive, path.name, data)
 
 
@@ -531,7 +532,7 @@ def check_pickups(board, dest):
                 or abs(float(row["Mid X"].removesuffix("mm")) - x) > 1e-5
                 or abs(float(row["Mid Y"].removesuffix("mm")) + y) > 1e-5):
             raise ValueError(f"Check CPL transform for {ref}")
-        pin = {"L1": "2", "J9": "A1"}.get(ref, "1")
+        pin = {"L1": "2", "J4": "A1", "J9": "A1"}.get(ref, "1")
         mark = fp.FindPadByNumber(pin)
         dx, dy = k.ToMM(mark.GetPosition())
         dx, dy = dx - x, dy - y

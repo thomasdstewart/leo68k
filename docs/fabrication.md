@@ -1,8 +1,8 @@
 # Fabrication review
 
-**HOLD · Revision D.** The current four-layer board measures 220 × 155 mm.
+**HOLD · Revision D.** The current four-layer board measures 204 × 155 mm.
 See [14R](rev-d-routing.md) for copper, DC sensitivity and assembly risks
-and [14S](rev-d-sourcing.md) for the 451 factory placements and 43 exceptions.
+and [14S](rev-d-sourcing.md) for the 453 factory placements and 43 exceptions.
 Use [J9](integrated-power.md) for power only after qualification. J1 and J10
 remain bare. Numerical review results below labelled C or through 14O
 describe the [archived baseline](https://github.com/thomasdstewart/leo68k/tree/56a1eb4/hardware).
@@ -25,7 +25,7 @@ The [build plan](../PLAN.md#before-fabrication) tracks the production routing re
 | JLCPCB process | Zero markers in the KiCad rule subset. Minimum track and clearance 0.10 mm. | Obtain approval for the 0.22 mm QFN lands, drill process and stackup. |
 | Assembly | 2,716 vias, zero centres in SMD pads. [Placement comparison](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
 | Electrical | All 399 load estimates meet the model limits. Twelve routed timing cases pass. CIIN# has only 0.091 pF spare. | Extract return paths, timing, power and USB geometry before release. |
-| Sourcing | 424 SMT, 27 proposed factory through-hole, two local, two bare interfaces and 98 test pads. [43 placements need quotes or approval](rev-d-sourcing.md). | No approved purchasing BOM. |
+| Sourcing | 426 SMT, 27 proposed factory through-hole, two local, two bare interfaces and 98 test pads. [43 placements need quotes or approval](rev-d-sourcing.md). | No approved purchasing BOM. |
 | Firmware and boot | ROM, monitor, RP firmware and 74-series simulations test separate layers. | NetBSD and PPP pass in simulation. Board boot and radio measurements remain open. |
 
 ## Reproduce the review
@@ -63,7 +63,7 @@ The following files are in `build/jlcpcb/leo68k-HOLD-review.zip`.
 | --- | --- |
 | review.html | Offline map of via centres and searchable sourcing table. Filter by net, reference, part number or supply status. Links open JLCPCB online. |
 | HOLD.json, SHA256SUMS, fabrication.md | Board identity, counts, integrity and this assessment. Follow documentation links in the source checkout. |
-| HOLD-Gerbers.zip | 11 Gerber X2 layers and two separate metric Excellon files at ZIP root. Inspect the PTH file including the two J4 G85 slots. Check three J2 locators and four M3 NPTH hits against the drawing. |
+| HOLD-Gerbers.zip | 11 Gerber X2 layers and two separate metric Excellon files at ZIP root. Inspect the PTH file including all eight J4/J9 G85 slots. Check four USB-C locators, three J2 locators and four M3 NPTH hits against the drawing. |
 | HOLD-BOM.csv, HOLD-CPL.csv | Matching assembly designators. Top 194, bottom 180. Blank part codes are unresolved. Absolute mm, Y up, same origin as copper, positive CCW rotation. No supplier rotation offsets applied. |
 | sourcing.csv, purchasing.csv, manual.csv, sockets.csv, footprints.csv | Per-board quantities, links, unmatched and short items, manual subset, separate socket requirements and 59 assignments. Keep the manual parts off the SMT line. |
 | U1-spacer.svg, mechanical.md | Top-view spacer template, dimensional limits and open sample checks. |

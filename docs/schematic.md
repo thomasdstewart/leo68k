@@ -132,8 +132,8 @@ do not establish transient performance.
   serve pads 10, 32 and 51 respectively. C41 is the remote 4.7 µF.
 - **Debug and USB.** J3 pins 1–6 are VTREF, SWCLK, ground, SWDIO,
   open-drain RUN and ground. Remove JP2 to debug. Hold SW2 during
-  RUN release for BOOTSEL via R38. J4 uses Micro-B contact order,
-  grounded shell, ID open and 27 Ω on each data line. [D1–3](power.md#usb-hot-plug) protect
+  RUN release for BOOTSEL via R38. J4 uses [USB-C](management.md#usb-port-choice),
+  grounded shell, independent CC pull-downs and 27 Ω on each data line. [D1–3](power.md#usb-hot-plug) protect
   both data lines and VBUS. VBUS also reaches U5.2 and R45. U5 is a 5.5 V tolerant Schmitt buffer
   with partial power-down protection. Review the J4 mating plug, ESD
   protection and USB routing before release.
@@ -164,7 +164,7 @@ It checks all 128 PGA positions with pins, 72 SIMM contacts, 32 PH pads,
 onboard rail boundary and at L1.2 the buck output. The filtered AVREG input
 is passive for ERC and checked by netlist and voltage budget. Bidirectional
 pads, jumpers and header contracts need the explicit tests above.
-The routed board passes strict `make parity` with 553 schematic footprints and four mounting holes.
+The routed board passes strict `make parity` with 555 schematic footprints and four mounting holes.
 The 98 test points remain in the BOM and are excluded from machine placement.
 
 **Simulation.** The full suite replays six timing cases per clock with

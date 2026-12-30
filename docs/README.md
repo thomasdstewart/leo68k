@@ -52,12 +52,12 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | 14J · [Controls and pinout](layout.md#external-controls-and-pin-legends) | Four six-pin headers, switches, jumpers and first-start legend checked in assembly views | [Open](layout.md#bench-checks--open) |
 | 14K · [USB-C supply](usb-power.md) | Historical C panel sink, captive loom, independent controller and fault tests. Superseded by 14P | [Open](usb-power.md#bench-checks-open) |
 | 14L · [USB roles](management.md#usb-port-choice) | Keep dual CDC on J4 and independent PD power | [Open](management.md#limits-and-recovery) |
-| 14M · [Mounting](mechanical.md#corner-mounting) | Four M3 NPTHs on a 210 × 125 mm grid. Service and copper clearances checked | [Open](mechanical.md#bench-checks--open) |
+| 14M · [Mounting](mechanical.md#corner-mounting) | Four M3 NPTHs on a 194.4 × 132.35 mm grid. Service and copper clearances checked | [Open](mechanical.md#bench-checks--open) |
 | 14N · [Assembly mapping](qualification.md#procurement) | C baseline of 374 factory positions and three local. Five-board loss estimate | Supplier quote and lot approval open |
 | 14O · [Order worksheet](../hardware/jlcpcb/README.md) | Reproducible HOLD files and separate design BOM | CAM, assembly and supplier approval open |
 | 14P–Q · [Single-board power](integrated-power.md) | 60 W USB-C PD, hardware reset, 78 added positions including inlet protection | Electrical and sourcing checks open |
 | 14R · [Revision D routing](rev-d-routing.md) | Four copper layers, two assembly views, inlet loss estimate and exception counts | AUX drop, clamp limits, clock loading, fit and supplier process open |
-| 14S · [D sourcing](rev-d-sourcing.md) | 451 factory placements reviewed, J10 fixture and readback checker specified | Exact selections, quotes, U4 stepping, lot and fixture evidence open |
+| 14S · [D sourcing](rev-d-sourcing.md) | 453 factory placements reviewed, J10 fixture and readback checker specified | Exact selections, quotes, U4 stepping, lot and fixture evidence open |
 | 15A · [NetBSD baseline](netbsd.md) | Pinned checkout, reference ports and monitor handoff reviewed. Unextended Unicorn 2.1.0 fails the PMOVE probe. See 15C | [Open](netbsd.md#bench-checks-open) |
 | 15B · [Cross-build](netbsd.md#15b-reference-build) | Built virt68k GENERIC. Host and ROM rejected its low address | [Open](netbsd.md#bench-checks-open) |
 | 15C · [Supervisor MMU](netbsd.md#15c-supervisor-emulation) | Linked page walks, remapping, write protection and restart through both bus fault frame formats | [Open](netbsd.md#bench-checks-open) |

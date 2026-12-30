@@ -26,8 +26,8 @@ class PlacementTests(unittest.TestCase):
                     for net in self.xml.findall("nets/net") for p in net.findall("node")}
         components = self.xml.findall("components/comp")
         self.assertEqual(len(self.board.GetFootprints()), len(components) + 4)
-        self.assertEqual(len(expected), 3072)
-        self.assertEqual(len(set(expected.values())), 757)
+        self.assertEqual(len(expected), 3087)
+        self.assertEqual(len(set(expected.values())), 760)
         actual = {}
         for c in components:
             ref = c.get("ref")
@@ -159,15 +159,15 @@ class PlacementTests(unittest.TestCase):
                 self.assertAlmostEqual(max(abs(x - 233), abs(y - 153)), 4.8965, places=5)
 
     def test_access(self):
-        # Coordinates on the original placement grid (10 mm in from left). Reserve the socket, straight lift,
+        # Coordinates on the original placement grid (20 mm from top). Reserve the socket, straight lift,
         # header and plug envelopes independently of KiCad courtyard DRC.
         outline = k.SHAPE_POLY_SET()
         self.assertTrue(self.board.GetBoardPolygonOutlines(outline))
         box = outline.BBox()
-        self.assertEqual((k.ToMM(box.GetWidth()), k.ToMM(box.GetHeight())), (220, 155))
+        self.assertEqual((k.ToMM(box.GetWidth()), k.ToMM(box.GetHeight())), (204, 155))
         for ref, x, y in [
             ("U1", 76, 57), ("U3", 12, 48), ("J2", 69, 9), ("J6", 194, 26),
-            ("J4", 172, 133.55), ("J5", 190, 125.5), ("J1", 150, 3),
+            ("J4", 171.8, 131.325), ("J5", 186.5, 125.5), ("J1", 150, 3),
             ("J3", 196, 93), ("J7", 171, 4), ("J8", 176, 12),
             ("JP1", 161, 5), ("JP2", 193, 112), ("JP3", 158, 19.5), ("JP4", 138.9, 9.85),
         ]:
@@ -178,8 +178,8 @@ class PlacementTests(unittest.TestCase):
             self.assertEqual(fp.GetOrientationDegrees(), 90 if ref in ("JP2", "J7", "J8") else 0)
         for owner, left, top, right, bottom in [
             ("J2", 5, 2, 133, 16), ("U1", 55, 36, 97, 78), ("U3", 7.62, 44.05, 31.62, 90.05),
-            ("J6", 181, 19.35, 200, 45.35), ("J4", 166, 130, 178, 135),
-            ("J5", 182, 117, 198, 135), ("J1", 147.25, 0.25, 155.3, 15.9),
+            ("J6", 181, 19.35, 200, 45.35), ("J4", 165.9, 126.7, 177.7, 135),
+            ("J5", 178.65, 117, 194.5, 135), ("J1", 147.25, 0.25, 155.3, 15.9),
             ("J3", 193.25, 90.25, 198.75, 108.45), ("J7", 168.25, 1.25, 186.45, 6.75),
             ("J8", 173.25, 9.25, 191.45, 14.75), ("JP1", 158.25, 2.25, 163.75, 10.29),
             ("JP2", 190.25, 109.25, 198.29, 114.75), ("JP3", 155.65, 17.15, 160.35, 24.39),
@@ -268,17 +268,17 @@ class PlacementTests(unittest.TestCase):
             # Compare the ink bounds, including rotated and mirrored references.
             self.assertLess(gap(pad), min(gap(other) for name, other in points.items()
                                           if name != ref and other.IsFlipped() == back), ref)
-            # The fixed 220 x 155 outline spans (50, 20) to (270, 175).
+            # The fixed 204 x 155 outline spans (60, 20) to (264, 175).
             x, y = location(pad)
             self.assertEqual(row["side"], "back" if back else "front")
-            self.assertAlmostEqual(float(row["from_left_mm"]), 270 - x if back else x - 50, places=3)
+            self.assertAlmostEqual(float(row["from_left_mm"]), 264 - x if back else x - 60, places=3)
             self.assertAlmostEqual(float(row["from_top_mm"]), y - 20, places=3)
             self.assertEqual(row["signal"], fp.GetValue())
             self.assertEqual(row["net"], pad.GetNetname())
 
     def test_passive_legends(self):
         # Only these crowded positions lack room for the second field.
-        short = set("C303 C6 C7 C23 R2 C8 C9 C32 C33 C39 C41 C101 C102 C106 C134 C172 C177 C183 C188 R1 R14 R17 R27 R39".split())
+        short = set("C303 C6 C7 C23 R2 C8 C9 C32 C33 C39 C41 C101 C102 C106 C134 C172 C177 C183 C188 R1 R14 R17 R27 R39 R41 R44 R45".split())
         for ref, fp in self.parts.items():
             if not re.fullmatch(r"(?:RN|R|C)\d+", ref):
                 continue
@@ -342,7 +342,7 @@ class PlacementTests(unittest.TestCase):
                     self.assertTrue(any(t.GetText() == "1" and
                                         hypot(location(t)[0]-x, location(t)[1]-y) < 5 for t in silk))
         legends = {" ".join(t.GetText().split()) for t in silk}
-        for phrase in ("SW1 RESET BOTH", "SW2 BOOTSEL HOLD AT RESET FOR RP USB BOOT",
+        for phrase in ("Thomas Stewart", "REV D", "J4 DATA", "J5 SD", "SW1 RESET BOTH", "SW2 BOOTSEL HOLD AT RESET FOR RP USB BOOT",
                        "JP1 RESET BOTH", "JP2 RP HOLD FIT TO STOP", "JP3 REMOTE RST FIT TO ENABLE",
                        "JP4 ROM WRITE FIT TO ARM", "USB 0 CONSOLE 1 MANAGEMENT",
                        "TEST ROM JP2 ONLY RUN ALL OPEN", "POWER OFF BEFORE CHANGING JUMPERS"):
@@ -447,13 +447,13 @@ class PlacementTests(unittest.TestCase):
                 rows = list(csv.DictReader(stream))
             with (dest / "supply-paths.csv").open() as stream:
                 taps = list(csv.DictReader(stream))
-        self.assertEqual(len(taps), 2 * (578 + 367 + 49 + 22 + 16))
-        for key, floor in {"GND_0.20mm": 578, "VCC_0.20mm": 355, "3V3_0.20mm": 48,
-                           "GND_0.50mm": 541, "VCC_0.50mm": 288, "3V3_0.50mm": 43,
+        self.assertEqual(len(taps), 2 * (575 + 367 + 49 + 22 + 16))
+        for key, floor in {"GND_0.20mm": 575, "VCC_0.20mm": 355, "3V3_0.20mm": 48,
+                           "GND_0.50mm": 538, "VCC_0.50mm": 288, "3V3_0.50mm": 43,
                            "/Supply/PD20_0.20mm": 16, "/Supply/PD20_0.50mm": 12,
                            "/Supply/IN20_0.20mm": 22, "/Supply/IN20_0.50mm": 22}.items():
             self.assertGreaterEqual(reach[key], floor, key)
-        self.assertEqual(len(rows), 1905)
+        self.assertEqual(len(rows), 1908)
         critical = [r for r in rows if r["net"].startswith("CLK.") or r["net"] in ("D24", "D25")]
         self.assertEqual(len(critical), 11)
         for row in critical:
@@ -475,7 +475,13 @@ class PlacementTests(unittest.TestCase):
         pair = usb_pair(self.board)
         self.assertAlmostEqual(pair["width_mm"], .17)
         self.assertAlmostEqual(pair["gap_mm"], .33)
-        self.assertGreater(pair["parallel_mm"], 5)
+        # The reversible connector breaks out near D1/D2, shortening
+        # the straight section. Check each contact including its stub.
+        self.assertAlmostEqual(pair["parallel_mm"], 1.435)
+        for orientation in ("A", "B"):
+            dm, dp = pair[orientation + "_mm"]
+            self.assertLess(max(dm, dp), 14)
+            self.assertLess(abs(dm - dp), 2)
         self.assertLess(pair["mismatch_mm"], 1)
         self.assertLess(max(pair["dm_mm"], pair["dp_mm"]), 14)
         self.assertLess(abs(pair["nominal_ohms"] - 90), 9)

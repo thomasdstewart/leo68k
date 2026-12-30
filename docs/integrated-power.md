@@ -1,9 +1,9 @@
 # Revision D · onboard USB-C power
 
 **14P–R · engineering hold. Do not fabricate, populate or energise.**
-Use one four-layer 220 × 155 mm motherboard. J9 takes a USB-C PD
+Use one four-layer 204 × 155 mm motherboard. J9 takes a USB-C PD
 charger offering **fixed 20 V at 3 A** and a 60 W C-to-C cable. J4
-Micro-B still carries [console and management](management.md). The
+USB-C carries [console and management](management.md). The
 68030 can start with J4 unplugged and JP2 fitted. Neither the RP2354B
 nor a separate power processor participates in startup.
 

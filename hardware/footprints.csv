@@ -40,7 +40,7 @@ C41,Capacitor_SMD:C_0805_2012Metric
 C49,Capacitor_SMD:C_1206_3216Metric
 C50,Capacitor_SMD:C_1210_3225Metric
 J3,Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical
-J4,Connector_USB:USB_Micro-B_Amphenol_10118193-0001LF_Horizontal
+J4,PD:USB4105
 J5,Connector_Card:microSD_HC_Hirose_DM3AT-SF-PEJM5
 J6,Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical
 J7,Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical

@@ -36,7 +36,7 @@ class SchematicTests(unittest.TestCase):
     def test_population_and_isolation(self):
         with Path("build/review/bom.csv").open() as f:
             bom = list(csv.DictReader(f))
-        self.assertEqual(len(bom), 553)
+        self.assertEqual(len(bom), 555)
         self.assertCountEqual([row["Refs"] for row in bom], self.parts)
         self.assertEqual(set(self.parts), set(self.pads))
         for row in bom:
@@ -187,9 +187,16 @@ class SchematicTests(unittest.TestCase):
         for i, net in enumerate(["1V1", "3V3", "AVREG"] + ["3V3"] * 11 + ["1V1"] * 3, 26):
             self.check_pins(f"C{i}", [net, "GND"])
         self.check_pins("J3", "3V3 SWCLK GND SWDIO RP_RUN GND")
-        self.check_pins("J4", "VBUS USB_DM USB_DP NC GND GND")
+        self.check_pins("J4", dict(zip(
+            "A1 A4 A5 A6 A7 A8 A9 A12 B1 B4 B5 B6 B7 B8 B9 B12 S1".split(),
+            ("GND VBUS DATA_CC1 USB_DP USB_DM NC VBUS GND "
+             "GND VBUS DATA_CC2 USB_DP USB_DM NC VBUS GND GND").split(), strict=True)))
+        for ref, pin, net in [("R65", "A5", "DATA_CC1"), ("R66", "B5", "DATA_CC2")]:
+            self.check_pins(ref, ["GND", net])
+            self.assertEqual(self.parts[ref].findtext("value"), "5.1k")
+            self.assertEqual(self.members[net], {("J4", pin), (ref, "2")})
         self.check_pins("U5", "NC VBUS GND USB_SENSE 3V3")
-        self.assertEqual(self.members["VBUS"], {("J4", "1"), ("U5", "2"), ("R45", "2"), ("D3", "1")})
+        self.assertEqual(self.members["VBUS"], {*(("J4", p) for p in ("A4", "A9", "B4", "B9")), ("U5", "2"), ("R45", "2"), ("D3", "1")})
         self.assertFalse({"VCC", "AUX", "CPU_RESET#", "MR#", "CLK.0"} & set(pins.values()))
         self.check_pins("J5", "DAT2 SD_CS# SD_TX 3V3 SD_CLK GND SD_RX DAT1 SD_CD# GND GND")
         self.check_pins("J6", "3V3 GND ESP_RX ESP_TX ESP_EN GND")
@@ -211,7 +218,7 @@ class SchematicTests(unittest.TestCase):
         for cap, value in (("C46", "100n"), ("C49", "10u")):
             self.check_pins(cap, "3V3 GND")
             self.assertEqual(self.parts[cap].findtext("value"), value)
-        for pin, contact, line, resistor in ((66, 2, "DM", "R46"), (67, 3, "DP", "R47")):
+        for pin, contact, line, resistor in ((66, "A7", "DM", "R46"), (67, "A6", "DP", "R47")):
             self.assertEqual(self.pads["U4"][str(pin)], line)
             self.check_pins(resistor, [line, "USB_" + line])
             self.assertEqual(self.pads["J4"][str(contact)], "USB_" + line)

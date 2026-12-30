@@ -1,6 +1,6 @@
 # USB management and recovery
 
-**Revision C engineering design.** J4 exposes the 68030 console on CDC 0
+**Revision D engineering design.** J4 exposes the 68030 console on CDC 0
 and RP2354B management on CDC 1. CDC 1 answers `?` and accepts `RESET 68030`.
 Flash programming uses a separate exclusive session. SD upload requires an explicit monitor grant. The [standalone diagnostic](rom.md) must still
 boot with U4 absent or JP2 fitted. Leave JP1, JP3 and JP4 open for this test.
@@ -20,17 +20,20 @@ A checksum detects damage. It does not authorise an image or a reset.
 
 ## USB port choice
 
-**14L decision. Keep J4 Micro-B for data and the separate panel
-USB-C inlet for power.** U4 uses a single USB controller and one
-D+/D− pair. J4 senses VBUS at GP47 via U5. A qualified [14K supply](usb-power.md)
-requires a fixed 20 V, 4 A PD contract and a marked 5 A cable.
+**Revision D uses two USB-C receptacles.** J4 on the south edge
+carries both CDC ports over one USB 2.0 pair. J9 on the north edge
+takes [fixed 20 V, 3 A PD power](integrated-power.md). They share
+ground. J4 uses A5 and B5 as independent sink inputs, with one
+5.1 kΩ pull-down each (R65 and R66). Leave SBU1/2 open. Tie A6/B6
+for D+ and A7/B7 for D−. The four J4 VBUS contacts feed D3, R45 and
+the U5 sense input for GP47 only. No high-voltage contract on J4.
 An ordinary PC can host J4 without supplying the rails. A suitable PD
 host could in principle do both over Type-C, but sharing would require
 PD and data role checks, new routing, protection and translation of
 VBUS sense. A charger alone has no console. Retain the independent
 16 MHz diagnostic with JP2 only and J4 unplugged.
 
-| Data option | Hardware and operation with the panel supply | Disconnect, binary traffic and recovery |
+| Data option | Hardware and operation with J9 power | Disconnect, binary traffic and recovery |
 | --- | --- | --- |
 | Composite J4, selected | One cable, existing U4 controller, two host ports. Open either or both. | Independent DTR and byte streams. Unplug loses both. Recover U4 at J4. |
 | Two data connectors | For simultaneous use add a second controller or USB–UART bridge, protection, routing and pins. UART0 and UART1 already serve other functions, so plan for a pin and firmware review. Open one device per cable. | Separate links simplify labelling but require two VBUS domains. Recover U4 over its native USB cable. A bridge alone cannot enter BOOTSEL. |
@@ -95,7 +98,7 @@ exclusive flash transport. SD and reset tests inject busy states, torn
 writes and stale sessions. Descriptor checks cover role and endpoint
 assignments. USB enumeration and real cable timing need hardware.
 
-**Bench open.** Observe J4.1, GP47, TP7, TP10, U3.31 and both host
+**Bench open.** Observe J4 VBUS, GP47, TP7, TP10, U3.31 and both host
 streams. With JP3 and JP4 open run a loopback payload containing every
 byte and command strings while polling status. Require exact echo,
 correct management replies, no reset or flash write and no port
@@ -122,7 +125,7 @@ sends commands on the same line it will use for write data.
 
 RN17.1 is the 3V3 common of eight 10 kΩ pull-ups. DAT1 and DAT2 are
 also biased high. J5.4 has 3V3, J5.6/.10/.11 have ground. C46 and C49
-provide 100 nF and 10 µF nominal nearby. J4.2/.3 reach U4.66/.67 via
+provide 100 nF and 10 µF nominal nearby. J4 A7/B7 and A6/B6 reach U4.66/.67 via
 R46/R47. The two CDC ports share that USB pair. J4 does not power the
 board. See [RP2350 release 9][rp] pp. 541, 1333–1334 and the
 [power budget](power.md#routed-distribution). Keep the 250 mA card

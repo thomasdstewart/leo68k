@@ -333,13 +333,14 @@ the board file. Allow 0.0994 mm outer dielectrics, relative permittivity
 1.60 mm nominal. This is a custom proposal. Require confirmation of finished
 thickness, etch, mask, copper and controlled impedance on the quote.
 
-R44 now clears the pair. From U4.66/.67 through R46/R47 and D1/D2 to
-J4.2/.3, all four nets stay on the front over sampled GND with no vias.
-Both traces are 0.17 mm wide. Their longest shared vertical run is
-5.185 mm with a 0.33 mm edge gap. Fanout, bends, clamps and the connector
-change the coupling. DM totals 12.684 mm and DP 13.539 mm excluding
-components. The mismatch falls from 2.04 to 0.856 mm, about 5.1 ps
-using 6 ps/mm.
+**Revision D USB-C update.** From U4.66/.67 through R46/R47
+and D1/D2 to J4 A7/B7 and A6/B6, the pair stays on the front without
+vias. The 0.17 mm traces have a 1.435 mm uninterrupted parallel
+vertical run at 0.33 mm edge gap. Total copper including the reversible
+contact links is 12.179 mm DM and 12.293 mm DP. The 0.114 mm
+difference compares copper totals. Paths to the A contacts measure
+12.179/10.517 mm and to B 9.587/11.418 mm (D−/D+). At 6 ps/mm, the largest skew estimate is 11 ps. Measure both orientations. The fanout,
+clamps and short branches change the coupling.
 
 The bare microstrip estimate in `HOLD.json` uses dimensions in mm.
 For height h, width w, copper thickness t, gap s and permittivity εr,
@@ -368,7 +369,7 @@ Compared the four copper plots, PTH and NPTH drill maps and both assembly
 views with the mask, paste and legends. The Gerbonara readback of
 `make plots` found 3,154 plated features and three non-plated locators.
 It warned about the KiCad absolute-coordinate G90 after the drill header.
-Verify the origin and the two J4 slots again on the final panel files.
+Verify the origin and the four J4 slots again on the final panel files.
 At 20 pixels/mm the nominal mask and legend images had no overlapping
 pixels on either face. This is a finite-resolution check. The nine
 U4 paste windows, pin-one mark and four indicator marks are visible.
@@ -416,4 +417,4 @@ and tolerances with each result.
 | With power disconnected, use the test point CSV on each face. Check TP2 against J1.1 and J1.3, TP3 against J1.5, TP4 against J1.7, TP25 against J1.2 and TP104 against C26.1. Check each remaining pad against its schematic net. Check access with the intended probe and fitted hardware. | All 98 labels uniquely identify the correct pad. No missing or mirrored numbers, obscured marks, probe slips or contact with adjacent copper. Verify continuity to an independent node on each accessible net. |
 | Check rails at TP2–4 and TP104 against local grounds using the [power sequence](schematic.md#bench-checks--open). Fit JP2. Deskew active probes at TP21–24, U1.E1, U188.1/.13, U129.2, U2.7, U134–136.11, U144.11 and U179.11. Repeat at both clock targets. | Meet all rail limits, period 40–80 ns, phases 19–61 ns, edges ≤4 ns and receiver skew ≤0.5 ns. |
 | Capture U1.M5/N4 and U124.2/.3 during alternating reads and writes. Account for probe load. Repeat the [RAM diagnostic](rom.md#bench-checks--open) with U4 held in reset, then absent. | ≤50 pF total per data net including ≤4 pF interconnect and probe. Meet the [bus timing limits](timing.md#bench-checks--open), zero contention, correct vectors and steady success LED after DRAM execution. |
-| On the agreed stack, measure the differential coupon by de-embedded TDR. Inspect U4.66/.67, R46/R47 and J4.2/.3 with a low-capacitance differential probe. Run sustained bidirectional full-speed USB traffic while toggling the bus. | Coupon 81–99 Ω, pass the full-speed eye mask at the applicable test plane, no errors or disconnects. Repeat [hot-plug and protection checks](power.md#bench-checks--open). |
+| On the agreed stack, measure the differential coupon by de-embedded TDR. Inspect U4.66/.67, R46/R47 and J4 A7/B7 and A6/B6 with a low-capacitance differential probe. Run sustained bidirectional full-speed USB traffic while toggling the bus. | Coupon 81–99 Ω, pass the full-speed eye mask at the applicable test plane, no errors or disconnects. Repeat [hot-plug and protection checks](power.md#bench-checks--open). |

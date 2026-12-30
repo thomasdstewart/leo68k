@@ -11,8 +11,8 @@ remain open. Only 14V can freeze a reviewed revision.
 | --- | --- | --- |
 | PCB Gerber | `HOLD/HOLD-Gerbers.zip` | 11 X2 layers and two separate metric drill files at ZIP root. Inspect CAM and confirm production files before processing. |
 | Assembly BOM | `HOLD/HOLD-BOM.csv` | Quantity per board. Select the exact MPN and code. Stop on any blank, mismatch, substitute or unapproved lot. |
-| Pick and place | `HOLD/HOLD-CPL.csv` | One file for both faces, matching all 451 factory references, including the socket at U3. |
-| **Never upload** | `design-bom.csv` | Full KiCad/Pages BOM, 553 schematic references including 98 test pads. Also keep quotes, drawings, settings and checksums outside the Gerber ZIP. |
+| Pick and place | `HOLD/HOLD-CPL.csv` | One file for both faces, matching all 453 factory references, including the socket at U3. |
+| **Never upload** | `design-bom.csv` | Full KiCad/Pages BOM, 555 schematic references including 98 test pads. Also keep quotes, drawings, settings and checksums outside the Gerber ZIP. |
 
 The [assembly drawing](../leo68k-assembly.pdf), [copper](../leo68k-board.pdf),
 [mounting pattern](../mounting.svg) and local `HOLD/U1-spacer.svg` are
@@ -34,16 +34,16 @@ on 2026-12-29 UTC. Numbers refer to the PCB order instructions.
 | Item | Selection and review |
 | --- | --- |
 | 2–3, 5–6, 8, 11, 13, 15 | New KiCad order. One design. No native files or instructions inside ZIP. Accept base material marks. Compare actual production files to the drawings, including mirroring and inner pours. Use remarks below. The web preview alone is insufficient. |
-| 7, 12, 14, 16–18 | Single rectangular 220 × 155 mm delivery. One closed GM1 profile, 0.05 mm plotted line on the nominal centreline. Confirm routing on centre instead of the suggested 0.15 mm line. No internal cutouts, edge plating, blind milling or customer panel. Neither the ≤50 × 50 nor >200 × 250 mm size case applies when rotated. |
+| 7, 12, 14, 16–18 | Single rectangular 204 × 155 mm delivery. One closed GM1 profile, 0.05 mm plotted line on the nominal centreline. Confirm routing on centre instead of the suggested 0.15 mm line. No internal cutouts, edge plating, blind milling or customer panel. Neither the ≤50 × 50 nor >200 × 250 mm size case applies when rotated. |
 | 10 | FR-4, 1.6 mm, ENIG. Select **1 oz finished on every layer** including both inner layers (default 0.5 oz). F.Cu, In1 ground, In2 supplies and crossings, B.Cu. Obtain dielectric, foil, impedance and tolerance approval against the [USB model](../../docs/layout.md#usb-pair). No three-layer processing. |
-| 4, 7, 20 | Absolute metric decimal Excellon. PTH includes both rounded J4 G85 slots, 0.50 × 1.20 mm, ratio 2.4. NPTH includes four Ø3.4 mounts and three J2 locators and two J9 locators. Also verify four J9 plated slots (0.60 × 1.40 or 1.70 mm). Confirm finished holes and retention for U1, J2 and U3 before ordering. |
+| 4, 7, 20 | Absolute metric decimal Excellon. Check four plated G85 slots per USB-C socket (0.60 × 1.40 or 1.70 mm). NPTH includes four Ø3.4 mounts, three J2 locators and two Ø0.65 locators per USB-C socket. Confirm finished holes and retention for U1, J2 and U3 before ordering. |
 | 1, 19 | Green mask both sides, 1:1 openings, request ≥0.10 mm bridges. Inspect both masks, webs and via coverage. White legends clipped to openings. Supply top and bottom paste for SMT. Avoid paste on probes, sockets and hand-solder lands. |
-| 9 | **HOLD**. Nominal text strokes ≥0.15 mm. 880 visible text entries in `HOLD/silk-review.csv` are 0.80–0.94 mm high against 1 mm guidance. Revise or approve printed samples, letter spacing, logo detail, mask clipping and 98 probe labels on both faces. |
+| 9 | **HOLD**. Nominal text strokes ≥0.15 mm. 881 visible text entries in `HOLD/silk-review.csv` are 0.80–0.94 mm high against 1 mm guidance. Revise or approve printed samples, letter spacing, logo detail, mask clipping and 98 probe labels on both faces. |
 | Capability and cancellation checks | 0.10 mm track/clearance against 0.09 mm multilayer. Select surcharge for 0.15/0.30 mm through vias, tent both sides pending CAM. **HOLD** for 0.22 mm QFN lands against 0.25 mm published minimum and 848 via [registration risks](../../docs/fabrication.md#via-edges-and-paste). Require CAM approval or redesign. Verify actual drill, annulus, stencil, mask and via fill/cap choices before acceptance. |
 
 **Proposed remarks after resolution**
 
-> Require solder mask bridges and the six plated J4/J9 slots in PTH. Keep nine
+> Require solder mask bridges and the eight plated J4/J9 slots in PTH. Keep eleven
 > NPTH holes unplated. Confirm four 35 µm copper layers, via treatment,
 > QFN lands and finished holes against the approved drawings. Stop for
 > deviations. Return panel, drill, stencil and production plots for approval.
@@ -74,7 +74,7 @@ on 2026-12-29 UTC. Use CSV as allowed by the file specifications.
 4. Verify factory preview against `HOLD/pickups.csv`, `HOLD/origin-review.csv`
    and pin 1 on the assembly drawing. Check all 91 SMT bounding-box offsets.
    Use absolute mm, Y up, degrees CCW, no mirroring or vendor rotation
-   corrections. Top 267, bottom 184. Same-face centre separation ≥1.46 mm.
+   corrections. Top 267, bottom 186. Same-face centre separation ≥1.46 mm.
    **HOLD** for the 0.2 mm guidance across faces. U165/U148, U192/U191 and
    U200/U190 coincide in XY on opposite sides. Obtain acceptance for the
    combined CPL. Never move a coordinate to defeat a parser check.

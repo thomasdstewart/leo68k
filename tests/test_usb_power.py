@@ -22,7 +22,7 @@ class PD(unittest.TestCase):
         tree = ElementTree.parse(j.REVIEW / "netlist.xml")
         vbus = tree.find(".//net[@name='/IO/VBUS']")
         self.assertEqual({(p.get("ref"), p.get("pin")) for p in vbus},
-                         {("J4","1"), ("D3","1"), ("R45","2"), ("U5","2")})
+                         {*(("J4", p) for p in ("A4", "A9", "B4", "B9")), ("D3","1"), ("R45","2"), ("U5","2")})
 
     def test_wiring(self):
         rows = j.read(j.HW / "pd-wiring.csv")

@@ -168,6 +168,7 @@ def usb_pair(board):
     lengths = Counter()
     runs = {"USB_DM": [], "USB_DP": []}
     widths = set()
+    links = {}
     for track in board.GetTracks():
         signal = track.GetNetname().removeprefix("/IO/")
         if signal not in ("DM", "DP", "USB_DM", "USB_DP"):
@@ -178,6 +179,9 @@ def usb_pair(board):
         lengths[signal] += k.ToMM(track.GetLength())
         x, y = k.ToMM(track.GetStart())
         u, v = k.ToMM(track.GetEnd())
+        if signal in runs:
+            for a, b in (((x, y), (u, v)), ((u, v), (x, y))):
+                links.setdefault((signal, a), []).append((b, k.ToMM(track.GetLength())))
         if signal in runs and x == u:
             runs[signal].append((x, min(y, v), max(y, v)))
     if len(widths) != 1 or len(lengths) != 4:
@@ -200,7 +204,26 @@ def usb_pair(board):
     z0 = 87 / math.sqrt(er + 1.41) * math.log(5.98 * h / (.8 * width + t))
     zdiff = 2 * z0 * (1 - .48 * math.exp(-.96 * gap / h))
     dm, dp = (lengths[s] + lengths["USB_" + s] for s in ("DM", "DP"))
-    return dict(dm_mm=round(dm, 4), dp_mm=round(dp, 4), mismatch_mm=round(abs(dm - dp), 4),
+    def path(line, resistor, pin):
+        def centre(ref, number):
+            return k.ToMM(board.FindFootprintByReference(ref).FindPadByNumber(number).GetPosition())
+
+        target = centre("J4", pin)
+        pending = [(centre(resistor, "2"), lengths[line])]
+        seen = set()
+        while pending:
+            point, length = pending.pop()
+            if point == target:
+                return round(length, 4)
+            if point in seen:
+                continue
+            seen.add(point)
+            pending.extend((other, length + span) for other, span in links["USB_" + line, point])
+        raise ValueError(f"No continuous {line} path to J4.{pin}")
+
+    contacts = {side + "_mm": (path("DM", "R46", side + "7"), path("DP", "R47", side + "6"))
+                for side in ("A", "B")}
+    return dict(**contacts, dm_mm=round(dm, 4), dp_mm=round(dp, 4), mismatch_mm=round(abs(dm - dp), 4),
                 parallel_mm=round(parallel, 4), gap_mm=round(gap, 4), width_mm=width,
                 nominal_ohms=round(zdiff, 2))
 

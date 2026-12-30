@@ -518,14 +518,20 @@ class Board(Drawing):
             self.pull(39 + i, 42 + 52 * (i % 3), 236 + i // 3 * 11, net, "GND", "4.7k")
         for i, bus in enumerate(("REPLY", "WD")):
             self.pack(15 + i, 200 + i * 52, 236, "GND", [f"{bus}{j}" for j in range(8)])
+        contacts = "A1 A4 A5 A6 A7 A8 A9 A12 B1 B4 B5 B6 B7 B8 B9 B12 S1".split()
         self.part(
-            "J4", "USB-Micro-B", 306, 236, "VBUS DM DP ID GND SH", "pppppp", "VBUS USB_DM USB_DP NC GND GND"
+            "J4", "USB4105-GF-A", 306, 233, contacts, "p" * len(contacts),
+            "GND VBUS DATA_CC1 USB_DP USB_DM NC VBUS GND "
+            "GND VBUS DATA_CC2 USB_DP USB_DM NC VBUS GND GND",
+            numbers=contacts, symbol="PD_USB4105-GF-A",
         )
+        self.pull(65, 360, 234, "DATA_CC1", "GND", "5.1k")
+        self.pull(66, 360, 244, "DATA_CC2", "GND", "5.1k")
         self.part("U5", "SN74LVC1G17DBV", 396, 236, "NC A GND Y VCC", "nivov", "NC VBUS GND USB_SENSE 3V3")
         self.cap(45, 420, 249, "3V3")
-        self.pull(45, 371, 249, "VBUS", "GND", "100k")
-        self.two("R46", "27", 289, 249, "DM", "USB_DM")
-        self.two("R47", "27", 330, 249, "DP", "USB_DP")
+        self.pull(45, 376, 253, "VBUS", "GND", "100k")
+        self.two("R46", "27", 300, 294, "DM", "USB_DM")
+        self.two("R47", "27", 366, 294, "DP", "USB_DP")
         self.note(
             17,
             259,

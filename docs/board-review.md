@@ -41,12 +41,12 @@ Use the same front 0603 footprint for all four. Reserve the following
 clear top window and keep the new resistors outside it or on the back.
 
 ```text
-        X=53                                 X=75
-Y=129     +------------------------------------+
-Y=131     |  5V        RESET     HALT    STATUS|
-          |  55          61       67       73  |
-Y=133     +------------------------------------+
-Y=135   ---------------- south edge ---------------
+        X=43                                 X=65
+Y=149     +------------------------------------+
+Y=151     |  5V        RESET     HALT    STATUS|
+          |  45          51       57       63  |
+Y=153     +------------------------------------+
+Y=155   ---------------- south edge ---------------
 ```
 
 [Kento PDF p. 2](../datasheets/kento-0603r.pdf) specifies 1.6 × 0.8 × 0.6

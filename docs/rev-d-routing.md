@@ -1,7 +1,7 @@
 # Revision D routing and inspection
 
 **14R · Engineering hold.** Use the [D review files](https://github.com/thomasdstewart/leo68k/blob/main/hardware/rev-d/README.md)
-for this 220 × 155 mm four-layer board. The [D worksheet](../hardware/jlcpcb/README.md) covers the main KiCad project.
+for this 204 × 155 mm four-layer board. The [D worksheet](../hardware/jlcpcb/README.md) covers the main KiCad project.
 Do not order, populate or energise either revision.
 
 ## Key findings
@@ -13,9 +13,13 @@ Do not order, populate or energise either revision.
 - [Copper](../hardware/leo68k-board.pdf)
   runs front, ground, power, back viewed from above. The
   [assembly drawing](../hardware/leo68k-assembly.pdf)
-  shows each face from outside. The board has 557 footprints. All 18,601
-  C tracks and vias match after translation. D adds 486 segments and 196
-  vias. KiCad 9.0.2 finds zero ERC messages, open connections, parity
+  shows each face from outside. The board has 559 footprints.
+  The narrower profile removes 10 mm west and 6 mm east. J5 and its
+  decoupling move west 3.5 mm. J4 changes to USB-C, with two new
+  [Rd resistors](management.md#usb-port-choice) on the back. Retain U4
+  and the dense fanout at the original coordinates. The Leo logo moves
+  6 mm east, above the KiCad OSHW symbol. This mark makes no certification claim.
+  KiCad 9.0.2 finds zero ERC messages, open connections, parity
   issues and DRC violations after refill. The generator saves and reloads
   the routed board before filling so the inner planes clear the new vias.
   A separate check of the saved polygons passed all 16,391 comparisons
@@ -170,12 +174,11 @@ produce the per-item reports. Dimensions are nominal.
   TP21's reference moved clear of R317. Require three asymmetric,
   non-collinear fiducials per panel face, rail clearance around J9,
   and approval of local alignment at U4. None are provided on the board.
-- **Access.** The four centres are (5,5), (215,5), (5,150), (215,150).
-  Keep the Ø8 mm hardware sweep clear on both sides. Add 20 mm to C
-  board-relative Y for inherited logic, connectors and probes. Recheck
+- **Access.** The four centres are (4.6,17.65), (199,17.65), (4.6,150), (199,150).
+  Keep the Ø8 mm hardware sweep clear on both sides. Subtract 10 mm from C board-relative X and add 20 mm to Y for inherited logic, connectors and probes. Recheck
   the [socket, J2 latch and J6 antenna exclusions](mechanical.md).
-  J9 faces north at X 32. Leave the plug and strain relief envelope open.
-  J10 starts at (20,8) with 2.54 mm pitch toward the south. Allow vertical
+  J9 faces north at X 22. Leave the plug and strain relief envelope open.
+  J10 starts at (10,8) with 2.54 mm pitch toward the south. Allow vertical
   fixture access before installation. Reserve underside space for R317,
   D301–303 and TP21. Obtain mating and enclosure drawings before drilling.
 
@@ -202,7 +205,7 @@ breaker. The 68 other new parts beside J9 and J10 carry their references
 and, except for C303 and D301–303, their values. Check the BOM for ratings
 and tolerances. The 0.8 mm letters and 0.15 mm strokes match the logic
 section. This adds 140 texts below the 1 mm guidance, bringing the
-supplier review to 880. Clearance alone cannot guarantee a readable print.
+supplier review to 881. Clearance alone cannot guarantee a readable print.
 
 **First article, open.** With power off, compare both faces against the
 drawing under magnification. Check each of the 78 locations, especially

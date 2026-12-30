@@ -95,17 +95,17 @@ class Indicators(unittest.TestCase):
         self.assertTrue(self.board.GetBoardPolygonOutlines(outline))
         box = outline.BBox()
         ox, oy = k.ToMM(box.GetOrigin())
-        self.assertEqual((ox, oy), (50, 20))
-        for i, x in enumerate((73, 55, 61, 67), 1):
+        self.assertEqual((ox, oy), (60, 20))
+        for i, x in enumerate((63, 45, 51, 57), 1):
             fp = self.parts[f"LED{i}"]
             self.assertFalse(fp.IsFlipped())
             self.assertEqual(location(fp), (ox+x, oy+151))
             self.assertLess(self.pad(f"LED{i}", 1)[0], self.pad(f"LED{i}", 2)[0])
-        self.assertEqual(location(self.parts["J8"]), (ox+186, oy+32))
-        left, top, right, bottom = 53, 149, 75, 153
+        self.assertEqual(location(self.parts["J8"]), (ox+176, oy+32))
+        left, top, right, bottom = 43, 149, 65, 153
         # Kento maximum body and 0.21 mm registration budget, aperture at most 2 mm above it, ±25° on both axes.
         spread = 2 * tan(radians(25))
-        for x in (55, 61, 67, 73):
+        for x in (45, 51, 57, 63):
             self.assertGreater(min(x-left, right-x), .85 + .21 + spread)
             self.assertGreater(min(151-top, bottom-151), .45 + .21 + spread)
         for ref, fp in self.parts.items():

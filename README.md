@@ -7,8 +7,8 @@ leo68k is a homebrew Motorola 68030 computer for NetBSD. Standard 74-series logi
 **First test** — Hold the RP2354B southbridge in reset. The 68030 must still fetch its reset vectors, test all 32 MiB of DRAM and run code from RAM. A local LED shows the result. Run `make bringup` to exercise the [test ROM](docs/rom.md) against the [board models](docs/bringup.md) without hardware.
 
 **Revision D is a single motherboard.** The [onboard USB-C supply](docs/integrated-power.md)
-uses a 60 W charger offering fixed 20 V at 3 A on J9. J4 carries console
-and management data. The four-layer board is 220 × 155 mm. The [power routing and inspection](docs/rev-d-routing.md) are complete offline.
+uses a 60 W charger offering fixed 20 V at 3 A on J9. J4 USB-C carries console
+and management data. The four-layer board is 204 × 155 mm. The [power routing and inspection](docs/rev-d-routing.md) are complete offline.
 Electrical and assembly qualification remain open. The KiCad project, drawings and [sourcing review](docs/rev-d-sourcing.md) now describe D.
 
 **Fabrication on hold.** Read the [JLCPCB review and release checklist](docs/fabrication.md) before ordering. The socket, power, signal integrity and sourcing reviews remain open.
@@ -40,7 +40,7 @@ concurrent I/O. Fabrication remains on hold.
 - Start with an RC25 at 16 MHz. Aim for 25 MHz. The RC25 covers both nominal speeds. Allow for tolerance and jitter so no cycle is shorter than 40 ns. The RC33, RC40 and RC50 have higher minimum clocks. Omit the FPU on the first board.
 - Build the northbridge from standard 74-series parts. No FPGA, CPLD or GAL. Each control signal can be traced on the schematic and probed on the board.
 - Keep the CPU clock, reset circuit, flash and DRAM refresh independent of the southbridge.
-- Revision D uses four layers on a 220 × 155 mm board. Plan for double-sided SMT assembly.
+- Revision D uses four layers on a 204 × 155 mm board. Plan for double-sided SMT assembly.
 
 ## Architecture
 
@@ -296,7 +296,7 @@ The northbridge splits into 26 [DRAM controller](docs/dram.md) packages, 16 for 
 
 ### Other components
 
-The schematic has **455 component positions** plus 98 probes. Of these, 424 SMT and 27 through-hole positions are proposed for factory assembly. Fit the CPU contacts and SIMM socket locally and leave J1 and J10 bare. The 334 positions outside the IC table comprise 186 capacitors, 94 resistors, 18 resistor networks, two inductors, seven diodes, four LEDs, ten connector or fixture positions, four jumper headers, five MOSFETs, two switches and two clock sources.
+The schematic has **457 component positions** plus 98 probes. Of these, 426 SMT and 27 through-hole positions are proposed for factory assembly. Fit the CPU contacts and SIMM socket locally and leave J1 and J10 bare. The 336 positions outside the IC table comprise 186 capacitors, 96 resistors, 18 resistor networks, two inductors, seven diodes, four LEDs, ten connector or fixture positions, four jumper headers, five MOSFETs, two switches and two clock sources.
 
 | Reference | Part or connection | Assembly notes |
 | --- | --- | --- |
@@ -309,7 +309,7 @@ The schematic has **455 component positions** plus 98 probes. Of these, 424 SMT 
 | J1, J10 | Bare test pads and programming holes | Rail measurement and [U300 programming](docs/rev-d-sourcing.md). Never supply power here. |
 | J9 | [USB-C PD inlet](docs/integrated-power.md) | Fixed 20 V at 3 A |
 | J3, J8 | SWD and panel headers | Check keying and cable clearance |
-| J4, J5 | Micro-USB B and microSD sockets | Console and storage |
+| J4, J5 | USB-C (USB 2.0) and microSD sockets | Console and storage |
 | J6, J7 | ESP32-C3 and [DS3231][rtc] headers | External Wi-Fi and RTC modules |
 
 Sockets, individual contacts and plug-in modules share the listed positions. See the [mechanical review](docs/mechanical.md) before sourcing them.

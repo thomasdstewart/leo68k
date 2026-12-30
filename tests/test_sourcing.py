@@ -14,7 +14,7 @@ class Sourcing(unittest.TestCase):
             totals[status] += len(refs)
             if status == "select and quote":
                 self.assertIsNone(qty)
-        self.assertEqual(totals, {"stock": 408, "preorder": 22, "customer supply": 7,
+        self.assertEqual(totals, {"stock": 410, "preorder": 22, "customer supply": 7,
                                   "HOLD for A3+ stepping evidence": 1, "select and quote": 13})
         self.assertEqual(set(result["2N7002"][1]), {"Q1", "Q300", "Q301", "Q302", "Q303"})
         self.assertEqual(result["DS1009-32AT1WX-0A2"][1], ["U3"])
@@ -22,7 +22,7 @@ class Sourcing(unittest.TestCase):
     def test_footprint_and_grade(self):
         rows = read(SOURCE / "jlcpcb.csv")
         parts = index(rows)
-        self.assertEqual(len(parts), 453)
+        self.assertEqual(len(parts), 455)
         with self.assertRaises(ValueError):
             index(rows + rows[:1])
         for ref, code in {"J9": "C3020560", "D301": "C523793", "D302": "C3712135",

@@ -5,8 +5,8 @@ from math import hypot
 import re
 
 
-# Absolute KiCad coordinates. The front upper left is (50, 20).
-MOUNTS = {"H1": (55, 25), "H2": (265, 25), "H3": (55, 170), "H4": (265, 170)}
+# Absolute KiCad coordinates. The front upper left is (60, 20).
+MOUNTS = {"H1": (64.6, 37.65), "H2": (259, 37.65), "H3": (64.6, 170), "H4": (259, 170)}
 
 
 def spacer_svg(cpu):
@@ -59,10 +59,11 @@ def check_drills(kind, data):
     if kind == "NPTH":
         expected = Counter([(1.63, 73.12, -49), (1.63, 129, -49), (2.41, 184.88, -49)])
         expected.update((.65, x, -26.28) for x in (79.11, 84.89))
+        expected.update((.65, x, -168.72) for x in (228.91, 234.69))
         expected.update((3.4, x, -y) for x, y in MOUNTS.values())
         if hits != expected:
             raise ValueError("Check J2 locating holes and M3 standoffs")
     else:
         counts = Counter(d for d, x, y in hits.elements())
-        if (counts[.61], counts[1.02], counts[.85], data.count(b"G85")) != (128, 72, 32, 6):
+        if (counts[.61], counts[1.02], counts[.85], data.count(b"G85")) != (128, 72, 32, 8):
             raise ValueError("Check U1, J2 and U3 plated holes and J4/J9 slots")

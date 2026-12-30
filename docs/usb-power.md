@@ -257,7 +257,7 @@ host execution of the same state logic. Test cases include bad offers,
 missing contract, stale charge, precharge timeout, missing clock,
 startup with the bus enabled, successful release, protection failure,
 unplug, brownout, clock or rail failure during operation and recovery
-inhibition. A netlist check confines J4 VBUS to J4.1, D3.1, U5.2 and
+inhibition. A netlist check confines J4 VBUS to J4 VBUS, D3.1, U5.2 and
 R45.2. This checks topology only. The tests use synthetic samples.
 They cannot establish regulator stability, analog protection response,
 PD interoperability, ADC accuracy, clock quality or true ride-through.

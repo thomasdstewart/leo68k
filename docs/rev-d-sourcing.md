@@ -17,13 +17,13 @@ Run `python3 -m scripts.sourcing` for the exceptions and target quantities.
 
 | Per board | Disposition |
 | --- | --- |
-| 408 | Listed stock covers the [planning allowance](qualification.md#procurement), including J5. U302 has only seven listed for six required including loss. |
+| 410 | Listed stock covers the [planning allowance](qualification.md#procurement), including J5. U302 has only seven listed for six required including loss. |
 | 22 | Preorder or quote. Nineteen logic ICs plus R306, R312 and L300. Check minimum buys before accepting any reel. |
 | 7 | Obtain exact SN74AS27D and SN74AHCT164PWR by global sourcing or consignment. Allow 22 and 17 respectively for the lot including two spare of each. |
 | 1 | U4 requires RP2354B A3+ evidence before allocation. Never accept the catalogue code as stepping evidence. |
 | 13 | No verified ordering code. Obtain selections and engineering approval for the seven lines below. |
 
-The 451 factory placements include 424 SMT, 27 through-hole and the U3
+The 453 factory placements include 426 SMT, 27 through-hole and the U3
 socket within that through-hole count. The remaining two positions use
 local U1 contacts and J2 socket. Install the CPU, SIMM and programmed
 flash locally. Leave J1 and J10 empty. The 98 probes and four mounting
@@ -47,7 +47,7 @@ interfaces and omits the mounting holes.
   Check biased capacitance and temperature for all ceramics. C300 is
   1210, 50 V. C303 and C318 are C0G. See the
   [regulator limits and data sheet pages](integrated-power.md#startup-clock-and-reset).
-- **Inlet.** Check J9 USB4105-GF-A shell stakes, cutout and plug access.
+- **Inlet.** Check J4 and J9 USB4105-GF-A shell stakes, cutout and plug access.
   Specify a certified C-to-C cable rated at least 60 W / 3 A and a source
   offering fixed 20 V at 3 A. Confirm both orientations under load.
   U300 requires QFN24 with exposed pad, U301 RPW0010A and U302 NDY0011A.
@@ -67,7 +67,7 @@ interfaces and omits the mounting holes.
   U3 finished holes and extraction access before solder. Continue the
   [lot checks](qualification.md#bench-checks--open) for U4 and L1.
   Qualify 91 placement origins, the three back-to-back pairs, 848 via
-  risks and 880 small legends in 14U. Require written approval of any
+  risks and 881 small legends in 14U. Require written approval of any
   alternative after electrical, timing, thermal and mechanical review.
 
 ## J10 fixture and acceptance

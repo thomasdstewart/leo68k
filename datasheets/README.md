@@ -81,7 +81,7 @@ during logic selection. Use the TI timing tables for the specified parts.
 | --- | --- | --- |
 | U3 socket | [Connfly DS1009 Rev E, sheet 1](connfly-ds1009.pdf) | [C72122](https://datasheet.lcsc.com/datasheet/pdf/cb94649168049d5a90f7149b00f487b4.pdf) |
 | L1 | [Abracon Rev A, pp. 1, 4](abracon-aota-b201610s3r3.pdf) | [C42411119](https://datasheet.lcsc.com/datasheet/pdf/0ca6a1bbc70fd13a89f7695ff7dd8558.pdf) |
-| J4 | [Amphenol 10118193 Rev D, sheet 1](amphenol-10118193.pdf) | [C132562](https://datasheet.lcsc.com/datasheet/pdf/e66f53a99cd8329977b73e801769fa25.pdf) |
+| Archived C J4 | [Amphenol 10118193 Rev D, sheet 1](amphenol-10118193.pdf) | [C132562](https://datasheet.lcsc.com/datasheet/pdf/e66f53a99cd8329977b73e801769fa25.pdf) |
 | J5 | [Hirose DM3AT, pp. 2–4](hirose-dm3.pdf) | [C114218](https://datasheet.lcsc.com/datasheet/pdf/ed7c38214cbd45158a701879217600e9.pdf) |
 | U1 | [Mill-Max 1001-0-15-15-32-14-04-0, pp. 1–5](mill-max-1001.pdf) | [Publisher](https://www.mill-max.com/products/datasheet/1001015153214040?ds=4k3xxAY6r1_MIzO5IOFVThFAllJXwI2I04dysFGjlrs) |
 | U1 comparison | [Mill-Max 510-93-128-13-041001, pp. 2–4](mill-max-510-128.pdf) | [Publisher](https://www.mill-max.com/products/datasheet/5109312813041001?ds=w1iVhIPMf_oydvZlnRp9NPFBBgtt9mEdVimD0BRmWW8) |

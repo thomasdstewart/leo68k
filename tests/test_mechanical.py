@@ -79,10 +79,10 @@ class Mechanical(unittest.TestCase):
         self.assertLess(8.98, 9.14)
 
     def test_reject_wrong_locator_drill(self):
-        data = (b"T4C0.650\nT4\nX79.11Y-26.28\nX84.89Y-26.28\nT1C1.630\nT2C2.410\nT1\nX73.12Y-49.0\nX129.0Y-49.0\n"
-                b"T2\nX184.88Y-49.0\nT3C3.400\nT3\nX55Y-25\nX265Y-25\nX55Y-170\nX265Y-170\n")
+        data = (b"T4C0.650\nT4\nX79.11Y-26.28\nX84.89Y-26.28\nX228.91Y-168.72\nX234.69Y-168.72\nT1C1.630\nT2C2.410\nT1\nX73.12Y-49.0\nX129.0Y-49.0\n"
+                b"T2\nX184.88Y-49.0\nT3C3.400\nT3\nX64.6Y-37.65\nX259Y-37.65\nX64.6Y-170\nX259Y-170\n")
         check_drills("NPTH", data)
-        for edit in (data.replace(b"3.400", b"3.200"), data.replace(b"X55Y-25", b"X56Y-25"),
+        for edit in (data.replace(b"3.400", b"3.200"), data.replace(b"X64.6Y-37.65", b"X56Y-25"),
                      data.replace(b"T2\n", b"T1\n"), data.replace(b"X129.0Y-49.0\n", b""),
                      data + b"X184.88Y-49.0\n"):
             with self.assertRaisesRegex(ValueError, "J2"):
@@ -140,9 +140,9 @@ class Mechanical(unittest.TestCase):
     def test_card_and_usb(self):
         usb, card = self.parts["J4"], self.parts["J5"]
         slots = [p for p in usb.Pads() if p.GetAttribute() == k.PAD_ATTRIB_PTH]
-        self.assertCountEqual([offset(p) for p in slots], [(-3.3, 0), (3.3, 0)])
+        self.assertCountEqual([offset(p) for p in slots], [(x, y) for x in (-4.32, 4.32) for y in (-3.105, 1.075)])
         for p in slots:
-            self.assertEqual(k.ToMM(p.GetDrillSize()), (1.2, .5))
+            self.assertEqual(k.ToMM(p.GetDrillSize()), (.6, 1.7 if offset(p)[1] < 0 else 1.4))
             self.assertEqual(p.GetNetname(), "GND")
         for i in range(1, 9):
             x, y = offset(card.FindPadByNumber(str(i)))
@@ -154,28 +154,29 @@ class Mechanical(unittest.TestCase):
         self.assertEqual(len(card.Zones()), 5)
         self.assertTrue(all(z.GetDoNotAllowTracks() and z.GetDoNotAllowVias() for z in card.Zones()))
 
-    def test_standoff_strips(self):
-        self.assertEqual(MOUNTS, {"H1": (55, 25), "H2": (265, 25),
-                                  "H3": (55, 170), "H4": (265, 170)})
+    def test_standoff_clearance(self):
+        self.assertEqual(MOUNTS, {"H1": (64.6, 37.65), "H2": (259, 37.65),
+                                  "H3": (64.6, 170), "H4": (259, 170)})
         self.assertEqual({r for r in self.parts if r.startswith("H")}, set(MOUNTS))
         for ref, centre in MOUNTS.items():
             hole = self.parts[ref]
             pad, = hole.Pads()
-            self.assertEqual(k.ToMM(pad.GetPosition()), centre)
+            for actual, target in zip(k.ToMM(pad.GetPosition()), centre):
+                self.assertAlmostEqual(actual, target, places=5)
             self.assertEqual(k.ToMM(pad.GetDrillSize()), (3.4, 3.4))
             self.assertEqual(pad.GetAttribute(), k.PAD_ATTRIB_NPTH)
             self.assertFalse(pad.GetNetname())
             self.assertEqual(k.ToMM(pad.GetLocalClearance()), 2.3)
             for flag in (k.FP_BOARD_ONLY, k.FP_EXCLUDE_FROM_POS_FILES, k.FP_EXCLUDE_FROM_BOM):
                 self.assertTrue(hole.GetAttributes() & flag)
-        # Entire 10 mm strips, both faces and inner planes. The 8 mm
+        # Check both faces and the copper envelope. The 8 mm
         # service cylinders and printed rings must fit with room to spare.
         for item in [*self.board.GetTracks(), *self.board.Zones(), *self.board.GetPads()]:
             if isinstance(item, k.PAD) and item.GetParentFootprint().GetReference() in MOUNTS:
                 continue
             box = item.GetBoundingBox()
             self.assertGreaterEqual(k.ToMM(box.GetLeft()), 60)
-            self.assertLessEqual(k.ToMM(box.GetRight()), 260)
+            self.assertLessEqual(k.ToMM(box.GetRight()), 264)
         boxes = [fp.GetBoundingBox(False, False) for r, fp in self.parts.items() if r not in MOUNTS]
         boxes += [g.GetBoundingBox() for g in self.board.GetDrawings()
                   if g.GetLayer() in (k.F_SilkS, k.B_SilkS)]
@@ -245,7 +246,7 @@ class Mechanical(unittest.TestCase):
         self.assertTrue(target.HitTest(point))
 
     def test_usb_clamps(self):
-        for ref, signal, pin in [("D1", "USB_DM", 2), ("D2", "USB_DP", 3), ("D3", "VBUS", 1)]:
+        for ref, signal, pin in [("D1", "USB_DM", "B7"), ("D2", "USB_DP", "A6"), ("D3", "VBUS", "A4")]:
             io, gnd = (self.parts[ref].FindPadByNumber(n) for n in ("1", "2"))
             source = self.parts["J4"].FindPadByNumber(str(pin))
             self.assertEqual(io.GetNetname(), "/IO/" + signal)

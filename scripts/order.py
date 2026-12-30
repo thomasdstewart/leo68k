@@ -95,8 +95,8 @@ def generate(root):
         if digest(HW / f"leo68k-{pdf}.pdf") != digest(Path(f"build/review/{source}.pdf")):
             raise ValueError("Refresh drawings with make snapshot")
     if (report["board_sha256"] != digest(DESIGN[0]) or report["screen_markers"]
-            or report["short_legends"] != 880 or report["checked_pickups"] != 451 or report["assembly"]["sides"] !=
-            {"Top": 267, "Bottom": 184} or report["assembly"]["quote"] != 43):
+            or report["short_legends"] != 881 or report["checked_pickups"] != 453 or report["assembly"]["sides"] !=
+            {"Top": 267, "Bottom": 186} or report["assembly"]["quote"] != 43):
         raise ValueError("Review board, supplier rules and assembly worksheet before refresh")
     hold = root / "HOLD"
     hold.mkdir()
@@ -110,7 +110,7 @@ def generate(root):
     settings = dict(status="HOLD", revision="D", source_commit=source_commit(),
                     inputs={str(p): digest(p) for p in INPUTS}, kicad=report["kicad"],
                     order=dict(service="Standard PCBA", boards=5, faces="Both", designs=1,
-                               delivery="Single PCB", size_mm=[220, 155], material="FR-4",
+                               delivery="Single PCB", size_mm=[204, 155], material="FR-4",
                                thickness_mm=1.6, copper_um=[35, 35, 35, 35], finish="ENIG",
                                mask="green", silk="white", via_mm=[.15, .30],
                                via_treatment="two-sided tenting pending CAM approval",

@@ -120,7 +120,7 @@ TPS389001DSER,DSE0006A,smt,TPS389001DSER,C1509297,Texas Instruments,WSON-6(1.5x1
 TPS62130ARGTR,VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm,smt,TPS62130ARGTR,C337502,Texas Instruments,QFN-16-EP(3x3),3181,https://jlcpcb.com/partdetail/C337502,2026-12-29,smtWeld,expand,15,2875,3000,0,0.002,2,U306
 TPS7A2033PDBVR,SOT-23-5,smt,TPS7A2033PDBVR,C2862740,Texas Instruments,SOT-23-5,69477,https://jlcpcb.com/partdetail/C2862740,2026-12-29,smtWeld,expand,48,66306,3000,1,0.002,5,U303
 TVS2200DRVR,WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm,smt,TVS2200DRVR,C523793,Texas Instruments,WSON-6-EP(2x2),459,https://jlcpcb.com/partdetail/C523793,2026-12-29,smtWeld,expand,5,95,3000,0,0.002,5,D301
-USB-Micro-B,USB_Micro-B_Amphenol_10118193-0001LF_Horizontal,smt,10118193-0001LF,C132562,Amphenol ICC,SMD,12,https://jlcpcb.com/partdetail/C132562,2026-12-29,smtWeld,expand,33,0,1200,2,0.002,5,J4
-USB4105-GF-A,USB4105,smt,USB4105-GF-A,C3020560,Global Connector Technology,SMD,3726,https://jlcpcb.com/partdetail/C3020560,2026-12-29,smtWeld,expand,9,2639,800,0,0.002,0,J9
+5.1k,R_0603_1608Metric,smt,0603WAF5101T5E,C23186,UNI-ROYAL(Uniroyal Elec),0603,11408944,https://jlcpcb.com/partdetail/C23186,2026-12-29,smtWeld,base,5000,10018263,5000,10,0.004,20,R65 R66
+USB4105-GF-A,USB4105,smt,USB4105-GF-A,C3020560,Global Connector Technology,SMD,3726,https://jlcpcb.com/partdetail/C3020560,2026-12-29,smtWeld,expand,9,2639,800,0,0.002,0,J4 J9
 WRITE,PinHeader_1x02_P2.54mm_Vertical,tht,PZ254V-11-02P,C492401,XFCN,"Plugin,P=2.54mm",418815,https://jlcpcb.com/partdetail/C492401,2026-12-29,manualWeld,expand,700,388801,2000,2,0.004,2,JP4
 microSD,microSD_HC_Hirose_DM3AT-SF-PEJM5,smt,DM3AT-SF-PEJM5,C114218,HRS(Hirose),SMD,12,https://jlcpcb.com/partdetail/C114218,2026-12-29,smtWeld,expand,7,0,1500,0,0.002,0,J5

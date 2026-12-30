@@ -32,7 +32,11 @@ Libraries contributors, [CC BY-SA 4.0 with library exception](https://www.kicad.
 The local variant retains that licence. Changes are the name and
 corner radius of A1, A12, B1 and B12. Confirm fit before use.
 
-[Power legends](silk.csv) use board-relative millimetres and text rotation
+[Power legends](silk.csv), routes and placements use millimetres from KiCad (50, 20). Subtract 10 from X for the current left edge. Legends use text rotation
 in degrees. The drawing places the reference and value together
 (`line` or `stack`), the reference alone (`ref`), or a controller caption
 with `|` separating lines. J9 and J10 have separate connector labels.
+
+The front silk uses the open hardware gear from KiCad 9
+`Symbol:OSHW-Symbol_6.7x6mm_SilkScreen` under the same KiCad library
+licence. It is placed as artwork and does not add a BOM item.

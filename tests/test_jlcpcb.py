@@ -45,7 +45,7 @@ class ReviewTests(unittest.TestCase):
     def test_population(self):
         counts = self.export()
         self.assertEqual(counts["probe_pads"], 98)
-        self.assertEqual(counts["sides"], {"Top": 267, "Bottom": 184})
+        self.assertEqual(counts["sides"], {"Top": 267, "Bottom": 186})
         manual = j.read(self.dest / "manual.csv")
         hand = [ref for row in manual for ref in row["refs"].split(", ")]
         self.assertEqual(len(hand), 3)
@@ -74,7 +74,7 @@ class ReviewTests(unittest.TestCase):
         import pcbnew
         self.export()
         board = board_fixture.board()
-        self.assertEqual(j.check_pickups(board, self.dest), 451)
+        self.assertEqual(j.check_pickups(board, self.dest), 453)
         path = self.dest / "HOLD-CPL.csv"
         rows = j.read(path)
         row = next(r for r in rows if r["Designator"] == "U101")
@@ -150,7 +150,7 @@ class ReviewTests(unittest.TestCase):
     def test_exact_quote_and_accessories(self):
         counts = self.export()
         self.assertEqual(counts["quote"], 43)
-        self.assertEqual(counts["sourcing"], {"stock": 408, "preorder": 22, "select and quote": 13,
+        self.assertEqual(counts["sourcing"], {"stock": 410, "preorder": 22, "select and quote": 13,
                          "customer supply": 7, "HOLD for A3+ stepping evidence": 1})
         self.assertEqual((counts["manual"], counts["tht"], counts["dnp"]), (2, 27, 0))
         quotes = j.read(self.dest / "HOLD-quote.csv")
@@ -175,7 +175,7 @@ class ReviewTests(unittest.TestCase):
         self.assertTrue(all(int(r["quantity"]) > 0 and r["acceptance"] for r in extra))
 
     def test_fitted_indicator_and_esd_totals(self):
-        self.assertEqual(self.export()["smt"], 424)
+        self.assertEqual(self.export()["smt"], 426)
         rows = j.read(self.dest / "HOLD-BOM.csv")
         counts = {r["LCSC Part #"]: len(r["Designator"].split(", ")) for r in rows}
         self.assertEqual([counts[c] for c in ("C2286", "C21190", "C23162", "C436349")],
@@ -192,7 +192,7 @@ class ReviewTests(unittest.TestCase):
         markdown = Path("README.md").read_text()
         self.assertEqual(j.parts_links(markdown, self.catalog), markdown)
         rows = j.read(self.dest / "purchasing.csv")
-        self.assertEqual(sum(int(r["qty"]) for r in rows), 451)
+        self.assertEqual(sum(int(r["qty"]) for r in rows), 453)
         by_ref = {ref: r for r in rows for ref in r["refs"].split(", ")}
         self.assertEqual(by_ref["U117"]["refs"], "U117, U118")
         self.assertEqual(by_ref["U118"]["lcsc"], "C6930")

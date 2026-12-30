@@ -9,7 +9,7 @@ Leave J1 and J10 unpopulated. The [sourcing and programming review](../docs/rev-
 specifies the fixture. The C loom, wire list and controller are historical only.
 
 The [schematic](../docs/schematic.md) has six populated child sheets.
-The [routed board](../docs/rev-d-routing.md) uses four layers in a 220 × 155 mm
+The [routed board](../docs/rev-d-routing.md) uses four layers in a 204 × 155 mm
 outline. Edit placement and tracks directly in `hardware/leo68k.kicad_pcb`.
 The [mechanical review](../docs/mechanical.md) records socket and process limits.
 Follow [Steps 14A–14V](../PLAN.md#before-fabrication) before fabrication.

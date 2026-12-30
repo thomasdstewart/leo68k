@@ -25,5 +25,5 @@ class HardwareTests(unittest.TestCase):
         outline = pcbnew.SHAPE_POLY_SET()
         self.assertTrue(board.GetBoardPolygonOutlines(outline))
         box = outline.BBox()
-        self.assertAlmostEqual(pcbnew.ToMM(box.GetWidth()), 220, places=2)
+        self.assertAlmostEqual(pcbnew.ToMM(box.GetWidth()), 204, places=2)
         self.assertAlmostEqual(pcbnew.ToMM(box.GetHeight()), 155, places=2)

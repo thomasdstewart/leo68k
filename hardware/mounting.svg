@@ -1,43 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="270mm" height="218mm" viewBox="-25 -28 270 218">
+<svg xmlns="http://www.w3.org/2000/svg" width="254mm" height="218mm" viewBox="-25 -28 254 218">
 <title>leo68k Revision D • 14M • top view, mm</title>
-<rect x="-25" y="-28" width="270" height="218" fill="white"/>
+<rect x="-25" y="-28" width="254" height="218" fill="white"/>
 <g font-family="sans-serif" font-size="3.2" fill="#163548">
 <text x="0" y="-21" font-size="4" font-weight="bold">leo68k   /   MOUNTING   /   FRONT   /   mm</text>
-<text x="220" y="-21" text-anchor="end" fill="#9c341b">REV D   /   ENGINEERING HOLD</text>
-<rect width="220" height="155" fill="#eaf3f2" stroke="#163548" stroke-width=".35"/>
-<path d="M10 20H210V155H10Z" fill="white" stroke="#749794" stroke-width=".2" stroke-dasharray="2 1"/>
+<text x="204" y="-21" text-anchor="end" fill="#9c341b">REV D   /   ENGINEERING HOLD</text>
+<rect width="204" height="155" fill="#eaf3f2" stroke="#163548" stroke-width=".35"/>
+<path d="M0 20H204V155H0Z" fill="white" stroke="#749794" stroke-width=".2" stroke-dasharray="2 1"/>
 <g fill="none" stroke="#163548" stroke-width=".2">
-<path d="M0 0V-18M220 0V-18M0 -16H220M5 5V-10M215 5V-10M5 -8H215M0 0H-19M0 155H-19M-17 0V155M5 5H-11M5 150H-11M-9 5V150"/>
-<path d="M-1 -15L1 -17M219 -15L221 -17M4 -7L6 -9M214 -7L216 -9M-18 1L-16 -1M-18 156L-16 154M-10 6L-8 4M-10 151L-8 149"/>
+<path d="M0 0V-18M204 0V-18M0 -16H204M4.6 17.65V-10M199 17.65V-10M4.6 -8H199M0 0H-19M0 155H-19M-17 0V155M4.6 17.65H-11M4.6 150H-11M-9 17.65V150"/>
+<path d="M-1 -15L1 -17M203 -15L205 -17M3.6 -7L5.6 -9M198 -7L200 -9M-18 1L-16 -1M-18 156L-16 154M-10 18.65L-8 16.65M-10 151L-8 149"/>
 </g>
 <g text-anchor="middle">
-<text x="110" y="-17">220</text><text x="110" y="-9">210</text>
+<text x="102" y="-17">204</text><text x="102" y="-9">194.4</text>
 <text transform="translate(-18 77.5) rotate(-90)">155</text>
-<text transform="translate(-10 77.5) rotate(-90)">145</text>
+<text transform="translate(-10 77.5) rotate(-90)">132.35</text>
 </g>
 <defs><g id="mount" fill="white" stroke="#005c62" stroke-width=".25">
 <circle r="4" stroke-dasharray="1 .6"/><circle r="1.7"/><path d="M-3 0H3M0 -3V3"/>
 </g></defs>
-<use href="#mount" x="5" y="5"/><use href="#mount" x="215" y="5"/>
-<use href="#mount" x="5" y="150"/><use href="#mount" x="215" y="150"/>
-<text x="2" y="14">H1</text><text x="212" y="14">H2</text>
-<text x="2" y="143">H3</text><text x="212" y="143">H4</text>
-<rect x="24" y="0" width="16" height="12" fill="#fff3de" stroke="#ad6b35"/>
-<text x="26" y="8">J9 PD</text>
-<g transform="translate(0 20)">
+<use href="#mount" x="4.6" y="17.65"/><use href="#mount" x="199" y="17.65"/>
+<use href="#mount" x="4.6" y="150"/><use href="#mount" x="199" y="150"/>
+<text x="2" y="10">H1</text><text x="196" y="10">H2</text>
+<text x="2" y="143">H3</text><text x="196" y="143">H4</text>
+<rect x="14" y="0" width="16" height="12" fill="#fff3de" stroke="#ad6b35"/>
+<text x="16" y="8">J9 PD</text>
+<g transform="translate(-10 20)">
 <g stroke="#ad6b35" stroke-width=".25" fill="#fff3de">
 <rect x="15" y="2" width="128" height="14"/><rect x="65" y="36" width="42" height="42"/>
-<rect x="191" y="19.35" width="29" height="26"/>
+<rect x="191" y="19.35" width="23" height="26"/>
 <rect x="53" y="129" width="22" height="4"/>
-<rect x="176" y="130" width="12" height="5"/><rect x="192" y="117" width="16" height="18"/>
+<rect x="175.9" y="126.7" width="11.8" height="8.3"/><rect x="188.5" y="117" width="16" height="18"/>
 </g>
 <text x="19" y="10">J2   /   SIMM insertion</text><text x="69" y="58">U1 lift</text>
 <text x="193" y="31">J6 carrier</text><text x="193" y="36">RF east →</text>
-<text x="53" y="126">LED window</text><text x="176" y="127">USB</text><text x="197" y="126">SD</text>
+<text x="53" y="126">LED window</text><text x="176" y="124">USB-C</text><text x="197" y="126">SD</text>
 <text x="22" y="91" font-size="4.3" font-weight="bold">4 × Ø3.40 NPTH    /    M3    /    Ø8 clear on both faces</text>
-<text x="22" y="100">Centres from top left (+X right, +Y down). Each inset 5 from both adjacent edges.</text>
-<text x="22" y="107">H1 (5, 5)       H2 (215, 5)       H3 (5, 150)       H4 (215, 150)</text>
-<text x="0" y="145">Insulating standoffs 10 high. Support the board locally for socket insertion. Shading indicates selected service envelopes.</text>
-<text x="0" y="153">Dashed lines enclose the original placement grid. Add 10 to X and 20 to Y. Leave the south edge open at J4 and J5.</text>
+<text x="22" y="100">Centres from top left (+X right, +Y down). Keep both driver sweeps clear.</text>
+<text x="22" y="107">H1 (4.6, 17.65)       H2 (199, 17.65)       H3 (4.6, 150)       H4 (199, 150)</text>
+<text x="10" y="145">Insulating standoffs 10 high. Support the board locally for socket insertion. Shading indicates selected service envelopes.</text>
+<text x="10" y="153">Dashed lines enclose the original placement grid. Add 20 to Y. Leave the south edge open at J4 and J5.</text>
 <path d="M0 159v3m0 -1.5h20m0 -1.5v3" stroke="#163548" stroke-width=".3"/><text x="23" y="162">20 mm scale check</text>
 </g></g></svg>

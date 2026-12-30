@@ -3,7 +3,7 @@
 ## Project summary
 
 **Build one four-layer motherboard. Fabrication and assembly remain on hold.**
-Revision D is the main [KiCad project](hardware/README.md). Its 220 × 155 mm
+Revision D is the main [KiCad project](hardware/README.md). Its 204 × 155 mm
 outline extends 20 mm north of the old C logic area. Use a 60 W cable
 and fixed 20 V at 3 A on J9 for the [onboard supply](docs/integrated-power.md).
 J1 and J10 remain bare. Program U300 before first power. No power
@@ -505,7 +505,7 @@ or quotes. Never treat missing approval as a pass.
   and vias retained. Zero opens. The registration screen still flags
   848 vias. Review 91 origins, including 11 new ones, in 14S and 14U.
 - [x] Match the D power legends to the rest of the board. Both faces now
-  have 880 short texts in total. Obtain print acceptance in 14U.
+  have 881 short texts in total. Obtain print acceptance in 14U.
 - [ ] Resolve the AUX drop estimate, clock branch and return gaps,
   clamp limits and thermal margins in 14T. Verify mechanical fit,
   stencil, polarity and process exceptions in 14U and on first articles.
@@ -520,7 +520,7 @@ or quotes. Never treat missing approval as a pass.
 
 - [x] Refresh the [catalogue and sourcing review](docs/rev-d-sourcing.md)
   for every position, including J9 and cable, D301–303, R317, sockets and
-  local assembly. Reconcile 451 factory placements. Specify J10 and test
+  local assembly. Reconcile 453 factory placements. Specify J10 and test
   the U300 readback checker with synthetic data.
 - [ ] In 14T verify derating, hot L1 and L300 limits, precision grades,
   and transients. In 14U obtain package overlays, manual fit and supplier
@@ -538,6 +538,11 @@ or quotes. Never treat missing approval as a pass.
 > Read README.md, PLAN.md and docs/qualification.md. Follow “Completing a
 > step” for 14S only. Reconcile the D BOM and JLCPCB codes against dated
 > availability and lot evidence. Report unknowns without ordering.
+
+**D interface update before 14T.** [USB-C data](docs/management.md#usb-port-choice)
+on J4, separate J9 PD, [revised mounting](docs/mechanical.md#corner-mounting)
+and narrower outline supersede the C dimensions and connector in 14L–M.
+Test both plug orientations and check the enclosure and assembly preview in 14U.
 
 ### 14T · Close electrical and timing margins — open
 
