@@ -1,4 +1,4 @@
-# Datasheet library
+# Datasheets
 
 Use the printed page numbers in the [design record](../docs/README.md).
 The Motorola files are individual manual sections. The 32 MiB SIMM
