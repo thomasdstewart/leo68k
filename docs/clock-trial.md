@@ -7,6 +7,9 @@ the new shunts overload two more nets. Do not fit these values to
 unscreened boards. The [order files](../hardware/jlcpcb/README.md) and
 published Revision D drawings still describe the [control](electrical-review.md).
 
+The [clock spine study](clock-mesh.md) replaces the selected-load
+assumption with separate branch resistors and a shared clock trace.
+
 ![Simulated falling clock at U171 pin 11. Revision D crosses 1.5 V three times and the trial crosses once.](clock-trial.svg)
 
 This comparison holds the package model and receiver loads constant.

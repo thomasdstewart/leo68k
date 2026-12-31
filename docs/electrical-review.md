@@ -162,6 +162,10 @@ and balances the lighter branches. It passes with selected inputs and
 fails outside that range. Keep the control and order files unchanged
 until the parts, stack, clamps and current envelope are confirmed.
 
+The [clock spine study](clock-mesh.md) covers the full modeled input
+budgets without sorting. It requires supplier review and new routing.
+The timing results below apply to Revision D.
+
 ### Digital timing
 
 `stress/routed-timing.csv` repeats the six [routed cases](fabrication.md#simulation-and-software-review)
