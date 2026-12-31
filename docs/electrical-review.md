@@ -89,6 +89,10 @@ tracks. Include the original input budgets. The following rows of
 | MA0 | 100.667 | 100 | 94.33 |
 | WE# | 132.903 | 132 | 126.09 |
 
+See `stress/incoming.csv` for the effect of the [proposed pin limits](clock-trial.md#proposed-component-limits)
+on these seven nets alone, before adding the new parts or changing the
+other clock inputs. These are purchasing targets only.
+
 Resolve by extracting actual pad and socket fields and obtaining pin
 limits or reducing fanout and route length. Check light loads too.
 The largest FD bus estimate is FD0 at 39.60 pF. FLASH_OE# and
@@ -153,12 +157,10 @@ U136.11 to U188.1. Changing only R73 through 0, 10, 15, 22, 33, 47,
 68 and 100 Ω at nominal other resistances leaves U177.11 recrossing
 on the fast even-mode fall. R73 is on a different output.
 
-**Next design decision.** Obtain the proposed stack, receiver models
-and package limits. Check active clamps and current first. If the
-failures persist, separate the CLK.3 near taps from the far loads,
-provide damping at the driver before the first fork and balance the
-light CLK.2 against CLK.0. Repeat both load cases before routing a
-replacement. No resistor substitution is approved by these trials.
+The [routed follow-up](clock-trial.md) damps CLK.3 before its first fork
+and balances the lighter branches. It passes with selected inputs and
+fails outside that range. Keep the control and order files unchanged
+until the parts, stack, clamps and current envelope are confirmed.
 
 ### Digital timing
 

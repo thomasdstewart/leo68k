@@ -142,6 +142,10 @@ source = "build/review/layout/test-points.csv"
 target = "static/hardware/test-points.csv"
 
 [[module.mounts]]
+source = "docs/clock-trial.svg"
+target = "static/docs/clock-trial/clock-trial.svg"
+
+[[module.mounts]]
 source = "docs/leo68k.svg"
 target = "static/docs/leo68k.svg"
 

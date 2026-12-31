@@ -10,11 +10,11 @@ repos:
         name: KiCad rules, exports and tests
         entry: make -k check
         language: system
-        files: ^(hardware/|firmware/|netbsd/|rom/|sim/|tests/|spec/|docs/parts\.md$|scripts/(integrated|integrated_review|integrated_drop|sourcing|pd_readback|order|candidate|clock_integrity|clock_routes|clock_tree|nonlinear_clock|field|coupling|route_stress|electrical|distribution|fetch_ti|flash|gate_review|check_firmware|service_time|kicad|jlcpcb|mechanical|pcb_pdf|power|qualification|layout|schematic|schematic_pdf|bus|dram|gen_map|local|refresh|simm|southbridge)\.py$|Makefile$)
+        files: ^(hardware/|firmware/|netbsd/|rom/|sim/|tests/|spec/|docs/parts\.md$|scripts/(integrated|integrated_review|integrated_drop|sourcing|pd_readback|order|candidate|clock_integrity|clock_routes|clock_tree|clock_trial|clock_plot|clock_sweep|input_limits|nonlinear_clock|field|coupling|route_stress|electrical|distribution|fetch_ti|flash|gate_review|check_firmware|service_time|kicad|jlcpcb|mechanical|pcb_pdf|power|qualification|layout|schematic|schematic_pdf|bus|dram|gen_map|local|refresh|simm|southbridge)\.py$|Makefile$)
         pass_filenames: false
       - id: site
         name: Build and check Pages site
         entry: make site
         language: system
-        files: '(^datasheets/|^layouts/|^hugo\.toml$|^go\.(mod|sum)$|^assets/|^package(-lock)?\.json$|\.md$|^scripts/check_site\.py$)'
+        files: '(^datasheets/|^layouts/|^hugo\.toml$|^go\.(mod|sum)$|^assets/|^package(-lock)?\.json$|\.(md|svg)$|^scripts/check_site\.py$)'
         pass_filenames: false

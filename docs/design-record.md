@@ -55,6 +55,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | Subject | Design evidence | Physical checks |
 | --- | --- | --- |
 | [Schematic](schematic.md) | Seven KiCad sheets, service access, bypass, ERC and exported pin comparison | [Open](schematic.md#bench-checks--open) |
+| [Clock trial](clock-trial.md) | Routed damping, shunt placement, input limits and nonlinear waveform comparison | [Open](clock-trial.md#measurements-open) |
 | [Electrical review](electrical-review.md) | Nonlinear clock failures, stack comparison, seven load exceptions and 16 MHz stress timing | [Open](electrical-review.md#measurements-open) |
 | [Layout](layout.md) | [Clock damping and receiver margins](layout.md#clock-integrity), four-layer routing, connectivity, parity, [return paths](layout.md#return-paths-across-the-board), [USB geometry](layout.md#usb-pair) and trace calculations | [Open](layout.md#bench-checks--open) |
 | [Controls and legends](layout.md#legends-and-test-points) | Four six-pin headers, switches, jumpers, first-start legend and [98 probe labels](layout.md#finding-a-test-point) checked in assembly views | [Open](layout.md#bench-checks--open) |

@@ -11,7 +11,7 @@ TARGETS = {"CIIN#", "DS#", "WE#", "FLASH_WE#", "FBUS#", "FLASH_OE#",
 
 
 def key(net):
-    return branch(net).split('/')[-1]
+    return 'CLK.3' if net == '/CPU/CLK.3S' else branch(net).split('/')[-1]
 
 
 def parallel(a, b):

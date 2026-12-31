@@ -47,11 +47,12 @@ The USB-C supply and its converters, then the rails across the board.
 
 ## Board design
 
-Schematic, electrical review, routed layout, mechanical limits and indicators.
+Schematic, routed layout, mechanical limits and indicators.
 
 - [Schematic and service access](schematic.md)
-- [14T electrical review](electrical-review.md)
 - [Board layout](layout.md)
+- [14T electrical review](electrical-review.md)
+- [Clock damping and input loading](clock-trial.md)
 - [Mechanical interfaces](mechanical.md)
 - [Status LEDs and logic count](board-review.md)
 
