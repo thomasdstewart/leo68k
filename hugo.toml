@@ -146,6 +146,10 @@ source = "docs/clock-trial.svg"
 target = "static/docs/clock-trial/clock-trial.svg"
 
 [[module.mounts]]
+source = "docs/clock-current.svg"
+target = "static/docs/clock-pairs/clock-current.svg"
+
+[[module.mounts]]
 source = "docs/leo68k.svg"
 target = "static/docs/leo68k.svg"
 

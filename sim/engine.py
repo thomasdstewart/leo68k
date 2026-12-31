@@ -148,6 +148,9 @@ class Engine:
             return 1, 30  # allocated release including pull-up
         return DELAY[code]
 
+    def data_setup(self, ref, key, setup):
+        self.check("Register setup", self.age(key)-setup, ref + " " + key)
+
     def register(self, ref, part, code, p, changed):
         n = self.n
         cq, reset, setup, hold, recovery, hi, lo, pulse = FF[code]
@@ -169,7 +172,7 @@ class Engine:
             for pin in data:
                 key = p[pin]
                 if key not in ("GND", "VCC"):
-                    self.check("Register setup", self.age(key)-setup, ref + " " + key)
+                    self.data_setup(ref, key, setup)
                     self.holds.setdefault(key, {})[ref] = (self.time, hold, clear)
             return True
 

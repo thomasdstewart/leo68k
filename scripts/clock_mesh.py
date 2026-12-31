@@ -45,9 +45,14 @@ def engine():
                         Path(__file__).with_name('clock_step.cpp'), '-o', so], check=True)
         advance = ct.CDLL(str(so)).advance
     array = np.ctypeslib.ndpointer(dtype=np.float64, flags='C_CONTIGUOUS')
-    advance.argtypes = [ct.c_int]*4 + [ct.c_double]*2 + [array]*6
+    advance.argtypes = [ct.c_int]*4 + [ct.c_double]*2 + [array]*6 + [ct.c_int]
     advance.restype = None
-    return advance
+
+    def run(nodes, edges, dies, steps, dt, initial, caps, lines, iv, weights, out, peak):
+        if iv.shape not in ((8001, 2), (8001, 3)):
+            raise ValueError('Expected pull-up and pull-down curves with optional net clamp')
+        advance(nodes, edges, dies, steps, dt, initial, caps, lines, iv, weights, out, peak, iv.shape[1])
+    return run
 
 
 class Model:

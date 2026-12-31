@@ -104,19 +104,23 @@ def check():
             raise ValueError(f'Check branch {i}')
 
 
-def main():
-    DEST.mkdir(parents=True, exist_ok=True)
+def export_study(project, dest):
+    dest.mkdir(parents=True, exist_ok=True)
     for name in ('leo68k.kicad_pro', 'leo68k.kicad_sch', 'sym-lib-table', 'fp-lib-table'):
-        shutil.copyfile(HW/name, DEST/name)
+        shutil.copyfile(HW/name, dest/name)
     for lib in ('Leo.pretty', 'rev-d/PD.pretty'):
-        shutil.copytree(HW/lib, DEST/lib, dirs_exist_ok=True)
-    for path, text in build().files():
-        (DEST/path.name).write_text(text)
+        shutil.copytree(HW/lib, dest/lib, dirs_exist_ok=True)
+    for path, text in project.files():
+        (dest/path.name).write_text(text)
     for output, cmd in [('erc.rpt', ['erc', '--exit-code-violations']),
                         ('netlist.xml', ['export', 'netlist', '--format', 'kicadxml']),
                         ('study.pdf', ['export', 'pdf'])]:
-        subprocess.run(['kicad-cli', 'sch', *cmd, '-o', DEST/output,
-                        DEST/'leo68k.kicad_sch'], check=True)
+        subprocess.run(['kicad-cli', 'sch', *cmd, '-o', dest/output,
+                        dest/'leo68k.kicad_sch'], check=True)
+
+
+def main():
+    export_study(build(), DEST)
     check()
     write(DEST/'branches.csv', ['net', 'receiver', 'reference', 'ohm', 'target_mm', 'input_pF'],
           ((net, pin, f'R{82+i}', r, mm, pf)

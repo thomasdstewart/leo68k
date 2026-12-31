@@ -18,8 +18,8 @@ corner is at (60, 20) in KiCad page coordinates.
   CLK.3. The [nonlinear review](electrical-review.md) predicts up to
   three clock crossings and seven loads over their budgets. The separate
   [clock trial](clock-trial.md) passes its selected-load screen only.
-  The [clock spine](clock-mesh.md) avoids input sorting in simulation.
-  Its trace length targets require placement changes.
+  The [independent clock placement](clock-pairs.md#placement) fits on a separate copy. Routing is open.
+  Its schematic is separate from these plots.
 - [Return paths](#return-paths-across-the-board) still have gaps. Q0 has
   the longest, 6.91 mm. 53 of 589 signal nets project over both supplies.
 - The worst AUX loop drop is 18.817 mV against 20 mV. See [routed

@@ -162,8 +162,11 @@ and balances the lighter branches. It passes with selected inputs and
 fails outside that range. Keep the control and order files unchanged
 until the parts, stack, clamps and current envelope are confirmed.
 
-The [clock spine study](clock-mesh.md) covers the full modeled input
-budgets without sorting. It requires supplier review and new routing.
+The [independent clock study](clock-pairs.md) uses two CDCV304s
+and checks each short path. It keeps the same edge requirements.
+Six strict control runs miss setup at the first I/O synchronizer stage.
+The [gated simulations](clock-pairs.md#acknowledgement-and-retry)
+show no stale replies under the stated resolution assumption.
 The timing results below apply to Revision D.
 
 ### Digital timing

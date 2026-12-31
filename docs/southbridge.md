@@ -203,6 +203,10 @@ if the RP resets after that decision the latched byte stays valid
 while the interface supply holds. Neither device drives WD during
 idle. U190 can drive WD privately on an unanswered read.
 
+The [two-buffer timing study](clock-pairs.md#acknowledgement-and-retry)
+checks this path with delayed F_ACK, including replies during a retry.
+Its first-stage resolution assumption still needs qualification.
+
 The [local counter](local.md#timeout-and-response-exclusion) drops
 IO_REQ on timeout. OFFER then falls, preventing a late F_ACK from
 reaching the counter. U194 retains PENDING even if the PIO is

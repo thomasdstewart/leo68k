@@ -7,8 +7,8 @@ Use [J9](usb-power.md) for power only after qualification. J1 and J10
 remain bare. The [supply review](usb-power.md#voltage-limits) requires screened regulators, a verified reset path and thermal qualification.
 The [14T nonlinear check](electrical-review.md) predicts extra clock
 edges. The [clock trial](clock-trial.md) requires screened inputs and
-is excluded from the order package. The [clock spine](clock-mesh.md)
-also remains separate pending TI confirmation and a new layout.
+is excluded from the order package. The [two-buffer tree](clock-pairs.md)
+has an unrouted placement study. Keep it out of the order package pending I/O timing, current and routing checks.
 Resolve clock integrity before ordering even
 at 16 MHz. Keep 25 MHz disabled.
 

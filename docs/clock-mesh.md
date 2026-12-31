@@ -1,5 +1,8 @@
 # Clock distribution without input sorting
 
+**Earlier alternative.** The [two-buffer tree](clock-pairs.md) now takes
+priority. The output-sharing review below applies only if this study is revived.
+
 **Pre-layout study · engineering hold.** The replacement circuit uses ordinary
 parts across the full receiver budgets in the timing model. The
 [previous trial](clock-trial.md) needed a narrow capacitance band. This

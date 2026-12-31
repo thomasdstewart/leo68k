@@ -19,6 +19,9 @@ def status(n):
 
 
 class Bench:
+    # Stimulus for the asynchronous interface, not a timing guarantee.
+    ack_drop_ns = 10
+
     def __init__(self, period, slow, reverse=False, fast_pins=()):
         self.t = period
         self.high = period - 19 if reverse else 19
@@ -54,6 +57,15 @@ class Bench:
     def align(self, phase):
         self.clocks((phase - number(self.s.n, "P", 7)) % 128)
 
+    def reply(self, name, accepted, ack):
+        if ack is not None:
+            # Sample raw high two synchronizer clocks before the decision.
+            self.s.drive(accepted+(ack-2)*self.t-10, IO_ACK=1)
+
+    def withdraw(self, release, ack):
+        if ack is not None:
+            self.s.drive(release+self.ack_drop_ns, IO_ACK=0)
+
     def beat(self, name, addr, expect, write=None, ack=None, size=1, fc=5):
         s, t, high = self.s, self.t, self.high
         start = self.now
@@ -75,9 +87,7 @@ class Bench:
             s.run(fall-2)
             if accepted is None and s.n["ACCEPT"] and s.log["ACCEPT"][-1][0] > ps(start):
                 accepted = self.now
-                if ack is not None:
-                    # Sample raw high two synchronizer clocks before the decision.
-                    s.drive(accepted+(ack-2)*t-10, IO_ACK=1)
+                self.reply(name, accepted, ack)
             decision = status(s.n)
             self.now += t
             s.run(self.now-0.001)
@@ -94,8 +104,7 @@ class Bench:
             sample = fall+t
             release = sample + (18 if self.strobe == 18 else 0) + wire
             s.drive(release, **{"AS#": 1, "DS#": 1})
-            if ack is not None:
-                s.drive(release+10, IO_ACK=0)
+            self.withdraw(release, ack)
             self.clocks(1)
             self.cases[name] = (start, release+40)
             self.transactions.append((name, addr, write, start, asserted, data_strobe,

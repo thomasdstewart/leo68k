@@ -7,6 +7,7 @@ the new shunts overload two more nets. Do not fit these values to
 unscreened boards. The [order files](../hardware/jlcpcb/README.md) and
 published Revision D drawings still describe the [control](electrical-review.md).
 
+See the [preferred independent tree](clock-pairs.md) for the latest timing study.
 The [clock spine study](clock-mesh.md) replaces the selected-load
 assumption with separate branch resistors and a shared clock trace.
 

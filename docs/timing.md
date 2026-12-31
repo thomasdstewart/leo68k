@@ -84,6 +84,13 @@ the [southbridge transceiver](southbridge.md#electrical-limits). On these
 two nets allow the transceiver 6 pF instead of 5 pF and limit wiring
 and probe to 4 pF. Recalculate before adding any receiver.
 
+For the separate [two-buffer study](clock-pairs.md), compare clock
+arrival at each launch and capture pair. The study also found a setup
+violation at U144 with aligned clocks. The [handshake study](clock-pairs.md#acknowledgement-and-retry)
+checks both first-stage outcomes and keeps ACK2 timing strict.
+Keep the following baseline
+limits for Revision D.
+
 Use four matched clock outputs. The undivided input sum is 140 pF
 before wiring. Limit differential skew, including traces, to 0.5 ns
 at the receivers. [U2](schematic.md#power-and-clock) drives these four

@@ -11,7 +11,7 @@ struct Branch {
 
 extern "C" void advance(int nodes, int edges, int dies, int steps, double dt, double v0,
                         const double *caps, const double *lines, const double *iv,
-                        const double *weights, double *out, double *peak) {
+                        const double *weights, double *out, double *peak, int columns) {
     std::vector<double> v(nodes, v0), current(nodes), gain(nodes);
     std::vector<Branch> branches;
     for (int i = 0; i < nodes; ++i)
@@ -26,7 +26,12 @@ extern "C" void advance(int nodes, int edges, int dies, int steps, double dt, do
         double f = std::clamp((voltage + 2)*1000, 0., 7999.);
         int k = int(f);
         f -= k;
-        return up*((1-f)*iv[2*k] + f*iv[2*k+2]) + down*((1-f)*iv[2*k+1] + f*iv[2*k+3]);
+        auto curve = [&](int col) {
+            auto i = columns*k + col;
+            return (1-f)*iv[i] + f*iv[i+columns];
+        };
+        // The CDCV304 supplies separate ground and power clamp tables.
+        return up*curve(0) + down*curve(1) + (columns == 3 ? curve(2) : 0.);
     };
     for (int step = 0; step < steps; ++step) {
         std::fill(current.begin(), current.end(), 0.);

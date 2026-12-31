@@ -5,10 +5,10 @@
 **Revision D is on engineering hold.** The next milestone is one reviewed
 four-layer [motherboard](hardware/README.md) with factory assembly.
 The [14T stress tests](docs/electrical-review.md) predict extra clock
-edges and seven loads over budget. The [clock spine](docs/clock-mesh.md)
-passes pre-layout simulations across the receiver budgets without part
-sorting. Confirm output sharing, resolve placement and recheck the
-routed circuit before replacing the order files. No board has
+edges and seven loads over budget. The proposed [two-buffer tree](docs/clock-pairs.md)
+fits on a separate placement board and passes the estimated waveform
+screen. Route and recheck it, qualify switching current and the
+asynchronous ACK path, then review the order files before replacement. No board has
 been measured. The remaining work falls into three stages.
 
 - [ ] **Before ordering** — finish the electrical design, supplier review
@@ -98,15 +98,20 @@ for probes, procedures and limits. All physical checks start after delivery.
 - [x] Route and check a [damped alternative](docs/clock-trial.md). Add R75 before the CLK.3 fork, tune R70–74 and balance CLK.1/2 with C70/71. All 54 selected-load cases pass at both time steps. KiCad reports no violations.
 - [x] Calculate [incoming capacitance limits](docs/clock-trial.md#proposed-component-limits) and repeat the 32-net screen and timing. All 32 fit conditionally. The light and 10 pF controls fail.
 - [x] Design a [16 MHz clock spine](docs/clock-mesh.md) with U6, twelve isolated 27 Ω feeds and sixteen damped branches. Check the separate schematic, 5,238 cases at two resolutions, 65,536 endpoint masks at one corner and 792 output timing variations.
-- [ ] Confirm resistive output sharing with TI, including startup, common supply current and shutdown. Verify ordinary ABT and F-series input limits, socket loading, AUX and detector margins. Reject the topology if unsupported.
-- [ ] Review the [three-chip move](docs/clock-mesh.md#placement-calculation) for U172, U173 and U179, check space for both resistor banks, route the spine and repeat extraction, load, signal integrity and timing checks. Include startup into unpowered receivers and loss of AUX.
-- [ ] Resolve the [Revision D failures](docs/electrical-review.md#clock-receivers) before changing the order package. Confirm the 35 µm stack, actual package and receiver clamps, U2 switching current, return paths and ≤0.500 ns skew. Keep JP2-only boot at 16 MHz.
+- [x] Compare [independent outputs and path-specific skew](docs/clock-pairs.md). Generate a separate schematic and run two 14,904-case waveform sweeps. The direct paths have positive modeled margins. Retire the shared spine from the preferred design.
+- [x] Check [placement](docs/clock-pairs.md#placement) of U6, C70 and all sixteen dampers in a separate KiCad project. Revise target lengths and repeat the two waveform sweeps.
+- [x] Model [OFFER withdrawal and retry](docs/clock-pairs.md#acknowledgement-and-retry) through U196, ACK1 and ACK2. All 1,484 runs pass assuming 50 ns resolution plus wiring. Retain the six strict control failures.
+- [x] Compare [simulated pin currents](docs/clock-pairs.md#output-current) against the TI Figure 4 fixture. The tree has a lower maximum peak but longer pulses.
+- [x] Sweep [rearm at OPEN](docs/clock-pairs.md#rearm-at-open). All 576 cases pass with the same settling assumption at U193.
+- [ ] Qualify the U144 synchronizer resolution assumption and U193 rearm around OPEN, including cancellation, supply loss and reset. Check the [strict timing failures](docs/clock-pairs.md#digital-timing-and-open-io-failure) again with actual delays.
+- [ ] Verify ordinary ABT and F-series input limits, clock buffer pulse and combined switching currents, X1 load and input skew, AUX startup and detector margins. Check the U135 to U144 clear removal assumption.
+- [ ] Route the independent tree on a copy of D, restore displaced traces and legends, then re-extract the actual loads, returns and coupling on the confirmed stack. Repeat waveform, setup, hold and recovery tests including power transitions. Keep JP2-only 16 MHz boot. Retain the original 0.5 ns screen on D.
 - [ ] Close the original clock load exception on routed copper and the six other exceptions (CIIN#, D24–26, MA0 and WE#). Repeat both screens with supported limits. Exclude the selected-load trial shunts.
 
 ### 14U · Supplier and candidate review
 
 - [ ] Obtain the custom stack drawing and J4 impedance solution. Confirm screened power grades, R312 trip, source transient envelope, off-state leakage and cooling evidence or revise the design. Check SD v9.10 page references against an authorised copy.
-- [ ] If adopting the spine, qualify U2 (CDCLVC1112PWR), U6 (SN74LVC1G17DBVR), R70–98, C9 and C70–75. Update JLCPCB codes and regenerate the complete review and order files.
+- [ ] If adopting the independent tree, qualify both CDCV304 buffers, R70–85 and C70. Update JLCPCB codes and regenerate the complete review and order files.
 - [ ] Resolve [52 purchasing exceptions](docs/sourcing.md#procurement), including consignment, preorder, missing codes and restrictions. Obtain A3+ U4 evidence, regulator grades, C26/C27, divider and hot L1/L300 specifications.
 - [ ] Check drawings for U1 contacts, J2 plating, socket tolerances, standoffs, harnesses, panel window, carrier, J4/J9 and test access. Agree manual work and the U300 programming method.
 - [ ] Obtain JLCPCB DFM review for stack, copper, drills, mask, U4 lands, stencil, 840 via sites, 889 short labels, 90 pickup offsets and three opposed pairs. Review polarity and both placement previews.
