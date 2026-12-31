@@ -39,7 +39,7 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           make -k check site order-snapshot
           python3 -m scripts.order verify
-          cmp hardware/jlcpcb/design-bom.csv build/site/downloads/bom.csv
+          cmp hardware/jlcpcb/design-bom.csv build/site/hardware/jlcpcb/design-bom.csv
         env:
           CROSS_COMPILE: m68k-linux-gnu-
           OPENBLAS_NUM_THREADS: "1"

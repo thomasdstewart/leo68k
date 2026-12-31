@@ -14,7 +14,7 @@ The [supply review](docs/usb-power.md#voltage-limits) found overlapping regulato
 **Fabrication on hold.** Read the [JLCPCB review and release checklist](docs/fabrication.md) before ordering. The [14T electrical review](docs/electrical-review.md) found seven load overruns and possible extra clock edges. The proposed [clock spine](docs/clock-mesh.md) passes pre-layout simulations without input sorting. Output sharing and placement remain open. The socket, power and sourcing reviews remain open.
 
 The [build plan](PLAN.md) records completed and outstanding work. The
-[design record](docs/README.md) links
+[design record](docs/design-record.md) links
 the calculations, simulations and unmeasured bench checks. The [NetBSD port](docs/netbsd.md)
 has a working m68k cross-build. [Supervisor MMU tests](docs/netbsd.md#supervisor-emulation)
 and [board boot tests](docs/netbsd.md#board-and-peripherals) pass in
@@ -409,7 +409,7 @@ The `leo68k` machine port reuses [NetBSD/m68k][m68k] startup and MMU code. [virt
 Browse the [datasheet library](datasheets/README.md) for the component references.
 Review the [schematic](hardware/leo68k.pdf), [routed PCB](hardware/leo68k-board.pdf)
 and [assembly drawings](hardware/leo68k-assembly.pdf) as PDFs without installing KiCad.
-To edit the design, open [hardware/leo68k.kicad_pro](hardware/leo68k.kicad_pro) in KiCad 9.
+To edit the design, open [hardware/leo68k.kicad_pro](https://github.com/thomasdstewart/leo68k/blob/main/hardware/leo68k.kicad_pro) in KiCad 9.
 The [seven-sheet schematic](docs/schematic.md) includes service access
 and [98 numbered test points](docs/layout.md#finding-a-test-point). The [four-layer board](docs/layout.md) is routed with zero
 open connections. Socket fit, signal integrity and manufacturing
@@ -451,12 +451,12 @@ documentation for details.
 
 Leo68k is open source hardware.
 
-- The hardware design in [hardware/](hardware/) (KiCad schematics, PCB layout,
+- The hardware design in [hardware/](hardware/README.md) (KiCad schematics, PCB layout,
   symbols, footprints, rules, board and assembly outputs) is licensed under the
-  [CERN Open Hardware Licence v2, Strongly Reciprocal](hardware/LICENSE)
+  [CERN Open Hardware Licence v2, Strongly Reciprocal](https://github.com/thomasdstewart/leo68k/blob/main/hardware/LICENSE)
   (`CERN-OHL-S-2.0`).
 - Firmware, simulation, scripts, tests, other software and documentation are
-  licensed under the [GNU General Public License v3.0 or later](LICENSE)
+  licensed under the [GNU General Public License v3.0 or later](https://github.com/thomasdstewart/leo68k/blob/main/LICENSE)
   (`GPL-3.0-or-later`).
 - Third-party datasheets in [datasheets/](datasheets/README.md) keep their own
   licences.

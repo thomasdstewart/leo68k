@@ -1,4 +1,0 @@
-{{- /* The level 1 heading is shown as the page title in the header. */ -}}
-{{- if ne .Level 1 -}}
-<h{{ .Level }} id="{{ .Anchor }}">{{ .Text | safeHTML }}</h{{ .Level }}>
-{{- end -}}

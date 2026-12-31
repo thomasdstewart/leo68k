@@ -3,6 +3,9 @@ title = "leo68k"
 publishDir = "build/site"
 disableKinds = ["taxonomy", "term", "RSS", "sitemap"]
 
+[params]
+site_logo = "docs/leo68k.svg"
+
 [params.ananke]
 custom_css = ["custom.css"]
 show_recent_posts = false
@@ -28,9 +31,62 @@ pageRef = "datasheets"
 weight = 4
 
 [[menu.main]]
+identifier = "drafts"
+name = "Draft files"
+weight = 5
+
+[[menu.main]]
+parent = "drafts"
+name = "Schematic PDF"
+url = "/hardware/leo68k.pdf"
+weight = 1
+
+[[menu.main]]
+parent = "drafts"
+name = "Copper layers PDF"
+url = "/hardware/leo68k-board.pdf"
+weight = 2
+
+[[menu.main]]
+parent = "drafts"
+name = "Assembly PDF"
+url = "/hardware/leo68k-assembly.pdf"
+weight = 3
+
+[[menu.main]]
+parent = "drafts"
+name = "3D front"
+url = "/hardware/leo68k-3d-front.png"
+weight = 4
+
+[[menu.main]]
+parent = "drafts"
+name = "3D back"
+url = "/hardware/leo68k-3d-back.png"
+weight = 5
+
+[[menu.main]]
+parent = "drafts"
+name = "Netlist XML"
+url = "/hardware/netlist.xml"
+weight = 6
+
+[[menu.main]]
+parent = "drafts"
+name = "BOM CSV"
+url = "/hardware/jlcpcb/design-bom.csv"
+weight = 7
+
+[[menu.main]]
+parent = "drafts"
+name = "Test points CSV"
+url = "/hardware/test-points.csv"
+weight = 8
+
+[[menu.main]]
 name = "GitHub ↗"
 url = "https://github.com/thomasdstewart/leo68k"
-weight = 5
+weight = 6
 
 [[module.mounts]]
 source = "README.md"
@@ -52,10 +108,38 @@ target = "content/docs/order.md"
 source = "docs"
 target = "content/docs"
 
+# Publish the fresh KiCad exports at the paths of their copies in Git.
 [[module.mounts]]
-source = "build/review"
-target = "static/downloads"
-files = ["schematic.pdf", "board.pdf", "layout/placement.pdf", "layout/test-points.csv", "board-3d-front.png", "board-3d-back.png", "netlist.xml", "bom.csv"]
+source = "build/review/schematic.pdf"
+target = "static/hardware/leo68k.pdf"
+
+[[module.mounts]]
+source = "build/review/board.pdf"
+target = "static/hardware/leo68k-board.pdf"
+
+[[module.mounts]]
+source = "build/review/layout/placement.pdf"
+target = "static/hardware/leo68k-assembly.pdf"
+
+[[module.mounts]]
+source = "build/review/board-3d-front.png"
+target = "static/hardware/leo68k-3d-front.png"
+
+[[module.mounts]]
+source = "build/review/board-3d-back.png"
+target = "static/hardware/leo68k-3d-back.png"
+
+[[module.mounts]]
+source = "build/review/netlist.xml"
+target = "static/hardware/netlist.xml"
+
+[[module.mounts]]
+source = "build/review/bom.csv"
+target = "static/hardware/jlcpcb/design-bom.csv"
+
+[[module.mounts]]
+source = "build/review/layout/test-points.csv"
+target = "static/hardware/test-points.csv"
 
 [[module.mounts]]
 source = "docs/clock-trial.svg"
@@ -79,24 +163,9 @@ target = "static/datasheets"
 files = ["*.pdf", "simm/*.gif", "simm/*.htm", "SHA256SUMS", "ti.sha256"]
 
 [[module.mounts]]
-source = "hardware/jlcpcb.csv"
-target = "static/downloads/jlcpcb.csv"
-
-[[module.mounts]]
-source = "hardware/sockets.csv"
-target = "static/downloads/sockets.csv"
-
-[[module.mounts]]
-source = "hardware/footprints.csv"
-target = "static/downloads/footprints.csv"
-
-[[module.mounts]]
-source = "hardware/build-list.csv"
-target = "static/downloads/build-list.csv"
-
-[[module.mounts]]
-source = "hardware/mounting.svg"
-target = "static/downloads/mounting.svg"
+source = "hardware"
+target = "static/hardware"
+files = ["jlcpcb.csv", "sockets.csv", "footprints.csv", "build-list.csv", "mounting.svg"]
 
 [[module.imports]]
 path = "github.com/gohugo-ananke/ananke/v2"

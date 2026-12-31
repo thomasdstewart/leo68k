@@ -21,11 +21,11 @@ been measured. The remaining work falls into three stages.
 ## Completing a step
 
 Work one step at a time from [README.md](README.md) and the linked
-[design record](docs/README.md). Keep the northbridge in standard 74-series
+[design record](docs/design-record.md). Keep the northbridge in standard 74-series
 logic and preserve independent 16 MHz boot with only JP2 fitted.
 Record assumptions, data sheet pages, files, commands, tests and results.
 Check off only demonstrated work. Keep calculations, simulations and
-measurements separate. Use the [bench index](docs/README.md#design-progress)
+measurements separate. Use the [bench index](docs/design-record.md#design-progress)
 for probes, procedures and limits. All physical checks start after delivery.
 
 ## Completed design work

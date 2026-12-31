@@ -1,24 +1,11 @@
+{{- /* Links follow the repository layout. Send .md files to their pages. Other files keep their repository path on the site. */ -}}
 {{- $url := .Destination -}}
 {{- $link := urls.Parse $url -}}
-{{- $exports := dict "leo68k.pdf" "schematic.pdf" "leo68k-board.pdf" "board.pdf" "leo68k-assembly.pdf" "layout/placement.pdf"
-  "jlcpcb/design-bom.csv" "bom.csv"
-  "leo68k-3d-front.png" "board-3d-front.png" "leo68k-3d-back.png" "board-3d-back.png" -}}
-{{- $export := index $exports (strings.TrimPrefix "hardware/" (strings.TrimPrefix "../" $url)) -}}
-{{- if $export -}}
-  {{- $url = partialCached "review-url.html" $export $export -}}
-{{- else if in (slice "../mounting.svg" "../build-list.csv" "../sockets.csv" "../hardware/mounting.svg" "../hardware/jlcpcb.csv" "../hardware/sockets.csv" "../hardware/build-list.csv" "hardware/build-list.csv" "../hardware/footprints.csv" "hardware/footprints.csv") $url -}}
-  {{- $url = relURL (path.Join "downloads" (path.Base $url)) -}}
-{{- else if in (slice "hardware/leo68k.kicad_pro" "LICENSE" "hardware/LICENSE") $url -}}
-  {{- $url = printf "https://github.com/thomasdstewart/leo68k/blob/main/%s" $url -}}
-{{- else if and (not $link.IsAbs) (not (strings.HasSuffix $link.Path ".md")) (or (hasPrefix $url "../datasheets/") (hasPrefix $url "datasheets/")) -}}
-  {{- $url = relURL (strings.TrimPrefix "../" $url) -}}
-{{- else if and (not $link.IsAbs) (strings.HasSuffix $link.Path ".md") -}}
-  {{- $target := path.Join (path.Dir .Page.File.Filename) $link.Path -}}
-  {{- range site.Pages -}}
-    {{- if and .File (eq .File.Filename $target) -}}
-      {{- $url = .RelPermalink -}}
-      {{- with $link.Fragment }}{{ $url = printf "%s#%s" $url . }}{{ end -}}
-    {{- end -}}
-  {{- end -}}
+{{- if and $link.Path (not $link.IsAbs) -}}
+  {{- $file := path.Join (path.Dir .Page.File.Filename) $link.Path -}}
+  {{- $url = relURL (strings.TrimPrefix (printf "%s/" hugo.WorkingDir) $file) -}}
+  {{- with .Page.GetPage $link.Path }}{{ $url = .RelPermalink }}{{ end -}}
+  {{- with $link.Fragment }}{{ $url = printf "%s#%s" $url . }}{{ end -}}
 {{- end -}}
 <a href="{{ $url }}">{{ .Text }}</a>
+{{- /* Trim the final newline, which would show as a space. */ -}}

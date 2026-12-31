@@ -6,30 +6,23 @@ from urllib.parse import urljoin, urlsplit
 import tomllib
 
 root = Path("build/site")
-base = tomllib.loads(Path("hugo.toml").read_text())["baseURL"]
-
-
-renders = ("board-3d-front.png", "board-3d-back.png")
-versioned = ("schematic.pdf", "board.pdf", "layout/placement.pdf", "layout/test-points.csv", *renders)
-versions = {urljoin(base, "downloads/" + name): sha256((Path("build/review") / name).read_bytes()).hexdigest()[:12]
-            for name in versioned}
+config = tomllib.loads(Path("hugo.toml").read_text())
+base = config["baseURL"]
+# Map each published KiCad export to its source.
+exports = {mount["target"].removeprefix("static/"): Path(mount["source"])
+           for mount in config["module"]["mounts"] if mount["source"].startswith("build/review/")}
 
 
 class Links(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.missing = set(versions)
+        self.targets = set()
 
     def handle_starttag(self, tag, attrs):
         for name, value in attrs:
             if name not in {"href", "src"} or not value:
                 continue
             url = urljoin(page_url, value)
-            path_key = url.split("?")[0]
-            if path_key in versions:
-                if url != f"{path_key}?v={versions[path_key]}":
-                    raise SystemExit(f"{page}: stale export URL {url}")
-                self.missing.discard(path_key)
             if urlsplit(url).netloc != urlsplit(base).netloc:
                 continue
             if not url.startswith(base):
@@ -39,6 +32,7 @@ class Links(HTMLParser):
                 target /= "index.html"
             if not target.is_file() or not target.stat().st_size:
                 raise SystemExit(f"{page}: broken link {value}")
+            self.targets.add(target)
 
 
 pages = list(root.rglob("*.html"))
@@ -48,15 +42,19 @@ for page in pages:
     page_url = urljoin(base, page.relative_to(root).as_posix())
     links = Links()
     links.feed(page.read_text())
-    if links.missing and 'http-equiv="refresh"' not in page.read_text():
-        raise SystemExit(f"{page}: missing downloads {sorted(links.missing)}")
-downloads = (*versioned, "netlist.xml", "bom.csv")
-for name in downloads:
-    if (root / "downloads" / name).read_bytes() != (Path("build/review") / name).read_bytes():
+    missing = {root / name for name in exports} - links.targets
+    if missing and 'http-equiv="refresh"' not in page.read_text():
+        raise SystemExit(f"{page}: missing downloads {sorted(map(str, missing))}")
+    if page == root / "docs/index.html":
+        unlisted = set(root.glob("docs/*/index.html")) - links.targets
+        if unlisted:
+            raise SystemExit(f"docs/_index.md: missing pages {sorted(map(str, unlisted))}")
+for name, source in exports.items():
+    if (root / name).read_bytes() != source.read_bytes():
         raise SystemExit(f"Stale download {name}")
-if len({versions[urljoin(base, "downloads/" + name)] for name in renders}) != 2:
+if len({(Path("build/review") / f"board-3d-{face}.png").read_bytes() for face in ("front", "back")}) != 2:
     raise SystemExit("Front and back renders are identical")
-print(f"Checked {len(pages)} pages and {len(downloads)} KiCad exports")
+print(f"Checked {len(pages)} pages and {len(exports)} KiCad exports")
 
 # Verify the exact reference files, including the nested SIMM drawings.
 library = root / "datasheets"
@@ -68,7 +66,7 @@ for record in records:
 print(f"Verified {len(records)} archived reference files")
 
 for name in ("jlcpcb.csv", "sockets.csv", "footprints.csv", "build-list.csv", "mounting.svg"):
-    if (root / "downloads" / name).read_bytes() != (Path("hardware") / name).read_bytes():
+    if (root / "hardware" / name).read_bytes() != (Path("hardware") / name).read_bytes():
         raise SystemExit(f"Stale sourcing file {name}")
 private_files = {"settings.json", "purchasing.csv", "manual.csv", "pickups.csv",
                  "origin-review.csv", "silk-review.csv", "U1-spacer.svg", "leo68k-HOLD-review.zip"}
