@@ -1,6 +1,6 @@
-<img src="docs/leo68k.svg" alt="leo68k logo" width="120" align="right">
-
 # leo68k
+
+<img src="docs/leo68k.svg" alt="leo68k logo" width="120" align="right">
 
 leo68k is a homebrew Motorola 68030 computer for NetBSD. Standard 74-series logic controls the memory bus. A separate microcontroller handles I/O. The board has a serial console and no video hardware.
 
