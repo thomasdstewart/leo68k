@@ -1,6 +1,6 @@
 # Datasheets
 
-Use the printed page numbers in the [design record](../docs/README.md).
+Use the printed page numbers in the [design record](../docs/design-record.md).
 The Motorola files are individual manual sections. The 32 MiB SIMM
 uses a separate HTML sheet. Third-party documents retain their original
 notices and licences. [SHA-256 checksums](SHA256SUMS) cover the archived PDFs,

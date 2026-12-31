@@ -17,7 +17,7 @@ main a, footer a { color: var(--link); text-underline-offset: .2em; }
 main a:hover, footer a:hover { color: var(--accent); }
 
 main h1, main h2 { line-height: 1.2; letter-spacing: -.03em; }
-main pre, main blockquote, .downloads {
+main pre, main blockquote {
   background: var(--tint);
   border-left: 3px solid var(--green);
   padding: 1rem;
@@ -28,15 +28,17 @@ main table { display: block; overflow: auto; border-collapse: collapse; }
 main th, main td { padding: .45rem .8rem; text-align: left; border-bottom: 1px solid var(--rule); }
 .mermaid { text-align: center; background: none; border: 0; }
 .prose { overflow-wrap: anywhere; }
-.downloads { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; align-items: center; }
-h1:empty { display: none; }
+
+/* Page titles are the "# " headings in the Markdown, so hide the theme's own. The home page has the brand link. */
+header nav + div, article > header, .is-home h1 { display: none; }
+main h1 { color: var(--green); font-size: 3rem; font-weight: 200; text-align: center; }
 
 /* White header and system fonts, as before the theme switch */
 body, .avenir, .serif, .georgia, h1, h2, h3, h4, h5, h6 {
   font-family: system-ui, sans-serif;
 }
 .bg-black, .bg-near-white { background-color: var(--paper); }
-header > div { border-bottom: 2px solid var(--green); padding-bottom: 0; }
+header > .bg-black { border-bottom: 2px solid var(--green); padding-bottom: 0; }
 header .ananke-nav-brand {
   display: inline-flex;
   align-items: center;
@@ -44,10 +46,11 @@ header .ananke-nav-brand {
   font: bold 1.4rem monospace;
   color: var(--green);
 }
-header a, header .ananke-nav-toggle, header .ananke-submenu-toggle,
+header a, header .ananke-nav-toggle, header .ananke-submenu-toggle, header .ananke-submenu-label,
 .bg-black a, .bg-black .light-silver { color: var(--link); }
 header a:hover, header .ananke-nav-toggle:hover { color: var(--accent); }
-header h1 { color: var(--green); }
+header .ananke-nav-brand img { width: 36px; }
+header .ananke-nav-brand::after { content: "leo68k" / ""; }
 header .ananke-nav-brand:hover { color: var(--green); }
 header .ananke-nav-toggle-line { background-color: var(--ink); }
 header .ananke-submenu { background: var(--paper); border-color: var(--rule); }

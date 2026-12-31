@@ -31,7 +31,7 @@ make them unsuitable for fit checks. Use the drawings and assembly PDFs.
 
 Keep the core boot path independent of IO. Review the reset and refresh
 paths with the RP2354B held in reset. Record data sheet pages and assumptions
-in the [design record](../docs/README.md).
+in the [design record](../docs/design-record.md).
 
 The [leo68k artwork](../docs/leo68k.svg) is embedded in the root schematic
 and drawn as a single colour on the front silkscreen. The board title block
@@ -132,8 +132,8 @@ Git, the review artifact and Pages with identical contents.
 | [3D back](leo68k-3d-back.png) | Back of the board, viewed from underneath |
 
 The build removes KiCad's variable schematic creation time and the
-random file IDs added when merging PCB pages. The site adds a short
-content hash to each PDF and PNG link so a changed drawing gets a new URL.
+random file IDs added when merging PCB pages. The site publishes these
+files at the same paths as in Git.
 
 Only a successful build of the current `main` can write back. A separate
 job uses the Actions token to commit changed sheets, the library and all
@@ -179,13 +179,13 @@ to check the whole checkout. The hooks check staged whitespace, run KiCad
 checks on hardware changes and rebuild the site on documentation changes.
 
 Edit README.md for the home page, PLAN.md for the build plan and
-hardware/README.md for this guide. Add public design notes under docs/.
+hardware/README.md for this guide. Add public design notes under docs/
+and list them in docs/_index.md.
 Hugo mounts those sources directly. Keep private notes elsewhere.
 The site uses the Ananke theme as a Hugo module (see go.mod), so the first
 build needs network access to fetch it. The green palette is in
-assets/ananke/css/custom.css and the download links in
-layouts/_partials/hooks/header-after.html. Update the theme with
-`hugo mod get -u`.
+assets/ananke/css/custom.css and the menu, including the draft files, in
+hugo.toml. Update the theme with `hugo mod get -u`.
 The site uses the Mermaid bundle from the npm lockfile for diagrams.
 
 In GitHub Settings → Pages select **GitHub Actions** as the source.
