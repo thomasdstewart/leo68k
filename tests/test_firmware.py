@@ -425,6 +425,17 @@ class FirmwareTests(unittest.TestCase):
         self.access(0xa0, 0xff)
         self.assertEqual(self.dev.irq(), 0)
 
+    def test_sd_requires_crc_and_compatible_ocr(self):
+        for mode in range(8, 13):
+            with self.subTest(mode=mode):
+                self.dev.reset_fixture()
+                self.dev.media(mode)
+                self.set32(0x64, 258)
+                self.access(0x60, 1)
+                self.finish()
+                self.assertEqual(self.access(0x61), 12)  # MEDIA | ERROR
+                self.assertEqual(self.access(0x62), 5)   # SD_PROTOCOL
+
     def test_sd_errors(self):
         for mode, lba, error in [(0,0,1), (1,1024,2), (2,258,4), (3,258,3), (4,258,4)]:
             self.dev.reset_fixture()

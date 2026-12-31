@@ -47,6 +47,15 @@ class ServiceTests(unittest.TestCase):
             with self.subTest(op=op, args=args), self.assertRaises(ValueError):
                 analyze(self.names, self.code)
 
+    def test_wait_per_transfer(self):
+        p = self.p
+        for op, args, beats in [('ldrd', 'r0, r1, [r2]', 2),
+                                ('push', '{r0, r1, lr}', 3)]:
+            self.code[p+12] = (p+14, op, args)
+            base = analyze(self.names, self.code)['request'][0]
+            slower = analyze(self.names, self.code, beat_wait=2)
+            self.assertEqual(slower['request'][0], base + 2*(beats+2))
+
     def test_three_wait_gate(self):
         slow = analyze(self.names, self.code, extra_wait=3)
         self.assertEqual(check(slow, 32), 32)

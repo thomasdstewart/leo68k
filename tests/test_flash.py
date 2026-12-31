@@ -1,4 +1,5 @@
 """Protected service window, physical write beats and end-to-end software checks."""
+from copy import deepcopy
 import struct
 import subprocess
 import unittest
@@ -52,6 +53,24 @@ class ProgrammingTests(unittest.TestCase):
         self.assertTrue(any(not board.tick()["FLASH_WE#"] for _ in range(16)))
         reset = board.update({"SUP_OK": 0})
         self.assertTrue(reset["FLASH_WE#"] and not reset["FLASH_ARM"])
+
+    def test_power_loss_at_each_write_phase(self):
+        original = LocalBus()
+        original.update({"SUP_OK": 0, "ISP_LOCK": 0})
+        original.update({"SUP_OK": 1})
+        original.boot()
+        original.beat(CONTROL, write=1)  # Remove the reset overlay before arming.
+        original.beat(CONTROL, write=5)
+        original.start(ROM, write=0x55)
+        interrupted = 0
+        for phase in range(16):
+            board = deepcopy(original)
+            interrupted += not original.tick()["FLASH_WE#"]
+            state = board.update({"SUP_OK": 0})
+            for _ in range(8):
+                self.assertTrue(state["FLASH_WE#"] and not state["FLASH_ARM"])
+                state = board.tick()
+        self.assertEqual(interrupted, 2)
 
     def test_pulse_and_turnaround(self):
         for period in (40, 62.5):

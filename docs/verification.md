@@ -6,7 +6,9 @@ and [clock routing](layout.md#clock-integrity) changes.
 The archived counts, hashes and clean-clone evidence apply only to that
 build. Use the [current layout](layout.md), [procurement review](sourcing.md)
 and [order worksheet](../hardware/jlcpcb/README.md) for the revised board.
-Repeat the full clean build before freeze.
+Repeat the full clean build before freeze. Also run the [14T stress
+checks](electrical-review.md#reproduce-the-review). Their load and
+clock failures supersede the earlier electrical pass for release decisions.
 
 The [tested design](https://github.com/thomasdstewart/leo68k/tree/7878bf0a8a72ee608e99db766bb81939814db8de)
 was rebuilt from a fresh Git clone and compared with the tracked files.

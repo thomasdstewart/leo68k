@@ -116,12 +116,31 @@ def inductor(mhz, uh):
     return ripple, 2.2 + ripple / 2
 
 
+def inlet(j9_min, efficiency, peak_extra, trip_min):
+    """A at the breaker and spare A. Include both conversion stages at full allocation."""
+    if not .2 < j9_min <= 21 or not 0 < efficiency <= 1 or peak_extra < 0:
+        raise ValueError("Invalid input profile")
+    output_w = 5.25 * (5.3 + .2) + 3.465 * 2.2 / efficiency
+    # Round up to the original 42.5 W allocation even for more efficient grades.
+    demand = max(42.5, output_w / efficiency + 1) / (j9_min - .2) + peak_extra
+    return demand, trip_min - demand
+
+
+def protected_source(*, j9_min, j9_max, pin_peak, peak_extra, efficiency, trip, backfeed):
+    """Necessary prototype input conditions, not a claim of TVS or charger compliance."""
+    return (19 <= j9_min <= j9_max <= 21 and j9_max <= pin_peak <= 26 and
+            .90 <= efficiency <= 1 and 0 <= peak_extra <= .10 and
+            2.42 <= trip[0] <= trip[1] <= 2.96 and not backfeed and
+            inlet(j9_min, efficiency, peak_extra, trip[0])[1] > 0)
+
+
 def main():
     xml = jlcpcb.REVIEW / "netlist.xml"
     t = dict(thresholds(xml))
     for name, (low, high) in t.items():
         print(f"{name:12} {low:.5f} to {high:.5f} V")
     vcc, io = t["VCC selected"], t["3V3 selected"]
+    print("Protected source peak and spare A", inlet(19, .90, .10, 2.42))
     print("IN20 reserve us", input_reserve(t["PG falling"][0]))
     print("Screen", screen(t, vcc, io, delay_us=1, vcc_uf=750, io_uf=110))
     for rail, detector, cap in (("3V3", "IO falling", 110), ("VCC", "VCC falling", 750)):

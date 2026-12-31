@@ -41,7 +41,7 @@ void mount_image(sector_reader reader, const uint8_t *csd, uint16_t crc) {
     image_crc = crc;
 }
 static uint8_t clock_regs[16], sd_input[600];
-static bool clock_online, selected;
+static bool clock_online, selected, crc_enabled;
 static unsigned mode, pos, cmd_len, sd_len, time_us;
 static uint8_t cmd[6];
 
@@ -56,6 +56,7 @@ void reset_fixture(void) {
     bridge_reset(&bus);
     clear_removal();
     card = (card_t){0};
+    crc_enabled = false;
     mode = flushes = 0;
     write_sector = NULL;
     read_sector = NULL;
@@ -168,8 +169,15 @@ uint8_t card_byte(uint8_t tx) {
     cmd[cmd_len++] = tx;
     if (cmd_len != 6) return 255;
     sd_input[sd_len++] = 0;
+    // Independent bitwise long division over the entire received frame.
+    unsigned remainder = 0;
+    for (unsigned bit = 0; bit < 47; bit++) {
+        remainder = (remainder << 1) | ((cmd[bit / 8] >> (7 - bit % 8)) & 1);
+        if (remainder & 128) remainder ^= 0x89;
+    }
+    if (remainder || !(cmd[5] & 1)) { sd_input[0] = 8; return 255; }
     switch (cmd[0] & 63) {
-    case 0: sd_input[0] = cmd[5] == 0x95 ? 1 : 8; break;
+    case 0: crc_enabled = false; sd_input[0] = cmd[5] == 0x95 ? 1 : 8; break;
     case 8:
         sd_input[0] = cmd[5] == 0x87 ? 1 : 8;
         memcpy(sd_input+1, cmd+1, 4);
@@ -177,11 +185,20 @@ uint8_t card_byte(uint8_t tx) {
         break;
     case 55: sd_input[0] = 1; break;
     case 41: sd_input[0] = mode == 4 ? 1 : 0; break;
+    case 59:
+        crc_enabled = mode != 8 && cmd[4] == 1;
+        sd_input[0] = crc_enabled ? 0 : 4;
+        break;
     case 58:
         memcpy(sd_input+1, "\xc0\xff\x80\x00", 4);
+        if (mode == 9) sd_input[1] &= ~0x40;
+        if (mode == 10) sd_input[2] &= ~0x10;
+        if (mode == 11) sd_input[2] &= ~0x20;
+        if (mode == 12) sd_input[1] &= ~0x80;
         sd_len += 4;
         break;
     case 9: {
+        if (!crc_enabled) { sd_input[0] = 8; break; }
         const uint8_t csd[16] = {0x40};
         if (read_sector) packet(image_csd, sizeof image_csd, image_crc);
         else packet(csd, sizeof csd, CSD_CRC);

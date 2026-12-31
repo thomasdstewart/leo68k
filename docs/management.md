@@ -376,7 +376,8 @@ USB, CPU, refresh, command and comparison time are additional.
 
 `tests/test_flash.py` exercises the protected decode and pulse timing,
 streams the host protocol into the linked monitor and executes the
-linked RAM flasher with no executable ROM. The C fixture injects wrong
+linked RAM flasher with no executable ROM. The [14T test](electrical-review.md#digital-timing) also
+checks reset inhibition at 16 positions around a write. The C fixture injects wrong
 ID, stuck busy and corrupted readback. The firmware tests exercise
 exclusive transport and reset suppression. These are separate models.
 No physical flash, USB transfer or analogue timing has been measured.

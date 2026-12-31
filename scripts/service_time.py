@@ -26,7 +26,7 @@ def decode(elf):
     return names, code
 
 
-def analyze(names, code, extra_wait=0):
+def analyze(names, code, extra_wait=0, *, beat_wait=0):
     poll, tx = names['bus_poll'], names['bus_tx']
     active = set()
 
@@ -76,7 +76,9 @@ def analyze(names, code, extra_wait=0):
                 raise ValueError(f'Unmodelled instruction at {pc:x}: {code[pc]}')
             edges.append((nxt, stack, cycles))
         if op.startswith(("ld", "st", "push", "pop")):
-            edges = [(dest, frames, cost + extra_wait) for dest, frames, cost in edges]
+            beats = (len(args.split('{')[1].split(',')) if '{' in args else
+                     2 if op in ('ldrd', 'strd') else 1)
+            edges = [(dest, frames, cost + extra_wait + beat_wait * beats) for dest, frames, cost in edges]
         result = {}
         for dest, frames, cost in edges:
             for end, (cycles, path) in walk(dest, frames).items():
@@ -125,6 +127,14 @@ def main():
                 ack = margins(mhz)['ACK setup'] + spare * 1000 / PIO['clock_mhz']
                 writer.writerow([mhz, wait, cycles, spare, round(ack, 3)])
     check(analyze(names, code, 3), PIO["service_cycles"])
+    with (OUT / 'arbitration.csv').open('w') as stream:
+        writer = csv.writer(stream)
+        writer.writerow(['extra_wait_per_data_beat', 'cycles', 'spare_cycles'])
+        for wait in range(5):
+            stressed = analyze(names, code, beat_wait=wait)
+            cycles = max(stressed['idle'][0], stressed['tail'][0]) + stressed['request'][0]
+            writer.writerow([wait, cycles, PIO['service_cycles'] - cycles])
+    check(analyze(names, code, beat_wait=2), PIO['service_cycles'])
     print(f"Service bound: {bound} cycles at {PIO['clock_mhz']} MHz")
     for mhz in (16, 25):
         spare = margins(mhz)

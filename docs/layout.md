@@ -14,9 +14,9 @@ corner is at (60, 20) in KiCad page coordinates.
 
 ## Key findings
 
-- All [estimated loads](#trace-estimates) meet the model limits, but CLK.3
-  has only **0.029 pF** left in its wiring allowance. The
-  [clock simulation](#clock-integrity) passes with just 25 ps skew margin.
+- The [original load model](#trace-estimates) leaves only 0.029 pF on
+  CLK.3. The [nonlinear review](electrical-review.md) predicts up to
+  three clock crossings and seven loads over their budgets.
 - [Return paths](#return-paths-across-the-board) still have gaps. Q0 has
   the longest, 6.91 mm. 53 of 589 signal nets project over both supplies.
 - The worst AUX loop drop is 18.817 mV against 20 mV. See [routed
@@ -255,6 +255,9 @@ resistance choices. Signs on pin names follow R70, R71, R317 for CLK.0
 and the single resistor elsewhere. Worst skew is the fast 3.465 V rise
 from U188.1 to U102.11 with 105% inductance. Only **25 ps** remains.
 
+**Nonlinear follow-up.** The [IBIS analysis](electrical-review.md#clock-receivers)
+fails 59 of 108 cases. The 25 ps margin applies only to the linear model.
+
 **Before freeze.** Obtain supplier stack, pad and package parasitics,
 coupled return paths, actual receiver thresholds, clamp currents and
 nonlinear driver waveforms. Recheck the small CLK.3 load reserve,
@@ -368,6 +371,8 @@ Zdiff = 2Z₀ (1 − 0.48 exp(−0.96s/h)). This gives **90.52 Ω** on
 the uniform section. This approximation excludes mask, adjacent copper,
 pad loading and material variation. Require a supplier field solution
 and coupon for 90 Ω ±10% before accepting this geometry.
+The [2D field study](electrical-review.md#stack-and-usb) checks mask
+and etch sensitivity and identifies the stock inner copper mismatch.
 
 ## Legends and test points
 

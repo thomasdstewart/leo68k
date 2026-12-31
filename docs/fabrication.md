@@ -5,8 +5,8 @@ See the [layout](layout.md) for copper and assembly risks
 and [sourcing](sourcing.md) for the 462 factory placements and 52 exceptions.
 Use [J9](usb-power.md) for power only after qualification. J1 and J10
 remain bare. The [supply review](usb-power.md#voltage-limits) requires screened regulators, a verified reset path and thermal qualification.
-The [clock model](layout.md#clock-integrity) passes the receiver screen with 25 ps
-skew margin. Require stack-specific extraction and keep 25 MHz on hold.
+The [14T nonlinear check](electrical-review.md) predicts extra clock
+edges. Resolve this before ordering even at 16 MHz. Keep 25 MHz disabled.
 
 Match the full board SHA-256 in
 `HOLD.json` before comparing results. The checklist is for a **16 MHz first
@@ -22,7 +22,7 @@ the [design BOM](../hardware/jlcpcb/design-bom.csv) separate from PCBA.
 | Generated sheets, netlist, board | KiCad 9 project ERC, DRC, connectivity and schematic parity pass. 564 schematic references including 98 probe pads, plus four mechanical holes. | Logical agreement only. Review manufacturer pin drawings independently. |
 | JLCPCB process | Zero markers in the KiCad rule subset. Minimum track and clearance 0.10 mm. | Obtain approval for the 0.22 mm QFN lands, drill process and stackup. |
 | Assembly | 2,923 vias, zero centres in SMD pads. See the [board figures](layout.md#key-findings). | Check partial overlaps, stencil and rotation with supplier. |
-| Electrical | All 399 load estimates meet the model limits. Twelve routed timing cases pass. CIIN# has only 0.091 pF spare. | Extract return paths, timing, power and USB geometry before release. |
+| Electrical | The 399-net baseline passes. Adding pad and coupling estimates flags seven nets and four 25 MHz cases. | Resolve clock crossings, loads and return gaps on the agreed stack. Apply the [prototype source limits](usb-power.md#prototype-input-envelope). |
 | Sourcing | 435 SMT, 27 proposed factory through-hole, two local, two bare interfaces and 98 test pads. [52 placements need quotes or approval](sourcing.md#procurement). | No approved purchasing BOM. |
 | Firmware and boot | ROM, monitor, RP firmware and 74-series simulations test separate layers. | NetBSD and PPP pass in simulation. Board boot and radio measurements remain open. |
 
@@ -181,7 +181,7 @@ vias, coupling and receiver paths. Check slew, ringing and setup/hold.
 
 ### Simulation and software review
 
-- The separate routed sweep in `sim/routed.py` passes six cases at each
+- The baseline routed sweep in `sim/routed.py` passes six cases at each
   of 16 and 25 MHz. It supplies routed loads to the ACT model and adds
   flight time beyond the assumed slow wire delay. The fast paths retain
   their minimum-delay assumptions. Above 50 pF, CIIN# uses a 1.2 V band
@@ -277,7 +277,9 @@ surcharge. Tenting alone cannot seal vias in paste areas.
 
 **Qualification open.** KiCad found
 zero opens, parity errors or project rule violations. The extra process
-screen was clear. All 399 estimates and 12 routed cases pass. Review the
+screen was clear. All 399 estimates and 12 routed cases pass the
+baseline. Run the [additional electrical screens](electrical-review.md#reproduce-the-review)
+separately. They currently block freeze. Review the
 672 individual margins in `routed-margins.csv`. The independent 68030
 ROM, fault injections, refresh under stall and monitor handoff passed
 in simulation. No RP response is needed for the independent boot.

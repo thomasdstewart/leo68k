@@ -28,7 +28,7 @@ def delay_increment(net, pf, level):
     return 0
 
 
-def sweep(traces, dest):
+def sweep(traces, dest, *, load_floor=None, skew_ns=.5):
     rows = list(loads(traces))
     results, margins = [], []
     for mhz in (16, 25):
@@ -36,7 +36,12 @@ def sweep(traces, dest):
             reverse = case.endswith("b")
             fast = ("Q7", "ACK#", f"DSACK{int(reverse)}#") if case.startswith("mixed") else ()
             b = Bench(1000/mhz, not case.startswith("min"), reverse, fast)
+            for pin in b.s.clocks:
+                if b.s.clocks[pin]:
+                    b.s.clocks[pin] = skew_ns
             for net, _, _, pf, _, _, _ in rows:
+                if load_floor:
+                    pf = max(pf, load_floor.get(net, 0))
                 b.s.load[net] = pf
                 flight = float(traces[net]["barrel_and_track_ps"]) / 1000
                 for level in (0, 1):

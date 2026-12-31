@@ -49,6 +49,10 @@ static void __attribute__((optimize("O1"))) bus_core(void) {
     systick_hw->csr = 5; // Core clock, no exception.
     // SysTick counts down at clk_sys. Keep the shared APB timer out of the loop.
     uint32_t tick = systick_hw->cvr;
+    // SRAM arbitration is bounded only with exclusive high priority
+    // (RP2350 section 2.1.1). Keep READY low if setup did not stick.
+    if (!busctrl_hw->priority_ack || busctrl_hw->priority != BUSCTRL_BUS_PRIORITY_PROC1_BITS)
+        for (;;) tight_loop_contents();
     pio_sm_set_enabled(pio0, 0, true);
     gpio_put(READY, true);
     // One background operation per empty poll. Keep IRQ after each TX.

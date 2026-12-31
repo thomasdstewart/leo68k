@@ -46,6 +46,42 @@ unpopulated rail test point. Never feed power into J1 or J4.
 - Keep 25 MHz disabled. The first article target is 16 MHz, JP2 only,
   with U4 reset or absent.
 
+## Prototype input envelope
+
+For the first article use a protected, current-limited fixed 20 V / 3 A
+PD source and a known cable. Require **19–21 V at J9 under load**
+after negotiation. This is tighter than the general cable budget below.
+Verify the source and cable envelope separately, including attach,
+detach and load steps, before powering the board. No unrestricted
+chargers, powered accessories or surge exposure.
+
+- At 19 V less 0.2 V path drop, 42.5 W takes 2.261 A. Allow up to
+  0.100 A extra peak. The 2.361 A ceiling leaves 59 mA against a
+  **screened** 2.42–2.96 A U301 trip. At 17.8 V the same peak
+  exceeds the lower trip. Reject unknown R312 trip limits, simultaneous
+  input charging and converter start, or either efficiency below 90%.
+- Limit the **positive peak to 26 V** at U300.24 and U301.5 including
+  uncertainty and cable/board ringing. This project limit reserves
+  2 V below absolute maximum. Require all negative, CC and unpowered
+  pin limits too. The [TVS](#inlet-protection) cannot enforce this
+  envelope. Require source and path evidence or revise the inlet.
+- Keep J1 and external rails open. Remove J10 programming power,
+  debug probes and powered peripherals. Connect J4 only in its
+  [data role](management.md). With J9 off, test each permitted
+  interface separately under current limit. Stop on a rising rail,
+  reverse current beyond specified off leakage, or a driven pin
+  outside its unpowered ratings. Require rails discharged below
+  0.8 V before refitting cables or socketed parts.
+- Require the [selected rail windows](#voltage-limits), 15–26 µF
+  effective C305, [isolation limits](#power-loss-isolation) and
+  [forced cooling](#energy-and-heat). Stop above 40 °C local air,
+  at a junction estimate of 115 °C or the lower device limit,
+  on clock loss without inhibition or on any rail excursion.
+
+`scripts.electrical.protected_source` tests the input requirements.
+These are conditions for a supervised prototype. They give no
+protection guarantee for a charger fault or an IEC transient.
+
 ## Power budget
 
 The [rail budget](power.md#supply-calculations) estimates 32.02 W at
@@ -406,7 +442,7 @@ parts, lots, temperature, probe loading and scope captures. See the
 | --- | --- |
 | PD analyser at J9, U300.16/.20, U301.1/.3/.6. Reverse cable, try 5 V, 15 V, 20 V below 3 A, correct 20 V and hot detach. | No main power on mismatch, IN20 below 0.2 V after discharge. Only a valid 20 V / 3 A contract enables the path. Stay within 3 A in normal service and check reverse current against device limits. |
 | Kelvin probe J9 VBUS, U301.5/.6 and U302.1 to local grounds under 2.39 A input and load steps. Thermal soak the breaker, module, L300 and vias. | Complete onboard path ≤0.20 V and within the 1 W allowance. U302 ≥17.8 V at the low corner. All parts within qualified junction, ripple and current limits. |
-| With an approved transient fixture, monitor J9 CC1/2, U300.24 and U301.5 on attach, reverse, detach and controlled strikes. Start below the agreed stress and stop before a pin limit. | VBUS below 28 V at both ICs and all pins within positive and negative limits. Correct negotiation, no false enables, damage or leakage change. No release without a defined stress profile. |
+| With an approved transient fixture, monitor J9 CC1/2, U300.24 and U301.5 on attach, reverse, detach and controlled strikes. Start below the agreed stress and stop before a pin limit. | VBUS ≤26 V at both ICs for the prototype and all pins within positive and negative limits. Correct negotiation, no false enables, damage or leakage change. No release without a defined stress profile. |
 | Sweep and step all loads together. Scope C305, J1.1/.5/.7, TP2–4, U1.C6, X1 and R35. Log hot and cold starts. | VCC 4.75–5.25 V in operation, AUX 3.135–3.465 V, R35 3.25–3.465 V. No nuisance trip. Meet the efficiency, thermal and slew allocations above and all junction limits. |
 | With current-limited rails, sweep line, hot/cold, no load through full load, light-load mode and steps. Capture U302 FB, U306.5, C305, C320, C326 and U307.4–11. Repeat with JP2 alone and U4 absent. | Meet selected converter and trip ranges, VREF 2.49625–2.50375 V, no false release, chatter or overshoot. Record effective capacitance and ESR under bias. |
 | Interrupt J9, force clock loss and ramp down each rail separately during reads and writes. Trigger at 5 mV overdrive at U307. Probe TP7, U187.6, U144.15, U189.19, U190.1 and both data directions with weak bias to detect high impedance. | Meet all three delay allocations and ≤1 µs to actual high impedance. Confirm MR# duration and CT discharge, reset before invalid voltage and safe restart. Reject an earlier loss of regulation. |

@@ -73,7 +73,7 @@ Reconcile FIFO and command state before retrying.
 | Interrupts | Level 2, active while any enabled source is pending. Mask starts at zero. Local IACK returns vector 26. Clear or mask individual sources. |
 | Timer and panel | A 1 ms software tick drives one-shot or periodic expiration and eight-sample switch debounce. The most significant byte snapshots the wrapping tick count. J8 switches pull low when pressed and read as set bits in PANEL_IN. Lamps reflect the low two output bits. |
 | RTC | DS3231 at `68` hex, 400 kHz, 1 ms timeout per I²C transfer. Fetch checks oscillator stop, BCD, date and 12/24-hour mode. Set writes UTC in 24-hour mode for 2000–2099 and clears oscillator stop. |
-| SD | Active-low detect GP44. Start at 400 kHz, request high capacity with CMD8/ACMD41, check OCR and CSD v2, then use 10 MHz nominal SPI. Allow 1 second for initialization and 100 ms per data token. CMD17 returns 512 bytes only after CRC16 passes. GP44 rising edges latch removal even across a rapid swap. |
+| SD | Active-low detect GP44. Start at 400 kHz, request high capacity with CMD8/ACMD41, enable CRC with CMD59, check CMD58 OCR and CSD v2, then use 10 MHz nominal SPI. Allow 1 second for initialization and 100 ms per data token. CMD17 returns 512 bytes only after CRC16 passes. GP44 rising edges latch removal even across a rapid swap. |
 
 The two serial ports each have 64-byte RX and TX rings. One core
 publishes bytes before advancing each producer index. The other consumes
@@ -176,13 +176,35 @@ per instruction, including one charge per multiple transfer. Add
 
 These values use Arm GNU 14.2.1 with the bus loop compiled at `-O1`.
 The candidate check requires all four rows to meet both limits.
-Actual fetch stalls,
-arbitration and peripheral waits are unbounded by this experiment.
+The separate `arbitration.csv` counts waits **per data transfer**.
+Doublewords cost two charges and register lists one per register.
+At zero through four added waits the linked bounds are 201, 231,
+261, 291 and 322 cycles. Two pass with 19 spare. Three fail by 11.
+
+**Arbitration bound.** [RP2350 Release 9](../datasheets/rp2350-release-9.pdf)
+pp. 22–24 §§2.1.1 and 2.1.4 give zero additional cycles from
+lower-priority masters on zero-wait subordinates and describe
+zero-wait AHB5 accesses. Core 1 has sole high priority. Both its
+instruction and data ports share that priority. They can contend
+with each other at an SRAM bank. Round-robin arbitration with one
+other high-priority port adds at most one grant per simultaneous
+single-beat conflict. Instructions execute from SRAM. The only
+shared peripheral in the loop is PIO0 on fast AHB5, with nonempty
+RX and a reserved TX slot. GPIO is local, SysTick is on the private
+bus, and there is no APB access. USB cannot take priority over
+PIO. Do not extend the argument to stalled targets, DMA, debugging
+or flash. The per-transfer experiment adds waits even for traffic
+that cannot see the shared SRAM conflict.
+
+Core 1 now rereads BUS_PRIORITY and BUS_PRIORITY_ACK (p. 1171)
+before enabling PIO. A mismatch leaves READY low. This bounds the
+specified arbitration mechanism only. Fetch timing, pipeline and
+peripheral assumptions still need the [loaded test](#bench-checks--open).
 Recheck after any compiler, SDK, optimisation or source change.
 
 ## Simulation
 
-Fifteen host tests compile the same register, serial and device C sources.
+Seventeen host tests compile the same register, serial and device C sources.
 They check the reset table, holes, masks, scratch, both OFFER samples,
 reset with work outstanding, FIFO overflow, underflow, wrap, IRQ
 masking, timer snapshot and rollover, and panel debounce. The PIO peer
@@ -197,7 +219,9 @@ exercise ownership, write completion and publication failures. See the
 
 The device fixtures exercise RTC leap dates and limits, invalid BCD,
 oscillator stop and an absent RTC. The SPI fixture supplies CSD and
-block packets with independently generated CRCs, rejects a wrong LBA,
+block packets with independently generated CRCs, verifies command
+CRC7 by polynomial division, rejects missing CRC support, each missing
+required OCR bit and a wrong LBA,
 and injects no card, range, data corruption, initialization and token
 timeouts. Simulated USB console, management and UART exchange distinct
 bytes during an SD timeout. A threaded host
@@ -223,6 +247,29 @@ load, probe skew and captures. No measurements exist.
 | Attach USB at J4 and loop UART1 TX to RX with the radio disconnected. Run full queues, issue `?`, unplug USB and trigger simultaneous timer and panel events. Observe GP30, GP36/37, GP40–43 and GP47. | Exact byte order, isolated management, correct sticky overrun, no back-power. With J8 open PANEL_IN reads 00. Ground pins 1 and 2 separately for 01 and 02 after eight samples. Only level 2, vector 26, IRQ releases after all enabled sources clear. |
 | Probe GP38/39 at J7 and GP32–35/44 at J5. Set and fetch a known UTC time. Read a known sector, then remove media, suppress a response and reset in flight. | RTC within one second on immediate readback. All 512 bytes match. Error only on failed commands, bounded waits as above, no stale data after reset. Repeat the independent boot test. |
 
+## SD protocol cross-check
+
+The driver supports SPI-mode block-addressed SDHC/SDXC only. Cross-checks
+against the Linux v6.12 implementation cover these decisions.
+
+- [CMD8 and ACMD41](https://github.com/torvalds/linux/blob/v6.12/drivers/mmc/core/sd_ops.c#L162-L226)
+  request high capacity after checking the echo. Require CMD59(1) and
+  [CMD58](https://github.com/torvalds/linux/blob/v6.12/drivers/mmc/core/mmc_ops.c#L400-L427)
+  power-up and capacity bits. Require both [voltage ranges](https://github.com/torvalds/linux/blob/v6.12/include/linux/mmc/host.h#L328-L329)
+  spanning 3.2–3.4 V. [CSD v2](https://github.com/torvalds/linux/blob/v6.12/drivers/mmc/core/sd.c#L106-L181)
+  gives (C_SIZE + 1) × 1024 sectors. Reject out-of-range CMD17 and
+  CMD24 before issuing them, including from management.
+- Send [CRC7](https://github.com/torvalds/linux/blob/v6.12/drivers/mmc/host/mmc_spi.c#L412-L427)
+  on the whole command and address. Check [tokens, CRC16 and programming busy](https://github.com/torvalds/linux/blob/v6.12/drivers/mmc/host/mmc_spi.c#L580-L700).
+  Require the accepted response and both [R2 status bytes](https://github.com/torvalds/linux/blob/v6.12/drivers/mmc/host/mmc_spi.c#L193-L209)
+  clear on CMD13. Busy release and clean status cannot promise
+  persistence through abrupt power loss. Keep readback and the
+  [two-record update protocol](management.md#interrupted-uploads-and-rom-changes).
+- Our 100 ms read timeout matches the [SPI floor](https://github.com/torvalds/linux/blob/v6.12/drivers/mmc/core/core.c#L729-L744).
+  Linux allows at least 1 s for writes and records a 900 ms case.
+  Our 500 ms bound deliberately rejects slow cards. Treat a timed-out
+  write as uncertain and recheck media before retry.
+
 ## Sources and open checks
 
 - [RP2350 Release 9 and interface references](southbridge.md#sources),
@@ -238,8 +285,8 @@ load, probe skew and captures. No measurements exist.
 - The [SD Physical Layer Simplified Specification](https://www.sdcard.org/downloads/pls/)
   v9.10 requires agreement to the SD Association download terms.
   Page-level verification remains open for an authorised copy.
-  Verify SPI initialization, addressing, CRC, programming busy, CMD13,
-  timeouts and flush semantics. Treat these limits as provisional.
+  Confirm the implementation cross-check above against that edition
+  before claiming standards compliance.
   The pinned [NetBSD command definitions](https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/dev/sdmmc/sdmmcreg.h#L32-L42)
   and [SPI status definitions](https://github.com/NetBSD/src/blob/a0acf24867f7aeb40fc1e1a21ec57e93d85067fd/sys/dev/sdmmc/sdmmcreg.h#L199)
   provide a cross-check.

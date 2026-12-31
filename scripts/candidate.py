@@ -106,7 +106,9 @@ def electrical_review():
         raise ValueError("Receiver clock screen failed")
     if min(clock_tree.watchdog(27.52)[1:]) < 3:
         raise ValueError("16 MHz watchdog pulse too short")
-    return dict(receiver_max_skew_ns=max(row[6] for row in fitted),
+    return dict(advanced_review="HOLD: run separate coupled-load and nonlinear screens "
+                                "in docs/electrical-review.md before freeze",
+                receiver_max_skew_ns=max(row[6] for row in fitted),
                 receiver_max_crossings=max(row[10] for row in fitted),
                 receiver_max_edge_ns=max(row[7] for row in fitted),
                 receiver_max_excursion_V=max(row[9] for row in fitted),
@@ -143,6 +145,10 @@ def summarize():
     if any(float(row["spare_cycles"]) < 0 or float(row["ACK_spare_ns"]) <= 0
            for row in contention):
         raise ValueError("Service allocation exceeded within the three-wait sweep")
+    arbitration = read(REVIEW / "firmware/arbitration.csv")
+    if ([int(r['extra_wait_per_data_beat']) for r in arbitration] != list(range(5))
+            or any(int(r['spare_cycles']) < 0 for r in arbitration[:3])):
+        raise ValueError("Check data-beat contention sweep")
     aux = read(DEST / "aux.csv")
     samples = [(int(r["cells_per_mm"]), r["ref"], float(r["A"])) for r in aux]
     if sorted(samples) != list(product((4, 6), ("U2", "X1"), (.100, .1168, .11845))):
@@ -152,7 +158,7 @@ def summarize():
     return dict(status=HOLD, electrical=electrical_review(),
                 board_sha256=report["board_sha256"], dual_supply_signals=signals(),
                 vias_requiring_review=len(risks), checked_pickups=report["checked_pickups"],
-                worst_aux_mV=max(float(row["loop_mV"]) for row in aux), service=contention)
+                worst_aux_mV=max(float(row["loop_mV"]) for row in aux), service=contention, arbitration=arbitration)
 
 
 def check_review_files(files, directory):
@@ -182,7 +188,7 @@ def main():
                                          "supply-paths.csv", "all-plane-spans.csv"))
     files.extend(REVIEW / name for name in ("rom/leo68k.bin", "monitor/monitor.bin", "monitor/sd.img",
                                             "monitor/console.log", "firmware/leo_io.bin", "firmware/service.csv",
-                                            "firmware/contention.csv", "firmware/instructions.csv"))
+                                            "firmware/contention.csv", "firmware/arbitration.csv", "firmware/instructions.csv"))
     for folder in ("bringup", "timing"):
         files.extend(p for p in (REVIEW / folder).iterdir() if p.suffix in (".json", ".csv", ".vcd"))
     files.extend(DEST / name for name in ("aux.csv", "plane-dc.csv", "clock.csv", "receivers.csv",

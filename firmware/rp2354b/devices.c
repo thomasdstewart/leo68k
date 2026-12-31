@@ -66,9 +66,16 @@ static void release_card(void) {
 static uint8_t command(unsigned cmd, uint32_t arg) {
     release_card();
     card_select(true);
-    card_byte(0x40 | cmd);
-    for (int shift = 24; shift >= 0; shift -= 8) card_byte(arg >> shift);
-    card_byte(cmd == 0 ? 0x95 : cmd == 8 ? 0x87 : 1);
+    // CRC7 x^7+x^3+1, left aligned. Also covers the address on writes.
+    uint8_t crc = 0;
+    for (int shift = 32; shift >= 0; shift -= 8) {
+        uint8_t byte = shift == 32 ? 0x40 | cmd : arg >> shift;
+        card_byte(byte);
+        crc ^= byte;
+        for (int bit = 0; bit < 8; ++bit)
+            crc = (crc << 1) ^ ((crc & 0x80) ? 0x12 : 0);
+    }
+    card_byte(crc | 1);
     for (unsigned i = 0; i < 10; ++i) {
         uint8_t reply = card_byte(0xff);
         if (!(reply & 0x80)) return reply;
@@ -129,8 +136,13 @@ static unsigned initialize(card_t *card) {
         if (command(55, 0) > 1) return SD_TRANSPORT;
         r = command(41, 1u << 30);
     } while (r == 1);
-    if (r || command(58, 0)) return SD_TRANSPORT;
-    if ((response32() >> 30) != 3) return SD_PROTOCOL;
+    if (r) return SD_TRANSPORT;
+    // Reject byte addressing, a missing power-up indication, or a card
+    // that cannot cover both sides of the 3.3 V boundary (OCR bits 20/21).
+    if (command(59, 1)) return SD_PROTOCOL;
+    if (command(58, 0)) return SD_TRANSPORT;
+    const uint32_t required = (3u << 30) | (3u << 20);
+    if ((response32() & required) != required) return SD_PROTOCOL;
     release_card();
     card_speed(10000000);
     uint8_t csd[16];
@@ -199,6 +211,7 @@ unsigned card_operation(card_t *card, unsigned cmd, uint32_t lba, uint8_t *block
     else if (card->uncertain) err = SD_CHANGED;
     else if (!card->sectors) err = initialize(card);
     if (!err && card->sectors < LEO_SD_ROOT + LEO_SD_ROOT_BLOCKS) err = SD_RANGE;
+    if (!err && (cmd == 17 || cmd == 24) && lba >= card->sectors) err = SD_RANGE;
     if (!err) {
         switch (cmd) {
         case 10: err = packet(10, 0, block, 16); break;

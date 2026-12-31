@@ -4,7 +4,8 @@
 
 **Revision D is on engineering hold.** The next milestone is one reviewed
 four-layer [motherboard](hardware/README.md) with factory assembly.
-The design and software have run through offline checks. No board has
+The [14T stress tests](docs/electrical-review.md) predict extra clock
+edges and seven loads over budget. Resolve these before ordering. No board has
 been measured. The remaining work falls into three stages.
 
 - [ ] **Before ordering** — finish the electrical design, supplier review
@@ -67,7 +68,7 @@ for probes, procedures and limits. All physical checks start after delivery.
 - [x] **14S** — Reconcile 462 proposed factory placements and test the [J10 readback checker](docs/sourcing.md#j10-fixture-and-acceptance) with synthetic data.
 - [x] **14T** — Revise the [reset monitor](docs/usb-power.md#power-loss-isolation), simulate 52 bus interruptions and check regulator, isolation, AUX and thermal budgets.
 - [x] **14T** — Identify [clock skew and ringing](docs/layout.md#clock-integrity) on the original D routes. None of 21 CPU damping trials passed both edge tests.
-- [x] **14T** — Split and damp the routed clocks. Check all 16 receivers, repeat timing and [watchdog calculations](docs/layout.md#clock-tap) at 16 MHz. The model gives one crossing, ≤0.475 ns skew, ≤3.695 ns edges and <0.365 V excursion.
+- [x] **14T** — Split and damp the routed clocks. Check all 16 receivers, repeat timing and [watchdog calculations](docs/layout.md#clock-tap) at 16 MHz. The linear model gives one crossing, ≤0.475 ns skew, ≤3.695 ns edges and <0.365 V excursion.
 - [x] **14U** — Record the [clean baseline](docs/verification.md) and refresh drawings, renders and order files after the monitor change.
 
 ### NetBSD and networking
@@ -87,13 +88,16 @@ for probes, procedures and limits. All physical checks start after delivery.
 
 ### 14T · Electrical design
 
-- [ ] Confirm the clock model with supplier stack, nonlinear drivers, coupling, pad and package loads. Only 25 ps skew and 0.029 pF CLK.3 wiring margin remain.
-- [ ] Review the supplier stack, return gaps, CIIN#, MA, WE#, D24–26, DS# turnaround, FD bus, U3 write timing, reset inhibition and 90 Ω USB geometry.
-- [ ] Resolve [power risks](docs/usb-power.md#voltage-limits) by design and specification. Cover the 28 V clamp limit, breaker, rail windows, 0.026 V/ms VCC ramp, effective capacitance, isolation, reverse feed and cooling. Document any prototype-only risks and stop limits.
-- [ ] Bound [RP arbitration](docs/firmware.md#linked-service-paths) or revise service. Three extra waits leave one cycle. Verify [SD protocol references](docs/firmware.md#sources-and-open-checks).
+- [x] Compare the [supplier stack, USB geometry and returns](docs/electrical-review.md#calculations). Review DS# turnaround, FD loads, U3 timing and reset inhibition, including both active write cycles.
+- [x] Run the [nonlinear clock sweep](docs/electrical-review.md#clock-receivers) with packages, lands, coupling and lighter receivers. Repeat gate timing at 1 ns skew. Six 16 MHz cases pass with clean edges. Four 25 MHz cases fail.
+- [x] Specify a [protected prototype supply](docs/usb-power.md#prototype-input-envelope), breaker and transient limits, selected rails, ramp, effective capacitance, isolation, reverse feed and cooling stops. Keep unrestricted supplies excluded.
+- [x] Bound [RP arbitration](docs/firmware.md#contention-sensitivity) under exclusive priority, check it before READY and count waits per transfer. Cross-check the [SD protocol](docs/firmware.md#sd-protocol-cross-check) and require CRC, compatible OCR and valid addresses.
+- [ ] Resolve **59/108 failing clock cases** on a supplier-confirmed 35 µm stack. Verify U102, U171 and U177 crossings, U144 excursion and ≤0.500 ns skew with receiver clamps and actual package models. R73 alone cannot fix the tested cases.
+- [ ] Close [seven load exceptions](docs/electrical-review.md#loads-and-returns) on CIIN#, CLK.3, D24–26, MA0 and WE#. Check discontinuities and repeat both screens before freeze. Preserve 16 MHz JP2-only boot.
 
 ### 14U · Supplier and candidate review
 
+- [ ] Obtain the custom stack drawing and J4 impedance solution. Confirm screened power grades, R312 trip, source transient envelope, off-state leakage and cooling evidence or revise the design. Check SD v9.10 page references against an authorised copy.
 - [ ] Resolve [52 purchasing exceptions](docs/sourcing.md#procurement), including consignment, preorder, missing codes and restrictions. Obtain A3+ U4 evidence, regulator grades, C26/C27, divider and hot L1/L300 specifications.
 - [ ] Check drawings for U1 contacts, J2 plating, socket tolerances, standoffs, harnesses, panel window, carrier, J4/J9 and test access. Agree manual work and the U300 programming method.
 - [ ] Obtain JLCPCB DFM review for stack, copper, drills, mask, U4 lands, stencil, 840 via sites, 889 short labels, 90 pickup offsets and three opposed pairs. Review polarity and both placement previews.

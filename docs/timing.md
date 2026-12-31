@@ -1,6 +1,6 @@
 # Timed northbridge verification
 
-**Design complete.** The [simulator][sim] uses the three
+**Baseline digital model.** The [simulator][sim] uses the three
 pin lists for all 91 standard logic packages. It starts at the digital
 supervisor output. Boot, memory, refresh, termination and recovery from
 an absent peripheral work with the RP2354B held in reset in the model.
@@ -13,7 +13,10 @@ an absent peripheral work with the RP2354B held in reset in the model.
 - AHCT address and write buffers would exceed the estimated delay
   budgets under SIMM loading. U117–118 are ACT244s instead. The loaded
   delays still need measurement.
-- At 25 MHz the smallest simulated CIIN# setup margin is **0.5 ns**.
+- The [14T load and skew sweep](electrical-review.md#digital-timing)
+  gives 20.796 ns CIIN# setup margin at 16 MHz and **−1.704 ns**
+  at 25 MHz. It assumes one clean clock edge. Extra crossings remain open.
+- At 25 MHz the baseline CIIN# setup margin is **0.5 ns**.
   Register hold has **0.6 ns** spare. Keep the clock and routing limits
   below when adding peripherals.
 - Timeout wins a tie at clock 64. BERR# can reach the first possible
