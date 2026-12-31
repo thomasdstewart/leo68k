@@ -58,6 +58,10 @@ target = "static/downloads"
 files = ["schematic.pdf", "board.pdf", "layout/placement.pdf", "layout/test-points.csv", "board-3d-front.png", "board-3d-back.png", "netlist.xml", "bom.csv"]
 
 [[module.mounts]]
+source = "docs/clock-trial.svg"
+target = "static/docs/clock-trial/clock-trial.svg"
+
+[[module.mounts]]
 source = "docs/leo68k.svg"
 target = "static/docs/leo68k.svg"
 

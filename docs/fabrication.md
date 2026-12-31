@@ -6,7 +6,9 @@ and [sourcing](sourcing.md) for the 462 factory placements and 52 exceptions.
 Use [J9](usb-power.md) for power only after qualification. J1 and J10
 remain bare. The [supply review](usb-power.md#voltage-limits) requires screened regulators, a verified reset path and thermal qualification.
 The [14T nonlinear check](electrical-review.md) predicts extra clock
-edges. Resolve this before ordering even at 16 MHz. Keep 25 MHz disabled.
+edges. The [clock trial](clock-trial.md) requires screened inputs and
+is excluded from the order package. Resolve this before ordering even
+at 16 MHz. Keep 25 MHz disabled.
 
 Match the full board SHA-256 in
 `HOLD.json` before comparing results. The checklist is for a **16 MHz first

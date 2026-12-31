@@ -5,7 +5,9 @@
 **Revision D is on engineering hold.** The next milestone is one reviewed
 four-layer [motherboard](hardware/README.md) with factory assembly.
 The [14T stress tests](docs/electrical-review.md) predict extra clock
-edges and seven loads over budget. Resolve these before ordering. No board has
+edges and seven loads over budget. A [routed clock trial](docs/clock-trial.md)
+passes with selected input loads. Unscreened parts fail. Confirm the
+limits or redesign before replacing the order files. No board has
 been measured. The remaining work falls into three stages.
 
 - [ ] **Before ordering** — finish the electrical design, supplier review
@@ -92,12 +94,15 @@ for probes, procedures and limits. All physical checks start after delivery.
 - [x] Run the [nonlinear clock sweep](docs/electrical-review.md#clock-receivers) with packages, lands, coupling and lighter receivers. Repeat gate timing at 1 ns skew. Six 16 MHz cases pass with clean edges. Four 25 MHz cases fail.
 - [x] Specify a [protected prototype supply](docs/usb-power.md#prototype-input-envelope), breaker and transient limits, selected rails, ramp, effective capacitance, isolation, reverse feed and cooling stops. Keep unrestricted supplies excluded.
 - [x] Bound [RP arbitration](docs/firmware.md#contention-sensitivity) under exclusive priority, check it before READY and count waits per transfer. Cross-check the [SD protocol](docs/firmware.md#sd-protocol-cross-check) and require CRC, compatible OCR and valid addresses.
-- [ ] Resolve **59/108 failing clock cases** on a supplier-confirmed 35 µm stack. Verify U102, U171 and U177 crossings, U144 excursion and ≤0.500 ns skew with receiver clamps and actual package models. R73 alone cannot fix the tested cases.
-- [ ] Close [seven load exceptions](docs/electrical-review.md#loads-and-returns) on CIIN#, CLK.3, D24–26, MA0 and WE#. Check discontinuities and repeat both screens before freeze. Preserve 16 MHz JP2-only boot.
+- [x] Route and check a [damped alternative](docs/clock-trial.md). Add R75 before the CLK.3 fork, tune R70–74 and balance CLK.1/2 with C70/71. All 54 selected-load cases pass at both time steps. KiCad reports no violations.
+- [x] Calculate [incoming capacitance limits](docs/clock-trial.md#proposed-component-limits) and repeat the 32-net screen and timing. All 32 fit conditionally. The light and 10 pF controls fail.
+- [ ] Resolve the [Revision D failures](docs/electrical-review.md#clock-receivers) before changing the order package. Confirm the 35 µm stack, actual package and receiver clamps, U2 switching current, return paths and ≤0.500 ns skew. Keep JP2-only boot at 16 MHz.
+- [ ] Obtain supplier intervals or redesign. Close the seven original load exceptions plus CLK.1/2 if fitting the trial shunts. Repeat both screens with supported limits. Do not fit the trial to unselected parts.
 
 ### 14U · Supplier and candidate review
 
 - [ ] Obtain the custom stack drawing and J4 impedance solution. Confirm screened power grades, R312 trip, source transient envelope, off-state leakage and cooling evidence or revise the design. Check SD v9.10 page references against an authorised copy.
+- [ ] If adopting the trial, qualify the new R70–75 and C70/71 values and placements, update JLCPCB codes and regenerate the complete review and order files.
 - [ ] Resolve [52 purchasing exceptions](docs/sourcing.md#procurement), including consignment, preorder, missing codes and restrictions. Obtain A3+ U4 evidence, regulator grades, C26/C27, divider and hot L1/L300 specifications.
 - [ ] Check drawings for U1 contacts, J2 plating, socket tolerances, standoffs, harnesses, panel window, carrier, J4/J9 and test access. Agree manual work and the U300 programming method.
 - [ ] Obtain JLCPCB DFM review for stack, copper, drills, mask, U4 lands, stencil, 840 via sites, 889 short labels, 90 pickup offsets and three opposed pairs. Review polarity and both placement previews.

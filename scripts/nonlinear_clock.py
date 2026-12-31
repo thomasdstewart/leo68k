@@ -84,6 +84,15 @@ def parasitics(row, vias, mode):
     return cap + .30*vias + pads, inductance + .48*vias
 
 
+# SCAC024 v1.3 [Pin] 3, 5, 7, 8. Pin-specific values override package averages.
+PIN_RLC = {
+    'CLK.0': (.13711, 2.77393, .48053),
+    'CLK.1': (.12638, 3.20754, .51379),
+    'CLK.2': (.14173, 2.82266, .48353),
+    'CLK.3': (.12849, 3.22359, .51572),
+}
+
+
 def land_area(pin):
     """Bounding rectangles in mm². Check the sum against the board extraction."""
     if pin == "CPU":
@@ -92,7 +101,7 @@ def land_area(pin):
         return 1.
     if pin == "R317":
         return .54*.64
-    if pin.startswith("R"):
+    if pin.startswith(("R", "C7")):
         return .46*.40
     if pin.startswith(("U188.", "U129.", "U130.", "U172.", "U173.")):
         return 1.95*.6
@@ -101,11 +110,15 @@ def land_area(pin):
     return 0.
 
 
-def circuit(tree, row, mode, corner, cdie, dt, factors=None, typical=False):
+def circuit(tree, row, mode, corner, cdie, dt, factors=None, typical=False,
+            *, pin_rlc=False, resistors=None, shunts=None):
     """Assemble node-voltage and branch-current equations in ns, pF, nH, A."""
     name, edges, loads, _, _, tap = tree
     factors = factors or {}
     r, lpkg, cpkg, *_ = DRIVER[corner]
+    if pin_rlc:
+        r, lpkg, cpkg = PIN_RLC[name]
+    shunts = shunts or {}
     cap, inductance = parasitics(row, TREES[name][1], mode)
     names = ['Y'] + [end for _, _, end in edges]
     n = len(names)
@@ -121,6 +134,8 @@ def circuit(tree, row, mode, corner, cdie, dt, factors=None, typical=False):
     lands = areas * (.0088541878128*4.1/.0994)
     cap -= lands.sum()
     caps += lands
+    for pin, (pf, _, _) in shunts.items():
+        caps[names.index(pin)] += pf
     caps[0] += cpkg
     # Voltages, currents (including U2 lead), detector, die and current source.
     a = np.zeros((2*n+3, 2*n+3))
@@ -128,15 +143,20 @@ def circuit(tree, row, mode, corner, cdie, dt, factors=None, typical=False):
     a[0, n] = 1
     a[-2, n], a[-2, -1] = -1000/cdie, 1000/cdie
     length = sum(mm for _, mm, _ in edges)
-    for j, (parent, mm, _) in enumerate(edges, 1):
+    for j, (parent, mm, end) in enumerate(edges, 1):
         i = names.index(parent)
         if mm:
             l, resistance = inductance*mm/length, .006*mm
+            if end in shunts:
+                _, esl, esr = shunts[end]
+                l += esl
+                resistance += esr
             caps[i] += cap*mm/length/2
             caps[j] += cap*mm/length/2
         else:
             ref = parent.split('.')[0]
-            l, resistance = PACKAGE_NH, DAMPERS[ref][2]*factors.get(ref, 1.)
+            ohms = DAMPERS[ref][2] if resistors is None else resistors[ref]
+            l, resistance = PACKAGE_NH, ohms*factors.get(ref, 1.)
         a[n+j, i], a[n+j, j], a[n+j, n+j] = 1/l, -1/l, -resistance/l
         a[i, n+j], a[j, n+j] = -1, 1
     if tap:
@@ -148,7 +168,7 @@ def circuit(tree, row, mode, corner, cdie, dt, factors=None, typical=False):
     return expm(a*dt), n, {pin: names.index(pin) for pin in loads}
 
 
-def solve(circuits, drive, supply, rise):
+def solve(circuits, drive, supply, rise, *, peaks=None):
     """Exact linear step plus predictor/corrector for nonlinear die currents."""
     iv, _, weights = drive
     size = max(len(matrix) for matrix, _, _ in circuits)
@@ -163,6 +183,10 @@ def solve(circuits, drive, supply, rise):
     trace = np.empty((len(weights), len(pins)))
     ix = tuple(np.array(x) for x in zip(*(p[1:] for p in pins)))
     gain = mat[:, :, -1]
+    if peaks is not None:
+        # The lead current sits immediately after the n node voltages.
+        lead = (np.arange(len(circuits)), [size-len(m)+n for m, n, _ in circuits])
+        peaks[:] = 0
 
     def source(v, u, d):
         up, down, clamp = iv(v, supply)
@@ -175,6 +199,9 @@ def solve(circuits, drive, supply, rise):
         y = pred + gain*source(mid, u, d)[:, None]
         y[:, -1] = 0
         trace[tick] = y[ix]
+        if peaks is not None:
+            peaks[0] = np.maximum(peaks[0], abs(y[lead]))
+            peaks[1] = np.maximum(peaks[1], abs(iv(y[:, -2], supply)[2]))
     return [p[0] for p in pins], trace
 
 

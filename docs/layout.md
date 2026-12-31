@@ -16,7 +16,8 @@ corner is at (60, 20) in KiCad page coordinates.
 
 - The [original load model](#trace-estimates) leaves only 0.029 pF on
   CLK.3. The [nonlinear review](electrical-review.md) predicts up to
-  three clock crossings and seven loads over their budgets.
+  three clock crossings and seven loads over their budgets. The separate
+  [clock trial](clock-trial.md) passes its selected-load screen only.
 - [Return paths](#return-paths-across-the-board) still have gaps. Q0 has
   the longest, 6.91 mm. 53 of 589 signal nets project over both supplies.
 - The worst AUX loop drop is 18.817 mV against 20 mV. See [routed
