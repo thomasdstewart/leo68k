@@ -53,6 +53,7 @@ Schematic, routed layout, mechanical limits and indicators.
 - [Board layout](layout.md)
 - [14T electrical review](electrical-review.md)
 - [Clock damping and input loading](clock-trial.md)
+- [Clock distribution without input sorting](clock-mesh.md)
 - [Mechanical interfaces](mechanical.md)
 - [Status LEDs and logic count](board-review.md)
 

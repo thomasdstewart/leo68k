@@ -22,6 +22,10 @@ def tables(path):
     if sha256(raw).hexdigest() != DIGEST:
         raise ValueError('Check TI CDCV304 IBIS model and package revision')
     model = raw.decode('latin1').split('[Model]            CDCV304_OUT_3p3')[1].split('[Model]')[0]
+    return parse_tables(model)
+
+
+def parse_tables(model):
     result = {}
     for key, block in re.findall(r'^\[([^]]+)\]([^\[]+)', model, re.M):
         data = [list(map(float, row.split())) for row in block.splitlines()
@@ -29,16 +33,16 @@ def tables(path):
         if data:
             label = key
             if 'Waveform' in key:
-                label += ' low' if 'V_fixture = 0V' in block else ' high'
+                label += ' low' if re.search(r'V_fixture\s*=\s*0(?:V|\s)', block) else ' high'
             result[label] = np.array(data).T
     return result
 
 
-def driver(data, corner, rise, dt):
-    """Infer two switching weights from the pair of 50 ohm V/T fixtures."""
+def driver(data, corner, rise, dt, *, die_pf=(2.8, 1.8, 3.8), fixture=50):
+    """Infer two switching weights from the pair of resistive V/T fixtures."""
     idx = list(DRIVER).index(corner)
     supply = (3.3, 3., 3.6)[idx]
-    cdie = (2.8, 1.8, 3.8)[idx]
+    cdie = die_pf[idx]
 
     def current(name, v):
         table = data[name]
@@ -57,7 +61,7 @@ def driver(data, corner, rise, dt):
         x = np.minimum(time, t[-1])
         v = curve(x)
         up, down, clamp = iv(v, supply)
-        equations.append((up, down, (v-load)/50 + cdie*curve(x, 1)/1000 - clamp))
+        equations.append((up, down, (v-load)/fixture + cdie*curve(x, 1)/1000 - clamp))
     a, b, c = equations[0]
     d, e, f = equations[1]
     weights = np.array([(c*e-b*f)/(a*e-b*d), (a*f-c*d)/(a*e-b*d)]).T
