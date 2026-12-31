@@ -1,4 +1,4 @@
-# leo68k build plan
+# Build plan
 
 ## Project summary
 
