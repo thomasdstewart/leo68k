@@ -165,3 +165,18 @@ class PairTests(unittest.TestCase):
         self.assertEqual([(r[4], r[5]) for r in rows if r[3] == 0],
                          [('old', 1), ('new', 0)])
         self.assertTrue(all(r[-1] > 0 for r in rows))
+
+    def test_local_trial_stays_separate(self):
+        from math import dist
+        from scripts.clock_local import FRONT, BACK, VIA, TRIAL
+        from scripts.pair_copper import segments, geometry
+        from scripts.jlcpcb import PCB
+        self.assertNotEqual((TRIAL/PCB).resolve(), PCB.resolve())
+        self.assertEqual(FRONT[-1], VIA)
+        self.assertEqual(BACK[0], VIA)
+        via, = [(x, y) for name, x, y, _, _, layer, _ in segments()
+                if name == 'CK10' and layer == 'via']
+        self.assertEqual(via, VIA)
+        length = sum(dist(a, b) for line in (FRONT, BACK) for a, b in zip(line, line[1:]))
+        self.assertAlmostEqual(length, 16.945, places=3)
+        self.assertAlmostEqual(geometry()['CK10'][0], 17.205, places=3)

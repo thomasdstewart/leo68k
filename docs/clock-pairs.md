@@ -156,6 +156,65 @@ sweep deliberately exits unsuccessfully on the current board. Inspect
 /usr/bin/python3 -m scripts.clock_return "$ibs" --retune
 ```
 
+### Local CK10 reroute
+
+**Keep Revision E on hold.** Shortening the route in the existing
+channel did not resolve the clock reversal at U135.11. The trial
+board lives under `build/clock-local/`. The manufacturing files,
+16 MHz clock, JP2 boot path, parts and firmware remain unchanged.
+
+**Layout checks.** Moving CK09, CK10 and CK11 together brought the
+CK10 layer change closer to U135 but put CK11 through the supply plane.
+KiCad reported nine hole clearance violations and one VCC open.
+Discard that layout. A second trial kept R80, U135 and the single via
+at (171.6, 101.7) fixed. The new 0.10 mm path used fewer bends.
+After zone refill KiCad 9.0.2 reported zero violations, unconnected
+pads and schematic differences. CK10 was the only clock section whose
+length or gap intervals changed.
+
+| CK10 geometry in mm | Revision E | Single-trace trial |
+| --- | ---: | ---: |
+| Copper length | 17.205 | 16.945 |
+| Total over gaps | 7.319 | 7.126 |
+| Longest continuous gap | 5.811 | 5.542 |
+
+**Simulation.** Repeat the [return path model](#return-path-sensitivity)
+with unchanged parts. Recompute CLK.5 and combine with the unaffected
+output profiles for the 15 signed paths. Each column below covers
+14,904 branch trials at 1.25 ps. Both grids fail the waveform check.
+The RESET# values use the diagnostic 1.5 V crossing at U135 and U102.
+
+| Logic endpoint | 0 pF original | 0 pF trial | 1 pF original | 1 pF trial |
+| --- | ---: | ---: | ---: | ---: |
+| Failed cases | 198 | 198 | 225 | 226 |
+| Worst reversal, mV | 237.23 | 226.04 | 253.76 | 260.01 |
+| RESET# margin, ps | 5.20 | 4.33 | 89.12 | 87.61 |
+
+The shorter path helps one load corner and hurts the other. At 2.5 ps
+the trial fails 228 and 211 cases respectively. A useful next layout
+experiment needs to clear space for CK10 on the front over In1 ground
+all the way to a via beside U135. Check neighbouring control signals
+and the VCC connection before accepting any such change. Even the
+continuous-plane control has residual failures on other outputs.
+
+**Reproduce.** After the layout exports and TI model setup, run the
+following from the repository root. The last two commands each rerun
+all eight outputs and should return a failing status. Run them separately.
+Inspect `drc.rpt` and `build/clock-routed/` under the trial directory.
+
+```sh
+export PYTHONPATH="$PWD" HOME="$PWD/build/home" OPENBLAS_NUM_THREADS=1
+ibs="$PWD/build/verification/cdcv304.ibs"
+/usr/bin/python3 -m scripts.clock_local
+cd build/clock-local
+/usr/bin/python3 -m scripts.clock_return "$ibs"
+/usr/bin/python3 -m scripts.clock_return "$ibs" --one-pf
+```
+
+**Measurements open.** No board was built. After delivery use the
+[receiver checks](#measurements-open) on the actual artwork. Capture
+both U135.11 and U136.11 at the pins. TP24 alone misses the U135 leg.
+
 ### Rebuild the routed trial
 
 Use the dependencies and vendor file described under reproduction below.

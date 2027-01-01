@@ -128,6 +128,8 @@ Exclude the experimental clock shunts and shared spine.
 - [x] Join [uncovered intervals around bends](docs/layout.md#return-paths-across-the-board). Prioritise CK10 to U135 at 5.811 mm over the aggregate CLK.3 gap of 13.72 mm.
 - [x] Compare [nearby and distant returns](docs/clock-pairs.md#return-path-sensitivity) at two resolutions. Of 14,904 fine cases per sweep, 45 fail with nearby returns, 198 with distant returns on gaps and 225 with a 1 pF logic endpoint on the latter. U135 reversal persists at 64 sections. Reject the four-resistor trial with 77 failures on the fine grid.
 - [x] Test both settled clear outcomes with the original arrival profiles. All 96 reset, alias, overlay and RAM trials pass.
+- [x] Try a [local CK10 reroute](docs/clock-pairs.md#local-ck10-reroute). The single-trace change passes DRC but worsens the 1 pF reversal to 260 mV. Reject it and the three-trace trial, which disconnects VCC. Keep Revision E unchanged.
+- [ ] Evaluate a longer front-layer run over ground to a via near U135. Include the surrounding control wiring and check VCC continuity.
 - [ ] Resolve the reversals on CLK.2–6. Prioritise U135.11 on CK10. Retain the full component range and repeat the 15 signed checks. The diagnostic RESET# margin falls to 5.2 ps.
 - [ ] Check CK10, CK04 and the CLK.0 detector stub on the agreed stack. Include the 64 extra vias, forks, socket, probe effects, coupling and supply transitions. Repeat signed timing if the model or routing changes.
 - [x] **Review [six load warnings and HALT#](docs/timing.md#revision-e-driver-loads).** D24–26 fit with each active driver. All six 16 MHz corners pass with 2 pF extra on all seven nets. Keep the original screen and the extrapolation limits visible.
