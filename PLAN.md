@@ -8,11 +8,18 @@ The [motherboard](hardware/README.md) now carries the approved
 drawings, renders and JLCPCB review files describe the same four-layer
 board. The 68030 can still start independently at 16 MHz with only JP2 fitted.
 
-Both routed waveform sweeps and all 15 short paths pass in simulation.
-The stricter digital test fails six of 48 cases at U144. The load screen
-flags six non-clock nets. Resolve these, clock and power margins, mechanical
-clearance and [supplier exceptions](docs/sourcing.md#procurement) before
-the 14V freeze. Keep 25 MHz disabled. No hardware measurements exist.
+The uniform-line clock model passes all 15 short paths. The
+[return path study](docs/clock-pairs.md#return-path-sensitivity) finds
+clock reversals at unequal loads, particularly at U135. Resolve this
+before fabrication. Both digital reset outcomes pass 96 startup tests.
+The [16 MHz handshake](docs/clock-pairs.md#revision-e-handshake-results)
+passes with a 50 ns settling assumption. The six first-stage setup misses
+remain visible in the strict control. [Driver loads](docs/timing.md#revision-e-driver-loads),
+[power distribution](docs/power.md#dc-simulation) and a narrower
+[U1 tool](docs/mechanical.md#u1-processor) pass their prototype models.
+Before 14V review the residual timing and return risks, power assumptions,
+fixture drawings and [supplier exceptions](docs/sourcing.md#procurement).
+Keep 25 MHz disabled. No hardware measurements exist.
 
 - [ ] **Before ordering** — finish the electrical design, supplier review
   and 14V freeze using drawings, calculations, simulation and build checks.
@@ -111,21 +118,33 @@ Exclude the experimental clock shunts and shared spine.
 - [x] Compare [simulated pin currents](docs/clock-pairs.md#output-current) against the TI Figure 4 fixture. The tree has a lower maximum peak but longer pulses.
 - [x] Sweep [rearm at OPEN](docs/clock-pairs.md#rearm-at-open). All 576 cases pass with the same settling assumption at U193.
 - [x] **Approve and integrate Revision E.** Adopt the [independent tree](docs/clock-pairs.md#routed-trial) on the main schematic and board. Preserve the standard-logic northbridge, JP2 boot and detector tap. Check all 24 output and receiver sections, XO and CLK_TAP. KiCad reports zero ERC, DRC, opens and parity errors.
-- [x] **Repeat the routed simulations.** Both 14,904-case waveform sweeps pass. The 15 signed short paths remain positive. The smallest margin is 60.7 ps on RESET# from U135 to U102. CPU_OK has about 76 ps. The largest modelled arrival difference is 1.833 ns. Retain the earlier 0.5 ns screen for comparison.
+- [x] **Repeat the uniform-line routed simulations.** Both 14,904-case waveform sweeps pass. The 15 signed short paths remain positive. The smallest margin is 60.7 ps on RESET# from U135 to U102. CPU_OK has about 76 ps. The largest modelled arrival difference is 1.833 ns. Retain the earlier 0.5 ns screen for comparison.
 - [x] **Repeat the [36-net load screen](docs/clock-pairs.md#rebuild-the-routed-trial).** The eight outputs span 13.43–26.29 pF against 45 pF. This closes the earlier aggregate clock load exception in this model. All six 16 MHz cases pass with 1 ns skew and clean edges.
-- [ ] **Resolve [ACK timing](docs/clock-pairs.md#digital-timing-and-open-io-failure).** The routed 16 MHz profiles pass 42/48. Six miss U144.17 IO_ACK setup by up to 4.45 ns. One passing case has only 7 ps hold margin. Even the aligned control misses setup by 1.85 ns. Qualify or redesign the 50 ns settling assumptions at U144 and U193. Repeat OFFER withdrawal, cancellation, retry and rearm around OPEN including reset and supply loss. Prove ACK2 setup, no stale replies and no lost or duplicate beats.
-- [ ] **Verify clock margins.** Confirm ABT and F-series input ranges, U188 low-level margin (82 mV before offsets), U135 to U144 clear removal, jitter and inter-buffer skew. Check the 75.46 mA peak lead current, simultaneous switching, pulse ratings and damping tolerances. Bound XO with both inputs, lands and TP20 below 15 pF. Verify R317, detector and JP2-only startup.
-- [ ] **Check [return paths](docs/layout.md#return-paths-across-the-board).** Extract forks, sockets, pad and probe effects and coupled lines on the agreed stack. CLK.2–7 exceed the old 5 pF wiring allowance. Review the 64 additional vias, CK04 ground distance (3.202 mm), CLK.0 bypass radius (5.595 mm) and CLK.3 back-layer gaps (13.72 mm total). Repeat waveforms, signed setup, hold and recovery with power transitions.
-- [ ] **Resolve six remaining loads** using supported component limits or routing changes. CIIN#, D24, D25 and D26 exceed 50 pF, MA0 exceeds 100 pF and WE# exceeds 132 pF. Check HALT# with two extra vias and only 1.652 pF reserved margin. Rerun both load and timing screens without selected clock parts.
-- [ ] **Recheck [power distribution](docs/power.md#routed-distribution).** Model the copper links joining four VCC outlines and restore the multi-resolution DC check before candidate verification. Check AUX bypass loops, 12.4 µF installed capacitance and 118.6 mA startup assumption. The conservative drops to U2 and U6 are about 26 and 24 mV against 20 mV. Verify branch currents or reroute. Revisit inrush, regulator tolerances, isolation and thermal limits under simultaneous load.
-- [ ] **Keep 25 MHz disabled.** Four stress cases miss CIIN# setup by 1.704 ns, the detector has no guaranteed low time at a 19 ns phase, and VCC reserve is 75.279 mA against 80 mA. Require a separate qualification before raising the clock.
+- [x] **Check [routed ACK timing](docs/clock-pairs.md#revision-e-handshake-results).** All 1,484 handshake and 576 rearm cases pass assuming 50 ns settling. ACK2 has ≥7 ns spare. Test 60 logical interruptions during cancelled retries. Keep the six strict first-stage failures as controls.
+- [x] Bound ACK2 setup in the slow aligned control. At 57 ns settling the spare reaches zero. The 57.001 ns negative control fails as expected.
+- [ ] Confirm acceptance of the U144 and U193 settling assumption for the prototype. Qualify the return path, asynchronous clear release and physical reliability. Repeat supply interruption and retry checks on delivery.
+- [x] **Compare [routed currents](docs/clock-pairs.md#routed-current-and-low-levels), R80 alternatives, XO and R317.** Retain 62 Ω. Typical XO is 9.61 pF including lands. The detector has ≥9.11 ns valid low in the modal estimate.
+- [ ] Confirm ABT and F-series input ranges, XO ≤15 pF, U188 low level, U135 to U144 clear removal, jitter and transient current ratings. Check detector startup with JP2 alone on delivery.
+- [x] Join [uncovered intervals around bends](docs/layout.md#return-paths-across-the-board). Prioritise CK10 to U135 at 5.811 mm over the aggregate CLK.3 gap of 13.72 mm.
+- [x] Compare [nearby and distant returns](docs/clock-pairs.md#return-path-sensitivity) at two resolutions. Of 14,904 fine cases per sweep, 45 fail with nearby returns, 198 with distant returns on gaps and 225 with a 1 pF logic endpoint on the latter. U135 reversal persists at 64 sections. Reject the four-resistor trial with 77 failures on the fine grid.
+- [x] Test both settled clear outcomes with the original arrival profiles. All 96 reset, alias, overlay and RAM trials pass.
+- [ ] Resolve the reversals on CLK.2–6. Prioritise U135.11 on CK10. Retain the full component range and repeat the 15 signed checks. The diagnostic RESET# margin falls to 5.2 ps.
+- [ ] Check CK10, CK04 and the CLK.0 detector stub on the agreed stack. Include the 64 extra vias, forks, socket, probe effects, coupling and supply transitions. Repeat signed timing if the model or routing changes.
+- [x] **Review [six load warnings and HALT#](docs/timing.md#revision-e-driver-loads).** D24–26 fit with each active driver. All six 16 MHz corners pass with 2 pF extra on all seven nets. Keep the original screen and the extrapolation limits visible.
+- [ ] Verify actual socket and pad capacitance, CIIN# setup/hold and MA0/WE# loaded delays after delivery. Revisit the drivers if the 25/30 ns budgets fail.
+- [x] **Restore [power distribution](docs/power.md#dc-simulation).** Include three links across four VCC pours at 7.25 A gross. Both grids pass all 18 AUX cases at up to 118.6 mA. Worst U2 drop is 19.596 mV against 20 mV. U150, U189 and U101 local traces add ≤1.36 mV at the model currents.
+- [x] Calculate [C70 charge](docs/power.md#supply-calculations), [direct 3V3 capacitance](docs/usb-power.md#voltage-limits), isolation and cooling sensitivities. The 158 µF bank must retain at least 110 µF. Keep the total with modules ≤200 µF.
+- [ ] Check the C70 shared bypass, 37 mA per buffer, inrush, converter regulation, power-loss isolation and cooling. The 3V3 isolation budget has only 2.74 mV spare at 1 µs.
+- [ ] **Keep 25 MHz disabled.** Four stress cases miss CIIN# setup by 1.502 ns, the detector has no guaranteed low time at a 19 ns phase, and VCC reserve is 75.279 mA against 80 mA. Require a separate qualification before raising the clock.
 
 ### 14U · Supplier and candidate review
 
 - [ ] Obtain the custom stack drawing and J4 impedance solution. Confirm screened power grades, R312 trip, source transient envelope, off-state leakage and cooling evidence or revise the design. Check SD v9.10 page references against an authorised copy.
 - [x] Include both CDCV304s, C70 and R70–85 in the catalogue and regenerate the schematic, copper, assembly, both renders and the revision-bound HOLD order package.
 - [ ] Resolve [55 purchasing exceptions](docs/sourcing.md#procurement) across 475 factory placements. Confirm both buffers, C70 and 0201 parts. The 62, 68 and 75 Ω listings showed zero stock. Obtain A3+ U4 evidence, regulator grades, C26/C27, divider and hot L1/L300 specifications. Recheck minimum buys, consignment and unverified codes.
-- [ ] **Resolve [U1 access](docs/mechanical.md#u1-processor).** X1, C8, R70, R77 and R78 enter the reserved insertion envelope by up to 1.275 mm. Check package, tool and spacer drawings and tolerances. Relocate if necessary and repeat clock checks.
+- [x] **Check [U1 access](docs/mechanical.md#u1-processor).** A straight 37 × 41 mm tool with north/south jaws clears the layout including 0.50 mm relative allowance per side. The 42 mm square tool clashes.
+- [x] Add a printable [clearance gauge](docs/mechanical.md#u1-processor) and check the moving and swept dimensions against the KiCad placement.
+- [ ] Verify the actual tool envelope, grip and force, spacer and contact tolerances. Confirm insertion and extraction after delivery.
 - [ ] Check drawings for U1 contacts, J2 plating, socket tolerances, standoffs, harnesses, panel window, carrier, J4/J9 and test access. Agree manual work and the U300 programming method.
 - [ ] Obtain JLCPCB DFM review for stack, copper, drills, mask, U4 lands, stencil, 823 via sites, 891 short labels, 0.76 mm closest same-face centres, 90 pickup offsets and three opposed pairs. Review polarity and both placement previews.
 - [ ] Repeat 14F–G and Step 19 from a clean checkout on the final design. Run `make verify-candidate`, compare the tracked order files and review dependencies and path-dependent hashes.

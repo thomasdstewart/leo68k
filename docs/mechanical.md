@@ -27,12 +27,36 @@ removable devices. Only the U3 socket enters the [factory BOM](sourcing.md#procu
 
 ### U1 processor
 
-**Revision E clearance hold.** The footprint bounds of X1, C8, R70,
-R77 and R78 enter the east edge of the reserved 42 × 42 mm U1 access
-area by up to 1.275 mm. Check the package body, spacer, insertion tool,
-removal path and assembly tolerances against manufacturer drawings.
-Move parts and recheck the clock routes if access cannot be guaranteed.
+**Revision E tool clearance.** The 42 × 42 square service area was
+a tool allowance. X1, C8, R70, R77 and R78 enter its east edge by up to
+1.275. None overlaps the 35.052 maximum CPU body (1.380 inches)
+or 35 square spacer. X1 starts at KiCad X 155.725, leaving 2.199
+from the nominally centred maximum body.
 
+Use straight insertion with a guided pressure plate. For extraction,
+engage opposite **north and south** faces with a parallel lift.
+Require the entire moving assembly including jaws to fit **37 east–west
+by 41 north–south** throughout travel. Reserve 0.50 per side for total
+relative error including jig, socket, component placement and tilt.
+The resulting 38 × 42 check spans KiCad X 117–155 and Y 76–118 and
+leaves another 0.725 at X1. Keep the original square as a regression
+check for incompatible tools. Avoid east-side leverage. A full-width
+42 square extractor will clash. Confirm tool drawings, available grip,
+force and supported vertical travel before use. A failed fit requires
+a revised fixture or placement and a fresh clock check.
+
+![Top view of the U1 extractor clearance gauge](u1-clearance.svg)
+
+Print the [clearance gauge](u1-clearance.svg) at actual size and check
+its 10 mm scale. Centre the swept outline on U1 on a 1:1 assembly
+drawing. Reject any intrusion into the 38 × 42 area. A centred maximum
+body projects only (35.052 − 35)/2 = 0.026 beyond the spacer on each
+side and a smaller body may have no lip. Do not depend on hooks under
+the ceramic. Check a padded parallel side grip against supplier force
+limits before use. After delivery, support the socket area, measure
+insertion and lift loads and stop at any slip, tilt, board deflection
+or supplier limit. Recheck pins, solder joints and contact continuity.
+Keep physical fit open until those limits and measurements exist.
 
 [Motorola UM pp. 14-1, 14-2 and 14-4](../datasheets/mc68030um-16-section-14-ordering-info-and-mechanical-data.pdf)
 show a bottom view. Mirror columns for the board top. A1 is southeast,
@@ -61,15 +85,15 @@ to 4.95 − 1.60 = 2.62–3.35 engagement. Against the section with ±0.13
 length tolerance this leaves 0.15 beyond 2.47 and 0.23 before 3.58.
 Establish the seated stack including coplanarity. Reject any bottoming
 or incomplete contact. Allow Z 11 for 4.191 + 0.13 + 1.70 + 3.81 plus
-assembly allowance. Reserve X 55–97, Y 36–78 for straight extraction.
+assembly allowance. Reserve X 57–95, Y 36–78 for straight extraction.
 
 The local HOLD archive contains **U1-spacer.svg**, a top-view review
 template generated from the pads. Use a rigid nonconductive 35 square
 sheet, 128 holes Ø1.10 ±0.05, position error ≤0.10, A1 marked.
 The holes clear the leads and are smaller than the 1.778 flanges.
 Verify the 10 mm scale. Keep extraction force off the board and use
-even lift on opposite sides. Include the receptacles in the
-capacitance extraction. CIIN# has only 0.091 pF spare in the model.
+even lift on the north and south sides. Include the receptacles in the
+capacitance extraction. See the [CIIN# sensitivity check](timing.md#revision-e-driver-loads).
 
 ### J2 memory
 

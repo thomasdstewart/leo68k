@@ -348,6 +348,22 @@ is needed for the asynchronous clear path.
 | VCC | 4.92156 V | 9.89 mV | 80 mV | 7.25 A, ≥750 µF at C311–313 | 72.00 mV above 4.75 V |
 | 3V3 | 3.29937 V | 6.625 mV | 20 mV | 2.2 A, ≥110 µF | 2.74 mV above 3.25 V |
 
+**3V3 sensitivity.** The exported netlist gives 158.0 µF nominal
+directly between 3V3 and GND, compared with 172.3 µF in the broader
+startup model. The directly connected bank must retain at least 69.62%
+of nominal under bias, temperature, tolerance and ageing. At nominal
+that leaves only 42 µF for added modules under the 200 µF limit.
+Check the maximum actual sum including positive tolerance. The 100 µF
+startup allowance does not give permission to add 100 µF. Start with
+removable modules disconnected. Avoid adding bulk until the actual
+range and converter stability are known.
+
+At the 1.70 A running allocation the same calculation leaves 7.29 mV
+at 1 µs and reaches zero headroom at 1.472 µs. At 2.2 A it reaches
+zero at 1.137 µs. Keep the 1 µs and 2.2 A limits. A lower average
+load cannot guarantee the instantaneous draw during collapse. Verify
+delay, ESR and discharge under the [rail checks](power.md#dc-simulation).
+
 Allocate 450 ns for the divider and U307, 400 ns for U187, and
 150 ns through U143, U136, U135, U144, U170, U147, U188, U177 and
 U195 to U189/U190 high impedance. U307's 100 ns at 100 mV and
@@ -384,6 +400,11 @@ fitted. The numbers below are conditional calculations using Tj = Tair
 | U302 | 4.149 W at 37.345 W out, 90% | ≤17 | 110.54 °C |
 | U303 | 0.256 W at 118.6 mA plus 1 mA bias allowance | 187.1 | 87.85 °C |
 | U306 | 0.847 W at 2.2 A, 90% | 45 | 78.12 °C |
+
+Solving the same loss equations for the 115 °C stop gives a common
+efficiency boundary of 89.45% at 40 °C and a local air boundary of
+44.46 °C at 90%. U302 limits both. These are calculated sensitivities.
+Retain ≥90% efficiency, forced air and the 40 °C local limit.
 
 The U302 budget retains 200 mA for AUX input sizing. Limit actual AUX
 to 100 mA running and 118.6 mA during startup. A sustained 200 mA fails

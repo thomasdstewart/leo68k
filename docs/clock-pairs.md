@@ -12,7 +12,9 @@ The main [board](layout.md#clock-integrity), schematic, drawings and
 108 cases even without a skew limit. Sixteen cases recrossed threshold.
 The gated [ACK tests](#acknowledgement-and-retry)
 pass with a bounded resolution time. The [current pulses](#output-current)
-and short-path margins still need qualification.
+and short-path margins still need qualification. The
+[return path sensitivity sweep](#return-path-sensitivity) fails the
+receiver waveform screen.
 
 ## Routed trial
 
@@ -49,9 +51,21 @@ It excludes the detector node behind 390 Ω. All eight fall below the
 
 XO now has 13.11 mm and three vias. At 0.12 pF/mm, 0.30 pF/via
 and two typical 3 pF inputs that is 8.47 pF before pads and probing.
-Confirm the maximum input capacitance, source skew and startup.
+Including TP20 and all four lands (3.58 mm²), three vias and 3.051 mm
+parallel exposure, the modal estimate gives 3.614 pF wiring and
+**9.614 pF typical total**. With a 1 pF probe the two inputs may total
+10.386 pF, or 5.193 pF each if equal, before reaching 15 pF.
+TI gives only a typical value. Verify both inputs, source skew and startup.
+
+The same model on CLK_TAP gives 15.314 pF wiring. Include 3 pF for
+U304.2 and 2 pF extra. The [R317 calculation](layout.md#clock-tap)
+gives 13.65 ns valid high and 9.11 ns low at 16 MHz. Keep the larger
+21.351 pF stress load in the transient model. The detector does not
+depend on software or an active U4.
 
 ### Routed simulations
+
+**Uniform-line control.** See [return path sensitivity](#return-path-sensitivity) for the later failures.
 
 Using the initial three-via CK11 route and 39 Ω / 75 Ω on R81 / R82
 gave −216 ps for CPU_OK in the coarse screen. Rerouting CK11 to one
@@ -68,15 +82,84 @@ models each output leg as a single line including probe copper. This
 approximates the forks, especially TP21 and R317. The model retains
 the assumed detector load, trace parameters and skew reserves. Check
 the stack, coupling, actual fork geometry, socket and supply transitions
-before accepting the margins. The earlier bounded ACK study uses placement targets.
-The strict run below now uses the routed lengths
-and load floors. Repeat the bounded ACK study with extracted control delays
-before release. No hardware measurements exist.
+before accepting the margins. The [gated retry runs](#revision-e-handshake-results) use routed
+clock profiles and selected load floors. They still need the complete
+return path and rail transition model. No hardware measurements exist.
+
+### Return path sensitivity
+
+**Open waveform failure.** The earlier 60.7 ps result uses a uniform
+line and puts the resistor in the first line section. Keep it as a
+control. A single 1.5 V crossing can hide a second crossing at another
+actual switching threshold. Retain the 1 mV reversal screen throughout
+0.8–2 V. This is a design criterion. It does not predict how a given
+receiver responds to a sub-nanosecond pulse.
+
+**Model.** Give each resistor its own 0.23 nH series element and put the
+second land at the launch. Split the 2.121 mm TP21 via branch from CK00.
+First keep the nearby reference everywhere. Then replace only the
+[projected gaps](layout.md#return-paths-across-the-board) and In2.Cu
+lengths with a distant-plane estimate. For a 0.10 mm isolated trace,
+εr 4 and 1.3956 mm plane distance, `scripts.field.line(.1, 4., True,
+height=1.3956, mesh=.01)` gives about 146 Ω and 5.57 ps/mm. Use
+0.038 pF/mm and 0.82 nH/mm there. Weight partial sections by length.
+CK10 includes 7.319 mm of such line, with 5.811 mm joined around bends.
+The two calculations test sensitivity. Neither bounds the installed
+stack. Nearby side copper, return vias, plane spreading, coupling and
+package parasitics can change it. The CLK.0 detector escape is still
+lumped and TP24 copper remains in the CK09 length.
+
+**Simulation.** Each cell in the failure columns counts rejected branch
+trials out of 14,904. All had a single 1.5 V crossing. Only the reversal
+screen failed. The 1 pF run replaces the zero endpoint on logic inputs,
+keeping the CPU and fractional load controls. It is a sensitivity test,
+with no assumed guaranteed minimum.
+
+| Return and logic endpoint | Fail at 2.5 ps | Fail at 1.25 ps | Worst reversal at 1.25 ps | U135 → U102 spare at 1.25 ps |
+| --- | ---: | ---: | ---: | ---: |
+| Nearby, 0 pF | 71 | 45 | 15.63 mV | 59.50 ps |
+| Distant on gaps, 0 pF | 230 | 198 | 237.23 mV | 5.20 ps |
+| Distant on gaps, 1 pF | 211 | 225 | 253.76 mV | 89.12 ps |
+
+The signed times at 1.5 V are diagnostic only. CPU_OK has just 16.5 ps
+in the fine distant-plane zero-endpoint calculation. The largest 1 pF
+reversal is on U135.11 with 10 pF at U136.11. During a fall the voltage
+returns from 0.8 V or below to about 1.054 V. Replaying that case at
+16, 32 and 64 sections gives 256.55, 256.94 and 256.86 mV. Failure
+counts vary with the partition, but refining the line does not remove
+this example. Check CK10 and CK04 return continuity first, then the other
+affected pairs. Repeat the waveform and signed timing checks together
+before changing the board. Do not infer failure of the processor from a
+stress case or qualify the routing from the original control alone.
+
+**Rejected resistor trial.** With the nearby reference, try R74, R76,
+R78 and R81 at 27, 51, 33 and 39 Ω respectively. These changes improved
+selected problem cases. Across the full sweep, 59 coarse and 77 fine
+cases fail, with up to 59.96 mV reversal and 86.26 mA peak lead current
+on the fine grid. RESET# to U101 has only 11.95 ps diagnostic margin.
+Keep the fitted values. A separate spot check of ideal capacitance at
+the common fork (12 pF on CLK.2, 6 pF on CLK.3–6) at the fast 3.465 V
+corner reached 118.7 mA at CLK.2. That exceeds the simulated peak in
+the [TI fixture](#output-current). It does not establish a safe pulse
+rating. Prioritise the return layout before adding load.
+
+After the routed exports below run each command separately. Each return
+sweep deliberately exits unsuccessfully on the current board. Inspect
+`*-failures.csv`, `*-paths.csv`, `*-current.csv` and `refine.csv` in
+`build/clock-routed/{near,reference,reference-1pF,retune}`. Use
+`--report-only` only to reanalyse the same inputs.
+
+```sh
+/usr/bin/python3 -m scripts.clock_return "$ibs" --near
+/usr/bin/python3 -m scripts.clock_return "$ibs"
+/usr/bin/python3 -m scripts.clock_return "$ibs" --one-pf
+/usr/bin/python3 -m scripts.clock_return "$ibs" --retune
+```
 
 ### Rebuild the routed trial
 
 Use the dependencies and vendor file described under reproduction below.
-Run `make layout` to export the netlist, clock pads, routed copper and
+Run `make layout jlc-review` to export the netlist, clock pads, routed copper and
 board digest. Use the checked-in KiCad project in `hardware/`.
 
 ```sh
@@ -85,6 +168,9 @@ ibs=build/verification/cdcv304.ibs
 /usr/bin/python3 -m scripts.clock_pairs "$ibs" --routed
 /usr/bin/python3 -m scripts.clock_pairs "$ibs" --routed --fine
 /usr/bin/python3 -m scripts.pair_timing --routed
+/usr/bin/python3 -m scripts.pair_current "$ibs" --routed
+/usr/bin/python3 -m scripts.pair_copper
+/usr/bin/python3 -m scripts.pair_timing --r80 "$ibs"
 ```
 
 Review `build/review/layout/clock-copper.csv`, `clock-pads.csv` and
@@ -117,8 +203,12 @@ receiver inputs, copper, lands, barrels and the worst modelled coupling.
 | MA0 | 100.667 | 100 |
 | WE# | 132.903 | 132 |
 
+See the [driver-by-driver review](timing.md#revision-e-driver-loads)
+for the active data terminal, the extra 2 pF cases and the distinction
+between a test load and a timing limit.
+
 **Simulation.** At 1 ns skew, all six 16 MHz cases pass. Four of six
-25 MHz cases miss CIIN# setup by 1.704 ns. The independent arrival
+25 MHz cases miss CIIN# setup by 1.502 ns. The independent arrival
 profiles at 16 MHz also expose a separate ACK setup failure. Review
 `failures.csv`, `margins.csv` and `ack.csv` in `build/clock-routed/`.
 The [synchronizer trials](#acknowledgement-and-retry) assume a bound on
@@ -271,6 +361,32 @@ load in this model. The comparison gives no guarantee for the longer
 pulse. Verify duration, duty cycle, DC bias and simultaneous switching
 against supported device limits before release.
 
+### Routed current and low levels
+
+Use the two routed grids, with the same summation and no cancellation
+credit. These are simulated output currents, excluding the DC receiver
+bias, package supply current and shared rail bounce.
+
+| Buffer | Maximum peak sum | Absolute mean bound | RMS bound | Longest single output above 50 mA |
+| --- | ---: | ---: | ---: | ---: |
+| U2 | 278.16 mA | 13.86 mA | 42.50 mA | 0.770 ns |
+| U6 | 287.37 mA | 12.36 mA | 44.31 mA | 0.715 ns |
+
+The largest single lead peak is 75.46 mA. The two grids give zero
+net simulated die clamp current. TI's 50 mA **continuous** rating
+does not establish a pulse limit. The fixture reaches 92.78 mA with
+shorter pulses. Keep the existing damping pending transient and supply
+evidence. Raising all resistors to cut peak current would also slow
+edges and increase U188's low voltage.
+
+For the two U188 inputs, even assigning all of the 68 Ω +3% drop
+at 2.4 mA to each leg, 0.55 + 0.0024 × 70.04 = 0.7181 V. Reserve
+another 0.5 mV for 10 mm of 0.1 mm, 35 µm hot copper per leg and
+1 mV for the shared 2.37 mm at twice that current. This leaves
+**80 mV** for return shift and noise. Check the actual thresholds
+at both U188 pins. Check the shared bypass at C70 under simultaneous
+switching. A DC return estimate cannot bound the transient.
+
 ### Short paths
 
 Pool outputs at a common driver column, rail and edge. Compare
@@ -293,8 +409,38 @@ tests, not bounds on every combination of silicon and temperature.
 The CSV covers eleven direct paths and four additional paths.
 For clear release require the old clear state to persist past this
 edge and check recovery before the next. Zero removal time is an
-assumption. Confirm actual removal limits. All direct rising-edge
+assumption. [AHCT273 p. 5 timing requirements](https://www.ti.com/lit/ds/symlink/sn74ahct273.pdf)
+give CLR inactive setup before the next CLK rise. The zero data hold
+entry does not specify clear removal. With no minimum data wire credit,
+the routed U135 → U144 path has only about 76 ps available for removal
+and residual errors beyond the model. A 100 ps additional requirement
+would consume the margin. Confirm removal limits or change the release
+path before claiming a worst-case guarantee. All direct rising-edge
 paths between packages of logic use outputs of the same clock IC.
+
+**Startup simulation.** After the routed control and load exports, run
+`/usr/bin/python3 -m scripts.clock_release`. The [startup chain](local.md#power-and-external-reset)
+drives U101 and U102 with all eight D inputs low on the contested edge.
+Only U144.3 is high at U144. Compare remaining cleared to capturing that
+one bit immediately. Four routed control profiles, six timing cases,
+two phases and both outcomes give 96 passing runs in
+`build/clock-routed/release.csv`. Early capture shifts HALT#, ENABLE and
+CPU_RESET# together by exactly one 62.5 ns cycle. Each run checks the
+initial wait, eight CBR cycles, HALT lead, boot alias, overlay removal
+and RAM read. The model assumes settled binary outputs and a quiet
+IO_ACK. It cannot rule out metastability, unintended state changes or
+multiple clocks. Keep the physical release and waveform checks open.
+
+**R80 trial.** On the 2.5 ps grid, repeat all 1,512 CLK.5 cases per
+value with the other seven outputs held at their routed cases. The
+minimum margin changes from 60.7 ps at 62 Ω to 72.2 ps at 68 Ω and
+75.5 ps at 75 Ω. At 75 Ω, RUN from U136 to U134 becomes limiting
+and the longest CLK.5 transition reaches 3.870 ns against 4 ns.
+Neither change buys 100 ps of extra tolerance. Keep R80 at 62 Ω.
+Prioritise the [CK10 return](layout.md#return-paths-across-the-board)
+and residual threshold error. An earlier U135 clock by 61 ps beyond
+the allowances would exhaust the RESET# margin. A later clock instead
+reduces the 307 ps RUN margin into U135.
 
 ### Digital timing and open I/O failure
 
@@ -371,6 +517,41 @@ are qualified. These runs assume valid supplies, stable READY and
 a single transition in each setup interval. CPU boot and firmware
 are unchanged.
 
+### Revision E handshake results
+
+**Calculation.** U144.16 drives only U144.18 over 2.831 mm without vias
+(17 ps estimated flight). U193.9 drives only U196.5 over 41.263 mm
+and two vias (267 ps). The routed check rejects added fanout or more
+than 500 ps flight on either path. At nominal frequency ACK1 has
+62.5 − 5 − 0.5 = **57 ns** to resolve before allowing for period
+variation. Both stages use the same clock pin. Moving another buffer
+cannot guarantee setup on the asynchronous first input. Require the
+shortest measured period minus 55.5 ns to remain positive for the
+50 ns model. See [register limits](timing.md#sources).
+
+**Simulation.** After the routed sweeps, run
+`python3 -m scripts.pair_ack --routed` and repeat with `--rearm`.
+The gated model passed all **1,484** trials with ≥7 ns ACK2 setup
+margin. Two profiles encountered first-stage withdrawal inside setup
+by 2.709 and 0.707 ns. The 576 rearm trials left ≥137.176 ns before
+IO_REQ. Results go to `build/clock-routed/{handshake,rearm}.csv`.
+Preserve the six failures of the fixed-delay control. These results
+support keeping both stages at 16 MHz under the stated assumption.
+
+The slow, aligned 19 ns phase regression in `tests/test_load_review.py`
+places the reply 0.1 ns before edge 61 and takes the new sample.
+Settling at 50, 56 and 57 ns leaves 7, 1 and 0 ns respectively. At
+57.001 and 58 ns U144.18 fails setup as expected. Zero margin is a
+boundary case. Retain positive margin for the prototype.
+
+The separate logical reset test in `tests/test_southbridge.py` interrupts
+a blocked retry at ten positions, for reads and writes, using CPU reset,
+SUP_OK loss or RP_READY loss. All 60 sequences suppressed a late reply
+without another clock. These tests start at digital fault indications.
+Analogue rail collapse, asynchronous clear release, metastability rate
+and reliability acceptance remain open. A bench sample cannot establish
+an absolute settling guarantee.
+
 ## Reproduction
 
 For the earlier placement and ACK studies only, use a checkout of
@@ -404,9 +585,18 @@ Deskew active probes and account for their capacitance. Compare
 TP20 and both CLKIN pins, then TP21–24 at U1.E1, U171.11, U101.11
 and U136.11 with all other receivers, especially U135.11 and U144.11.
 Use alternating reads, writes and refresh, then repeat with U4 active.
-Require one crossing, ≤4 ns edges, <0.5 V excursions, period 40–80 ns,
+Inspect both edges, in particular U135.11 on a fall. Require one
+crossing throughout the 0.8–2 V band and no resolved reversal over
+1 mV after accounting for bandwidth, noise and probe uncertainty. If
+the setup cannot resolve the feature, retain the open check. Require
+≤4 ns edges, <0.5 V excursions, period 40–80 ns,
 phases 19–61 ns, positive signed margins on every path and valid
-clock before 4.75 V VCC. Check U304.2 pulses ≥3 ns. Measure both
+clock before 4.75 V VCC. Check U304.2 pulses ≥3 ns.
+Scope U135.12 and .16, clear and CLK at U101, U102 and U144 pins 1
+and 11, then U144.2 and CPU F12 on repeated cold and warm resets.
+Require confirmed removal after the current edge and recovery before
+the next, eight initial CBR cycles, HALT# high before CPU reset
+release and no premature access. Apply the [reset limits](local.md#power-and-external-reset). Measure both
 driver currents against confirmed limits. Probe IO_REQ, U196.6
 (OFFER), U196.10 (F_ACK), U144.17, U144.16 (ACK1), U144.19
 (ACK2), DSACK and BERR. Sweep ACK around release and clocks 61–64,

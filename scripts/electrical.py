@@ -1,4 +1,4 @@
-"""14T corner calculations for D. See docs/usb-power.md for sources and exclusions."""
+"""14T corner calculations for Revision E. See docs/usb-power.md for sources and exclusions."""
 from itertools import product
 from math import log
 from xml.etree import ElementTree
@@ -72,14 +72,26 @@ def input_reserve(pg, cap_uf=30, watts=42.5, end=10):
     return cap_uf * (pg**2 - end**2) / (2 * watts)
 
 
-def isolation(rail, threshold, delay_us, effective_uf):
+def direct_caps(netlist):
+    """Nominal µF directly between 3V3 and GND, including fitted bypasses."""
+    tree = ElementTree.parse(netlist)
+    values = {p.get('ref'): p.findtext('value').split()[0] for p in tree.findall('.//comp')}
+    sides = [{p.get('ref') for p in tree.findall(f'.//net[@name="{name}"]/node')}
+             for name in ('3V3', 'GND')]
+    return {ref: float(values[ref][:-1]) * {'n': .001, 'u': 1}[values[ref][-1]]
+            for ref in sorted(set.intersection(*sides)) if ref.startswith('C')}
+
+
+def isolation(rail, threshold, delay_us, effective_uf, *, load_a=None):
     """Volts left above minimum at high-Z. Excludes fast shorts and reverse loads."""
     # A 5 mV comparator overdrive is referred back through the worst divider.
     load, floor, path, gain = {
         "3V3": (2.2, 3.25, .020, 1.325),
         "VCC": (7.25, 4.75, .080, 1.978),
     }[rail]
-    if min(threshold, delay_us, effective_uf) <= 0:
+    if load_a is not None:
+        load = load_a
+    if min(load, threshold, delay_us, effective_uf) <= 0:
         raise ValueError("Invalid isolation corner")
     return threshold - .005 * gain - path - load * delay_us / effective_uf - floor
 
@@ -108,6 +120,18 @@ def heat(air=40, efficiency=.90, aux_a=.1186):
         ("U306", buck * (1 / efficiency - 1), 45),
     ):
         yield part, watts, air + watts * theta
+
+
+def thermal_boundary():
+    """Where the common efficiency or local air reaches the 115 °C design stop."""
+    lo, hi = .8, 1.
+    for _ in range(40):
+        mid = (lo + hi)/2
+        if max(j for _, _, j in heat(efficiency=mid)) >= 115:
+            lo = mid
+        else:
+            hi = mid
+    return hi, 115 - max(j for _, _, j in heat(air=0))
 
 
 def inductor(mhz, uh):
@@ -145,6 +169,14 @@ def main():
     print("Screen", screen(t, vcc, io, delay_us=1, vcc_uf=750, io_uf=110))
     for rail, detector, cap in (("3V3", "IO falling", 110), ("VCC", "VCC falling", 750)):
         print(rail, "isolation spare mV", isolation(rail, t[detector][0], 1, cap) * 1000)
+    direct = sum(direct_caps(xml).values())
+    print("3V3 directly attached uF, required retention, nominal expansion uF",
+          direct, 110/direct, 200-direct)
+    run = next(row[2] for row in budget(xml, jlcpcb.routing(), 16) if row[0] == "3V3")/1000
+    for load in (run, 2.2):
+        v = isolation("3V3", t["IO falling"][0], 1, 110, load_a=load)
+        print("3V3 A, spare mV, zero-margin delay us", load, v*1000, 1+110*v/load)
+    print("Thermal boundary efficiency and air C", thermal_boundary())
     print("Thermal", list(heat()), "L300", inductor(2, .8))
     for cap in (10, 15, 26):
         slope, ready = startup(cap)

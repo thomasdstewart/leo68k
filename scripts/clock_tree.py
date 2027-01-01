@@ -163,10 +163,11 @@ def sweep(series=0, step=.005, *, scale=1., corners=False, shorted=False):
                        " ".join(pin for pin, count in counts.items() if count != 1))
 
 
-def watchdog(phase_ns):
+def watchdog(phase_ns, tap=None):
     """RC screen at U304.B. Allow 100 mV residual driver drop at each rail."""
     from math import log
-    tap = next(row[-1] for row in branches() if row[-1])
+    if tap is None:
+        tap = next(row[-1] for row in branches() if row[-1])
     # Conservative isolated transitions. Reserve 4 ns for the source edge.
     # 50 ohms extra source resistance and 2 pF extra input/stray allowance.
     tau = (TAP_OHMS*1.03 + 50) * (tap+2) / 1000

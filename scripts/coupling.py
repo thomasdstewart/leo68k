@@ -27,7 +27,7 @@ def parallel(a, b):
     return max(0., min(length, ends[1])-max(0., ends[0])), gap
 
 
-def extract(board):
+def extract(board, targets=TARGETS):
     import pcbnew as k
     layers = defaultdict(list)
     lengths, area, widths = Counter(), Counter(), defaultdict(set)
@@ -39,7 +39,7 @@ def extract(board):
         width = k.ToMM(t.GetWidth())
         lines = layers[t.GetLayer()]
         lines.append((name, (*k.ToMM(t.GetStart()), *k.ToMM(t.GetEnd()), width)))
-        if name in TARGETS:
+        if name in targets:
             lengths[name] += k.ToMM(t.GetLength())
             widths[name].add(width)
     for p in board.GetPads():
@@ -48,7 +48,7 @@ def extract(board):
             area[key(p.GetNetname())] += w*h
     for lines in layers.values():
         for net, line in lines:
-            if net not in TARGETS:
+            if net not in targets:
                 continue
             for other, neighbour in lines:
                 if net == other:
@@ -56,9 +56,9 @@ def extract(board):
                 overlap, gap = parallel(line, neighbour)
                 if overlap > 1e-6 and gap <= .300001:
                     pairs[net, other] += overlap
-    if lengths.keys() != TARGETS:
-        raise ValueError(TARGETS - lengths.keys())
-    for net in sorted(TARGETS):
+    if lengths.keys() != targets:
+        raise ValueError(targets - lengths.keys())
+    for net in sorted(targets):
         near = Counter({other: mm for (src, other), mm in pairs.items() if src == net})
         longest, run = near.most_common(1)[0] if near else ('', 0.)
         yield (net, round(lengths[net], 4), min(widths[net]), max(widths[net]),

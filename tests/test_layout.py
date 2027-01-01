@@ -1,5 +1,6 @@
 """Board connectivity, placement, schematic parity and trace estimates."""
 import csv
+from importlib.util import find_spec
 import json
 import re
 from math import hypot
@@ -196,7 +197,22 @@ class PlacementTests(unittest.TestCase):
                     or k.ToMM(box.GetBottom()) <= top + 40 or k.ToMM(box.GetTop()) >= bottom + 40
                 ):
                     intrusions.add((owner, ref))
-        # Mechanical HOLD. Check the full 42 mm insertion envelope, not just pads.
+        # Check the printed outline in mm, centred on the actual package.
+        drawing = ET.parse("docs/u1-clearance.svg").getroot()
+        self.assertEqual((drawing.get("width"), drawing.get("height"), drawing.get("viewBox")),
+                         ("104mm", "64mm", "0 0 104 64"))
+        for key, w, h in [("cpu", 35.052, 35.052), ("tool", 37, 41), ("sweep", 38, 42)]:
+            rect = drawing.find(f".//*[@id='{key}']")
+            self.assertEqual(tuple(float(rect.get(k)) for k in ("x", "y", "width", "height")),
+                             (-w/2, -h/2, w, h))
+        self.assertAlmostEqual(k.ToMM(self.parts["X1"].GetBoundingBox(False, False).GetLeft())
+                               - 155, .725, places=3)
+        for ref, fp in self.parts.items():
+            if ref == 'U1' or fp.IsFlipped():
+                continue
+            box = fp.GetBoundingBox(False, False)
+            self.assertTrue(k.ToMM(box.GetRight()) <= 117 or k.ToMM(box.GetLeft()) >= 155
+                            or k.ToMM(box.GetBottom()) <= 76 or k.ToMM(box.GetTop()) >= 118, ref)
         self.assertEqual(intrusions, {("U1", r) for r in ("C8", "X1", "R70", "R77", "R78")})
 
     def test_bypass(self):
@@ -440,7 +456,7 @@ class PlacementTests(unittest.TestCase):
             self.assertAlmostEqual(length, routes[net], delta=0.001, msg=net)
 
     def test_hot_aux_and_vcc_bridge(self):
-        from scripts.distribution import aux_paths, bridge, BARREL, OUTER
+        from scripts.distribution import aux_paths, bridge, BARREL, OUTER, vcc_links, aux_drop
         # Keep the 20 mV requirement. Both buffers currently miss it
         # when charging the entire startup current to one path (14T).
         for source, current, limit in [(("J1", "7"), .1168, 100), (("U303", "5"), .1186, 134)]:
@@ -453,8 +469,32 @@ class PlacementTests(unittest.TestCase):
                     over.add(ref)
             self.assertEqual(over, {"U2", "U6"})
         self.assertEqual(len(bridge(self.board)[0]), 14)
+        links = list(vcc_links(self.board))
+        self.assertEqual(len(links), 3)
+        self.assertTrue(all(0 < r < 20 for _, _, r in links))
+        paths = aux_paths(self.board, branches=True)
+        for ref in ('X1', 'U2', 'U6'):
+            self.assertLess(aux_drop(paths, .100, ref), aux_drop(paths, .1186, ref))
+            self.assertLess(aux_drop(paths, .1186, ref), 16)
+        with self.assertRaises(ValueError):
+            aux_drop({}, .1186, 'U2')
         board = Path(PCB).read_text()
         self.assertEqual(board.count('(type "copper")\n\t\t\t\t(thickness 0.035)'), 4)
+
+    @unittest.skipUnless(find_spec('scipy'), 'Requires SciPy')
+    def test_sheet_link_and_partial_cell(self):
+        import numpy as np
+        from scripts.distribution import INNER, solve
+        # Four half-filled cells in two sheets, one 3 mΩ link in series.
+        sheets = [np.array([[.5, .5, 0., 0.]]), np.array([[0., 0., .5, .5]])]
+        args = sheets, 1, [(60.5, 20.5)], [('load', (63.5, 20.5), .5)]
+        rows, loss = solve(*args, links=[((61.5, 20.5), (62.5, 20.5), 3)])
+        self.assertAlmostEqual(rows[0][-1], .5 * (4 * INNER + 3))
+        self.assertAlmostEqual(loss, .5 * rows[0][-1])
+        with self.assertRaisesRegex(ValueError, 'Missing'):
+            solve(*args)
+        with self.assertRaisesRegex(ValueError, 'Disconnected'):
+            solve(*args, links=[((60.5, 20.5), (61.5, 20.5), 3)])
 
     def test_return_paths(self):
         from scripts.layout import supply_paths, transitions

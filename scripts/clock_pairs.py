@@ -52,11 +52,15 @@ class Output:
         return currents, cd, w
 
 
-def branch(model, index, caps, stress, signs, sections=2, copper=None):
+def branch(model, index, caps, stress, signs, sections=2, copper=None, *, ohms_by_pin=None, far=None):
     net = Network(model)
     # Lump the whole output escape at the fork, including the R317 leg.
     stub, barrels = copper[f'CLK.{index}'] if copper else (STUB_MM, 0)
-    net.wire('0', 'start', stub, 0, (.12, .31), barrels)
+    common = (.12, .31)
+    if far is not None:
+        from scripts.clock_return import section, launch, TP_MM
+        common = section(common, far[f'CLK.{index}'], stub, 0, 1)
+    net.wire('0', 'start', stub, 0, common, barrels)
     if index == 0:
         net.wire('start', 'tap', 1, 390*(1+signs[-1]*.03), (.12, .31))
         net.add('tap', 21.351)
@@ -65,23 +69,38 @@ def branch(model, index, caps, stress, signs, sections=2, copper=None):
     for i, (name, mm, ohms) in enumerate(GROUPS[index]):
         vias = 1
         if copper:
-            ohms = ROUTED_OHMS[name]
+            ohms = (ohms_by_pin or ROUTED_OHMS)[name]
             number = sum(map(len, GROUPS[:index])) + i
             mm, vias = copper[f'CK{number:02}']
         prev = 'start'
         net.add(prev, .07)
-        net.add(name, caps[i]+.365*(land_area(name)+(i == 0 and index in PROBES))+.07)
+        probe = i == 0 and index in PROBES
+        series = ohms*(1+.03*signs[i])
+        if far is not None:
+            prev = launch(net, i, name, series, (c, l), far)
+            series = 0.
+            if name == 'CPU':
+                mm, vias, probe = mm-TP_MM, vias-1, False
+        net.add(name, caps[i]+.365*(land_area(name)+probe)+(.07 if far is None else 0))
         # Keep each pi section long enough for the leapfrog time step.
         count = max(1, int(sections * min(1., (mm-.5)/3.)))
         locations = [0]
         if copper:
-            locations = [min(count-1, int(d*count/mm)) for d in distances()[f'CK{number:02}']]
+            via_mm = distances()[f'CK{number:02}']
+            if name == 'CPU' and far is not None:
+                if len(via_mm) != 1 or abs(via_mm[0]-.849) > .001:
+                    raise ValueError('Check TP21 via')
+                via_mm = []
+            locations = [min(count-1, int(d*count/mm)) for d in via_mm]
             if len(locations) != vias:
                 raise ValueError('Via count mismatch')
         for j in range(count):
             end = name if j == count-1 else (i, j)
-            net.wire(prev, end, (mm+.5*stress)/count, ohms*(1+.03*signs[i]) if not j else 0,
-                     (c,l), locations.count(j))
+            unit = (c, l)
+            if far is not None:
+                unit = section(unit, far[f'CK{number:02}'], mm, j, count)
+            net.wire(prev, end, (mm+.5*stress)/count, series if not j else 0,
+                     unit, locations.count(j))
             prev = end
     return net
 
@@ -125,18 +144,18 @@ def measure(net, i, corner, rise, rail, dt):
             peak[0]*1000, reversal, clamp_ma, *pulse(net, v, dt, peak[0]), *times)
 
 
-def sweep(job):
+def sweep(job, *, dest=None, ohms_by_pin=None, far=None, floor=0.):
     path, i, dt, sections, routed = job
     copper = geometry() if routed else None
     m = Output(i, tables(path))
     names = [p for p, *_ in GROUPS[i]]
     results = []
-    endpoints = list(product(*[(0., CAPS[p]) for p in names]))
+    endpoints = list(product(*[(floor if p != 'CPU' else 0., CAPS[p]) for p in names]))
     endpoints.extend(tuple(f*CAPS[p] for p in names) for f in (.25, .5, .75))
     variants = product(endpoints, (-1, 0, 1),
                        product((-1, 1), repeat=len(names)+(i == 0)))
     for caps, mode, signs in variants:
-        net = branch(m, i, caps, mode, signs, sections, copper)
+        net = branch(m, i, caps, mode, signs, sections, copper, ohms_by_pin=ohms_by_pin, far=far)
         for corner, rise, rail in product(DRIVER, (True, False), RAILS):
             results.append((corner, int(rise), rail, mode, *caps, *signs,
                             *measure(net, i, corner, rise, rail, dt)))
@@ -144,7 +163,10 @@ def sweep(job):
               *(f'sign{n}' for n in range(len(signs))), 'edge_ns', 'excursion_V', 'crossings',
               'output_excursion_V', 'lead_mA', 'reversal_V', 'clamp_mA',
               'over50_ns', 'abs_pC', 'square_mA2_ns', 'tail_mA', *names]
-    dest = OUT if routed else DEST
+    if dest is None:
+        if ohms_by_pin is not None or far is not None or floor:
+            raise ValueError("Alternate models require a separate results directory")
+        dest = OUT if routed else DEST
     write(dest/f'{dt*1000:g}ps-{i}.csv', fields, results)
     stats = np.array([row[-len(names)-11:-len(names)] for row in results])
     print(i, len(results), stats.max(axis=0).round(5), flush=True)

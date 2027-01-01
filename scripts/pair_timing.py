@@ -38,7 +38,13 @@ def direct():
                 yield CLOCK[source], CLOCK[sink], net, minimum-hold
 
 
-def read_cases(dt, dest=DEST):
+def waveform_ok(row):
+    return (int(row['crossings']) == 1 and float(row['edge_ns']) <= 4
+            and max(float(row[k]) for k in ('excursion_V', 'output_excursion_V')) < .5
+            and float(row['reversal_V']) <= .001 and float(row['clamp_mA']) < 50)
+
+
+def read_cases(dt, dest=DEST, *, failures=None):
     cases = defaultdict(lambda: defaultdict(list))
     all_rows = []
     for i, group in enumerate(GROUPS):
@@ -52,9 +58,10 @@ def read_cases(dt, dest=DEST):
             all_rows.append(r)
     if set(cases) != set(product(DRIVER, (0, 1), RAILS)):
         raise ValueError('Check model columns and rails')
-    if any(int(r['crossings']) != 1 or float(r['edge_ns']) > 4 or
-           max(float(r[k]) for k in ('excursion_V', 'output_excursion_V')) >= .5 or
-           float(r['reversal_V']) > .001 or float(r['clamp_mA']) >= 50 for r in all_rows):
+    bad = [r for r in all_rows if not waveform_ok(r)]
+    if failures is not None:
+        failures.extend(bad)
+    elif bad:
         raise ValueError('Clock waveform screen failed')
     print(len(all_rows), 'branch trials, peak lead mA', max(float(r['lead_mA']) for r in all_rows))
     return cases
@@ -216,9 +223,29 @@ def bracket(cases, failures, dest=DEST):
     write(dest/'ack.csv', ['profile', 'case', 'phase_ns', 'drop_ns', 'result'], rows)
 
 
+def compare_r80(ibs):
+    """Repeat only CLK.5 with alternate R80 values. Preserve the routed controls."""
+    from shutil import copyfile
+    from scripts.clock_pairs import ROUTED_OHMS, sweep
+    from scripts.pair_copper import OUT
+    for resistance in (68, 75):
+        dest = OUT / f'R80-{resistance}'
+        dest.mkdir(exist_ok=True)
+        for i in range(len(GROUPS)):
+            if i != 5:
+                name = f'2.5ps-{i}.csv'
+                copyfile(OUT/name, dest/name)
+        sweep((ibs, 5, .0025, 4, True), dest=dest,
+              ohms_by_pin=ROUTED_OHMS | {'U135.11': resistance})
+        report(read_cases(2.5, dest), 2.5, dest)
+
+
 if __name__ == '__main__':
     import sys
     from scripts.pair_copper import OUT
+    if '--r80' in sys.argv:
+        compare_r80(Path(sys.argv[sys.argv.index('--r80') + 1]))
+        sys.exit(0)
     routed = '--routed' in sys.argv
     directory = OUT if routed else DEST
     for step in (2.5, 1.25):

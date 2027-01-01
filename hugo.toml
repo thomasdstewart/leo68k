@@ -173,3 +173,7 @@ files = ["jlcpcb.csv", "sockets.csv", "footprints.csv", "build-list.csv", "mount
 
 [[module.imports]]
 path = "github.com/gohugo-ananke/ananke/v2"
+
+[[module.mounts]]
+source = "docs/u1-clearance.svg"
+target = "static/docs/mechanical/u1-clearance.svg"

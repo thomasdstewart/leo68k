@@ -65,3 +65,62 @@ def via_positions():
                 heappush(pending, (mm+length, end))
         result[name] = sorted(distances[p] for p in barrels[name])
     return result
+
+
+def clock_inputs():
+    """Land and modal line sensitivity for X1 and the isolated watchdog."""
+    import pcbnew
+    from scripts.coupling import extract
+    from scripts.nonlinear_clock import parasitics
+    from scripts.clock_tree import watchdog
+    from scripts.jlcpcb import routing
+    traces = routing()
+    board = pcbnew.LoadBoard(str(PCB))
+    for name, mm, lo, hi, land, parallel, *_ in extract(board, {'XO', 'CLK_TAP'}):
+        row = dict(mm=mm, min_width=lo, max_width=hi, land_mm2=land, parallel_mm=parallel)
+        trace = traces[name]
+        if abs(mm-float(trace['track_mm'])) > .002:
+            raise ValueError('Stale clock length')
+        pf = max(parasitics(row, int(trace['vias']), mode)[0] for mode in ('quiet', 'even', 'odd'))
+        print(name, row, 'wiring pF', pf)
+        if name == 'XO':
+            print('Typical total pF', pf+6, 'input budget each with 1 pF probe', (15-pf-1)/2)
+        else:
+            print('Watchdog total pF', pf+3+2, 'RC, high and low ns', watchdog(27.52, pf+3))
+
+
+def joined_gaps(rows):
+    """Join adjacent uncovered spans around bends on one physical net and layer."""
+    from scripts.clock_routes import branch
+    edges = defaultdict(list)
+    for row in rows:
+        net = row['net'].split('/')[-1]
+        if row['projection'] != 'gap' or not branch(net).startswith('CLK.'):
+            continue
+        a, b = [(float(row[f'x{i}_mm']), float(row[f'y{i}_mm'])) for i in (1, 2)]
+        edges[net, row['layer']].append((a, b, float(row['track_mm'])))
+    for (net, layer), sections in sorted(edges.items()):
+        graph = defaultdict(set)
+        for i, (a, b, _) in enumerate(sections):
+            graph[a].add(i)
+            graph[b].add(i)
+        unseen = set(range(len(sections)))
+        while unseen:
+            pending = {next(iter(unseen))}
+            length, points = 0., set()
+            while pending:
+                i = pending.pop()
+                unseen.remove(i)
+                a, b, mm = sections[i]
+                points.update((a, b))
+                length += mm
+                pending.update((graph[a] | graph[b]) & unseen)
+            yield net, layer, round(length, 5), min(points), max(points)
+
+
+if __name__ == '__main__':
+    from scripts.jlcpcb import OUT as review, write
+    clock_inputs()
+    OUT.mkdir(exist_ok=True)
+    write(OUT/'joined-gaps.csv', ['net', 'layer', 'connected_mm', 'first_xy', 'last_xy'],
+          joined_gaps(read(review/'all-plane-spans.csv')))

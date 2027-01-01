@@ -7,6 +7,19 @@ from sim.run import Bench, BYTE, FAULT, edges
 from sim.verify import require, check_bus
 
 
+def check_crossings(netlist, routes):
+    """The capture exceptions are only valid for these two isolated outputs."""
+    import xml.etree.ElementTree as ET
+    nets = ET.parse(netlist).find('nets')
+    for name, expected in [('/Control/ACK1', {'U144.16', 'U144.18'}),
+                           ('/IO/ARMED', {'U193.9', 'U196.5'})]:
+        net = nets.find(f"net[@name='{name}']")
+        require(net is not None and
+                {node.get('ref')+'.'+node.get('pin') for node in net.findall('node')} == expected,
+                name+' fanout changed')
+        require(float(routes[name.split('/')[-1]]['barrel_and_track_ps']) <= 500, name+' exceeds wire budget')
+
+
 class Handshake(PinEngine):
     resolution_ns = 50.
     capture = None  # strict by default, or 'old' / 'new' for a first-stage aperture
@@ -165,20 +178,20 @@ def run(job):
     return rows
 
 
-def sweep(worker):
+def sweep(worker, dest=DEST):
     from concurrent.futures import ProcessPoolExecutor
     from sim.report import CASES
     base = routed_base()
-    jobs = [(name, shifts, case, phase, base) for name, shifts in profiles(read_cases(1.25))
+    jobs = [(name, shifts, case, phase, base) for name, shifts in profiles(read_cases(1.25, dest))
             for case in CASES for phase in (19., 27.52)]
     with ProcessPoolExecutor(max_workers=4) as pool:
         return [row for batch in pool.map(worker, jobs) for row in batch]
 
 
-def main():
+def main(dest=DEST):
     from scripts.jlcpcb import write
-    rows = sweep(run)
-    write(DEST/'handshake.csv', ['profile', 'case', 'phase_ns', 'test', 'edge', 'offset_ns',
+    rows = sweep(run, dest)
+    write(dest/'handshake.csv', ['profile', 'case', 'phase_ns', 'test', 'edge', 'offset_ns',
                                 'capture', 'result', 'ack_won', 'ack2_setup_ns', 'rise_misses',
                                 'fall_misses', 'worst_miss_ns_or_error'], rows)
     if any(row[7] != 'PASS' for row in rows):
@@ -235,17 +248,19 @@ def rearm(job):
     return rows
 
 
-def rearm_sweep():
+def rearm_sweep(dest=DEST):
     from scripts.jlcpcb import write
-    rows = sweep(rearm)
-    write(DEST/'rearm.csv', ['profile', 'case', 'phase_ns', 'idle_from_open_ns',
+    rows = sweep(rearm, dest)
+    write(dest/'rearm.csv', ['profile', 'case', 'phase_ns', 'idle_from_open_ns',
                             'capture', 'blocked', 'settled_before_request_ns'], rows)
     print(len(rows), 'rearm runs passed, minimum time before request', min(r[-1] for r in rows))
 
 
 if __name__ == '__main__':
     import sys
-    if '--rearm' in sys.argv:
-        rearm_sweep()
-    else:
-        main()
+    from scripts.pair_copper import OUT
+    directory = OUT if '--routed' in sys.argv else DEST
+    if '--routed' in sys.argv:
+        from scripts.pair_timing import routing
+        check_crossings('build/review/netlist.xml', routing())
+    (rearm_sweep if '--rearm' in sys.argv else main)(directory)

@@ -7,8 +7,8 @@ Use [J9](usb-power.md) for power only after qualification. J1 and J10
 remain bare. The [supply review](usb-power.md#voltage-limits) requires screened regulators, a verified reset path and thermal qualification.
 The [two-buffer tree](clock-pairs.md) is part of this package.
 The earlier selected-load shunts and shared clock spine are excluded.
-Resolve clock integrity before ordering even
-at 16 MHz. Keep 25 MHz disabled.
+Resolve the [receiver reversals](clock-pairs.md#return-path-sensitivity)
+before ordering even at 16 MHz. Keep 25 MHz disabled.
 
 Match the full board SHA-256 in
 `HOLD.json` before comparing results. The checklist is for a **16 MHz first
@@ -152,7 +152,7 @@ area, solder wicking, bridges or unapproved land exposure.
   The 3V3 tracks total 58.23 mm across branches plus the pours and 52 vias.
   1V1 has 54.41 mm of track and six vias.
   These sums do not give point-to-point resistance. Check current sharing,
-  hot copper, contacts and ground return under peak load. The [AUX feed](power.md#routed-distribution) exceeds the 20 mV allocation at U2 and U6 in the full-current startup calculation.
+  hot copper, contacts and ground return under peak load. The [AUX feed](power.md#routed-distribution) reaches 19.596 mV against 20 mV with distributed loads. The full-current control still exceeds 20 mV at both buffers.
 - The R1/R2 candidates specify ±0.1% initial and ±25 ppm/°C. At 45°C
   from nominal, allow ±0.2125% before ageing. The [supervisor
   equations](local.md) give 4.8084 V falling minimum and 4.9848 V

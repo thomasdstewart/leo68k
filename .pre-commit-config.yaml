@@ -10,7 +10,7 @@ repos:
         name: KiCad rules, exports and tests
         entry: make -k check
         language: system
-        files: ^(hardware/|firmware/|netbsd/|rom/|sim/|tests/|spec/|docs/parts\.md$|scripts/(integrated|integrated_review|integrated_drop|sourcing|pd_readback|order|candidate|clock_integrity|clock_routes|clock_tree|clock_trial|clock_plot|clock_sweep|clock_mesh|clock_pairs|pair_ack|pair_current|pair_copper|pair_route|pair_timing|mesh_checks|mesh_endpoints|mesh_layout|mesh_schematic|input_limits|nonlinear_clock|field|coupling|route_stress|electrical|distribution|fetch_ti|flash|gate_review|check_firmware|service_time|kicad|jlcpcb|mechanical|pcb_pdf|power|qualification|layout|schematic|schematic_pdf|bus|dram|gen_map|local|refresh|simm|southbridge)\.py$|scripts/clock_step\.cpp$|Makefile$)
+        files: ^(hardware/|firmware/|netbsd/|rom/|sim/|tests/|spec/|docs/parts\.md$|scripts/(integrated|integrated_review|integrated_drop|sourcing|pd_readback|order|candidate|clock_integrity|clock_routes|clock_tree|clock_trial|clock_plot|clock_sweep|clock_mesh|clock_pairs|clock_return|clock_release|pair_ack|pair_current|pair_copper|pair_route|pair_timing|mesh_checks|mesh_endpoints|mesh_layout|mesh_schematic|input_limits|nonlinear_clock|field|coupling|load_review|route_stress|electrical|distribution|fetch_ti|flash|gate_review|check_firmware|service_time|kicad|jlcpcb|mechanical|pcb_pdf|power|qualification|layout|schematic|schematic_pdf|bus|dram|gen_map|local|refresh|simm|southbridge)\.py$|scripts/clock_step\.cpp$|Makefile$)
         pass_filenames: false
       - id: site
         name: Build and check Pages site

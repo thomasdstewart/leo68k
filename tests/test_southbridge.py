@@ -296,6 +296,34 @@ class SouthbridgeTests(unittest.TestCase):
                 self.assertTrue(out["BUS_OE#"] and out["READ_OE#"])
                 self.assertFalse(any(out[k] for k in ("PENDING", "OFFER", "IO_ACK", "TO_RP", "TO_CPU")))
 
+    def test_reset_while_cancelled_reply_drains(self):
+        # Force the previous PENDING across the next OPEN. With no further
+        # clock, neither loss of READY nor CPU reset may pass a delayed ACK.
+        for cause, write, phase in product(('RP_READY', 'CPU_RESET#', 'SUP_OK'),
+                                           (None, 0x55), range(10)):
+            with self.subTest(cause=cause, write=write, phase=phase):
+                self.setUp()
+                self.peer.stall = True
+                self.assertEqual(self.transfer(16, 3, write)[:2], (FAULT, TIMEOUT))
+                self.assertTrue(self.port.n['PENDING'])
+                out = self.connect(self.cpu.start(IO+3, write=write))
+                for _ in range(phase):
+                    out = self.connect(self.cpu.tick())
+                    self.assertFalse(out['OFFER'] or out['IO_ACK'])
+                if cause == 'RP_READY':
+                    self.ready = False
+                elif cause == 'SUP_OK':
+                    self.cpu.update({'SUP_OK': 0})
+                n = self.cpu.nets.copy()
+                if cause == 'CPU_RESET#':
+                    n[cause] = 0
+                for ack in (False, True, False):
+                    self.peer.ack = ack
+                    out = self.connect(n)
+                    self.assertFalse(any(out[k] for k in
+                                         ('PENDING', 'ARMED', 'OFFER', 'IO_ACK', 'TO_RP', 'TO_CPU')))
+                    self.assertEqual(response(self.cpu.nets), IDLE)
+
     def test_external_reset_in_flight(self):
         for write, ack in product((None, 0x80), (False, True)):
             self.cpu = deepcopy(self.base)

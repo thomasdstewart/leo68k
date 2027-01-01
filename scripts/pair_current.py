@@ -39,17 +39,17 @@ def summarize(rows):
     return np.max(trials, axis=0)
 
 
-def report(dt):
+def report(dt, dest=DEST):
     rows = []
     for i in range(len(GROUPS)):
-        rows.append((i, *summarize(read(DEST/f'{dt:g}ps-{i}.csv'))))
+        rows.append((i, *summarize(read(dest/f'{dt:g}ps-{i}.csv'))))
     # Triangle bounds, no cancellation and no diversity credit between pins.
     for start, name in ((0, 'U2'), (4, 'U6')):
         bank = np.array([r[1:] for r in rows[start:start+4]])
         total = bank.sum(axis=0)
         total[1] = bank[:, 1].max()  # longest single-pin exceedance
         rows.append((name, *total))
-    write(DEST/f'{dt:g}ps-current.csv',
+    write(dest/f'{dt:g}ps-current.csv',
           ['output', 'peak_mA', 'longest_pin_over50_ns', 'abs_mean_mA',
            'rms_mA', 'clamp_mA', 'tail_mA'], rows)
     for row in rows:
@@ -94,7 +94,7 @@ def fixture(model, corner, rail, rise, dt):
     return trace.max(), dt*np.count_nonzero(trace > 50)
 
 
-def reference(path, dt):
+def reference(path, dt, dest=DEST):
     from itertools import product
     from scripts.clock_pairs import RAILS, DRIVER
     data = tables(path)
@@ -103,7 +103,7 @@ def reference(path, dt):
         model = Output(i, data)
         for corner, rail, rise in product(DRIVER, RAILS, (0, 1)):
             rows.append((i, corner, rail, rise, *fixture(model, corner, rail, rise, dt/1000)))
-    write(DEST/f'{dt:g}ps-reference.csv',
+    write(dest/f'{dt:g}ps-reference.csv',
           ['output', 'corner', 'rail', 'rise', 'peak_mA', 'over50_ns'], rows)
     print('TI Fig. 4 maximum peak and duration', max(r[4] for r in rows), max(r[5] for r in rows))
 
@@ -140,8 +140,10 @@ def plot(path):
 if __name__ == '__main__':
     from pathlib import Path
     import sys
+    from scripts.pair_copper import OUT
+    dest = OUT if '--routed' in sys.argv else DEST
     for grid in (2.5, 1.25):
-        report(grid)
-        reference(Path(sys.argv[1]), grid)
+        report(grid, dest)
+        reference(Path(sys.argv[1]), grid, dest)
     if '--plot' in sys.argv:
         plot(Path(sys.argv[1]))

@@ -57,6 +57,18 @@ class ElectricalTests(unittest.TestCase):
         self.assertGreater(e.isolation("VCC", t["VCC falling"][0], 1, 750), .07)
         self.assertGreater(e.input_reserve(t["PG falling"][0]), 45)
 
+    def test_direct_rail_budget(self):
+        caps = e.direct_caps(REVIEW / "netlist.xml")
+        self.assertAlmostEqual(sum(caps.values()), 158)
+        self.assertEqual(caps["C327"] + caps["C328"], 44)
+        trip = dict(e.thresholds(REVIEW / "netlist.xml"))["IO falling"][0]
+        for load, delay in ((1.7, 1.4716), (2.2, 1.1372)):
+            self.assertGreater(e.isolation("3V3", trip, delay-.001, 110, load_a=load), 0)
+            self.assertLess(e.isolation("3V3", trip, delay+.001, 110, load_a=load), 0)
+        efficiency, air = e.thermal_boundary()
+        self.assertAlmostEqual(efficiency, .89448, places=5)
+        self.assertAlmostEqual(air, 44.46, places=2)
+
     def test_hot_load(self):
         self.assertTrue(all(j < 115 for _, _, j in e.heat()))
         for corner in (dict(air=45), dict(efficiency=.87), dict(aux_a=.2)):

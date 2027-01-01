@@ -14,7 +14,7 @@ an absent peripheral work with the RP2354B held in reset in the model.
   budgets under SIMM loading. U117–118 are ACT244s instead. The loaded
   delays still need measurement.
 - The [Revision E load and skew sweep](clock-pairs.md#rebuild-the-routed-trial)
-  gives 20.796 ns CIIN# setup margin at 16 MHz and **−1.704 ns**
+  gives 20.998 ns CIIN# setup margin at 16 MHz and **−1.502 ns**
   at 25 MHz. It assumes one clean clock edge. Extra crossings remain open.
 - At 25 MHz the baseline CIIN# setup margin is **0.5 ns**.
   Register hold has **0.6 ns** spare. Keep the clock and routing limits
@@ -32,6 +32,49 @@ All delays below are in ns. Keep the more restrictive budgets from
 and the [local bus](local.md#timing-calculations) when routing. Those
 calculations allow independent path extremes that a finite set of
 timed runs cannot cover.
+
+### Revision E driver loads
+
+**Calculation.** Keep the all-pin screen as a control. For external
+load, count all copper and lands, the
+receivers and every disabled bus pad. Exclude only the active driver's
+own bidirectional terminal. The [CPU](parts.md#processor) drives
+writes, U124 DRAM reads, U182 ROM reads and U189 peripheral reads.
+The AHCT245 and LVC245A I/O values are typical, so the 5 and 6 pF
+allocations need checking. See TI [AHCT245 pp. 5–6](https://www.ti.com/lit/ds/symlink/sn74ahct245.pdf)
+and [LVC245A pp. 6–7](https://www.ti.com/lit/ds/symlink/sn74lvc245a.pdf)
+electrical characteristics, Cio and the 50 pF switching fixture.
+
+| External pF before extra allowance | CPU, 130 pF | U124 or U182, 50 pF | U189, 50 pF |
+| --- | ---: | ---: | ---: |
+| D24 | 31.797 | 46.797 | 45.797 |
+| D25 | 31.894 | 46.894 | 45.894 |
+| D26 | 31.408 | 46.408 | 45.408 |
+
+The worst transceiver retains 1.106 pF with another 2 pF for contacts,
+pull network and probing combined. HALT# includes feedback into U144.4
+even though U144.2 drives it. Including nine vias, lands and coupling
+gives 47.493 pF or **49.493 pF** with the same allowance. Check this
+against the [independent trace estimate](board-review.md). Use low
+capacitance probes and include the socket in that budget.
+
+MA0 and WE# exceed the previous wiring allocation by 0.667 and
+0.903 pF. At maximum module capacitance plus extracted wiring and
+2 pF extra the ACT model below gives **19.77 and 25.74 ns**, within
+25 and 30 ns. The previous 100/132 pF budgets already required
+extrapolation beyond 50 pF. Keep the existing buffers for the prototype
+and check delay and slew at the module before relying on this estimate.
+
+**Simulation.** After `scripts.route_stress`, run
+`python3 -m scripts.load_review`. Inspect `build/verification/stress/external.csv`
+and `extra/routed-timing.csv`. With 2 pF extra on all seven nets,
+including CIIN# at 53.668 pF, all six 16 MHz corners pass with
+1 ns skew. Minimum CIIN# setup and hold margins are 18.598 and
+76.8 ns. Four 25 MHz runs fail hold by 6.098 ns. The gate model
+times control paths. Data loading above is a separate calculation.
+The ACT and F21 delays above their test loads are estimates. Keep
+25 MHz disabled and verify thresholds, turnarounds and actual loads
+on delivery. No measurement or vendor extension is implied.
 
 ### Clear and release paths
 

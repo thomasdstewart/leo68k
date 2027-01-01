@@ -55,8 +55,8 @@ Assume 1.6 mm FR-4. Use 0.10 mm minimum track and clearance, 0.30 mm
 via lands, 0.15 mm drills, 0.075 mm annular rings, 0.20 mm hole-to-hole
 clearance and 0.50 mm copper setback. Pours have 0.12 mm clearance and
 minimum width. The nominal thickness-to-via-drill ratio is 10.7 to 1.
-Confirm the stackup and drill process. VCC has four filled outlines. Check the routed links between them and
-the remaining narrow necks. Inspect back-layer
+Confirm the stackup and drill process. The [DC model](power.md#dc-simulation) includes three routed links
+between four VCC outlines. Inspect remaining narrow necks. Inspect back-layer
 returns across splits and slots, stitching at transitions and current
 density through the 3V3 branch.
 
@@ -194,8 +194,10 @@ values, loads and lengths. The [schematic](../hardware/leo68k.pdf)
 shows the connections on the CPU sheet. TP20 probes XO. TP21, TP22,
 TP23 and TP24 probe CK00, CK03, CK07 and CK09 respectively.
 
-**Simulation.** Two resolutions cover 29,808 waveform cases and 15
-short paths. The smallest predicted margin is 60.7 ps. Check source
+**Simulation.** The uniform-line control gives 60.7 ps minimum across
+15 short paths. The [return sensitivity sweep](clock-pairs.md#return-path-sensitivity)
+finds reversals at unequal loads and as little as 5.2 ps diagnostic
+margin on RESET#. Keep the waveform check open. Check source
 and inter-buffer skew, the assumed tap model, coupled line delays and
 switching currents before using these margins. A lumped 4.7 Ω control
 still fails the previous 0.5 ns and 0.5 V screens. The approved design
@@ -250,6 +252,22 @@ Of 604 signal nets, 56 cross both supply references. On CLK_TAP the
 sampled gaps total 2.59 mm on F.Cu, 1.91 mm on In2.Cu and 9.00 mm on B.Cu.
 Review the complete return through the capacitor, pads and vias.
 A ground stitch alone cannot transfer a return between supplies.
+
+**Revision E calculation.** Run `python3 -m scripts.pair_copper` after
+the layout and JLC review exports. In `build/clock-routed/joined-gaps.csv`,
+join touching uncovered intervals across bends only on the same physical
+net and layer. CLK.3's back total splits into 4.738 mm on CK05 and
+8.981 mm on CK06. The largest connected group there is 2.280 mm.
+Across the clock tree the largest is **5.811 mm on CK10**, the R80 to
+U135.11 leg. Inspect around KiCad (171.3, 102.8) to (170.2, 107.4).
+A missed pour in this projection can include same-net routed reference
+copper or a via clearance. It does not establish an open return.
+
+The CK04 point at (165.7, 98.6) changes from B.Cu to In2.Cu. Its
+nearest VCC bypass is C101 at 3.055 mm. The CLK.0 point at (158,
+102.1) feeds only 0.666 mm of back copper to R317. The main CPU
+series resistor is on the front. Keep these two locations under review
+but check CK10 first because it clocks the [short clear paths](clock-pairs.md#short-paths).
 
 Check skew, ringing and induced noise with simultaneous switching. Move
 failing sections to the front over In1 or restore the reference underneath,
