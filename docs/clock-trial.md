@@ -1,17 +1,17 @@
 # Clock damping and input loading
 
-**Keep Revision D on hold.** The routed trial corrects the extra clock
+**Superseded experiment.** The routed trial corrects the extra clock
 edges in simulation for one specified range of input capacitance. The
 range needs supplier evidence. At the original 10 pF flip-flop budget
 the new shunts overload two more nets. Do not fit these values to
-unscreened boards. The [order files](../hardware/jlcpcb/README.md) and
-published Revision D drawings still describe the [control](electrical-review.md).
+unscreened boards. The Revision E drawings and order files exclude these shunts.
+Reproduce the historical trial from [`bb6ae10`](https://github.com/thomasdstewart/leo68k/tree/bb6ae10).
 
 See the [preferred independent tree](clock-pairs.md) for the latest timing study.
 The [clock spine study](clock-mesh.md) replaces the selected-load
 assumption with separate branch resistors and a shared clock trace.
 
-![Simulated falling clock at U171 pin 11. Revision D crosses 1.5 V three times and the trial crosses once.](clock-trial.svg)
+![Simulated falling clock at U171 pin 11. The four-output baseline crosses 1.5 V three times and the trial crosses once.](clock-trial.svg)
 
 This comparison holds the package model and receiver loads constant.
 Both traces use U2 pin 8, the fast TI column, even coupling, nominal
@@ -131,7 +131,7 @@ promoting this design. The remaining skew and slew margins are under 20 ps.
 With clean edges, the selected loads and 1 ns skew, all six digital cases
 pass at each frequency. Minimum CIIN# setup is 23 ns at 16 MHz and
 0.5 ns at 25 MHz. Register hold has 0.1 ns spare. The unselected
-[Revision D control](electrical-review.md) still fails four 25 MHz cases.
+[Four-output baseline control](electrical-review.md) still fails four 25 MHz cases.
 Keep **16 MHz only** for bring-up.
 
 ## Reproduction

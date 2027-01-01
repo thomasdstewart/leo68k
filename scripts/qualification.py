@@ -1,4 +1,4 @@
-"""Step 14D. Screen Revision C candidates without granting purchasing approval."""
+"""Step 14D. Screen Revision E candidates without granting purchasing approval."""
 import csv
 from hashlib import sha256
 from pathlib import Path
@@ -20,8 +20,8 @@ def screen(xo):
     # ASEDV LR, five-year allowance at 25 C, no peak jitter specification.
     fast, slow = (62.5 / (1 + ppm * 1e-6) for ppm in (30, -30))
     yield "X1", "period ns", fast, slow, "before jitter"
-    yield "X1", "phase ns", fast * .45, slow * .55, "at half AUX before U2"
-    load = 3 + float(xo["trace_pF"]) + .30 * int(xo["vias"])
+    yield "X1", "phase ns", fast * .45, slow * .55, "at half AUX before U2 and U6"
+    load = 2 * 3 + float(xo["trace_pF"]) + .30 * int(xo["vias"])
     yield "X1", "estimated pF", load, load, "15 pF limit including pads and probe"
     yield "Y1", "load pF", 7.5 * .95 + 2.5, 7.5 * 1.05 + 2.5, "assume 2.5 pF stray"
     for ppm in (1000, 1000 + 25 * 45):

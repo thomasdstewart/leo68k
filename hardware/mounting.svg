@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="254mm" height="218mm" viewBox="-25 -28 254 218">
-<title>leo68k Revision D • 14M • top view, mm</title>
+<title>leo68k Revision E • 14M • top view, mm</title>
 <rect x="-25" y="-28" width="254" height="218" fill="white"/>
 <g font-family="sans-serif" font-size="3.2" fill="#163548">
 <text x="0" y="-21" font-size="4" font-weight="bold">leo68k   /   MOUNTING   /   FRONT   /   mm</text>
-<text x="204" y="-21" text-anchor="end" fill="#9c341b">REV D   /   ENGINEERING HOLD</text>
+<text x="204" y="-21" text-anchor="end" fill="#9c341b">REV E   /   ENGINEERING HOLD</text>
 <rect width="204" height="155" fill="#eaf3f2" stroke="#163548" stroke-width=".35"/>
 <path d="M0 20H204V155H0Z" fill="white" stroke="#749794" stroke-width=".2" stroke-dasharray="2 1"/>
 <g fill="none" stroke="#163548" stroke-width=".2">

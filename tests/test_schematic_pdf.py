@@ -11,6 +11,10 @@ class SchematicPDFTests(unittest.TestCase):
         pdf = Path("build/review/schematic.pdf")
         text = subprocess.check_output(["pdftotext", str(pdf), "-"], encoding="utf-8")
         check_pages(text)
+        self.assertEqual(text.count("Rev: E"), 7)
+        cover = subprocess.check_output(["pdftotext", "-raw", "-l", "1", str(pdf), "-"], text=True)
+        self.assertIn("E SCHEMATIC REVIEW", " ".join(cover.split()))
+        self.assertIn("16 MHz CLOCK DISTRIBUTION", " ".join(text.split()))
         pages = text.split("\f")
         for i in range(1, 7):
             with self.subTest(sheet=i):

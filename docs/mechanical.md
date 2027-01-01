@@ -27,6 +27,13 @@ removable devices. Only the U3 socket enters the [factory BOM](sourcing.md#procu
 
 ### U1 processor
 
+**Revision E clearance hold.** The footprint bounds of X1, C8, R70,
+R77 and R78 enter the east edge of the reserved 42 × 42 mm U1 access
+area by up to 1.275 mm. Check the package body, spacer, insertion tool,
+removal path and assembly tolerances against manufacturer drawings.
+Move parts and recheck the clock routes if access cannot be guaranteed.
+
+
 [Motorola UM pp. 14-1, 14-2 and 14-4](../datasheets/mc68030um-16-section-14-ordering-info-and-mechanical-data.pdf)
 show a bottom view. Mirror columns for the board top. A1 is southeast,
 N13 northwest. Triangles mark U1.A1 and J2.1 on the assembly and silk layers.
@@ -162,7 +169,7 @@ courtyards and heights with the supplier.
   Limit the bend and strain relief to that volume. Disconnect J8 before
   servicing J7. A flat exit at board level would hit J7.
 - **J4 and J9** — [GCT USB4105 drawing](https://gct.co/files/drawings/usb4105.pdf).
-  Use the [local footprint](https://github.com/thomasdstewart/leo68k/blob/main/hardware/rev-d/README.md) as the current
+  Use the [local footprint](https://github.com/thomasdstewart/leo68k/blob/main/hardware/supply/README.md) as the current
   dimensional assumption pending vendor overlay. Each socket uses two Ø0.65
   posts and four plated 0.60 slots, one 1.40 and one 1.70 long per side.
   Centre J4 at X 171.8, Y 131.325, leaving X 165.9–177.7 open south.

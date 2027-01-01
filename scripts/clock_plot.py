@@ -19,7 +19,7 @@ def plot(path):
                          'axes.spines.top': False, 'axes.spines.right': False})
     fig, ax = plt.subplots(figsize=(8, 3.75), layout='constrained')
     ax.axhline(1.5, lw=1, ls='--', color='#495767')
-    for project, label, colour in [(CONTROL, 'Revision D', '#b74821'),
+    for project, label, colour in [(CONTROL, 'Baseline', '#b74821'),
                                    (DEST, 'Clock trial', '#006d77')]:
         row = next(r for r in read(project/'coupling.csv') if r['net'] == tree[0])
         trial = project == DEST

@@ -1,4 +1,4 @@
-"""Revision D sizing assumptions. See docs/power.md for sources and release gates."""
+"""Revision E sizing assumptions. See docs/power.md for sources and release gates."""
 from collections import Counter
 from xml.etree import ElementTree
 

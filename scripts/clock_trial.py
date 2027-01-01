@@ -7,7 +7,7 @@ from xml.etree import ElementTree
 
 from scripts.kicad import HW
 from scripts.jlcpcb import REVIEW, write
-from scripts.schematic import Board
+from scripts.schematic import LegacyBoard as Board
 from scripts.integrated import draw_supply
 
 DEST = Path('build/clock-trial')
@@ -39,7 +39,7 @@ def schematic():
         shutil.copyfile(HW/f'leo68k.{ext}', DEST/f'leo68k.{ext}')
     for table in ('fp-lib-table', 'sym-lib-table'):
         shutil.copyfile(HW/table, DEST/table)
-    for library in ('Leo.pretty', 'rev-d/PD.pretty'):
+    for library in ('Leo.pretty', 'supply/PD.pretty'):
         shutil.copytree(HW/library, DEST/library, dirs_exist_ok=True)
     project = Trial()
     for draw in (project.power, project.cpu, project.dram, project.control, project.io):

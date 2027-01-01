@@ -14,7 +14,7 @@ of the PCB.
 
 Run these from the root with the system KiCad Python bindings, NumPy,
 SciPy and Pillow. The last two commands write local reports under
-`build/rev-d/`.
+`build/supply/`.
 
 ```sh
 make check snapshot

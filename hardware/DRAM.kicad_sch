@@ -1,7 +1,7 @@
 (kicad_sch (version 20250114) (generator leo68k)
   (uuid "bfa5ba68-d226-5a7d-a81b-5ff376dece45")
   (paper "A2")
-  (title_block (title "leo68k / DRAM") (rev "D"))
+  (title_block (title "leo68k / DRAM") (rev "E"))
   (lib_symbols
   (symbol "leo68k:Bus8"
     (pin_names (offset 0.635) (hide yes))
@@ -514,7 +514,7 @@
   (wire (pts (xy 43.18 69.85) (xy 40.64 69.85)) (stroke (width 0) (type default)) (uuid "8993d350-2a38-5319-8b3c-bc716381f076"))
   (global_label "GND" (shape passive) (at 40.64 69.85 180) (effects (font (size 0.98 0.98)) (justify right)) (uuid "a3908925-a0d6-5001-a83c-fb162bfa6b61"))
   (wire (pts (xy 68.58 69.85) (xy 71.12 69.85)) (stroke (width 0) (type default)) (uuid "ea824034-1bb7-573c-93af-ff1e10738f21"))
-  (global_label "CLK.1" (shape passive) (at 71.12 69.85 0) (effects (font (size 0.98 0.98)) (justify left)) (uuid "c6c919a9-b41f-5b84-bcc9-11f93ee774b1"))
+  (global_label "CK07" (shape passive) (at 71.12 69.85 0) (effects (font (size 0.98 0.98)) (justify left)) (uuid "c6c919a9-b41f-5b84-bcc9-11f93ee774b1"))
   (wire (pts (xy 68.58 67.31) (xy 71.12 67.31)) (stroke (width 0) (type default)) (uuid "9408f0de-ef45-5120-85b4-1c702ee1a9ad"))
   (label "Q4"  (at 71.12 67.31 0) (effects (font (size 0.98 0.98)) (justify left)) (uuid "5fef49d3-434b-5de2-b098-e25f482b165a"))
   (wire (pts (xy 68.58 64.77) (xy 71.12 64.77)) (stroke (width 0) (type default)) (uuid "d438e3e1-676f-55a0-8ec4-8f2db0c25f94"))
@@ -596,7 +596,7 @@
   (wire (pts (xy 121.92 69.85) (xy 119.38 69.85)) (stroke (width 0) (type default)) (uuid "0ed0fe7e-5729-5e55-a2ba-1e45dcc08ede"))
   (global_label "GND" (shape passive) (at 119.38 69.85 180) (effects (font (size 0.98 0.98)) (justify right)) (uuid "65351f73-beef-512b-afb0-9c45df716aa4"))
   (wire (pts (xy 147.32 69.85) (xy 149.86 69.85)) (stroke (width 0) (type default)) (uuid "a184807f-bd75-5994-8cb1-e7dca1cd1c15"))
-  (global_label "CLK.1" (shape passive) (at 149.86 69.85 0) (effects (font (size 0.98 0.98)) (justify left)) (uuid "0f45c9f1-69e3-557d-bde3-9cc8f4bda688"))
+  (global_label "CK08" (shape passive) (at 149.86 69.85 0) (effects (font (size 0.98 0.98)) (justify left)) (uuid "0f45c9f1-69e3-557d-bde3-9cc8f4bda688"))
   (wire (pts (xy 147.32 67.31) (xy 149.86 67.31)) (stroke (width 0) (type default)) (uuid "fd0bb469-fc06-56c5-b4ac-53135dcbb306"))
   (label "MUX"  (at 149.86 67.31 0) (effects (font (size 0.98 0.98)) (justify left)) (uuid "4d8ef70f-dcb6-5923-979f-5eea8694a2fe"))
   (wire (pts (xy 147.32 64.77) (xy 149.86 64.77)) (stroke (width 0) (type default)) (uuid "0acfd87c-22c0-55d4-9c77-ced9609eb89b"))

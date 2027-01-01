@@ -1,12 +1,21 @@
-"""Receiver-level clock sensitivity for the routed D artwork. Units ns, pF, nH."""
+"""Receiver-level clock sensitivity for the earlier four-output artwork. Units ns, pF, nH."""
 from itertools import product
 
-from scripts.clock_routes import DAMPERS, PAD_PF, PACKAGE_NH, TAP_OHMS, branch, check_netlist
-
+from scripts.clock_routes import PACKAGE_NH, TAP_OHMS
 from scripts.clock_integrity import DRIVER, branches
-from scripts.jlcpcb import LAYOUT, REVIEW, read, routing
 from scripts.local import LocalBus
 from sim.parts import loads
+
+# Fixed four-output control for the earlier sensitivity studies. Never infer
+# this topology from the current board or use it for candidate sign-off.
+DAMPERS = {
+    "R70": ("CLK.0", "CLK.0C", 12),
+    "R71": ("CLK.0", "CLK.0F", 27),
+    "R72": ("CLK.1S", "CLK.1", 10),
+    "R73": ("CLK.2", "CLK.2F", 10),
+    "R74": ("CLK.3", "CLK.3F", 10),
+}
+PAD_PF = .06
 
 # Lock the lengths on each side of each resistor. Moving a resistor can
 # alter the delay to a receiver while preserving total copper and via count.
@@ -43,36 +52,12 @@ TREES = {
 
 
 def networks():
-    sections = {r["net"]: (float(r["track_mm"]), int(r["vias"]))
-                for r in read(LAYOUT / "routing.csv") if r["net"] in SECTIONS_MM_VIAS}
-    if sections != SECTIONS_MM_VIAS:
-        raise ValueError("Recheck section lengths and clock model after rerouting")
-    traces = routing()
     pins = dict(loads(LocalBus.packages)["CLK"])
-    nodes = check_netlist(REVIEW / "netlist.xml")
-    for index, (name, flight, pf, tap) in enumerate(sorted(branches())):
-        mm, vias, edges = TREES[name]
-        row = traces[name]
-        if abs(float(row["track_mm"]) - mm) > .001 or int(row["vias"]) != vias:
-            raise ValueError(f"Review {name} tree after rerouting")
+    for name, (mm, vias, edges) in TREES.items():
         inputs = {end: pins[end] for _, _, end in edges if end in pins}
-        sections = {"Y": nodes["U2", "3578"[index]]}
-        pads = 0
-        for parent, length, end in edges:
-            section = sections[parent]
-            if not length:
-                source, target, _ = DAMPERS[parent.split(".")[0]]
-                if section != source:
-                    raise ValueError(f"Check {parent}")
-                section = target
-                pads += 2
-            sections[end] = section
-            key = "U1.E1" if end == "CPU" else end + ".1" if end.startswith(("TP", "R317")) else end
-            if "." in key and (nodes[tuple(key.split("."))] != section or branch(section) != name):
-                raise ValueError(f"Check clock connection at {key}")
-        wire = pf - sum(inputs.values()) - pads*PAD_PF
-        if abs(wire - (.12 * mm + .3 * vias)) > .001:
-            raise ValueError(f"Recheck {name} receivers")
+        flight = round(6 * (mm + 1.6 * vias), 2)
+        wire = .12 * mm + .3 * vias
+        tap = 19.351 if name == "CLK.0" else 0
         yield name, edges, inputs, flight, wire, tap
 
 
@@ -133,7 +118,7 @@ def receivers(network, driver, rise, series, step, *, scale=1., factors=None):
 
 def variants(name):
     """Independent resistor endpoints including ±2% drift and assembly allowance."""
-    refs = [r for r, (source, _, _) in DAMPERS.items() if branch(source) == name]
+    refs = [r for r, (source, _, _) in DAMPERS.items() if source.removesuffix("S") == name]
     if name == "CLK.0":
         refs.append("R317")
     for signs in product((-1, 1), repeat=len(refs)):
@@ -181,7 +166,7 @@ def sweep(series=0, step=.005, *, scale=1., corners=False, shorted=False):
 def watchdog(phase_ns):
     """RC screen at U304.B. Allow 100 mV residual driver drop at each rail."""
     from math import log
-    tap = next(tree[-1] for tree in networks() if tree[-1])
+    tap = next(row[-1] for row in branches() if row[-1])
     # Conservative isolated transitions. Reserve 4 ns for the source edge.
     # 50 ohms extra source resistance and 2 pF extra input/stray allowance.
     tau = (TAP_OHMS*1.03 + 50) * (tap+2) / 1000

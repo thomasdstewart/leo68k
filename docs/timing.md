@@ -13,7 +13,7 @@ an absent peripheral work with the RP2354B held in reset in the model.
 - AHCT address and write buffers would exceed the estimated delay
   budgets under SIMM loading. U117–118 are ACT244s instead. The loaded
   delays still need measurement.
-- The [14T load and skew sweep](electrical-review.md#digital-timing)
+- The [Revision E load and skew sweep](clock-pairs.md#rebuild-the-routed-trial)
   gives 20.796 ns CIIN# setup margin at 16 MHz and **−1.704 ns**
   at 25 MHz. It assumes one clean clock edge. Extra crossings remain open.
 - At 25 MHz the baseline CIIN# setup margin is **0.5 ns**.
@@ -84,24 +84,13 @@ the [southbridge transceiver](southbridge.md#electrical-limits). On these
 two nets allow the transceiver 6 pF instead of 5 pF and limit wiring
 and probe to 4 pF. Recalculate before adding any receiver.
 
-For the separate [two-buffer study](clock-pairs.md), compare clock
-arrival at each launch and capture pair. The study also found a setup
-violation at U144 with aligned clocks. The [handshake study](clock-pairs.md#acknowledgement-and-retry)
-checks both first-stage outcomes and keeps ACK2 timing strict.
-Keep the following baseline
-limits for Revision D.
-
-Use four matched clock outputs. The undivided input sum is 140 pF
-before wiring. Limit differential skew, including traces, to 0.5 ns
-at the receivers. [U2](schematic.md#power-and-clock) drives these four
-branches. Its equal-load specification does not qualify the actual loads.
-
-| Output | Loads | Total with wiring |
-| --- | --- | ---: |
-| 0 | CPU, both U188 clocks | 35 pF |
-| 1 | U101, U102, U129, U130 | 35 pF |
-| 2 | U134–136, U144 | 45 pF |
-| 3 | U171–173, U177, U179 | 45 pF |
+Revision E uses [eight independent outputs](clock-pairs.md#routed-calculations)
+with one resistor for each of the sixteen receivers. The receiver sum
+is 140 pF before wiring. Use signed launch-to-capture differences for
+each path. The earlier 0.5 ns equal-load screen remains a control.
+The [handshake study](clock-pairs.md#acknowledgement-and-retry) found a
+setup violation at U144 even with aligned clocks. Verify both first-stage
+outcomes and keep ACK2 timing strict.
 
 Allow at least 4.8 mA low drive for U188's two clocks alone and
 3 mA per clear input at U169.1 and U147.8. Include other loads and
@@ -213,7 +202,7 @@ loading and skew, captures and measured extrema.
 
 | Probe points and procedure | Pass limits |
 | --- | --- |
-| Deskew active probes. Compare CPU E1 with U188.1/.13, U101.11, U129.2, U134.11, U172.2 and U179.11 during alternating reads and writes. Sweep duty cycle within the [CPU limits](parts.md#clock-and-reset). | Period 40–80 ns, high and low 19–61 ns, edges ≤4 ns, differential skew ≤0.5 ns. |
+| Deskew active probes. Compare CPU E1 with U188.1/.13, U101.11, U129.2, U134.11, U172.2 and U179.11 during alternating reads and writes. Sweep duty cycle within the [CPU limits](parts.md#clock-and-reset). | Period 40–80 ns, high and low 19–61 ns, edges ≤4 ns, positive [signed clock margins](clock-pairs.md#short-paths). |
 | Capture AS# J2, DS# K2, U188.15/.14 and .5/.9, U172.1, U177.1, U179.1 and clocks. Trigger on late strobes and consecutive flash reads. | U188 clear inactive ≥5 ns before falling CLK. Recovery ≥6 ns on F161A, ≥2.5 on AHCT273, ≥2 on ABT273. ABT data setup/hold ≥2.5/1.2 ns. Flash CE# high within 30 ns of release. |
 | Toggle all address bits and alternate reads and writes at both banks. Compare U117/118 inputs with MA and WE# at the [SIMM contacts](parts.md#simm). Capture RAS#, CAS#, both sides of U121–124 and CPU L1, G2, F1. | Loaded MA ≤25 ns, WE# ≤30 ns. At the SIMM require monotonic 2–50 ns transitions, low ≤0.8 V and high ≥2.4 V. CIIN# setup/hold ≥2/8 ns, DSACK skew ≤7 ns. Meet all [DRAM limits](dram.md#bench-checks--open) without overlap. |
 | Trigger on IO_REQ. Withhold ACK and then use an isolated fixture for edges 63 and 64. Probe TC6, H1, G2, F1, E2, AS# and refresh strobes. Reset via MR# during a write. | ACK only at 63, fault only on timeout or tie. BERR# stable ≥2 ns before recognition through AS# release. Responses inactive within 40 ns of release. Next legal read succeeds. Meet [refresh](refresh.md#bench-checks--open) and [restart](local.md#bench-checks--open) limits. |

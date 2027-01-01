@@ -7,7 +7,8 @@ import unittest
 class PairTests(unittest.TestCase):
     def test_isolated_outputs(self):
         from scripts.clock_pairs import GROUPS, CAPS
-        from scripts.pair_schematic import PINS, SINKS, TAPS, build
+        from sim.clock import PINS, SINKS, TAPS
+        from scripts.schematic import build
         pins = {p: x[1] for p, x in build().ends.items()}
         self.assertCountEqual(CAPS.keys(), [p for group in GROUPS for p, *_ in group])
         self.assertEqual(len(SINKS), 16)
@@ -34,22 +35,19 @@ class PairTests(unittest.TestCase):
 
     def test_routed_trial(self):
         from scripts.clock_pairs import GROUPS, CAPS, Output, branch
-        from scripts.pair_copper import DATA, additions, geometry, via_positions
-        from scripts.pair_schematic import build
-        from scripts.pair_route import BASE, PCB
-        from hashlib import sha256
-
-        self.assertEqual(sha256(PCB.read_bytes()).hexdigest(), BASE)
-        removed = (DATA/'remove.txt').read_text().splitlines()
-        self.assertEqual(len(removed), len(set(removed)))
-        rows = list(additions())
+        from scripts.pair_copper import segments, geometry, via_positions
+        from scripts.jlcpcb import LAYOUT, read
+        rows = list(segments())
         self.assertEqual(len(rows), len(set(rows)))
         for _, x, y, a, b, layer, width in rows:
             self.assertIn(layer, ('via', 'F.Cu', 'B.Cu', 'In2.Cu'))
             self.assertEqual(layer == 'via', (x, y) == (a, b))
             self.assertGreaterEqual(width, .1)
-        self.assertEqual(build().ends, build(routed=True).ends)
+        routes = {r['net'].split('/')[-1]: r for r in read(LAYOUT/'routing.csv')}
         copper = geometry()
+        for name, (mm, count) in copper.items():
+            self.assertAlmostEqual(mm, float(routes[name]['track_mm']), delta=.001)
+            self.assertEqual(count, int(routes[name]['vias']))
         positions = via_positions()
         self.assertEqual(len(positions), 16)
         self.assertEqual(copper['CK11'][1], 1)

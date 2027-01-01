@@ -8,8 +8,8 @@ from scipy.interpolate import PchipInterpolator
 from scipy.linalg import expm
 
 from scripts.clock_integrity import DRIVER
-from scripts.clock_routes import DAMPERS, PACKAGE_NH, TAP_OHMS
-from scripts.clock_tree import TREES, networks, variants
+from scripts.clock_routes import PACKAGE_NH, TAP_OHMS
+from scripts.clock_tree import DAMPERS, TREES, networks, variants
 from scripts.field import line
 from scripts.jlcpcb import read, write
 

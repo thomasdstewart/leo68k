@@ -1,6 +1,6 @@
 # JLCPCB order worksheet
 
-**HOLD · Do not upload, order or reuse an earlier order.**
+**Revision E · HOLD · Do not upload, order or reuse an earlier order.**
 The files represent a five-board estimate. The onboard power qualification, supplier
 approvals and [release checklist](../../docs/fabrication.md#release-checklist-in-dependency-order)
 remain open. Only the [final release review](../../docs/fabrication.md#6--issue-a-new-reviewed-package)
@@ -12,8 +12,8 @@ can freeze these files.
 | --- | --- | --- |
 | PCB Gerber | `HOLD/HOLD-Gerbers.zip` | 11 X2 layers and two separate metric drill files at ZIP root. Inspect CAM and confirm production files before processing. |
 | Assembly BOM | `HOLD/HOLD-BOM.csv` | Quantity per board. Select the exact MPN and code. Stop on any blank, mismatch, substitute or unapproved lot. |
-| Pick and place | `HOLD/HOLD-CPL.csv` | One file for both faces, matching all 462 factory references, including the socket at U3. |
-| **Never upload** | `design-bom.csv` | Full KiCad/Pages BOM, 564 schematic references including 98 test pads. Also keep quotes, drawings, settings and checksums outside the Gerber ZIP. |
+| Pick and place | `HOLD/HOLD-CPL.csv` | One file for both faces, matching all 475 factory references, including the socket at U3. |
+| **Never upload** | `design-bom.csv` | Full KiCad/Pages BOM, 577 schematic references including 98 test pads. Also keep quotes, drawings, settings and checksums outside the Gerber ZIP. |
 
 The [assembly drawing](../leo68k-assembly.pdf), [copper](../leo68k-board.pdf),
 [mounting pattern](../mounting.svg) and local `HOLD/U1-spacer.svg` are
@@ -39,8 +39,8 @@ on 2026-12-29 UTC. Numbers refer to the PCB order instructions.
 | 10 | FR-4, 1.6 mm, ENIG. Select **1 oz finished on every layer** including both inner layers (default 0.5 oz). F.Cu, In1 ground, In2 supplies and crossings, B.Cu. Obtain dielectric, foil, impedance and tolerance approval against the [USB model](../../docs/layout.md#usb-pair). No three-layer processing. |
 | 4, 7, 20 | Absolute metric decimal Excellon. Check four plated G85 slots per USB-C socket (0.60 × 1.40 or 1.70 mm). NPTH includes four Ø3.4 mounts, three J2 locators and two Ø0.65 locators per USB-C socket. Confirm finished holes and retention for U1, J2 and U3 before ordering. |
 | 1, 19 | Green mask both sides, 1:1 openings, request ≥0.10 mm bridges. Inspect both masks, webs and via coverage. White legends clipped to openings. Supply top and bottom paste for SMT. Avoid paste on probes, sockets and hand-solder lands. |
-| 9 | **HOLD**. Nominal text strokes ≥0.15 mm. 889 visible text entries in `HOLD/silk-review.csv` are 0.80–0.94 mm high against 1 mm guidance. Revise or approve printed samples, letter spacing, logo detail, mask clipping and 98 probe labels on both faces. |
-| Capability and cancellation checks | 0.10 mm track/clearance against 0.09 mm multilayer. Select surcharge for 0.15/0.30 mm through vias, tent both sides pending CAM. **HOLD** for 0.22 mm QFN lands against 0.25 mm published minimum and 840 via [registration risks](../../docs/fabrication.md#via-edges-and-paste). Require CAM approval or redesign. Verify actual drill, annulus, stencil, mask and via fill/cap choices before acceptance. |
+| 9 | **HOLD**. Nominal text strokes ≥0.15 mm. 891 visible text entries in `HOLD/silk-review.csv` are 0.80–0.94 mm high against 1 mm guidance. Revise or approve printed samples, letter spacing, logo detail, mask clipping and 98 probe labels on both faces. |
+| Capability and cancellation checks | 0.10 mm track/clearance against 0.09 mm multilayer. Select surcharge for 0.15/0.30 mm through vias, tent both sides pending CAM. **HOLD** for 0.22 mm QFN lands against 0.25 mm published minimum and 823 via [registration risks](../../docs/fabrication.md#via-edges-and-paste). Require CAM approval or redesign. Verify actual drill, annulus, stencil, mask and via fill/cap choices before acceptance. |
 
 **Proposed remarks after resolution**
 
@@ -62,7 +62,7 @@ on 2026-12-29 UTC. Use CSV as allowed by the file specifications.
    70 × 70 to 460 × 500 mm, volume 2–80,000. Require supplier rails
    and fiducials on both faces. Approve the supplier panel drawing, tooling,
    datum transfer and depanelisation. Keep panel within 250 × 250 mm.
-   Confirm 0201 handling and stencil registration for R70–74.
+   Confirm 0201 handling and stencil registration for R70–85.
    Check the 0.4 mm QFN pitch against 0.35 mm Standard minimum.
 2. Check the kit against `HOLD/purchasing.csv`, the [sockets](../sockets.csv)
    and [sourcing review](../../docs/sourcing.md). Resolve
@@ -76,7 +76,7 @@ on 2026-12-29 UTC. Use CSV as allowed by the file specifications.
 4. Verify factory preview against `HOLD/pickups.csv`, `HOLD/origin-review.csv`
    and pin 1 on the assembly drawing. Check all 90 SMT bounding-box offsets.
    Use absolute mm, Y up, degrees CCW, no mirroring or vendor rotation
-   corrections. Top 276, bottom 186. Same-face centre separation ≥1.46 mm.
+   corrections. Top 289, bottom 186. Same-face centre separation ≥0.76 mm.
    **HOLD** for the 0.2 mm guidance across faces. U165/U148, U192/U191 and
    U200/U190 coincide in XY on opposite sides. Obtain acceptance for the
    combined CPL. Never move a coordinate to defeat a parser check.

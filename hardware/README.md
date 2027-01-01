@@ -1,6 +1,6 @@
 # Hardware
 
-**Engineering hold.** Run `make jlc-review` for a local engineering package. See the [fabrication checklist](../docs/fabrication.md) before using any plots or parts lists.
+**Revision E · engineering hold.** Run `make jlc-review` for a local engineering package. See the [fabrication checklist](../docs/fabrication.md) before using any plots or parts lists.
 
 ## Motherboard
 

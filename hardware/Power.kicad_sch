@@ -1,7 +1,7 @@
 (kicad_sch (version 20250114) (generator leo68k)
   (uuid "9d7f5ee1-fe06-5be4-a6da-f5eb8dc04540")
   (paper "A2")
-  (title_block (title "leo68k / Power") (rev "D"))
+  (title_block (title "leo68k / Power") (rev "E"))
   (lib_symbols
   (symbol "leo68k:2N7002"
     (pin_names (offset 0.635))

@@ -11,7 +11,7 @@ uses a 60 W charger offering fixed 20 V at 3 A on J9. J4 USB-C carries console
 and management data. The four-layer board is 204 × 155 mm. The [layout](docs/layout.md) is routed and inspected offline.
 The [supply review](docs/usb-power.md#voltage-limits) found overlapping regulator and supervisor limits. Assembly qualification and [sourcing](docs/sourcing.md) remain open.
 
-**Fabrication on hold.** Read the [JLCPCB review and release checklist](docs/fabrication.md) before ordering. The [14T electrical review](docs/electrical-review.md) found seven load overruns and possible extra clock edges. The [two-buffer clock study](docs/clock-pairs.md) has a separate routed trial board. ACK synchronisation, switching current, signal integrity, socket, power and sourcing reviews remain open.
+**Revision E · fabrication on hold.** The approved [two-buffer clock tree](docs/clock-pairs.md) is routed on the main board. The [plan](PLAN.md#before-fabrication) tracks ACK timing, electrical margins, mechanical fit and supplier approval. Check the [release checklist](docs/fabrication.md) before ordering.
 
 The [build plan](PLAN.md) records completed and outstanding work. The
 [design record](docs/design-record.md) links
@@ -236,14 +236,14 @@ flowchart TB
 
 ## Parts
 
-The board has **122 ICs** across **49 part numbers**. Of the 109 standard 74-series ICs, 91 form the northbridge, 12 connect the southbridge, four qualify remote reset, one senses USB power and one watches the clock. Eight ICs handle power conversion and supervision. The remaining five are the CPU, clock buffer, flash, microcontroller and reset supervisor.
+The board has **123 ICs** across **49 part numbers**. Of the 109 standard 74-series ICs, 91 form the northbridge, 12 connect the southbridge, four qualify remote reset, one senses USB power and one watches the clock. Eight ICs handle power conversion and supervision. The remaining six are the CPU, two clock buffers, flash, microcontroller and reset supervisor.
 
 The table groups identical schematic values across both sides of the board. Use the schematic references to find a chip on the [assembly drawing](hardware/leo68k-assembly.pdf). The [sourcing review](docs/sourcing.md) covers order suffixes and availability.
 
 | Qty | Part | Name | Function | Schematic references | JLCPCB |
 | ---: | --- | --- | --- | --- | --- |
 | 1 | [MC68030RC25][cpu] | 32-bit microprocessor with MMU, 25 MHz grade | Main CPU, initially at 16 MHz | U1 | Customer supply |
-| 1 | [CDCV304PW](https://www.ti.com/lit/ds/symlink/cdcv304.pdf) | 1-to-4 clock buffer | Distribute the system clock | U2 | [C105237](https://jlcpcb.com/partdetail/C105237) |
+| 2 | [CDCV304PW](https://www.ti.com/lit/ds/symlink/cdcv304.pdf) | 1-to-4 clock buffer | Distribute the system clock | U2, U6 | [C105237](https://jlcpcb.com/partdetail/C105237) |
 | 1 | [SST39SF040-70-4C-PHE][rom] | 4 Mbit parallel NOR flash | 512 KiB boot ROM on an 8-bit port | U3 | Customer supply |
 | 1 | [RP2354B][rp] | Dual-core microcontroller with 2 MiB stacked flash | Southbridge and peripheral service | U4 | [C39843328](https://jlcpcb.com/partdetail/C39843328) (lot hold) |
 | 1 | [CD74HCT221M96](https://www.ti.com/lit/ds/symlink/cd74hc221.pdf) | Dual non-retriggerable monostable | Limit the key window and reset pulse | U204 | [C2863859](https://jlcpcb.com/partdetail/C2863859) |
@@ -296,7 +296,7 @@ The northbridge splits into 26 [DRAM controller](docs/dram.md) packages, 16 for 
 
 ### Other components
 
-The schematic has **466 component positions** plus 98 probes. Of these, 435 SMT and 27 through-hole positions are proposed for factory assembly. Fit the CPU contacts and SIMM socket locally and leave J1 and J10 bare. The 344 positions outside the IC table comprise 190 capacitors, 101 resistors, 18 resistor networks, two inductors, seven diodes, four LEDs, ten connector or fixture positions, four jumper headers, four MOSFETs, two switches and two clock sources.
+The schematic has **479 component positions** plus 98 probes. Of these, 448 SMT and 27 through-hole positions are proposed for factory assembly. Fit the CPU contacts and SIMM socket locally and leave J1 and J10 bare. The 356 positions outside the IC table comprise 191 capacitors, 112 resistors, 18 resistor networks, two inductors, seven diodes, four LEDs, ten connector or fixture positions, four jumper headers, four MOSFETs, two switches and two clock sources.
 
 | Reference | Part or connection | Assembly notes |
 | --- | --- | --- |

@@ -95,11 +95,9 @@ def wire_budget(net):
 def load_table(packages):
     """Allocate separate, matched clock outputs rather than a lumped CLK load."""
     caps = loads(packages)
-    groups = (("CPU", "U188"), ("U101", "U102", "U129", "U130"),
-              ("U134", "U135", "U136", "U144"), ("U171", "U172", "U173", "U177", "U179"))
+    from sim.clock import OUTPUT
     for pin, cap in caps.pop("CLK"):
-        group, = (i for i, g in enumerate(groups) if pin.split(".")[0] in g)
-        caps[f"CLK.{group}"].append((pin, cap))
+        caps[OUTPUT[pin]].append((pin, cap))
     for net, pins in sorted(caps.items()):
         # Leave 4 pF for routes and probes on the two most loaded bits.
         total = sum(v for _, v in pins) + wire_budget(net)

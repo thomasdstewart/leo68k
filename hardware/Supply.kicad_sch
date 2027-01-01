@@ -1,7 +1,7 @@
 (kicad_sch (version 20250114) (generator leo68k)
   (uuid "ca7f21c5-2a2e-581a-87e1-c861fb9a4bb9")
   (paper "A2")
-  (title_block (title "leo68k / Supply") (rev "D"))
+  (title_block (title "leo68k / Supply") (rev "E"))
   (lib_symbols
   (symbol "leo68k:C"
     (pin_numbers (hide yes))
@@ -311,7 +311,7 @@
       (pin passive line (at -5.08 0 0) (length 2.54) (name "1" (effects (font (size 1 1)))) (number "1" (effects (font (size 0.9 0.9)))))
       (pin passive line (at 5.08 0 180) (length 2.54) (name "2" (effects (font (size 1 1)))) (number "2" (effects (font (size 0.9 0.9)))))))
   )
-  (text "06   /   Revision D   /   Integrated supply   /   ENGINEERING HOLD" (exclude_from_sim no) (at 21.59 20.32 0) (effects (font (size 2.8 2.8)) (justify left)) (uuid "d0b5d2e5-8176-5971-b695-9ec124325dab"))
+  (text "06   /   Revision E   /   Integrated supply   /   ENGINEERING HOLD" (exclude_from_sim no) (at 21.59 20.32 0) (effects (font (size 2.8 2.8)) (justify left)) (uuid "d0b5d2e5-8176-5971-b695-9ec124325dab"))
   (text "J9   /   fixed 20 V 3 A" (exclude_from_sim no) (at 16.51 40.64 0) (effects (font (size 1.65 1.65)) (justify left)) (uuid "42a67d32-f099-503f-9973-cf329c60c3a9"))
   (symbol (lib_id "leo68k:PD_USB4105-GF-A") (at 45.72 53.34 0) (unit 1)
     (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)

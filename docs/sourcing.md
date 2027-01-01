@@ -19,26 +19,36 @@ Run `python3 -m scripts.sourcing` for the exceptions and target quantities.
 
 | Positions per board | Route | Disposition |
 | ---: | --- | --- |
-| 410 | Listed stock | Covers the planning allowance below, including J5. U302 has only seven listed for six required including loss. |
-| 27 | Preorder or quote | R70–74, U5, U107, U125, U143, U146, U148, U160–161, U168–169, U176, U185, U193–195, U201, U203, U206–207, R306, R312 and L300. Check minimum buys before accepting any reel. |
+| 420 | Listed stock | Covers the planning allowance below, including J5. U302 has only seven listed for six required including loss. |
+| 30 | Preorder or quote | R71–72, R74, R79–80, R83–85, U5, U107, U125, U143, U146, U148, U160–161, U168–169, U176, U185, U193–195, U201, U203, U206–207, R306, R312 and L300. Check minimum buys before accepting any reel. |
 | 9 | Global sourcing or consignment | Exact SN74AS27D, SN74AHCT164PWR, TLV9024PWR and REF3425IDBVR. Allow 22, 17, 7 and 7 respectively including two spare of each. |
 | 1 | Restricted lot | U4 [C39843328](https://jlcpcb.com/partdetail/C39843328). Requires RP2354B A3+ evidence before allocation. Never accept the catalogue code as stepping evidence. |
 | 15 | No verified ordering code | R300–301, R308, R315, R326, R328, R330, R332, C306–309 and C311–313. Obtain selections and engineering approval. |
 
-The 462 factory placements include 435 SMT, 27 through-hole and the U3
+The 475 factory placements include 448 SMT, 27 through-hole and the U3
 socket within that through-hole count. The remaining two positions use
 local U1 contacts and J2 socket. Install the CPU, SIMM and programmed
 flash locally. Leave J1 and J10 empty. The 98 probes and four mounting
 holes need no purchases. The schematic BOM includes the probes and bare
 interfaces and omits the mounting holes.
 
-**Clock parts, 2026-12-30 UTC.** R70 [12 Ω](https://jlcpcb.com/partdetail/C270807),
-R71 [27 Ω](https://jlcpcb.com/partdetail/C4340198) and R72–74
-[10 Ω](https://jlcpcb.com/partdetail/C2092258) are 0201, 50 mW.
-Check 1% for 12 Ω and 10 Ω, 5% for 27 Ω, and ±200 ppm/°C.
-Stock counts were 0, 0 and 13 respectively. Request cut tape or
-consignment pricing before accepting minimum buys. Require placement,
-paste and pulse load approval. R317 [390 Ω](https://jlcpcb.com/partdetail/C25109)
+**Clock parts checked 2027-01-01 UTC.** Both buffers use C105237.
+Fit C70 as a 100 nF bypass. The 0201 dampers are 1%, 50 mW.
+See the [output table](clock-pairs.md#routed-calculations) for placement order.
+
+| Ω | References | JLCPCB |
+|---:|---|---|
+| 27 | R70 | [C273268](https://jlcpcb.com/partdetail/C273268) |
+| 30 | R73 | [C2094989](https://jlcpcb.com/partdetail/C2094989) |
+| 51 | R77–78, R81–82 | [C163499](https://jlcpcb.com/partdetail/C163499) |
+| 56 | R75–76 | [C2095240](https://jlcpcb.com/partdetail/C2095240) |
+| 62 | R80 | [C2116017](https://jlcpcb.com/partdetail/C2116017) |
+| 68 | R71–72, R79 | [C138127](https://jlcpcb.com/partdetail/C138127) |
+| 75 | R74, R83–85 | [C2114195](https://jlcpcb.com/partdetail/C2114195) |
+
+The last three values showed zero stock. Request cut tape or
+consignment pricing and confirm TCR, placement, paste and pulse ratings.
+R317 [390 Ω](https://jlcpcb.com/partdetail/C25109)
 remains 0402, 1%. Check actual values and package codes against the
 schematic at allocation.
 
@@ -88,7 +98,7 @@ multiples, presale eligibility and price.
   flash. The flash never takes the socket code. J2 [C3001926](https://jlcpcb.com/partdetail/C3001926)
   names TE 5822021-4 but says SMD for a through-hole socket. Withhold it
   pending drawing and finish confirmation. U1 requires a custom fixture.
-- U2 is [C105237](https://jlcpcb.com/partdetail/C105237), CDCV304PWR.
+- U2 and U6 use [C105237](https://jlcpcb.com/partdetail/C105237), CDCV304PWR.
   The tube [C1520045](https://jlcpcb.com/partdetail/C1520045)
   reported out of stock. [TI SCAS643I](https://www.ti.com/lit/ds/symlink/cdcv304.pdf)
   pp. 3–5 and PDF p. 10 cover the same CDCV304, PW eight-pin TSSOP,
@@ -138,8 +148,8 @@ multiples, presale eligibility and price.
   Review [fit and plating](mechanical.md), U1 usable depth, J2 retention,
   U3 finished holes and extraction access before solder. Continue the
   [lot checks](qualification.md#bench-checks--open) for U4 and L1.
-  Qualify 90 placement origins, the three back-to-back pairs, 840 via
-  risks and 889 small legends before release. Require written approval of any
+  Qualify 90 placement origins, the three back-to-back pairs, 823 via
+  risks and 891 small legends before release. Require written approval of any
   alternative after electrical, timing, thermal and mechanical review.
 
 ## J10 fixture and acceptance

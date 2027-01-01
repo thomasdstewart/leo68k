@@ -1,4 +1,4 @@
-"""14R offline review of the filled D board. No supplier or release outputs."""
+"""14R offline review of the filled Revision E board. No supplier or release outputs."""
 
 from collections import Counter
 from itertools import combinations
@@ -29,7 +29,7 @@ def assembly(board):
             pins = [k.ToMM(p.GetPosition()) for p in f.Pads() if p.GetNumber()]
             point = [sum(v)/len(v) for v in zip(*pins)]
         centres.append((ref, f.IsFlipped(), point))
-    assert len(centres) == len(refs) == 462
+    assert len(centres) == len(refs) == 475
     close = []
     minimum = 204
     for (r, face, a), (s, other, b) in combinations(sorted(centres), 2):

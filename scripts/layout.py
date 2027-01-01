@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pcbnew as k
 
-from scripts.clock_routes import branch
+from scripts.clock_routes import branch, SECTIONS
 
 OUT = Path("build/review/layout")
 PCB = "hardware/leo68k.kicad_pcb"
@@ -38,7 +38,7 @@ def plane_coverage(board, review=None):
     """Sample critical nets for layout, or the whole board for a local DFM review."""
     dest = OUT if review is None else review
     prefix = "" if review is None else "all-"
-    nets = {"CLK.0", "CLK.1", "CLK.2", "CLK.3", "D24", "D25",
+    nets = {*SECTIONS, "D24", "D25",
             "/IO/DM", "/IO/DP", "/IO/USB_DM", "/IO/USB_DP"}
     reference = {k.F_Cu: k.In1_Cu, k.B_Cu: k.In2_Cu}
     if review is not None:
@@ -251,13 +251,15 @@ def probe_map(board):
 
 
 def reports(board):
+    from scripts.pair_route import extract
+    extract(board)
     probe_map(board)
     plane_coverage(board)
     footprints = {f.GetReference(): f for f in board.GetFootprints()}
     with (OUT / "spans.csv").open("w") as f:
         writer = csv.writer(f)
         writer.writerow(["net", "pads", "tree_mm", "trace_pF_at_0.12_per_mm", "budget_pF"])
-        for name in ("CLK.0", "CLK.1", "CLK.2", "CLK.3", "D24", "D25"):
+        for name in (*SECTIONS, "D24", "D25"):
             points = [location(p) for p in board.GetPads() if branch(p.GetNetname()) == name]
             length = tree_length(points)
             writer.writerow([name, len(points), round(length, 3), round(length * 0.12, 3),

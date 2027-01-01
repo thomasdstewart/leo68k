@@ -1,4 +1,4 @@
-"""DC sheet sensitivity on filled Revision D planes, in mm, A and mV."""
+"""DC sheet sensitivity on filled Revision E planes, in mm, A and mV."""
 from collections import defaultdict
 from math import pi
 from xml.etree import ElementTree
@@ -20,6 +20,8 @@ def aux_paths(board, source=("U303", "5")):
     from heapq import heappop, heappush
 
     graph = defaultdict(list)
+    vias = [v.GetPosition() for v in board.GetTracks()
+            if isinstance(v, k.PCB_VIA) and v.GetNetname() == "AUX"]
     for t in board.GetTracks():
         if t.GetNetname() != "AUX":
             continue
@@ -27,10 +29,20 @@ def aux_paths(board, source=("U303", "5")):
             a, b = [(layer, *t.GetPosition()) for layer in (k.F_Cu, k.B_Cu)]
             length, resistance = 0, BARREL
         else:
-            a = (t.GetLayer(), *t.GetStart())
-            b = (t.GetLayer(), *t.GetEnd())
-            length = k.ToMM(t.GetLength())
-            resistance = OUTER * length / k.ToMM(t.GetWidth())
+            # A via can land in the middle of a straight segment (U6).
+            a, b = t.GetStart(), t.GetEnd()
+            points = [a, b]
+            for v in vias:
+                if (v-a).Cross(b-a) == 0 and (v-a).Dot(v-b) < 0:
+                    points.append(v)
+            points.sort(key=lambda v: (v-a).EuclideanNorm())
+            for x, y in zip(points, points[1:]):
+                length = k.ToMM((y-x).EuclideanNorm())
+                resistance = OUTER * length / k.ToMM(t.GetWidth())
+                u, v = (t.GetLayer(), *x), (t.GetLayer(), *y)
+                graph[u].append((v, resistance, length))
+                graph[v].append((u, resistance, length))
+            continue
         for start, end in ((a, b), (b, a)):
             graph[start].append((end, resistance, length))
 
@@ -54,7 +66,7 @@ def aux_paths(board, source=("U303", "5")):
         for other, dr, dl in graph[v]:
             heappush(pending, (r + dr, length + dl, other))
     return {ref: min(seen[v] for v in contact(ref, pin) if v in seen)
-            for ref, pin in (("X1", "4"), ("U2", "6"))}
+            for ref, pin in (("X1", "4"), ("U2", "6"), ("U6", "6"))}
 
 
 def loads(board):
@@ -86,7 +98,7 @@ def loads(board):
     # Use actual supply/return pads as sheet taps, with the separate
     # short trace and via allowance below. Moving the board moves the taps.
     for ref, pin, net, tag, amps in (
-        ("U2", "4", "GND", "U2", .11845), ("X1", "2", "GND", "X1", 0),
+        ("U2", "4", "GND", "U2", .0593), ("U6", "4", "GND", "U6", .0593), ("X1", "2", "GND", "X1", 0),
         ("R328", "1", "3V3", "IO_UV", 0), ("R329", "2", "GND", "IO_UV", 0),
         ("R332", "1", "VCC", "UV5", 0), ("R333", "2", "GND", "UV5", 0),
         ("R35", "1", "3V3", "AVREG_IN", 0), ("C28", "2", "GND", "AVREG_IN", 0),
@@ -238,7 +250,7 @@ def main():
             for ref, (r, length) in paths.items():
                 ground, = [v for name, *_, v in results if name == ref]
                 # Both local return tracks are <=1 mm of 0.25 mm trace plus one via.
-                for amps in (.100, .1168, .11845):
+                for amps in (.100, .1168, .1186):
                     drop = amps * (r + OUTER * 4 + BARREL) + ground
                     loops.append((resolution, ref, amps, round(length, 4), round(r, 4),
                                   round(ground, 4), round(drop, 4), round(20-drop, 4)))

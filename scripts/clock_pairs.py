@@ -11,6 +11,7 @@ from scripts.nonlinear_clock import DRIVER, PIN_RLC, driver, land_area, metrics,
 from scripts.jlcpcb import write
 from scripts.local import LocalBus
 from scripts.pair_copper import OUT, geometry, via_positions
+from sim.clock import OHMS as ROUTED_OHMS, PROBES, OUTPUT
 from sim.parts import loads
 
 DEST = Path('build/clock-pairs')
@@ -27,11 +28,10 @@ GROUPS = (
     (('U134.11', 13, 43), ('U144.11', 18, 43)),
     (('U129.2', 6, 68), ('U130.2', 15, 68), ('U173.2', 22, 68)),
 )
-# Updated series damping only for the full-board routing trial.
-ROUTED_OHMS = {'U171.11': 30, 'U172.2': 75, 'U101.11': 51, 'U102.11': 51,
-               'U136.11': 68, 'U135.11': 62, 'U134.11': 51, 'U144.11': 51,
-               'U129.2': 75, 'U130.2': 75, 'U173.2': 75}
-PROBES = (0, 2, 4, 5)
+# Keep the original placement sweep as a control. The routed sweep uses
+# the same part values and receiver assignments as the editable schematic.
+if list(OUTPUT.items()) != [(pin, f'CLK.{i}') for i, group in enumerate(GROUPS) for pin, *_ in group]:
+    raise ValueError('Review waveform grouping against the board')
 CAPS = dict(loads(LocalBus.packages)['CLK'])
 
 
@@ -65,7 +65,7 @@ def branch(model, index, caps, stress, signs, sections=2, copper=None):
     for i, (name, mm, ohms) in enumerate(GROUPS[index]):
         vias = 1
         if copper:
-            ohms = ROUTED_OHMS.get(name, ohms)
+            ohms = ROUTED_OHMS[name]
             number = sum(map(len, GROUPS[:index])) + i
             mm, vias = copper[f'CK{number:02}']
         prev = 'start'

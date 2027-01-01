@@ -1,13 +1,13 @@
 # Clock distribution without input sorting
 
-**Earlier alternative.** The [two-buffer tree](clock-pairs.md) now takes
+**Earlier alternative.** Reproduce this study at [`bb6ae10`](https://github.com/thomasdstewart/leo68k/tree/bb6ae10). The [two-buffer tree](clock-pairs.md) now takes
 priority. The output-sharing review below applies only if this study is revived.
 
 **Pre-layout study · engineering hold.** The replacement circuit uses ordinary
 parts across the full receiver budgets in the timing model. The
 [previous trial](clock-trial.md) needed a narrow capacitance band. This
 design removes that purchasing assumption for the clock. It does not
-change the [Revision D order package](fabrication.md) or resolve the
+change the [Revision E order package](fabrication.md) or resolve the
 other six over-budget signals.
 
 The key open question is whether TI supports the **resistively combined
@@ -140,7 +140,7 @@ The 97 input patterns include common load fractions, every single
 maximum and single minimum, the previous light-load cases, grouped
 and random endpoint masks and intermediate values. For each of
 the 5,238 cases apply the same 1.5 V crossing, skew, 10–90% edge
-and rail excursion limits as [Revision D](electrical-review.md#clock-receivers).
+and rail excursion limits as [the four-output control](electrical-review.md#clock-receivers).
 
 All runs gave one crossing per receiver. Maxima are rounded up and can
 come from different cases. The current column is the largest absolute

@@ -97,9 +97,11 @@ is part of the net total. The last column is spare to 50 pF.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CPU_RESET# | 30 | 105.357 / 11 | 0 / 0 | 47.943 | 2.057 |
 | PERIPH_OK | 20 | 69.346 / 5 | 13.148 / 0 | 31.821 | 18.179 |
-| HALT# | 35 | 70.155 / 7 | 19.913 / 2 | 47.519 | 2.481 |
+| HALT# | 35 | 72.064 / 9 | 21.822 / 4 | 48.348 | 1.652 |
 | HALT_LED# | 5 | 43.970 / 2 | 43.970 / 2 | 12.876 | 37.124 |
 
+The HALT# increment includes two additional vias after clock routing.
+Check the remaining margin with the socket and actual coupling.
 The indicators add no pin or stub to F12. PERIPH_OK includes U192.8 (5 pF),
 U196.1 (10 pF) and U145.5 (5 pF). HALT# includes the CPU (20 pF),
 U144.4 (10 pF) and U185.9 (5 pF). Only U145.9 loads the buffered
@@ -181,9 +183,9 @@ RESET pulse. Human vision cannot reliably detect either.
 
 ## Logic count
 
-The [parts table](../README.md#parts) and placement export cover **122 U references**. Of these, 91 implement
-the northbridge, 12 the interface, four the reset qualifier and nine the [USB-C supply](usb-power.md). The other six are U1 CPU, U2
-clock buffer, U3 flash, U4 RP2354B, U5 USB sense buffer and U187 supervisor.
+The [parts table](../README.md#parts) and placement export cover **123 U references**. Of these, 91 implement
+the northbridge, 12 the interface, four the reset qualifier and nine the [USB-C supply](usb-power.md). The other seven are U1 CPU, U2 and U6
+clock buffers, U3 flash, U4 RP2354B, U5 USB sense buffer and U187 supervisor.
 The SIMM and plug-in modules are counted as connectors. X1 is separate.
 
 | Function | Packages | Scope |

@@ -45,13 +45,13 @@ class BoardPDFTests(unittest.TestCase):
         self.assertIn("U101 DRAM", back)
         self.assertIn("74AHCT273", back)
         # One revision in the assembly header and one on the silkscreen.
-        self.assertEqual(front.count("REV D"), 2)
-        self.assertIn("REV D", back)
-        self.assertNotIn("REV C", text)
+        self.assertEqual(front.count("REV E"), 2)
+        self.assertIn("REV E", back)
+        self.assertNotIn("REV D", text)
         self.assertIn("U300 PWR", front)
         self.assertIn("R317 390", back)
-        self.assertIn("2026-12-29", front)
-        self.assertNotIn("2026-12-29", back)
+        self.assertIn("2027-01-01", front)
+        self.assertNotIn("2027-01-01", back)
 
     def test_probe_references_in_assembly_pdf(self):
         layout = Path("build/review/layout")
@@ -72,7 +72,15 @@ class BoardPDFTests(unittest.TestCase):
             # The SIP has only a silk identifier. Discretes also have a Fab identifier.
             expected = [p["Ref"] for p in parts if p["Side"] == side and re.fullmatch(r"[RC]\d+", p["Ref"])]
             packs = [p["Ref"] for p in parts if p["Side"] == side and p["Ref"].startswith("RN")]
-            self.assertCountEqual(re.findall(r"(?<![A-Z])(?:RN|R|C)\d+", page), expected * 2 + packs)
+            if side == "top":
+                self.assertIn("R83-79 76-71", " ".join(page.split()))
+                page = re.sub(r"R83-79\s+76-71", "", page)
+                expected_silk = [r for r in expected if r not in
+                                 {f"R{i}" for i in (*range(71, 77), *range(79, 84))}]
+            else:
+                expected_silk = expected
+            self.assertCountEqual(re.findall(r"(?<![A-Z])(?:RN|R|C)\d+", page),
+                                  expected + expected_silk + packs)
 
     def test_schematic_logo_on_root_sheet(self):
         images = subprocess.check_output(

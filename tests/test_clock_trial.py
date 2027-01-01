@@ -5,7 +5,7 @@ import unittest
 from scripts.clock_trial import Trial, VALUES
 from scripts.coupling import key
 from scripts.input_limits import accept, inspection, required
-from scripts.schematic import Board
+from scripts.schematic import LegacyBoard as Board
 
 
 class TrialTests(unittest.TestCase):

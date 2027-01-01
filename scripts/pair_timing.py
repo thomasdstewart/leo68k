@@ -172,7 +172,7 @@ def routed_base():
             for net, _, _, pf, *_ in loads(traces) if not net.startswith('CLK.')]
 
 
-def digital(cases):
+def digital(cases, dest=DEST):
     base = routed_base()
     margins, failures, shifts = [], [], []
     for label, offsets in profiles(cases):
@@ -187,15 +187,15 @@ def digital(cases):
                 margins.extend((label, case, phase, key, val, result.worst[key])
                                for key, val in result.margins.items() if not key.endswith('(pF)'))
         print(label, 'done', flush=True)
-    write(DEST/'offsets.csv', ['profile', 'device', 'rise_ns', 'fall_ns'], shifts)
-    write(DEST/'margins.csv', ['profile', 'case', 'phase_ns', 'check', 'ns', 'path'], margins)
-    write(DEST/'failures.csv', ['profile', 'case', 'phase_ns', 'reason'], failures)
+    write(dest/'offsets.csv', ['profile', 'device', 'rise_ns', 'fall_ns'], shifts)
+    write(dest/'margins.csv', ['profile', 'case', 'phase_ns', 'check', 'ns', 'path'], margins)
+    write(dest/'failures.csv', ['profile', 'case', 'phase_ns', 'reason'], failures)
     if failures:
-        bracket(cases, failures)
+        bracket(cases, failures, dest)
         raise SystemExit('HOLD: failed digital simulations')
 
 
-def bracket(cases, failures):
+def bracket(cases, failures, dest=DEST):
     # Keep every strict failure. Compare the two possible first-stage outcomes
     # using distinct stimuli and include a zero-skew, 50% duty control.
     zero = {k: (0., 0.) for k in [*CLOCK, 'U188']}
@@ -213,7 +213,7 @@ def bracket(cases, failures):
             rows.append((label, case, phase, drop, str(e)))
         else:
             rows.append((label, case, phase, drop, 'PASS'))
-    write(DEST/'ack.csv', ['profile', 'case', 'phase_ns', 'drop_ns', 'result'], rows)
+    write(dest/'ack.csv', ['profile', 'case', 'phase_ns', 'drop_ns', 'result'], rows)
 
 
 if __name__ == '__main__':
@@ -224,5 +224,5 @@ if __name__ == '__main__':
     for step in (2.5, 1.25):
         cases = read_cases(step, directory)
         report(cases, step, directory)
-    if not routed:
-        digital(cases)
+    if not routed or '--digital' in sys.argv:
+        digital(cases, directory)

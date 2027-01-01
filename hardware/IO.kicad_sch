@@ -1,7 +1,7 @@
 (kicad_sch (version 20250114) (generator leo68k)
   (uuid "e3d8da01-7ee5-5440-8f1b-89d583c3be9c")
   (paper "A2")
-  (title_block (title "leo68k / IO") (rev "D"))
+  (title_block (title "leo68k / IO") (rev "E"))
   (lib_symbols
   (symbol "leo68k:ABM8-272-T3"
     (pin_names (offset 0.635))

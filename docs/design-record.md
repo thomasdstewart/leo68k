@@ -55,7 +55,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | Subject | Design evidence | Physical checks |
 | --- | --- | --- |
 | [Schematic](schematic.md) | Seven KiCad sheets, service access, bypass, ERC and exported pin comparison | [Open](schematic.md#bench-checks--open) |
-| [Independent clock outputs](clock-pairs.md) | Two-buffer placement, switching pulses, short paths, U144 synchronisation and retries | [Open](clock-pairs.md#measurements-open) |
+| [Independent clock outputs](clock-pairs.md) | Revision E routing, switching pulses, short paths, U144 synchronisation and retries | [Open](clock-pairs.md#measurements-open) |
 | [Clock spine](clock-mesh.md) | Pre-layout schematic and full receiver budget simulations, output sharing and placement limits | [Open](clock-mesh.md#measurements-open) |
 | [Clock trial](clock-trial.md) | Routed damping, shunt placement, input limits and nonlinear waveform comparison | [Open](clock-trial.md#measurements-open) |
 | [Electrical review](electrical-review.md) | Nonlinear clock failures, stack comparison, seven load exceptions and 16 MHz stress timing | [Open](electrical-review.md#measurements-open) |
@@ -76,7 +76,7 @@ The [datasheet library](../datasheets/README.md) collects the references.
 | Subject | Design evidence | Physical checks |
 | --- | --- | --- |
 | [Parts qualification](qualification.md) | Socket, clock and regulator limits, TI order codes and fitted indicator quantities | [Open](qualification.md#bench-checks--open) |
-| [Sourcing and PD programming](sourcing.md) | 462 factory placements reviewed, J10 fixture and readback checker specified | 52 placements, U4 stepping, lots and [fixture results](sourcing.md#j10-fixture-and-acceptance) open |
+| [Sourcing and PD programming](sourcing.md) | 475 factory placements reviewed, J10 fixture and readback checker specified | 52 placements, U4 stepping, lots and [fixture results](sourcing.md#j10-fixture-and-acceptance) open |
 | [Fabrication review](fabrication.md) | Process rules, [via tolerances](fabrication.md#via-edges-and-paste), loads, timing, placements and concurrent I/O | **Release blocked.** [Open](fabrication.md#bench-results--open) |
 | [Order worksheet](../hardware/jlcpcb/README.md) | Reproducible HOLD files and separate design BOM | CAM, assembly and supplier approval open |
 

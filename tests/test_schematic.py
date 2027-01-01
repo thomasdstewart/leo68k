@@ -36,7 +36,7 @@ class SchematicTests(unittest.TestCase):
     def test_population_and_isolation(self):
         with Path("build/review/bom.csv").open() as f:
             bom = list(csv.DictReader(f))
-        self.assertEqual(len(bom), 564)
+        self.assertEqual(len(bom), 577)
         self.assertCountEqual([row["Refs"] for row in bom], self.parts)
         self.assertEqual(set(self.parts), set(self.pads))
         for row in bom:
@@ -89,8 +89,8 @@ class SchematicTests(unittest.TestCase):
                     counted[filename] += 1
                     self.assertEqual(self.parts[ref].findtext("value"), part)
                     self.assertEqual(self.parts[ref].find("sheetpath").get("names"), f"/{sheet}/")
-                    # CLK is the one logical net split across four physical outputs.
-                    actual = {p: ("CLK" if n.startswith("CLK.") else n) for p, n in self.pads[ref].items()}
+                    # CLK is the one logical net split across eight physical outputs.
+                    actual = {p: ("CLK" if n in {f"CK{i:02}" for i in range(16)} else n) for p, n in self.pads[ref].items()}
                     self.assertEqual(actual, {str(i): n for i, n in enumerate(pins, 1)}, ref)
                     rail = "3V3" if "LVC" in part else "VCC"
                     self.assertEqual(pins[-1], rail)
@@ -101,19 +101,27 @@ class SchematicTests(unittest.TestCase):
 
     def test_clock_branches(self):
         self.check_pins("X1", "AUX GND XO AUX")
-        self.check_pins("U2", "XO AUX CLK.0 GND CLK.1S AUX CLK.2 CLK.3")
+        self.check_pins("U2", "XO AUX CLK.0 GND CLK.1 AUX CLK.2 CLK.3")
+        self.check_pins("U6", "XO AUX CLK.4 GND CLK.5 AUX CLK.6 CLK.7")
         for name, pins in {
-            "CLK.0": "U2.3 TP21.1 R317.1 R70.1 R71.1",
-            "CLK.0C": "R70.2 U1.E1",
-            "CLK.0F": "R71.2 U188.1 U188.13",
-            "CLK.1S": "U2.5 R72.1",
-            "CLK.1": "R72.2 TP22.1 U101.11 U102.11 U129.2 U130.2",
-            "CLK.2": "U2.7 TP23.1 R73.1 U134.11 U135.11 U136.11",
-            "CLK.2F": "R73.2 U144.11",
-            "CLK.3": "U2.8 TP24.1 R74.1 U171.11 U172.2 U177.11",
-            "CLK.3F": "R74.2 U173.2 U179.11",
+            "XO": "X1.3 U2.1 U6.1 TP20.1",
+            "CLK.0": "U2.3 R317.1 R70.1",
+            "CLK.1": "U2.5 R71.1 R72.1",
+            "CLK.2": "U2.7 R73.1 R74.1",
+            "CLK.3": "U2.8 R75.1 R76.1",
+            "CLK.4": "U6.3 R77.1 R78.1",
+            "CLK.5": "U6.5 R79.1 R80.1",
+            "CLK.6": "U6.7 R81.1 R82.1",
+            "CLK.7": "U6.8 R83.1 R84.1 R85.1",
         }.items():
             self.assertEqual(self.members[name], {tuple(pin.split(".")) for pin in pins.split()})
+        sinks = "U1.E1 U188.1 U188.13 U171.11 U172.2 U177.11 U179.11 U101.11 U102.11 " \
+                "U136.11 U135.11 U134.11 U144.11 U129.2 U130.2 U173.2"
+        for i, pin in enumerate(sinks.split()):
+            members = {(f"R{70+i}", "2"), tuple(pin.split("."))}
+            if i in (0, 3, 7, 9):
+                members.add((f"TP{21 + (0, 3, 7, 9).index(i)}", "1"))
+            self.assertEqual(self.members[f"CK{i:02}"], members)
         self.assertNotIn("CLK", self.members)
 
     def test_cpu_bottom_view(self):
@@ -129,7 +137,7 @@ class SchematicTests(unittest.TestCase):
             ).split()
         }
         mapping.update(dict.fromkeys("DBEN ECS OCS RMC BG REFILL STATUS CBREQ IPEND".split(), "NC"))
-        mapping.update({"R/W": "RW", "RESET": "CPU_RESET#", "CLK": "CLK.0C", "SIZ0": "S0", "SIZ1": "S1"})
+        mapping.update({"R/W": "RW", "RESET": "CPU_RESET#", "CLK": "CK00", "SIZ0": "S0", "SIZ1": "S1"})
         self.check_pins("U1", {p: mapping.get(s, s) for p, s in table.items()})
         for i in range(10, 20):
             self.check_pins(f"C{i}", "VCC GND")
@@ -305,7 +313,7 @@ class SchematicTests(unittest.TestCase):
             self.assertEqual(self.pads[ref]["1"], net, ref)
         probes = {nets["1"] for ref, nets in self.pads.items() if ref.startswith("TP")}
         for net in (
-            "VCC GND AUX 3V3 1V1 CLK.0 CPU_RESET# HALT# MR# AS# DS# RW DSACK0# DSACK1# "
+            "VCC GND AUX 3V3 1V1 CK00 CPU_RESET# HALT# MR# AS# DS# RW DSACK0# DSACK1# "
             "BERR# FLASH# FD0 LOCAL_ACK RAS0# RAS1# CAS0# CAS1# CAS2# CAS3# WE# GO "
             "LED_K RP_RUN IO_ACK OFFER PENDING F_ACK IPL1#"
         ).split():

@@ -250,7 +250,7 @@ class Drawing:
                 "(kicad_sch (version 20250114) (generator leo68k)",
                 uid(sheet),
                 f'(paper "{paper}")',
-                f'(title_block (title "leo68k / {sheet}") (rev "D"))',
+                f'(title_block (title "leo68k / {sheet}") (rev "E"))',
                 "(lib_symbols",
             ]
             lines += [f'(symbol "{LIB}:{s}"\n    {self.parts[s]})' for s in sorted(used)]

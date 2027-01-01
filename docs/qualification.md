@@ -7,8 +7,8 @@ JP4 open. This page sets the limits each part must meet. See
 
 ## Key findings
 
-- **462 of 466 positions are proposed for factory assembly.** Of those,
-  [52 need action](sourcing.md#procurement) before an order.
+- **475 of 479 positions are proposed for factory assembly.** Of those,
+  [55 need action](sourcing.md#procurement) before an order.
 - C27 is 10 µF because a 4.7 µF part fails its minimum at initial tolerance
   alone. Require [lot evidence](power.md#regulator-and-reset)
   for both regulator capacitors, L1 and the divider.
@@ -49,17 +49,17 @@ through J3 or J4.
 [X1 ASEDV pp. 1, 4–5](../datasheets/abracon-asedv.pdf) gives L for
 −40 to 85 °C, R for ±25 ppm, plus ±5 ppm five-year ageing at 25 °C.
 At 16 MHz this gives 62.4981–62.5019 ns and 28.124–34.376 ns phases at
-45–55% duty before jitter. Pins 1 and 4 share AUX, as does U2 OE.
-Output ≥0.9 or ≤0.1 AUX meets U2's 0.7/0.3 thresholds with ≥0.627 V
-static margin over 3.135–3.465 V. Typical input 3 pF plus 9.315 mm
-at 0.12 pF/mm and two 0.30 pF vias gives 4.718 pF against 15 pF.
+45–55% duty before jitter. Pins 1 and 4 share AUX, as do U2 and U6 OE.
+Output ≥0.9 or ≤0.1 AUX meets both buffers’ 0.7/0.3 thresholds with ≥0.627 V
+static margin over 3.135–3.465 V. Two typical 3 pF inputs plus 13.112 mm
+at 0.12 pF/mm and three 0.30 pF vias give 8.47 pF against 15 pF.
 Include pads and probe. Allow 10 ms startup before the 4.75 V crossing
 and verify valid clocks before releasing the interlock.
 
 The 8 ns edge limit applies at X1. Verify the CPU's 4 ns limit after U2.
 The 5 ps RMS period jitter figure at 25 °C cannot bound the shortest
 cycle. U2's 100 ps skew applies at equal 10 pF loads. Actual branches
-model [32.97–44.97 pF](layout.md#clock-integrity). At 24.9 MHz a 45% phase is only 18.07 ns against
+model [15.26–29.10 pF at the high corner](layout.md#clock-integrity). At 24.9 MHz a 45% phase is only 18.07 ns against
 19 ns. Require tighter duty and measured margin for the upper speed.
 The [watchdog](layout.md#clock-tap) also fails the 19 ns phase screen.
 The 25 MHz simulation is a timing limit only.
@@ -157,7 +157,7 @@ and captures. Repeat across the agreed operating corners. Run the
 
 | Procedure and probe points | Pass limits |
 | --- | --- |
-| With JP2 fitted and JP1, JP3 and JP4 open, apply power at J9. Capture TP2, TP4, X1.1/.3, U2.1/.2, U1.E1 and the other [clock receivers](schematic.md#bench-checks--open). | X1 stable within 10 ms of valid AUX and before VCC reaches 4.75 V. CPU period 40–80 ns, phases 19–61 ns, edges ≤4 ns and skew ≤0.5 ns. |
+| With JP2 fitted and JP1, JP3 and JP4 open, apply power at J9. Capture TP2, TP4, X1.1/.3, U2.1/.2, U6.1/.2, U1.E1 and the other [clock receivers](schematic.md#bench-checks--open). | X1 stable within 10 ms of valid AUX and before VCC reaches 4.75 V. CPU period 40–80 ns, phases 19–61 ns, edges ≤4 ns and positive [path margins](clock-pairs.md#short-paths). |
 | Sweep TP2 and temperature, measure TP5 and TP8 on both ramps with MR# released. Check C7 at TP6. | With selected divider, falling ≥4.8166 V, rising ≤4.9763 V, CT 9–11 nF. Verify reset sequence per [local checks](local.md#bench-checks--open). |
 | Measure C26/27 on a biased impedance fixture over operating voltage and temperature. Capture TP3, TP104 and L1 current on load steps. | Meet capacitance, ESR, ESL and inductor limits above. DVDD 1.05–1.16 V, peak below guaranteed hot saturation, no excursion beyond 125 °C winding temperature. |
 | Inspect U4 lot label. With power off open JP1–4. Apply power at J9, verify RUN high and read CHIP_ID.REVISION and ROM byte 0x13 twice over J3. | Require [A3 or later](southbridge.md#pins-and-pio). Accept documented pairs (3,3) or (3,4) per RP pp. 1349–1350 and 1358–1359. Reject A2. Hold unknown pairs pending errata review. The [C39843328 listing](https://jlcpcb.com/partdetail/C39843328) alone gives no stepping guarantee. |

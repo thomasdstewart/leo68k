@@ -32,7 +32,7 @@ class Indicators(unittest.TestCase):
         base = {net: pf for net, _, _, pf, *_ in routed_loads(traces)}
         self.assertGreater(base["CPU_RESET#"] + 5, LIMIT_PF)
         direct = dist(self.pad("U144", 2), self.pad("U145", 9))
-        self.assertGreater(base["HALT#"] - .12 * (70.155 - BASE["HALT#"][0]) - .60
+        self.assertGreater(base["HALT#"] - .12 * (72.064 - BASE["HALT#"][0]) - 1.20
                            + .12 * direct + .30 + 2, LIMIT_PF)
         # PERIPH_OK now crosses sheets.
         self.assertEqual({(p.GetParentFootprint().GetReference(), p.GetNumber())
@@ -47,9 +47,14 @@ class Indicators(unittest.TestCase):
         for name, (mm, vias) in BRANCHES.items():
             row = traces[name]
             self.assertLessEqual(float(row["track_mm"]), BASE[name][0] + mm, name)
-            self.assertLessEqual(int(row["vias"]), BASE[name][1] + vias, name)
+            if name == "HALT#":
+                # Two extra vias from restoring displaced copper. Keep the
+                # original indicator budget visible pending the 14T review.
+                self.assertEqual(int(row["vias"]), BASE[name][1] + vias + 2)
+            else:
+                self.assertLessEqual(int(row["vias"]), BASE[name][1] + vias, name)
         self.assertEqual(capacitance(self.routes), {
-            "CPU_RESET#": 47.943, "HALT#": 47.519, "PERIPH_OK": 31.821, "HALT_LED#": 12.876})
+            "CPU_RESET#": 47.943, "HALT#": 48.348, "PERIPH_OK": 31.821, "HALT_LED#": 12.876})
         self.assertLess(max(capacitance(self.routes).values()), LIMIT_PF)
         long = dict(traces, **{"HALT#": dict(traces["HALT#"], trace_pF=12)})
         self.assertGreater(capacitance(long)["HALT#"], LIMIT_PF)

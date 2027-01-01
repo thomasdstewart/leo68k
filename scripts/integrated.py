@@ -1,10 +1,10 @@
-"""Revision D onboard supply, sheet 7."""
+"""Revision E onboard supply, sheet 7."""
 
 from collections import Counter
 from pathlib import Path
 
-OUT = Path("build/rev-d")
-SOURCE = Path("hardware/rev-d")
+OUT = Path("build/supply")
+SOURCE = Path("hardware/supply")
 SOT = "Package_TO_SOT_SMD:"
 SO = "Package_SO:"
 R = "Resistor_SMD:R_0603_1608Metric"
@@ -177,7 +177,7 @@ class Supply:
 
 
 def draw_supply(board):
-    board.page("Supply", "A2", "06   /   Revision D   /   Integrated supply   /   ENGINEERING HOLD")
+    board.page("Supply", "A2", "06   /   Revision E   /   Integrated supply   /   ENGINEERING HOLD")
     supply = Supply(board)
     supply.input()
     supply.rails()

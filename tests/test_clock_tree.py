@@ -1,7 +1,7 @@
 """Receiver-specific 14T screen. SciPy is part of the local candidate toolchain."""
 from importlib.util import find_spec
 import unittest
-from unittest.mock import patch
+from scripts.clock_routes import check_sections
 
 from scripts.clock_tree import networks, sweep, watchdog
 
@@ -10,12 +10,12 @@ class ReceiverClock(unittest.TestCase):
     def test_damper_moves_without_changing_total_length(self):
         from scripts.jlcpcb import LAYOUT, read
         traces = read(LAYOUT / "routing.csv")
+        check_sections(traces)
         for row in traces:
-            delta = {"CLK.0": .1, "/CPU/CLK.0C": -.1}.get(row["net"], 0)
+            delta = {"CLK.0": .1, "/CPU/CK00": -.1}.get(row["net"], 0)
             row["track_mm"] = str(float(row["track_mm"]) + delta)
-        with patch("scripts.clock_tree.read", return_value=traces):
-            with self.assertRaisesRegex(ValueError, "section lengths"):
-                list(networks())
+        with self.assertRaisesRegex(ValueError, "section lengths"):
+            check_sections(traces)
 
     def test_networks(self):
         receivers = set()

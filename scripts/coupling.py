@@ -7,7 +7,7 @@ from scripts.jlcpcb import PCB, write
 
 TARGETS = {"CIIN#", "DS#", "WE#", "FLASH_WE#", "FBUS#", "FLASH_OE#",
            *("D"+str(i) for i in range(24, 27)), *("FD"+str(i) for i in range(8)),
-           *("MA"+str(i) for i in range(11)), *("CLK."+str(i) for i in range(4))}
+           *("MA"+str(i) for i in range(11)), *("CLK."+str(i) for i in range(8))}
 
 
 def key(net):

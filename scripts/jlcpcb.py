@@ -310,7 +310,7 @@ def screen(dest, tmp):
     for name in [PCB.name, "fp-lib-table", PCB.with_suffix(".kicad_dru").name]:
         shutil.copy(HW / name, tmp)
     shutil.copytree(HW / "Leo.pretty", tmp / "Leo.pretty")
-    shutil.copytree(HW / "rev-d/PD.pretty", tmp / "rev-d/PD.pretty")
+    shutil.copytree(HW / "supply/PD.pretty", tmp / "supply/PD.pretty")
     pro = PCB.with_suffix(".kicad_pro")
     project = json.loads(pro.read_text())
     rules = project["board"]["design_settings"]["rules"]

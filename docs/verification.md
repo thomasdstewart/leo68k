@@ -203,7 +203,7 @@ or real boot occurred. After the [release review](fabrication.md#release-checkli
 use the [supply procedure](usb-power.md#bench-checks--open)
 on protected loads. Scope TP21 and the clock receivers before VCC reaches
 4.75 V. Require 40–80 ns period, 19–61 ns phases, ≤4 ns edges and
-≤0.5 ns skew. Then follow the linked procedures for [JP2 and LED1](bringup.md#bench-checks--open),
+positive [signed clock margins](clock-pairs.md#short-paths). Then follow the linked procedures for [JP2 and LED1](bringup.md#bench-checks--open),
 [bus response](firmware.md#bench-checks--open), [NetBSD and storage](netbsd.md#bench-checks-open)
 and [radio and PPP](network.md#bench-checks-open). Record actual parts,
 probe loading, trace files, temperatures, clock and observed pass limits

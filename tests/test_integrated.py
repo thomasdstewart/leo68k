@@ -192,7 +192,7 @@ class Integrated(unittest.TestCase):
                     self.assertEqual(layer, "F")
         self.assertGreater(lengths["BUCK_SW"], 0)
         self.assertLess(lengths["BUCK_SW"], 5)
-        self.assertTrue(0 < lengths["CLK.0"] < 2)
+        self.assertTrue(2.98 < lengths["CLK.0"] < 3)
         self.assertTrue(100 < lengths["CLK_TAP"] < 102)
         self.assertEqual(vias["CLK_TAP"], 14)
         self.assertLess(.12 * lengths["CLK_TAP"] + .30 * vias["CLK_TAP"] + 3, 20)

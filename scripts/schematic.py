@@ -7,6 +7,7 @@ import re
 
 from scripts.dram import read_packages
 from scripts.kicad import Drawing
+from sim.clock import DAMPERS, SINKS, TAPS
 
 # TI top views in docs/{dram,refresh,local,timing,southbridge}.md.
 # Signal name suffixes denote electrical pin type. Unmarked pins are inputs.
@@ -65,7 +66,7 @@ def table(key):
     raise ValueError(key)
 
 
-class Board(Drawing):
+class LegacyBoard(Drawing):
     # Separate the drawing-reviewed assignments from generic logic packages.
     with Path("hardware/footprints.csv").open() as stream:
         footprints = {}
@@ -590,16 +591,63 @@ class Board(Drawing):
         self.probes(109, 230, 292, "PENDING F_READY IPL1# GND", 2)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="compare without rewriting")
-    args = parser.parse_args()
+class Board(LegacyBoard):
+    """Main board. Older clock alternatives still derive from LegacyBoard."""
+
+    def note(self, x, y, text, size=1.4):
+        if text.startswith('X1   /'):
+            text = 'X1   /   16 MHz   /   U2 and U6 always enabled'
+        super().note(x, y, text, size)
+
+    def part(self, ref, value, x, y, names, kinds, nets, **kwargs):
+        if ref in ('R70', 'R71', 'R72', 'R73', 'R74'):
+            return
+        if ref in TAPS:
+            value = nets = TAPS[ref]
+        if ref == 'U2':
+            nets = 'XO AUX CLK.0 GND CLK.1 AUX CLK.2 CLK.3'
+            super().part('U6', value, 332, y, names, kinds,
+                         'XO AUX CLK.4 GND CLK.5 AUX CLK.6 CLK.7', **kwargs)
+            self.cap(70, 332, 53, 'AUX')
+        nets = nets.split() if isinstance(nets, str) else list(nets)
+        for j, pin in enumerate(kwargs.get('numbers') or range(1, len(nets)+1)):
+            key = f'{ref}.{pin}'
+            if key in SINKS:
+                if not nets[j].startswith('CLK.'):
+                    raise ValueError(key)
+                nets[j] = SINKS[key]
+        super().part(ref, value, x, y, names, kinds, nets, **kwargs)
+
+    def cpu(self):
+        super().cpu()
+        self.pages['CPU'] = 'A2'
+
+        self.note(20, 225, '16 MHz CLOCK DISTRIBUTION    /    Revision E    /    ENGINEERING HOLD', 2)
+        self.note(20, 235, 'One damper per receiver.   R317 taps CLK.0 before R70.')
+        for n, (ref, (source, leg, ohms)) in enumerate(DAMPERS.items()):
+            x, y = 44+90*(n//4), 251+14*(n%4)
+            super().part(ref, str(ohms), x, y, '1 2', 'pp', [source, leg],
+                         symbol='R', footprint='Resistor_SMD:R_0201_0603Metric')
+            receiver = next(pin for pin, name in SINKS.items() if name == leg)
+            test = next((tp for tp, name in TAPS.items() if name == leg), '')
+            self.note(x+13, y, f'{receiver}   {test}', 1.3)
+
+
+def build():
     board = Board()
     for draw in (board.power, board.cpu, board.dram, board.control, board.io):
         draw()
     from scripts.integrated import draw_supply
     draw_supply(board)
     assert len(PACKAGES) == 107 and all(f"U{n}" in board.refs for n in PACKAGES)
+    return board
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="compare without rewriting")
+    args = parser.parse_args()
+    board = build()
     for path, data in board.files():
         if args.check:
             if path.read_text() != data:

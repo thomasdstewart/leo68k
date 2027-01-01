@@ -1,39 +1,34 @@
 # Two independent four-output clock buffers
 
-**Routed candidate for 16 MHz. Fabrication remains on hold.**
+**Approved Revision E routing for 16 MHz. Fabrication remains on hold.**
 Use two copies of the existing CDCV304 and one resistor at the start
 of each receiver trace. No outputs are tied together. No clock input
 sorting or balancing capacitors are assumed. This removes the output
 sharing question from the [earlier proposal](clock-mesh.md).
 
-[Revision D](layout.md#clock-integrity) is still fully routed. Its
-[nonlinear control](electrical-review.md#clock-receivers) fails 26 of
-108 cases even if the skew test is removed. Sixteen cases cross the
-threshold more than once. Changing the timing budget alone cannot
-repair those waveforms. The new tree has a separate schematic and
-a [routed trial board](#routed-trial). The gated [ACK tests](#acknowledgement-and-retry)
+The main [board](layout.md#clock-integrity), schematic, drawings and
+[HOLD package](../hardware/jlcpcb/README.md) use this tree. The earlier
+[four-output control](electrical-review.md#clock-receivers) failed 26 of
+108 cases even without a skew limit. Sixteen cases recrossed threshold.
+The gated [ACK tests](#acknowledgement-and-retry)
 pass with a bounded resolution time. The [current pulses](#output-current)
 and short-path margins still need qualification.
 
 ## Routed trial
 
-**Engineering hold.** The four-layer trial keeps the CPU, the receiver
+**Engineering hold.** The four-layer board keeps the CPU, the receiver
 packages, JP2 and the 16 MHz boot path in place. X1 drives two permanently
 enabled buffers. The RP2354B has no part in generating the clock. The
-release board and order files still describe Revision D.
-
-The trial applies a local copper edit to a copy of D. The edit removes
-1,874 tracks and vias by UUID and adds 2,637 tracks and vias, including
-the restored control, power and bypass connections. The complete board
-has 2,987 vias, up 64 from D. KiCad 9.0.2 reports zero ERC or DRC
-violations, zero unconnected items and zero schematic parity differences
+approved routing comes from the trial at `bb6ae10`. The board now has
+2,987 vias, up 64. KiCad 9.0.2 reports zero ERC and DRC violations,
+zero unconnected items and zero schematic parity differences
 after filling the planes. DRC checks connectivity. The narrow VCC links
 between filled areas and the AUX bypass loops need a power integrity
 review. Check return continuity where clocks change layers or run on In2.
 
 ### Routed calculations
 
-The following values supersede the placement targets for this trial.
+The following values supersede the placement targets for Revision E.
 Within each row the entries follow resistor order. Escape is total copper
 before the resistors, including the detector takeoff on U2.3. Lengths
 exclude via barrels. The load column sums the high capacitance model
@@ -73,30 +68,61 @@ models each output leg as a single line including probe copper. This
 approximates the forks, especially TP21 and R317. The model retains
 the assumed detector load, trace parameters and skew reserves. Check
 the stack, coupling, actual fork geometry, socket and supply transitions
-before accepting the margins. The digital and ACK studies below use
-the earlier geometry. Repeat them with extracted data and control
-delays before release. No hardware measurements exist.
+before accepting the margins. The earlier bounded ACK study uses placement targets.
+The strict run below now uses the routed lengths
+and load floors. Repeat the bounded ACK study with extracted control delays
+before release. No hardware measurements exist.
 
 ### Rebuild the routed trial
 
 Use the dependencies and vendor file described under reproduction below.
-Run `make review` first for the reference netlist. Use a clean
-`build/clock-routed` directory for a new experiment.
+Run `make layout` to export the netlist, clock pads, routed copper and
+board digest. Use the checked-in KiCad project in `hardware/`.
 
 ```sh
 export HOME="$PWD/build/home" OPENBLAS_NUM_THREADS=1
 ibs=build/verification/cdcv304.ibs
-/usr/bin/python3 -m scripts.pair_route
 /usr/bin/python3 -m scripts.clock_pairs "$ibs" --routed
 /usr/bin/python3 -m scripts.clock_pairs "$ibs" --routed --fine
 /usr/bin/python3 -m scripts.pair_timing --routed
 ```
 
-Open `build/clock-routed/leo68k.kicad_pro` and review `study.pdf`,
-`routing.csv`, `drc.json` and the timing CSVs beside it. The generator
-checks the source board digest, applies `hardware/clock-trial/remove.txt`
-and `copper.csv`, and compares the resulting clock lengths and via counts
-with the simulation inputs. Rebase these edits if D changes.
+Review `build/review/layout/clock-copper.csv`, `clock-pads.csv` and
+`routing.csv` alongside the waveforms and margins in `build/clock-routed/`.
+Extraction checks output pins, receiver nets, probe assignments and all
+sixteen resistor values. A board digest change requires fresh extraction.
+
+For the additional load and digital checks, run the following in order.
+Retain both failure reports. Each of the last two commands should return
+a nonzero status until the corresponding issues are resolved.
+
+```sh
+/usr/bin/python3 -m scripts.coupling
+/usr/bin/python3 -m scripts.route_stress
+/usr/bin/python3 -m scripts.pair_timing --routed --digital
+```
+
+**Revision E calculation.** The 36-net parallel trace and land screen
+estimates 13.43–26.29 pF across the eight outputs against 45 pF.
+The former clock exception is closed in this model. Six nets remain over
+budget. See `build/verification/stress/loads.csv`. Each entry includes
+receiver inputs, copper, lands, barrels and the worst modelled coupling.
+
+| Net | Total pF | Limit pF |
+| --- | ---: | ---: |
+| CIIN# | 51.668 | 50 |
+| D24 | 51.797 | 50 |
+| D25 | 51.894 | 50 |
+| D26 | 51.408 | 50 |
+| MA0 | 100.667 | 100 |
+| WE# | 132.903 | 132 |
+
+**Simulation.** At 1 ns skew, all six 16 MHz cases pass. Four of six
+25 MHz cases miss CIIN# setup by 1.704 ns. The independent arrival
+profiles at 16 MHz also expose a separate ACK setup failure. Review
+`failures.csv`, `margins.csv` and `ack.csv` in `build/clock-routed/`.
+The [synchronizer trials](#acknowledgement-and-retry) assume a bound on
+resolution time. They do not demonstrate that real parts meet it.
 
 ## Where skew matters
 
@@ -115,7 +141,7 @@ Confirm the minimum at actual loads and thresholds. A negative control
 delaying the U130 clock by 1.25 ns violates RUN clear recovery at
 40, 62.5 and 80 ns periods.
 
-Use signed pairwise limits on this candidate. The existing 0.5 ns
+Use signed pairwise limits for Revision E. The existing 0.5 ns
 screen stays in place for earlier designs. Neither the largest
 observed skew nor a fixed fraction of the period is a new limit.
 
@@ -125,8 +151,11 @@ X1 drives U2.1 and U6.1. Both OE and VDD pins use AUX. Add C70,
 100 nF at U6.6, alongside the existing C9 at U2.6. Keep R317 at
 390 Ω on U2.3 before R70 for the clock detector. Keep JP2-only
 operation and the standard-logic northbridge. No firmware changes.
-Relative to D this adds one IC, one bypass and eleven resistors.
+Relative to the previous board this adds one IC, one bypass and eleven resistors.
 The earlier spine would add one IC, six capacitors and 24 resistors.
+
+**Historical placement targets only.** Use the [routed values](#routed-calculations)
+and BOM for all assembly work.
 
 | Output | Receivers in resistor order | Resistors | Ω each | Target mm after resistor | Load pF |
 | --- | --- | --- | ---: | --- | ---: |
@@ -158,7 +187,7 @@ obstacles, test-point detours and return constraints.
 The standalone placement copy strips tracks, pours and board graphics.
 KiCad 9.0.2 reports zero placement violations and zero schematic parity
 issues. It lists 499 unconnected items. This check only establishes
-that the footprints fit. The [routed trial](#routed-trial) restores copper and legends on a separate copy of D.
+that the footprints fit. The [routed design](#routed-trial) includes copper and legends.
 
 ### Calculations
 
@@ -168,8 +197,8 @@ that the footprints fit. The [routed trial](#routed-trial) restores copper and l
   guarantees are [unchanged](clock-mesh.md#calculations). Check socket
   parasitics. The table uses the high capacitance line model and includes package capacitance.
 - [CDCV304 pp. 3–6](https://www.ti.com/lit/ds/symlink/cdcv304.pdf)
-  gives 3 pF typical per input. With 20 mm total XO trace at 0.12 pF/mm
-  and two 0.30 pF vias, estimate 9 pF against [X1's 15 pF limit](qualification.md#clock-and-crystal).
+  gives 3 pF typical per input. With 13.112 mm total XO trace at 0.12 pF/mm
+  and three 0.30 pF vias, estimate 8.47 pF against [X1's 15 pF limit](qualification.md#clock-and-crystal).
   Verify actual fanout, TP20, lands, noise and the assumed ≤100 ps
   XO arrival difference. Confirm both enables at startup.
 - U188's [two F112 clocks](timing.md#sources) can each draw 2.4 mA
@@ -177,10 +206,10 @@ that the footprints fit. The [routed trial](#routed-trial) restores copper and l
   before copper and ground offsets. This leaves only 82 mV below
   0.8 V. Check the low-state curves and returns.
 - C70 raises nominal AUX capacitance to 12.4 µF. At 1.5 times
-  nominal and 1 V/ms allow 18.6 mA charging and 99.85 mA running
-  against the [118.45 mA startup allocation](power.md). Verify
+  nominal and 1 V/ms allow 18.6 mA charging and 100 mA running
+  against the [118.6 mA startup allocation](power.md). Verify
   combined supply current, bypass loops, unpowered receivers and
-  [detector timing](layout.md#clock-tap) before adoption.
+  [detector timing](layout.md#clock-tap) before freeze.
 
 ## Simulations
 
@@ -254,12 +283,12 @@ tests, not bounds on every combination of silicon and temperature.
 
 | Launch → capture | Signal | Budget ns | Late capture ns, both grids | Spare ns |
 | --- | --- | ---: | ---: | ---: |
-| U101 → U102 | Q2, Q7 | 1 | ≤0.608 | ≥0.392 |
-| U171 → U172 | ACCEPT | 1 | ≤0.387 | ≥0.613 |
-| U135 → U144 | CPU_OK | 1 | ≤0.916 | ≥0.084 |
-| U135 → U101 | RESET# | 1 | ≤0.902 | ≥0.098 |
-| U135 → U102 | RESET# | 1 | ≤0.911 | ≥0.089 |
-| U136 → U134 | RUN | 1 | ≤0.884 | ≥0.116 |
+| U101 → U102 | Q2, Q7 | 1 | ≤0.662 | ≥0.338 |
+| U171 → U172 | ACCEPT | 1 | ≤0.649 | ≥0.351 |
+| U135 → U144 | CPU_OK | 1 | ≤0.924 | ≥0.076 |
+| U135 → U101 | RESET# | 1 | ≤0.933 | ≥0.067 |
+| U135 → U102 | RESET# | 1 | ≤0.940 | ≥0.060 |
+| U136 → U134 | RUN | 1 | ≤0.920 | ≥0.080 |
 
 The CSV covers eleven direct paths and four additional paths.
 For clear release require the old clear state to persist past this
@@ -269,7 +298,7 @@ paths between packages of logic use outputs of the same clock IC.
 
 ### Digital timing and open I/O failure
 
-Run the [six timing cases](timing.md#test-conditions) with Revision D
+The Revision E simulation ran the [six timing cases](timing.md#test-conditions) with routed
 non-clock load floors and flights. Apply four constructed profiles
 with U6 early, U6 late, early clear sources or late local clocks.
 Use slow-column rising offsets at 3.135 V and falling offsets at
@@ -277,11 +306,12 @@ Use slow-column rising offsets at 3.135 V and falling offsets at
 channels, so apply the early or late bound together.
 
 - **19 ns minimum phase** — 24/24 passed. Flash termination setup
-  had just 0.016 ns spare. This extreme duty cycle is a stress case.
+  had 0.328 ns spare. This extreme duty cycle is a stress case.
 - **27.52 ns minimum phase** — 18/24 passed. This uses the
   [16 MHz phase allowance](layout.md#clock-tap). Six cases missed
-  setup on falling IO_ACK at U144.17 by up to 4.497 ns. All six
-  used an 18 ns release and the bench's 10 ns ACK drop delay.
+  setup on falling IO_ACK at U144.17 by up to 4.45 ns. All six
+  used an 18 ns release and the simulator’s 10 ns ACK drop delay.
+  In a passing case, U144 IO_ACK had just 7 ps of hold margin.
 - **Control** — even with aligned clocks at 50% duty, the minimum
   delay case missed setup by 1.85 ns. The next rise comes 31.25 ns
   after the fall. IO_ACK falls at 18 + 0.1 + 10 = 28.1 ns, leaving
@@ -343,9 +373,11 @@ are unchanged.
 
 ## Reproduction
 
+For the earlier placement and ACK studies only, use a checkout of
+[`bb6ae10`](https://github.com/thomasdstewart/leo68k/tree/bb6ae10).
 Run `make layout` and the [control extraction](electrical-review.md#reproduce-the-review)
-through `scripts.route_stress` first. Retain its load CSV even though D
-fails. Use KiCad 9, Python with NumPy, SciPy and pcbnew, and GNU C++17. The optional plot needs Matplotlib.
+through `scripts.route_stress` first. Retain its load CSV. Use KiCad 9,
+Python with NumPy, SciPy and pcbnew, and GNU C++17. The optional plot needs Matplotlib.
 
 ```sh
 export HOME="$PWD/build/home" OPENBLAS_NUM_THREADS=1
@@ -363,7 +395,7 @@ ibs=build/verification/cdcv304.ibs
 The final command returns HOLD for the I/O failures. Review
 `build/clock-pairs/study.pdf` page 3, the ERC report, netlist and
 CSVs. KiCad reported zero ERC messages. The exported netlist
-matched the intended changes. Use the [routed commands](#rebuild-the-routed-trial) for the separate board. The order files still describe D.
+matched the intended changes. Use the [routed commands](#rebuild-the-routed-trial) for Revision E.
 
 ## Measurements open
 

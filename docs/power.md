@@ -10,19 +10,18 @@ even when U4 is absent. Start at 16 MHz, JP2 fitted, JP1, JP3 and JP4 open.
 | Rail | Source | Probe | Limits in operation | Feeds |
 | --- | --- | --- | --- | --- |
 | VCC | U302 | TP2 | 4.75–5.25 V | CPU, SIMM, flash, northbridge, indicators, U303 and U306 |
-| AUX | U303 | TP4 | 3.135–3.465 V | X1, U2 and the U304 clock detector |
+| AUX | U303 | TP4 | 3.135–3.465 V | X1, U2, U6 and the U304 clock detector |
 | 3V3 | U306 | TP3 | 3.25–3.465 V at R35 | U4, LVC interface, radio, card, RTC and panel |
 | AVREG | 3V3 through R35 | U4.61 | 3.135–3.63 V | U4 regulator analogue supply |
 | 1V1 (DVDD) | U4 regulator and L1 | TP104 | 1.05–1.16 V | U4 core |
 
 ## Key findings
 
-- The calculated VCC demand including startup allowance is 4.709 A at
-  16 MHz and 5.218 A at the 25 MHz stress corner. The latter leaves
-  **82 mA** to the proposed limit.
-- The worst modelled AUX startup drop is **18.817 mV** against 20 mV with
-  the proposed 35 µm copper on all four layers. See [routed
-  distribution](#routed-distribution).
+- The calculated VCC demand including startup allowance is 4.713 A at
+  16 MHz and 5.225 A at the 25 MHz stress corner. The latter leaves
+  **75 mA** to the proposed limit.
+- Both clock buffers exceed the 20 mV allowance in the conservative
+  [AUX startup screen](#routed-distribution). Verify current sharing or reroute.
 - C27 is 10 µF. C26 feeds a separate feedback trace. D1–3 clamp
   J4 D−, D+ and VBUS to ground. All three are in the [parts list](../hardware/jlcpcb.csv).
 - LED1 is the independent CPU diagnostic. LED2 indicates VCC presence
@@ -52,7 +51,7 @@ U302](usb-power.md#power-budget).
   Charge the 10,775.8 pF modelled load once per cycle at 5.25 V
   using I = CVf. At 25 MHz this adds 1,414 mA. Multiple transitions
   and internal dissipation can exceed this model.
-- **AUX.** Allow 100 mA for X1, U2 and loaded branches. Compare
+- **AUX.** Allow 100 mA for X1, U2, U6 and loaded branches. Compare
   [ASEDV pp. 1–2](../datasheets/abracon-asedv.pdf) and
   [CDCV304 p. 5](https://www.ti.com/lit/ds/symlink/cdcv304.pdf)
   at 37 mA under the 67 MHz, 3.6 V test.
@@ -63,7 +62,7 @@ U302](usb-power.md#power-budget).
 - **Inrush.** Budget 0.026 V/ms on VCC, rounded up from the [0.0257 V/ms
   soft start](usb-power.md#startup-clock-and-reset), 1 V/ms on AUX
   and 0.8 V/ms on 3V3. The VCC rate needs C305 to retain 15–26 µF. At 0.08 V/ms the
-  1,158 µF on VCC would push the 25 MHz startup total 13.2 mA over the
+  1,158 µF on VCC would push the 25 MHz startup total 19.6 mA over the
   5.3 A limit. Verify slow ramp behaviour of all parts and interlocks
   before applying power. Add I = C × dV/dt to the full running load. Take
   1.5 times fitted capacitance including AVREG and DVDD on 3V3, plus up
@@ -72,8 +71,8 @@ U302](usb-power.md#power-budget).
 
 | Rail | Local µF | Run mA at 16 / 25 MHz | Startup extra mA | Limit mA | Spare mA at 16 / 25 MHz |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| VCC | 1,158.1 | 4,663 / 5,173 | 45.7 | 5,300 | 591 / 82 |
-| AUX | 12.3 | 100 / 100 | 18.5 | 200 | 82 / 82 |
+| VCC | 1,158.1 | 4,668 / 5,179 | 45.7 | 5,300 | 587 / 75 |
+| AUX | 12.4 | 100 / 100 | 18.6 | 200 | 81 / 81 |
 | 3V3 | 172.3 | 1,700 / 1,700 | 286.8 | 2,200 | 213 / 213 |
 
 Static currents in mA per package use the larger test corner in the
@@ -102,10 +101,21 @@ Coordinates in this section are KiCad mm.
 **AUX feed.** The clock feed starts at U303.5. A 2.9 mm wide back run
 and a front shortcut branch before J1, which is only a test tap. Trace
 each connected segment and sum ρL/(wt) for 35 µm copper, 1.72 × 10⁻⁸ Ω m
-at 20 °C and 0.00393/°C. At 70 °C the 113.95 mm path to X1.4 gives
-82.79 mΩ and the 132.69 mm path to U2.6 gives 120.18 mΩ. Each barrel is
-1.6 mm long with an assumed 0.15 mm bore and 20 µm plating. Charge each
-local return for 1 mm of 0.25 mm track and a full barrel.
+at 20 °C and 0.00393/°C. At 70 °C use `scripts.distribution.aux_paths` to trace from U303.5,
+including the via along the U6 branch. Model a 1.6 mm barrel with
+0.15 mm bore and 20 µm plating. Charge each local return for four
+squares plus one barrel and reserve 5 mV for common ground.
+
+| Destination | Feed mm | Feed mΩ | Conservative startup drop, mV |
+| --- | ---: | ---: | ---: |
+| X1.4 | 112.11 | 111.37 | 18.90 |
+| U2.6 | 131.55 | 171.70 | 26.06 |
+| U6.6 | 124.90 | 152.72 | 23.81 |
+
+This calculation charges the whole 118.6 mA to each path separately.
+It flags both buffers against 20 mV. Check actual shared and branch
+currents, OE feeds, return geometry, bypass loops and switching pulses.
+The 100 mA run allowance needs confirmation with both buffers active.
 
 **VCC bridge.** VCC crosses the 3V3 strip on the back. A 7 mm
 wide bridge at X 194 links two rows of seven vias at Y 55 and 66.8.
@@ -115,50 +125,13 @@ Do not substitute thinner inner copper without repeating this analysis.
 
 ### DC simulation
 
-After `make layout`, run
-
-```sh
-OPENBLAS_NUM_THREADS=1 /usr/bin/python3 -m scripts.distribution
-```
-
-It solves the filled planes at 70 °C on two square grids. Each cell has
-four neighbours and uses sheet resistance. Rasterise clearances at four
-times the grid density and retain cells with at least half copper. Feed
-the VCC and 3V3 planes at the converter output vias, merge both 3V3 pours
-and return the simultaneous logic loads to the U302 ground bank. Use two equipotential
-bridge rows, 0.15 mm via depth to In2 and the actual feed widths. Check
-current balance at the inlets.
-
-Apply 5.3 A on VCC with 548 mA at U1, 1.048 A at J2, 35 mA at U3
-and the balance shared by logic. Apply 2.2 A on 3V3 with 600 mA at J6,
-250 mA at J5, 10 mA at J7, 25 mA per other logic package and the
-remainder at U4. Divide loads equally among each package's supply pins
-and among its returns. Concentrate the full 118.45 mA of AUX startup
-current, 100 mA plus 12.3 µF × 1.5 × 1 V/ms, at the U2 return. For each
-AUX endpoint charge the entire run or startup current to that feed and
-local return, then add its simulated ground shift. Use U2.4 and X1.2
-from the PCB as the ground taps. At 4 and 6 cells/mm the combined
-3V3 and ground drop at R35.1/C28.2 exceeds that at R328.1/R329.2 by
-6.07 and 5.96 mV. This leaves about 14 mV of the [isolation allowance](usb-power.md#power-loss-isolation)
-for local copper, ESR, transient error and measurement uncertainty.
-
-| Cells/mm | Worst GND / VCC / 3V3 sheet drop, mV | X1 run / start, mV | U2 run / start, mV |
-| ---: | ---: | ---: | ---: |
-| 4 | 4.895 / 8.634 / 5.457 | 12.57 / 14.21 | 16.49 / 18.82 |
-| 6 | 4.820 / 8.951 / 5.388 | 12.55 / 14.18 | 16.46 / 18.79 |
-
-**Conditional pass.** AUX has about 1 mV spare against 20 mV. With 5 mV
-reserved for ground instead of the modelled 3.89 mV the total is
-19.93 mV. Adding the largest supply and ground drops across both grids
-gives 13.85 mV for VCC and 10.35 mV for 3V3 before local connections.
-Combined sheet loss is about 73 mW. Treat this as a sensitivity check.
-Grid spacing can erase narrow paths. The solver projects pins onto the
-nearest connected cell (see `snap_mm` in `plane-dc.csv`) and omits the
-clock detector stub, converter losses, same-net drill voids, VCC and 3V3
-local tracks and barrels, joints, transients, copper tolerance and
-self-heating. Check these separately before accepting any rail floor.
-Require 3.135–3.465 V at X1 and U2. The detailed results are in `aux.csv`
-and `plane-dc.csv` under `build/verification/`. No voltage was measured.
+The earlier single-pour voltage results do not qualify Revision E.
+The new VCC fill has four outlines connected by routed copper. The
+plane solver in `scripts.distribution` deliberately stops on multiple
+outlines. Include the narrow links and barrels in a revised solver,
+check convergence and repeat the simultaneous rail load test before
+accepting the rail floors. This also blocks `make verify-candidate`.
+No voltage was measured.
 
 ### Plane necks
 
@@ -171,8 +144,8 @@ It estimates neither current capacity nor voltage drop.
 
 | Plane | Vias | 0.20 mm path | 0.50 mm path |
 | --- | ---: | ---: | ---: |
-| In1 GND | 580 | 580 | 543 |
-| In2 VCC | 369 | 357 | 290 |
+| In1 GND | 584 | 584 | 549 |
+| In2 VCC | 372 | 341 | 270 |
 | In2 3V3 | 52 | 51 | 46 |
 | In2 IN20 | 22 | 22 | 22 |
 | In2 PD20 | 16 | 16 | 12 |
@@ -258,7 +231,7 @@ system ESD performance. Require the host to leave data idle until attach.
 Use [MC68030 EC pp. 5, 10 and UM pp. 7-103, 13-1](parts.md#clock-and-reset)
 and the [clock sources](qualification.md#clock-and-crystal). Allocate
 ±0.10 ns peak period variation and ±0.50 ns further phase distortion
-through U2 and routing. Apply duty to the shortened or extended period
+through U2, U6 and routing. Apply duty to the shortened or extended period
 then subtract or add the phase allowance. Check skew separately.
 
 | Source requirement | Period ns | Shortest / longest phase ns |
@@ -294,8 +267,8 @@ on dummy loads first and repeat on the assembled board.
 
 | Procedure and probe points | Pass limits |
 | --- | --- |
-| Scope TP2–4, TP7, TP8, TP10, TP11, TP21–24, U1.E1 and U4.61 through ramps, interrupted starts and unplugging. Inject clock loss and undervoltage. | [Startup sequence](usb-power.md#startup-clock-and-reset) in order, clock before 4.75 V, 40–80 ns period, 19–61 ns phases, ≤4 ns edges and ≤0.5 ns skew. No bus drive after isolation. Repeat [independent boot](bringup.md#bench-checks--open). |
+| Scope TP2–4, TP7, TP8, TP10, TP11, TP21–24, U1.E1 and U4.61 through ramps, interrupted starts and unplugging. Inject clock loss and undervoltage. | [Startup sequence](usb-power.md#startup-clock-and-reset) in order, clock before 4.75 V, 40–80 ns period, 19–61 ns phases, ≤4 ns edges and positive [signed clock margins](clock-pairs.md#short-paths). No bus drive after isolation. Repeat [independent boot](bringup.md#bench-checks--open). |
 | Load each rail through startup and worst coincident activity including radio TX, SD writes and all LED branches. Measure the U302 and U306 outputs, U1.C6/C5, SIMM, X1.4 and R35. Thermal soak to equilibrium. | Meet rail, current, ripple and temperature limits above. Repeat [biased impedance, L1 current, DVDD and supervisor checks](qualification.md#bench-checks--open). |
-| Kelvin measure U303.5 to X1.4 and U2.2/.6 including the local returns. Ramp AUX at 118.45 mA and repeat at 100 mA after thermal soak with VCC and 3V3 simultaneously loaded. Probe TP4 and J1.7 for comparison. | Total distribution drop ≤20 mV under the current allocation, 3.135–3.465 V at each load throughout operation and valid startup. |
+| Kelvin measure U303.5 to X1.4, U2.2/.6 and U6.2/.6 including the local returns. Ramp AUX at 118.6 mA and repeat at 100 mA after thermal soak with VCC and 3V3 simultaneously loaded. Probe TP4 and J1.7 for comparison. | Total distribution drop ≤20 mV under the current allocation, 3.135–3.465 V at each load throughout operation and valid startup. |
 | Inspect U4, U187, D1–3 with paste inspection, microscope and X-ray. Verify L1 mark, continuity and feedback at C26. | Approved openings and transfer limits, all joints continuous, no bridges, exposed pad bonded within agreed void limit. Keep open until supplier defines acceptance. |
 | Cycle J4 with each power state. Probe J4 VBUS and both data lines, U5.2, GP47, 3V3 and the USB pins. On a qualified fixture apply both polarities to the shell, target ±8 kV contact and ±15 kV air at the enclosure. | No off-rail powering, unintended reset, damage or latch-up. U5 input within ratings on hot plug, GP47 ≤0.8 V absent and ≥2.0 V present when powered. Re-enumerate and transfer without errors after each test. |

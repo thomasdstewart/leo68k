@@ -11,7 +11,7 @@ power](power.md) covers the rails after the converters.
 [Full schematic, supply on sheet 7](../hardware/leo68k.pdf)
 · [Placement drawing](../hardware/leo68k-assembly.pdf)
 · [Copper layers](../hardware/leo68k-board.pdf)
-· [82 supply positions](https://github.com/thomasdstewart/leo68k/blob/main/hardware/rev-d/placement.csv)
+· [82 supply positions](https://github.com/thomasdstewart/leo68k/blob/main/hardware/supply/placement.csv)
 
 ```text
 J9 ── U301 reverse-blocking breaker ── U302 5 V buck ─┬─ CPU, DRAM, logic
@@ -87,7 +87,7 @@ protection guarantee for a charger fault or an IEC transient.
 The [rail budget](power.md#supply-calculations) estimates 32.02 W at
 16 MHz and 34.69 W at the upper stress case. Keep the 25 MHz option on
 hold. Budget the maximum rail allocations together, including 0.2 A on
-AUX for X1, U2 and the clock detector. Assume each buck is at least 90%
+AUX for X1, U2, U6 and the clock detector. Assume each buck is at least 90%
 efficient under this load. Confirm against parts and copper.
 
 | Quantity | Calculation or allocation |
@@ -382,11 +382,11 @@ fitted. The numbers below are conditional calculations using Tj = Tair
 | Device | Loss | Required or assumed K/W | Estimated junction |
 | --- | ---: | ---: | ---: |
 | U302 | 4.149 W at 37.345 W out, 90% | ≤17 | 110.54 °C |
-| U303 | 0.256 W at 118.45 mA plus 1 mA bias allowance | 187.1 | 87.85 °C |
+| U303 | 0.256 W at 118.6 mA plus 1 mA bias allowance | 187.1 | 87.85 °C |
 | U306 | 0.847 W at 2.2 A, 90% | 45 | 78.12 °C |
 
 The U302 budget retains 200 mA for AUX input sizing. Limit actual AUX
-to 100 mA running and 118.45 mA during startup. A sustained 200 mA fails
+to 100 mA running and 118.6 mA during startup. A sustained 200 mA fails
 the thermal screen. At 87% converter efficiency or 45 °C local air the
 module misses its target too. Require measured cooling performance on
 this PCB. LMZ23610 p. 4 and §10.3 use heavier outer copper and 210 vias.
@@ -448,7 +448,7 @@ parts, lots, temperature, probe loading and scope captures. See the
 | Interrupt J9, force clock loss and ramp down each rail separately during reads and writes. Trigger at 5 mV overdrive at U307. Probe TP7, U187.6, U144.15, U189.19, U190.1 and both data directions with weak bias to detect high impedance. | Meet all three delay allocations and ≤1 µs to actual high impedance. Confirm MR# duration and CT discharge, reset before invalid voltage and safe restart. Reject an earlier loss of regulation. |
 | Kelvin probe U302 output, U305 inputs, U307 inputs and R35. Sweep hot/cold load and inject slow ramps and fast input loss. Deskew MR#, TP10, U189.19, U190.1 and TP104. | Meet the screening windows above with uncertainty. Reset and isolate before R35 falls below 3.25 V or VCC below 4.75 V. No simultaneous drive or false ACK. |
 | Instrument U301–303, U306, L1 and L300 during load steps and enclosure soak. Log breaker current and both sides of D301 under approved stresses only. | At thermal equilibrium, meet the cooling table and hot L300 limits including uncertainty. Junctions below the lower of rated limits and 115 °C, no saturation, latch on overload, U300/301 below 28 V and all pins within ratings. |
-| Stop and restart CLK.0. Capture TP21–24, U1.E1, U304.5, U305.6, TP7–11, U1.F12/H2. | Without clock VCC stays below 4.75 V. Require 1–5 µs detector timeout, 40–80 ns period, 19–61 ns phases, ≤4 ns edges and ≤0.5 ns skew. RESET stays low ≥100 µs and ≥520 clocks after valid power, HALT high at release. |
+| Stop and restart CLK.0. Capture TP21–24, U1.E1, U304.5, U305.6, TP7–11, U1.F12/H2. | Without clock VCC stays below 4.75 V. Require 1–5 µs detector timeout, 40–80 ns period, 19–61 ns phases, ≤4 ns edges and positive [signed clock margins](clock-pairs.md#short-paths). RESET stays low ≥100 µs and ≥520 clocks after valid power, HALT high at release. |
 | Unplug at each ramp stage and under load, interrupt an SD write, inject undervoltage and overload. Scope U301.3, U307.1/.7, U189.19, U190.1, TP10 and TP104. | MR# asserts and bus drivers isolate before unsafe levels. No back-power, spurious ACK, uncontrolled restart or excessive rail voltage. Breaker must latch on overcurrent. Verify recovery from the last valid boot slot. Redesign if decay is too fast. |
 | With J4 attached both ways, remove J9 during negotiation, reset, SD upload and slot activation. Repeat with J4 only and with JP2 fitted and U4 absent. Monitor J4 VBUS, J9, IN20, TP2–4 and J5 CS/CLK. | No reverse feed or unsolicited bus activity. IN20 <0.2 V after discharge. Only a complete verified image may boot. Read back the old and new slots and check recovery. |
 | Finally fit only JP2 at 16 MHz, leave J4 unplugged, hold U4 reset or omit it and run the [independent diagnostic](bringup.md#bench-checks--open). | Normal vector fetch, two full 32 MiB passes and LED1 pass indication without RP firmware. |

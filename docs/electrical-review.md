@@ -1,6 +1,8 @@
 # 14T electrical review
 
-**Do not fabricate Revision D yet.** The [original receiver model](layout.md#clock-integrity)
+**Historical four-output baseline.** See [Revision E](clock-pairs.md) for the approved routing, updated simulations and remaining holds. Reproduce the following studies at [`bb6ae10`](https://github.com/thomasdstewart/leo68k/tree/bb6ae10).
+
+ The [original receiver model](layout.md#clock-integrity)
 passes with 25 ps spare. With lighter flip-flop inputs the nonlinear
 model predicts **three threshold crossings** on some edges. A slower
 oscillator cannot fix extra edges within a single transition. Keep
@@ -167,7 +169,7 @@ and checks each short path. It keeps the same edge requirements.
 Six strict control runs miss setup at the first I/O synchronizer stage.
 The [gated simulations](clock-pairs.md#acknowledgement-and-retry)
 show no stale replies under the stated resolution assumption.
-The timing results below apply to Revision D.
+The timing results below apply only to the four-output baseline.
 
 ### Digital timing
 

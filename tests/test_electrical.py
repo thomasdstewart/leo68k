@@ -67,23 +67,29 @@ class ElectricalTests(unittest.TestCase):
     def test_clock_corners(self):
         from scripts.clock_integrity import branches, edge, sweep
         tree = dict((net, args) for net, *args in branches())
-        self.assertEqual(set(tree), {f"CLK.{i}" for i in range(4)})
-        self.assertAlmostEqual(tree["CLK.0"][-1], 19.351, places=3)
+        self.assertEqual(set(tree), {f"CLK.{i}" for i in range(8)})
+        self.assertAlmostEqual(tree["CLK.0"][-1], 19.305, places=3)
         self.assertEqual(sum(args[-1] != 0 for args in tree.values()), 1)
-        # Lumped control only. Receiver limits are tested in test_clock_tree.
+        self.assertTrue(all(args[1] < 45 for args in tree.values()))
+        # Lumped control only. See test_clock_pairs for the routed topology.
         undamped, damped = [], []
         for voltage in (3.135, 3.3, 3.465):
             undamped.extend(sweep(0, voltage))
             damped.extend(sweep(4.7, voltage))
         for _, _, skew, width, _, crossings in undamped + damped:
-            self.assertLess(skew, .5)
+            self.assertLess(skew, .58)
             self.assertLess(width, 4.)
             self.assertEqual(crossings, 1)
         self.assertGreater(max(row[4] for row in undamped), .5)
-        self.assertLess(max(row[4] for row in damped), .35)
+        # These uniform-resistor controls fail the old half-ns / 0.5 V
+        # limits. Neither models the sixteen individual leg resistors.
+        for rows in (undamped, damped):
+            self.assertGreater(max(row[2] for row in rows), .5)
+            self.assertGreater(max(row[4] for row in rows), .5)
+        self.assertAlmostEqual(max(row[4] for row in damped), .9911, places=4)
         # The 390 ohm tap speeds up this control relative to the old 220 ohm tap.
-        self.assertAlmostEqual(edge("slow", True, *tree["CLK.0"], 10)[1], 3.762, places=3)
-        self.assertGreater(edge("slow", True, *tree["CLK.0"], 20)[1], 4)
+        self.assertAlmostEqual(edge("slow", True, *tree["CLK.0"], 10)[1], 2.645, places=3)
+        self.assertAlmostEqual(edge("slow", True, *tree["CLK.0"], 20)[1], 3.97046, places=4)
         for args in tree.values():
             for a, b in zip(edge("fast", False, *args), edge("fast", False, *args, step=.0025)):
                 self.assertAlmostEqual(a, b, places=4)

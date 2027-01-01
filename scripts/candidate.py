@@ -92,26 +92,11 @@ def electrical_review():
                                "edge_ns", "excursion_V", "crossings"], corners)
     failures = [f"{v} V {model} {edge}" for v, r, model, edge, skew, width, peak, n in corners
                 if r == 0 and (skew > .5 or width > 4 or peak >= .5 or n != 1)]
-    trees = list(clock_tree.sweep())
-    write(DEST / "receivers.csv", ["V", "added_ohms", "driver", "edge", "first", "last",
-                                   "skew_ns", "edge_ns", "peak_pin", "excursion_V",
-                                   "crossings", "recrossing_pins"], trees)
-    limits = [(scale, *row) for scale in (.95, 1, 1.05)
-              for row in clock_tree.sweep(scale=scale, corners=True)]
-    write(DEST / "clock-corners.csv", ["inductance_scale", "V", "added_ohms", "driver", "edge",
-                                       "first", "last", "skew_ns", "edge_ns", "peak_pin", "excursion_V",
-                                       "crossings", "recrossing_pins"], limits)
-    fitted = trees + [row[1:] for row in limits]
-    if any(r[6] > .5 or r[7] > 4 or r[9] >= .5 or r[10] != 1 for r in fitted):
-        raise ValueError("Receiver clock screen failed")
     if min(clock_tree.watchdog(27.52)[1:]) < 3:
         raise ValueError("16 MHz watchdog pulse too short")
-    return dict(advanced_review="HOLD: run separate coupled-load and nonlinear screens "
-                                "in docs/electrical-review.md before freeze",
-                receiver_max_skew_ns=max(row[6] for row in fitted),
-                receiver_max_crossings=max(row[10] for row in fitted),
-                receiver_max_edge_ns=max(row[7] for row in fitted),
-                receiver_max_excursion_V=max(row[9] for row in fitted),
+    return dict(advanced_review="HOLD: clock.csv is a lumped control only. Run the routed "
+                                "receiver and ACK screens in docs/clock-pairs.md before freeze",
+                clock_outputs=list(clock_integrity.branches()),
                 watchdog_RC_high_low_ns={str(t): clock_tree.watchdog(t) for t in (27.52, 19)},
                 calculated_V=trips, undamped_control_flags=failures,
                 selected_example=electrical.screen(trips, trips["VCC selected"], trips["3V3 selected"],
@@ -151,7 +136,7 @@ def summarize():
         raise ValueError("Check data-beat contention sweep")
     aux = read(DEST / "aux.csv")
     samples = [(int(r["cells_per_mm"]), r["ref"], float(r["A"])) for r in aux]
-    if sorted(samples) != list(product((4, 6), ("U2", "X1"), (.100, .1168, .11845))):
+    if sorted(samples) != list(product((4, 6), ("U2", "U6", "X1"), (.100, .1168, .1186))):
         raise ValueError("Incomplete AUX sweep")
     if not all(0 < float(row["loop_mV"]) <= 20 for row in aux):
         raise ValueError("Check AUX startup and steady voltage drop")
@@ -179,7 +164,7 @@ def main():
     files = [PCB, OUT / "SHA256SUMS", OUT / "HOLD.json", REVIEW / "erc.rpt", REVIEW / "layout/drc.json"]
     # D uses the autonomous onboard sink. Old C controller files can linger
     # in an incremental build and must never enter the candidate archive.
-    files.append(Path("hardware/rev-d/routes.csv"))
+    files.append(Path("hardware/supply/routes.csv"))
     files.extend(REVIEW / name for name in ("kicad-version.txt", "netlist.xml", "layout/routing.csv",
                                             "firmware/leo_io.dis"))
     files.extend(OUT / name for name in ("usb-power.md", "power.md", "sourcing.md", "power-budget.csv",
@@ -191,8 +176,7 @@ def main():
                                             "firmware/contention.csv", "firmware/arbitration.csv", "firmware/instructions.csv"))
     for folder in ("bringup", "timing"):
         files.extend(p for p in (REVIEW / folder).iterdir() if p.suffix in (".json", ".csv", ".vcd"))
-    files.extend(DEST / name for name in ("aux.csv", "plane-dc.csv", "clock.csv", "receivers.csv",
-                                         "clock-corners.csv", "steps.csv", "returns.csv",
+    files.extend(DEST / name for name in ("aux.csv", "plane-dc.csv", "clock.csv", "steps.csv", "returns.csv",
                                          "registration.csv", "HOLD-summary.json"))
     check_review_files(files, OUT)
     manifest = DEST / "SHA256SUMS"

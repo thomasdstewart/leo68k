@@ -97,7 +97,7 @@ def screen(t, vcc, io, *, delay_us, vcc_uf, io_uf):
             isolation("VCC", t["VCC falling"][0], delay_us, vcc_uf) > 0)
 
 
-def heat(air=40, efficiency=.90, aux_a=.11845):
+def heat(air=40, efficiency=.90, aux_a=.1186):
     """Simultaneous allocation. Return W lost and estimated junction °C."""
     buck = 3.465 * 2.2
     # Retain the original 200 mA input reservation even at lower LDO load.

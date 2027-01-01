@@ -7,7 +7,7 @@ from scripts.clock_mesh import DEST, FEED, LEAVES, OUTPUTS, PROBES
 from scripts.integrated import draw_supply
 from scripts.jlcpcb import REVIEW, write
 from scripts.kicad import HW
-from scripts.schematic import Board
+from scripts.schematic import LegacyBoard as Board
 from scripts.mesh_checks import INPUT_R, INPUT_C
 
 SINKS = {'U1.E1' if pin == 'CPU' else pin: f'CK{i:02}' for i, (pin, *_) in enumerate(LEAVES)}
@@ -108,7 +108,7 @@ def export_study(project, dest):
     dest.mkdir(parents=True, exist_ok=True)
     for name in ('leo68k.kicad_pro', 'leo68k.kicad_sch', 'sym-lib-table', 'fp-lib-table'):
         shutil.copyfile(HW/name, dest/name)
-    for lib in ('Leo.pretty', 'rev-d/PD.pretty'):
+    for lib in ('Leo.pretty', 'supply/PD.pretty'):
         shutil.copytree(HW/lib, dest/lib, dirs_exist_ok=True)
     for path, text in project.files():
         (dest/path.name).write_text(text)
