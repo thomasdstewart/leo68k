@@ -10,6 +10,7 @@ from scripts.clock_mesh import Network, RAILS
 from scripts.nonlinear_clock import DRIVER, PIN_RLC, driver, land_area, metrics, tables
 from scripts.jlcpcb import write
 from scripts.local import LocalBus
+from scripts.pair_copper import OUT, geometry, via_positions
 from sim.parts import loads
 
 DEST = Path('build/clock-pairs')
@@ -26,8 +27,17 @@ GROUPS = (
     (('U134.11', 13, 43), ('U144.11', 18, 43)),
     (('U129.2', 6, 68), ('U130.2', 15, 68), ('U173.2', 22, 68)),
 )
+# Updated series damping only for the full-board routing trial.
+ROUTED_OHMS = {'U171.11': 30, 'U172.2': 75, 'U101.11': 51, 'U102.11': 51,
+               'U136.11': 68, 'U135.11': 62, 'U134.11': 51, 'U144.11': 51,
+               'U129.2': 75, 'U130.2': 75, 'U173.2': 75}
 PROBES = (0, 2, 4, 5)
 CAPS = dict(loads(LocalBus.packages)['CLK'])
+
+
+@lru_cache(None)
+def distances():
+    return via_positions()
 
 
 class Output:
@@ -42,22 +52,36 @@ class Output:
         return currents, cd, w
 
 
-def branch(model, index, caps, stress, signs, sections=2):
+def branch(model, index, caps, stress, signs, sections=2, copper=None):
     net = Network(model)
-    net.wire('0', 'start', STUB_MM, 0, (.12, .31))
+    # Lump the whole output escape at the fork, including the R317 leg.
+    stub, barrels = copper[f'CLK.{index}'] if copper else (STUB_MM, 0)
+    net.wire('0', 'start', stub, 0, (.12, .31), barrels)
     if index == 0:
         net.wire('start', 'tap', 1, 390*(1+signs[-1]*.03), (.12, .31))
         net.add('tap', 21.351)
         net.add('start', .13)
     c, l = (.15*(1+.1*stress), .25*(1-.1*stress))
     for i, (name, mm, ohms) in enumerate(GROUPS[index]):
+        vias = 1
+        if copper:
+            ohms = ROUTED_OHMS.get(name, ohms)
+            number = sum(map(len, GROUPS[:index])) + i
+            mm, vias = copper[f'CK{number:02}']
         prev = 'start'
         net.add(prev, .07)
         net.add(name, caps[i]+.365*(land_area(name)+(i == 0 and index in PROBES))+.07)
-        for j in range(sections):
-            end = name if j == sections-1 else (i, j)
-            net.wire(prev, end, (mm+.5*stress)/sections, ohms*(1+.03*signs[i]) if not j else 0,
-                     (c,l), int(j == 0))
+        # Keep each pi section long enough for the leapfrog time step.
+        count = max(1, int(sections * min(1., (mm-.5)/3.)))
+        locations = [0]
+        if copper:
+            locations = [min(count-1, int(d*count/mm)) for d in distances()[f'CK{number:02}']]
+            if len(locations) != vias:
+                raise ValueError('Via count mismatch')
+        for j in range(count):
+            end = name if j == count-1 else (i, j)
+            net.wire(prev, end, (mm+.5*stress)/count, ohms*(1+.03*signs[i]) if not j else 0,
+                     (c,l), locations.count(j))
             prev = end
     return net
 
@@ -102,7 +126,8 @@ def measure(net, i, corner, rise, rail, dt):
 
 
 def sweep(job):
-    path, i, dt, sections = job
+    path, i, dt, sections, routed = job
+    copper = geometry() if routed else None
     m = Output(i, tables(path))
     names = [p for p, *_ in GROUPS[i]]
     results = []
@@ -111,7 +136,7 @@ def sweep(job):
     variants = product(endpoints, (-1, 0, 1),
                        product((-1, 1), repeat=len(names)+(i == 0)))
     for caps, mode, signs in variants:
-        net = branch(m, i, caps, mode, signs, sections)
+        net = branch(m, i, caps, mode, signs, sections, copper)
         for corner, rise, rail in product(DRIVER, (True, False), RAILS):
             results.append((corner, int(rise), rail, mode, *caps, *signs,
                             *measure(net, i, corner, rise, rail, dt)))
@@ -119,7 +144,8 @@ def sweep(job):
               *(f'sign{n}' for n in range(len(signs))), 'edge_ns', 'excursion_V', 'crossings',
               'output_excursion_V', 'lead_mA', 'reversal_V', 'clamp_mA',
               'over50_ns', 'abs_pC', 'square_mA2_ns', 'tail_mA', *names]
-    write(DEST/f'{dt*1000:g}ps-{i}.csv', fields, results)
+    dest = OUT if routed else DEST
+    write(dest/f'{dt*1000:g}ps-{i}.csv', fields, results)
     stats = np.array([row[-len(names)-11:-len(names)] for row in results])
     print(i, len(results), stats.max(axis=0).round(5), flush=True)
 
@@ -127,7 +153,8 @@ def sweep(job):
 if __name__ == '__main__':
     from concurrent.futures import ProcessPoolExecutor
     import sys
-    DEST.mkdir(exist_ok=True, parents=True)
+    routed = '--routed' in sys.argv
+    (OUT if routed else DEST).mkdir(exist_ok=True, parents=True)
     dt, sections = (.00125, 8) if '--fine' in sys.argv else (.0025, 4)
     with ProcessPoolExecutor(max_workers=4) as pool:
-        list(pool.map(sweep, ((Path(sys.argv[1]), i, dt, sections) for i in range(8))))
+        list(pool.map(sweep, ((Path(sys.argv[1]), i, dt, sections, routed) for i in range(8))))

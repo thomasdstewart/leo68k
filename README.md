@@ -11,7 +11,7 @@ uses a 60 W charger offering fixed 20 V at 3 A on J9. J4 USB-C carries console
 and management data. The four-layer board is 204 × 155 mm. The [layout](docs/layout.md) is routed and inspected offline.
 The [supply review](docs/usb-power.md#voltage-limits) found overlapping regulator and supervisor limits. Assembly qualification and [sourcing](docs/sourcing.md) remain open.
 
-**Fabrication on hold.** Read the [JLCPCB review and release checklist](docs/fabrication.md) before ordering. The [14T electrical review](docs/electrical-review.md) found seven load overruns and possible extra clock edges. The [two-buffer clock study](docs/clock-pairs.md) has a separate unrouted placement. ACK synchronisation, switching current, routing, socket, power and sourcing reviews remain open.
+**Fabrication on hold.** Read the [JLCPCB review and release checklist](docs/fabrication.md) before ordering. The [14T electrical review](docs/electrical-review.md) found seven load overruns and possible extra clock edges. The [two-buffer clock study](docs/clock-pairs.md) has a separate routed trial board. ACK synchronisation, switching current, signal integrity, socket, power and sourcing reviews remain open.
 
 The [build plan](PLAN.md) records completed and outstanding work. The
 [design record](docs/design-record.md) links

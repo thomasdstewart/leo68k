@@ -32,6 +32,37 @@ class PairTests(unittest.TestCase):
         self.assertEqual({p for p, net in pins.items() if net == pins['U144.16']},
                          {'U144.16', 'U144.18'})
 
+    def test_routed_trial(self):
+        from scripts.clock_pairs import GROUPS, CAPS, Output, branch
+        from scripts.pair_copper import DATA, additions, geometry, via_positions
+        from scripts.pair_schematic import build
+        from scripts.pair_route import BASE, PCB
+        from hashlib import sha256
+
+        self.assertEqual(sha256(PCB.read_bytes()).hexdigest(), BASE)
+        removed = (DATA/'remove.txt').read_text().splitlines()
+        self.assertEqual(len(removed), len(set(removed)))
+        rows = list(additions())
+        self.assertEqual(len(rows), len(set(rows)))
+        for _, x, y, a, b, layer, width in rows:
+            self.assertIn(layer, ('via', 'F.Cu', 'B.Cu', 'In2.Cu'))
+            self.assertEqual(layer == 'via', (x, y) == (a, b))
+            self.assertGreaterEqual(width, .1)
+        self.assertEqual(build().ends, build(routed=True).ends)
+        copper = geometry()
+        positions = via_positions()
+        self.assertEqual(len(positions), 16)
+        self.assertEqual(copper['CK11'][1], 1)
+        for name, vias in positions.items():
+            mm, count = copper[name]
+            self.assertGreater(mm, 0)
+            self.assertEqual(count, len(vias))
+            self.assertTrue(all(0 <= d <= mm for d in vias))
+        for i, group in enumerate(GROUPS):
+            caps = [CAPS[pin] for pin, *_ in group]
+            net = branch(Output(i, None), i, caps, 1, [1]*4, 8, copper)
+            self.assertLess(sum(net.caps.values())-net.caps.get('tap', 0), 45)
+
     def test_correlated_arrivals(self):
         from scripts.pair_timing import BANK, spread
         a, b, c = 'U101.11', 'U102.11', 'U171.11'

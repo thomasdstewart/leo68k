@@ -6,8 +6,8 @@
 four-layer [motherboard](hardware/README.md) with factory assembly.
 The [14T stress tests](docs/electrical-review.md) predict extra clock
 edges and seven loads over budget. The proposed [two-buffer tree](docs/clock-pairs.md)
-fits on a separate placement board and passes the estimated waveform
-screen. Route and recheck it, qualify switching current and the
+is routed on a separate board and passes the modeled waveform and short-path
+screens with as little as 61 ps margin. Qualify the returns, coupling, switching current and the
 asynchronous ACK path, then review the order files before replacement. No board has
 been measured. The remaining work falls into three stages.
 
@@ -105,7 +105,8 @@ for probes, procedures and limits. All physical checks start after delivery.
 - [x] Sweep [rearm at OPEN](docs/clock-pairs.md#rearm-at-open). All 576 cases pass with the same settling assumption at U193.
 - [ ] Qualify the U144 synchronizer resolution assumption and U193 rearm around OPEN, including cancellation, supply loss and reset. Check the [strict timing failures](docs/clock-pairs.md#digital-timing-and-open-io-failure) again with actual delays.
 - [ ] Verify ordinary ABT and F-series input limits, clock buffer pulse and combined switching currents, X1 load and input skew, AUX startup and detector margins. Check the U135 to U144 clear removal assumption.
-- [ ] Route the independent tree on a copy of D, restore displaced traces and legends, then re-extract the actual loads, returns and coupling on the confirmed stack. Repeat waveform, setup, hold and recovery tests including power transitions. Keep JP2-only 16 MHz boot. Retain the original 0.5 ns screen on D.
+- [x] [Route the independent tree](docs/clock-pairs.md#routed-trial) on a copy of D. Restore displaced traces and legends, check connectivity, ERC, DRC and parity, then repeat both waveform and short-path screens with routed lengths and vias.
+- [ ] Verify the VCC links and AUX bypass loops. Extract individual forks, socket loads, returns and coupling on the confirmed stack. Repeat waveform, setup, hold and recovery tests including power transitions. Keep JP2-only 16 MHz boot. Retain the original 0.5 ns screen on D.
 - [ ] Close the original clock load exception on routed copper and the six other exceptions (CIIN#, D24–26, MA0 and WE#). Repeat both screens with supported limits. Exclude the selected-load trial shunts.
 
 ### 14U · Supplier and candidate review

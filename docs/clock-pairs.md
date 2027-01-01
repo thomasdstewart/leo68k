@@ -1,6 +1,6 @@
 # Two independent four-output clock buffers
 
-**Preferred placement study for 16 MHz. Fabrication remains on hold.**
+**Routed candidate for 16 MHz. Fabrication remains on hold.**
 Use two copies of the existing CDCV304 and one resistor at the start
 of each receiver trace. No outputs are tied together. No clock input
 sorting or balancing capacitors are assumed. This removes the output
@@ -11,9 +11,92 @@ sharing question from the [earlier proposal](clock-mesh.md).
 108 cases even if the skew test is removed. Sixteen cases cross the
 threshold more than once. Changing the timing budget alone cannot
 repair those waveforms. The new tree has a separate schematic and
-an unrouted placement board. The gated [ACK tests](#acknowledgement-and-retry)
+a [routed trial board](#routed-trial). The gated [ACK tests](#acknowledgement-and-retry)
 pass with a bounded resolution time. The [current pulses](#output-current)
 and short-path margins still need qualification.
+
+## Routed trial
+
+**Engineering hold.** The four-layer trial keeps the CPU, the receiver
+packages, JP2 and the 16 MHz boot path in place. X1 drives two permanently
+enabled buffers. The RP2354B has no part in generating the clock. The
+release board and order files still describe Revision D.
+
+The trial applies a local copper edit to a copy of D. The edit removes
+1,874 tracks and vias by UUID and adds 2,637 tracks and vias, including
+the restored control, power and bypass connections. The complete board
+has 2,987 vias, up 64 from D. KiCad 9.0.2 reports zero ERC or DRC
+violations, zero unconnected items and zero schematic parity differences
+after filling the planes. DRC checks connectivity. The narrow VCC links
+between filled areas and the AUX bypass loops need a power integrity
+review. Check return continuity where clocks change layers or run on In2.
+
+### Routed calculations
+
+The following values supersede the placement targets for this trial.
+Within each row the entries follow resistor order. Escape is total copper
+before the resistors, including the detector takeoff on U2.3. Lengths
+exclude via barrels. The load column sums the high capacitance model
+with maximum receiver inputs, lands, test pads, vias and output package.
+It excludes the detector node behind 390 Ω. All eight fall below the
+45 pF screening limit with the stated assumptions.
+
+| Output | Series parts | Ω | Escape mm | Branch mm | Vias after resistor | Load pF |
+|---|---|---|---:|---|---|---:|
+| U2.3 | R70 | 27 | 2.99 | 8.25 | 1 | 24.83 |
+| U2.5 | R71–72 | 68, 68 | 2.37 | 9.79, 7.44 | 0, 0 | 15.26 |
+| U2.7 | R73–74 | 30, 75 | 2.31 | 21.44, 17.61 | 3, 3 | 25.78 |
+| U2.8 | R75–76 | 56, 56 | 2.90 | 14.72, 18.85 | 3, 2 | 29.10 |
+| U6.3 | R77–78 | 51, 51 | 2.37 | 14.42, 17.92 | 1, 1 | 28.26 |
+| U6.5 | R79–80 | 68, 62 | 3.77 | 13.94, 17.21 | 2, 1 | 28.57 |
+| U6.7 | R81–82 | 51, 51 | 2.42 | 19.04, 17.42 | 1, 0 | 28.29 |
+| U6.8 | R83–85 | 75, 75, 75 | 3.58 | 1.81, 11.89, 22.48 | 0, 0, 4 | 25.38 |
+
+XO now has 13.11 mm and three vias. At 0.12 pF/mm, 0.30 pF/via
+and two typical 3 pF inputs that is 8.47 pF before pads and probing.
+Confirm the maximum input capacitance, source skew and startup.
+
+### Routed simulations
+
+Using the initial three-via CK11 route and 39 Ω / 75 Ω on R81 / R82
+gave −216 ps for CPU_OK in the coarse screen. Rerouting CK11 to one
+via, moving CK09 and retuning the dampers gives +76 ps. Both sweeps
+pass 14,904 waveform cases and all 15 short paths each. The smallest
+margin is RESET# from U135 to U102 at **60.7 ps**. The largest modeled
+arrival difference across all pairs is 1.833 ns. Peak lead current is
+75.46 mA. Keep the [current qualification](#output-current) open.
+
+The solver assigns each barrel to its corresponding section by distance
+from the resistor. CK13 uses fewer sections to keep the integration
+time step below the section delay. It lumps the source escape and
+models each output leg as a single line including probe copper. This
+approximates the forks, especially TP21 and R317. The model retains
+the assumed detector load, trace parameters and skew reserves. Check
+the stack, coupling, actual fork geometry, socket and supply transitions
+before accepting the margins. The digital and ACK studies below use
+the earlier geometry. Repeat them with extracted data and control
+delays before release. No hardware measurements exist.
+
+### Rebuild the routed trial
+
+Use the dependencies and vendor file described under reproduction below.
+Run `make review` first for the reference netlist. Use a clean
+`build/clock-routed` directory for a new experiment.
+
+```sh
+export HOME="$PWD/build/home" OPENBLAS_NUM_THREADS=1
+ibs=build/verification/cdcv304.ibs
+/usr/bin/python3 -m scripts.pair_route
+/usr/bin/python3 -m scripts.clock_pairs "$ibs" --routed
+/usr/bin/python3 -m scripts.clock_pairs "$ibs" --routed --fine
+/usr/bin/python3 -m scripts.pair_timing --routed
+```
+
+Open `build/clock-routed/leo68k.kicad_pro` and review `study.pdf`,
+`routing.csv`, `drc.json` and the timing CSVs beside it. The generator
+checks the source board digest, applies `hardware/clock-trial/remove.txt`
+and `copper.csv`, and compares the resulting clock lengths and via counts
+with the simulation inputs. Rebase these edits if D changes.
 
 ## Where skew matters
 
@@ -75,9 +158,7 @@ obstacles, test-point detours and return constraints.
 The standalone placement copy strips tracks, pours and board graphics.
 KiCad 9.0.2 reports zero placement violations and zero schematic parity
 issues. It lists 499 unconnected items. This check only establishes
-that the footprints fit. Route the clock and restore displaced copper
-and legends on a copy of D. Re-extract individual forks, vias, TP20–24,
-R317 and the socket. Repeat DRC including all connections and planes.
+that the footprints fit. The [routed trial](#routed-trial) restores copper and legends on a separate copy of D.
 
 ### Calculations
 
@@ -282,8 +363,7 @@ ibs=build/verification/cdcv304.ibs
 The final command returns HOLD for the I/O failures. Review
 `build/clock-pairs/study.pdf` page 3, the ERC report, netlist and
 CSVs. KiCad reported zero ERC messages. The exported netlist
-matched the intended changes. Repeat extraction, timing and DRC
-after placement and routing. The order files still describe D.
+matched the intended changes. Use the [routed commands](#rebuild-the-routed-trial) for the separate board. The order files still describe D.
 
 ## Measurements open
 

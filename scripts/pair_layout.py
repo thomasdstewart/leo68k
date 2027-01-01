@@ -32,24 +32,11 @@ def octile(a, b):
     return dy+(sqrt(2)-1)*dx
 
 
-def layout():
+def populate(board, root, *, placement_only):
     import pcbnew as k
-    board = k.LoadBoard(str(PCB))
-    root = ElementTree.parse(DEST/'netlist.xml')
     parts = {p.get('ref'): p for p in root.findall('components/comp')}
     pins = {(p.get('ref'), p.get('pin')): net.get('name')
             for net in root.findall('nets/net') for p in net}
-    # Remove all routed copper and artwork from this scratch copy. It is for
-    # courtyard and pad clearance only. Retain mechanical cutouts and keepouts.
-    for track in list(board.GetTracks()):
-        board.Delete(track)
-    for index in reversed(range(board.GetAreaCount())):
-        zone = board.GetArea(index)
-        if not zone.GetIsRuleArea():
-            board.Delete(zone)
-    for drawing in list(board.GetDrawings()):
-        if drawing.GetLayer() != k.Edge_Cuts:
-            board.Delete(drawing)
     for ref, (x, y, angle) in PLACEMENT.items():
         fp = board.FindFootprintByReference(ref)
         comp = parts[ref]
@@ -66,8 +53,9 @@ def layout():
         fp.SetOrientationDegrees(angle)
     for fp in board.GetFootprints():
         ref = fp.GetReference()
-        fp.Reference().SetVisible(False)
-        fp.Value().SetVisible(False)
+        if placement_only or ref in PLACEMENT:
+            fp.Reference().SetVisible(False)
+            fp.Value().SetVisible(False)
         if ref in parts:
             fp.SetValue(parts[ref].findtext('value'))
         for pad in fp.Pads():
@@ -76,6 +64,24 @@ def layout():
                 if not board.FindNet(name):
                     board.Add(k.NETINFO_ITEM(board, name))
                 pad.SetNet(board.FindNet(name))
+
+
+def layout():
+    import pcbnew as k
+    board = k.LoadBoard(str(PCB))
+    root = ElementTree.parse(DEST/'netlist.xml')
+    # Remove all routed copper and artwork from this scratch copy. It is for
+    # courtyard and pad clearance only. Retain mechanical cutouts and keepouts.
+    for track in list(board.GetTracks()):
+        board.Delete(track)
+    for index in reversed(range(board.GetAreaCount())):
+        zone = board.GetArea(index)
+        if not zone.GetIsRuleArea():
+            board.Delete(zone)
+    for drawing in list(board.GetDrawings()):
+        if drawing.GetLayer() != k.Edge_Cuts:
+            board.Delete(drawing)
+    populate(board, root, placement_only=True)
     title = board.GetTitleBlock()
     title.SetTitle('Clock placement study only - NO COPPER - DO NOT ORDER')
     board.SetTitleBlock(title)

@@ -8,7 +8,7 @@ remain bare. The [supply review](usb-power.md#voltage-limits) requires screened 
 The [14T nonlinear check](electrical-review.md) predicts extra clock
 edges. The [clock trial](clock-trial.md) requires screened inputs and
 is excluded from the order package. The [two-buffer tree](clock-pairs.md)
-has an unrouted placement study. Keep it out of the order package pending I/O timing, current and routing checks.
+has a routed trial board. Keep it out of the order package pending I/O timing, current and signal integrity checks.
 Resolve clock integrity before ordering even
 at 16 MHz. Keep 25 MHz disabled.
 

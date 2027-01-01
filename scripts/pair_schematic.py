@@ -1,7 +1,8 @@
 """Independent-output clock study. Export to build only and check against Revision D."""
 from xml.etree import ElementTree
 
-from scripts.clock_pairs import CAPS, DEST, GROUPS, PROBES, STUB_MM
+from scripts.clock_pairs import CAPS, DEST, GROUPS, PROBES, ROUTED_OHMS, STUB_MM
+from scripts.pair_copper import geometry
 from scripts.integrated import draw_supply
 from scripts.jlcpcb import REVIEW, write
 from scripts.mesh_schematic import RES, export_study
@@ -16,6 +17,8 @@ TAPS = {f'TP{21+j}': SINKS[next(p for k, p, *_ in ROWS if k == i)]
 
 
 class Paired(Board):
+    copper = None
+
     def note(self, x, y, text, size=1.4):
         if text.startswith('X1   /'):
             text = 'X1   /   16 MHz   /   U2 and U6 always enabled'
@@ -43,25 +46,34 @@ class Paired(Board):
     def cpu(self):
         super().cpu()
         self.pages['CPU'] = 'A2'
-        self.note(20, 225, '16 MHz CLOCK STUDY    /    Placement only    /    Do not order', 2)
+        stage = 'Routing trial' if self.copper else 'Placement only'
+        self.note(20, 225, f'16 MHz CLOCK STUDY    /    {stage}    /    Do not order', 2)
         self.note(20, 235, 'Each output feeds its own series resistors.   R317 taps CLK.0 before R70.')
         for n, (i, pin, mm, r, _) in enumerate(ROWS):
+            if self.copper:
+                r = ROUTED_OHMS.get(pin, r)
+                mm = round(self.copper[f'CK{n:02}'][0], 2)
             x, y = 44+90*(n//4), 251+14*(n%4)
             super().part(f'R{70+n}', str(r), x, y, '1 2', 'pp', [f'CLK.{i}', SINKS[pin]],
                          symbol='R', footprint=RES)
             self.note(x+13, y, f'{pin}   /   {mm} mm', 1.3)
-        self.note(20, 313, f'Lengths are targets after the damper.   Allow {STUB_MM} mm from output to fanout.')
+        if self.copper:
+            self.note(20, 313, 'Total copper after each damper in mm, excluding via barrels.')
+        else:
+            self.note(20, 313, f'Lengths are targets after the damper.   Allow {STUB_MM} mm from output to fanout.')
 
 
-def build():
+def build(*, routed=False):
     b = Paired()
+    if routed:
+        b.copper = geometry()
     for draw in (b.power, b.cpu, b.dram, b.control, b.io):
         draw()
     draw_supply(b)
     return b
 
 
-def check():
+def check(dest=DEST):
     def pins(path):
         root = ElementTree.parse(path)
         return {p.get('ref')+'.'+p.get('pin'): n.get('name').split('/')[-1]
@@ -76,7 +88,7 @@ def check():
         source = 'U2' if i < 4 else 'U6'
         expected[f'{source}.{PINS[i%4]}'] = expected[f'R{70+n}.1'] = f'CLK.{i}'
         expected[f'R{70+n}.2'] = SINKS[pin]
-    actual = pins(DEST/'netlist.xml')
+    actual = pins(dest/'netlist.xml')
     if actual != expected:
         raise ValueError(actual.items() ^ expected.items())
 

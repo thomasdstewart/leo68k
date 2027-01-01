@@ -38,11 +38,11 @@ def direct():
                 yield CLOCK[source], CLOCK[sink], net, minimum-hold
 
 
-def read_cases(dt):
+def read_cases(dt, dest=DEST):
     cases = defaultdict(lambda: defaultdict(list))
     all_rows = []
     for i, group in enumerate(GROUPS):
-        rows = read(DEST/f'{dt:g}ps-{i}.csv')
+        rows = read(dest/f'{dt:g}ps-{i}.csv')
         count = (2**len(group)+3)*3*2**(len(group)+(i == 0))
         if len(rows) != count*18:
             raise ValueError('Incomplete sweep')
@@ -74,7 +74,7 @@ def spread(groups, a, b):
             + reserve(i, j))
 
 
-def report(cases, dt):
+def report(cases, dt, dest=DEST):
     paths = list(direct()) + [
         ('U177.11', 'U179.11', 'OPEN via U178', 1+2.5-1.2),
         ('U135.11', 'U101.11', 'GO via U105', 1+1),
@@ -84,13 +84,13 @@ def report(cases, dt):
     for a, b, net, budget in paths:
         worst = max(spread(rows, a, b) for (_, rise, _), rows in cases.items() if rise)
         values.append((a, b, net, budget, worst, budget-worst))
-    write(DEST/f'{dt:g}ps-paths.csv', ['launch', 'capture', 'path', 'budget_ns',
+    write(dest/f'{dt:g}ps-paths.csv', ['launch', 'capture', 'path', 'budget_ns',
                                       'capture_late_ns', 'margin_ns'], values)
     worst = []
     for key, groups in cases.items():
         delta, a, b = max((spread(groups, a, b), a, b) for a, b in permutations(BANK, 2))
         worst.append((*key, a, b, delta))
-    write(DEST/f'{dt:g}ps-skew.csv', ['corner', 'rising', 'rail', 'first', 'last', 'ns'], worst)
+    write(dest/f'{dt:g}ps-skew.csv', ['corner', 'rising', 'rail', 'first', 'last', 'ns'], worst)
     print('Worst pair', min(values, key=lambda row: row[-1]), 'worst overall',
           max(worst, key=lambda row: row[-1]))
     if min(r[-1] for r in values) <= 0:
@@ -217,7 +217,12 @@ def bracket(cases, failures):
 
 
 if __name__ == '__main__':
+    import sys
+    from scripts.pair_copper import OUT
+    routed = '--routed' in sys.argv
+    directory = OUT if routed else DEST
     for step in (2.5, 1.25):
-        cases = read_cases(step)
-        report(cases, step)
-    digital(cases)
+        cases = read_cases(step, directory)
+        report(cases, step, directory)
+    if not routed:
+        digital(cases)

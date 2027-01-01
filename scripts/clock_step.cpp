@@ -23,6 +23,8 @@ extern "C" void advance(int nodes, int edges, int dies, int steps, double dt, do
     }
     auto source = [&](double voltage, double up, double down) {
         // Python resamples the vendor curves onto a 1 mV grid, -2 to 6 V.
+        // Propagate unstable integration to the caller instead of indexing with NaN.
+        if (!std::isfinite(voltage)) return voltage;
         double f = std::clamp((voltage + 2)*1000, 0., 7999.);
         int k = int(f);
         f -= k;
