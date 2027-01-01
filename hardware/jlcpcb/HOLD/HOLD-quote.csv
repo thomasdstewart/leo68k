@@ -1,5 +1,4 @@
 refs,qty,mpn,package,lcsc,status,quote_url,boards,installed,loss,target,stock,preorder_min,presale,pack,manufacturer,catalogue_package,fit,checked_utc
-R70,1,0201WMF120JTCE,R_0201_0603Metric,C270807,preorder,https://jlcpcb.com/partdetail/C270807,5,5,11,10000,0,10000,0,10000,UNI-ROYAL(Uniroyal Elec),0201,smt,2026-12-30
 R308,1,,R_0603_1608Metric,,select and quote,,5,5,,,,,,,,,smt,2026-12-29
 "R300, R301",2,,R_2512_6332Metric,,select and quote,,5,10,,,,,,,,,smt,2026-12-29
 "C306, C307, C308, C309",4,,C_1210_3225Metric,,select and quote,,5,20,,,,,,,,,smt,2026-12-29
@@ -9,9 +8,10 @@ R328,1,,R_0603_1608Metric,,select and quote,,5,5,,,,,,,,,smt,
 R330,1,,R_0603_1608Metric,,select and quote,,5,5,,,,,,,,,smt,
 R315,1,,R_0603_1608Metric,,select and quote,,5,5,,,,,,,,,smt,2026-12-29
 R332,1,,R_0603_1608Metric,,select and quote,,5,5,,,,,,,,,smt,
-"R72, R73, R74",3,CRCW020110R0FNED,R_0201_0603Metric,C2092258,preorder,https://jlcpcb.com/partdetail/C2092258,5,15,11,1880,13,1880,13,10000,Vishay Intertech,0201,smt,2026-12-30
-R71,1,CRCW020127R0JNED,R_0201_0603Metric,C4340198,preorder,https://jlcpcb.com/partdetail/C4340198,5,5,6,4512,0,4512,0,10000,Vishay Intertech,0201,smt,2026-12-30
+R80,1,CRCW020162R0FKED,R_0201_0603Metric,C2116017,preorder,https://jlcpcb.com/partdetail/C2116017,5,5,6,1038,0,1038,0,10000,Vishay Intertech,0201,smt,2027-01-01
+"R74, R83, R84, R85",4,CRCW020175R0FKEE,R_0201_0603Metric,C2114195,preorder,https://jlcpcb.com/partdetail/C2114195,5,20,6,1038,0,1038,0,50000,Vishay Intertech,0201,smt,2027-01-01
 L300,1,IHLP1212BZER1R0M11,L_Vishay_IHLP-1212,C553992,preorder,https://jlcpcb.com/partdetail/C553992,5,5,1,6,0,4,0,3000,Vishay Intertech,"SMD,3x3mm",smt,2026-12-29
+"R71, R72, R79",3,RC0201FR-0768RL,R_0201_0603Metric,C138127,preorder,https://jlcpcb.com/partdetail/C138127,5,15,11,9023,0,9023,0,10000,YAGEO,0201,smt,2027-01-01
 U308,1,REF3425IDBVR,SOT-23-6,,customer supply,https://www.ti.com/product/REF3425/part-details/REF3425IDBVR,5,5,2,7,,,,,Texas Instruments,,smt,2026-12-30
 U4,1,RP2354B,RP2354B_QFN80,C39843328,HOLD for A3+ stepping evidence,https://jlcpcb.com/partdetail/C39843328,5,5,1,6,3339,6,3238,2500,Raspberry Pi,QFN-80-EP(10x10),smt,2026-12-29
 R306,1,RT0603BRD07133KL,R_0603_1608Metric,C861111,preorder,https://jlcpcb.com/partdetail/C861111,5,5,9,674,0,674,0,5000,YAGEO,0603,smt,2026-12-29
