@@ -11,10 +11,25 @@ The main [board](layout.md#clock-integrity), schematic, drawings and
 [four-output control](electrical-review.md#clock-receivers) failed 26 of
 108 cases even without a skew limit. Sixteen cases recrossed threshold.
 The gated [ACK tests](#acknowledgement-and-retry)
-pass with a bounded resolution time. The [current pulses](#output-current)
-and short-path margins still need qualification. The
+pass under the accepted 50 ns settling assumption. The
 [return path sensitivity sweep](#return-path-sensitivity) fails the
 receiver waveform screen.
+
+## Prototype decision
+
+For the first 16 MHz board, retain the fitted parts and accept the following
+assumptions. The separate [clock reversal issue](#return-path-sensitivity)
+still needs resolution before fabrication. Keep 25 MHz disabled.
+
+| Item | Basis for accepting the prototype risk |
+| --- | --- |
+| ABT and F-series inputs | Use [10 pF and 5 pF](clock-mesh.md#calculations) respectively as model budgets. The data sheets do not guarantee those maxima. |
+| XO load | The [routed estimate](#routed-calculations) is 9.61 pF typical against 15 pF before probing. |
+| U188 low level | The [low-state calculation](#routed-current-and-low-levels) leaves about 80 mV for noise and return shift. |
+| U135 to U144 clear removal | Both settled outcomes passed the [96 startup simulations](#short-paths). The physical removal time remains unspecified. |
+| Jitter | Retain the 0.10 ns period allowance at 16 MHz. The [5 ps RMS figure](qualification.md#clock-and-crystal) does not bound individual cycles or relative clock skew. |
+| Transient current | The [simulated peak](#routed-current-and-low-levels) is 75.46 mA versus 92.78 mA in the modelled TI fixture. The board pulses last longer. The continuous rating does not establish a safe pulse limit. |
+| Detector startup | The [detector model](#routed-calculations) gives 9.11 ns valid low against 3 ns required. Verify startup with JP2 alone during bring-up. |
 
 ## Routed trial
 
@@ -570,13 +585,15 @@ one allows exactly one fresh OFFER. Withhold a valid reply in both
 cases, check the timeout, then require the following access to work.
 All **576/576** cases passed.
 
-Keep the crossing review open until the actual return path,
-metastability risk for both registers and power/reset transitions
-are qualified. These runs assume valid supplies, stable READY and
-a single transition in each setup interval. CPU boot and firmware
-are unchanged.
+These runs assume valid supplies, stable READY and a single transition
+in each setup interval. CPU boot and firmware are unchanged.
 
 ### Revision E handshake results
+
+**Prototype decision.** Accept 50 ns for U144 and U193 to settle,
+plus wiring delay, for the 16 MHz first article. The simulations below
+support this choice. The actual metastability rate is unknown. Defer
+formal reliability qualification until a production review.
 
 **Calculation.** U144.16 drives only U144.18 over 2.831 mm without vias
 (17 ps estimated flight). U193.9 drives only U196.5 over 41.263 mm
@@ -607,9 +624,10 @@ The separate logical reset test in `tests/test_southbridge.py` interrupts
 a blocked retry at ten positions, for reads and writes, using CPU reset,
 SUP_OK loss or RP_READY loss. All 60 sequences suppressed a late reply
 without another clock. These tests start at digital fault indications.
-Analogue rail collapse, asynchronous clear release, metastability rate
-and reliability acceptance remain open. A bench sample cannot establish
-an absolute settling guarantee.
+Keep the return path review open and check asynchronous clear release at bring-up.
+After delivery, repeat supply interruption and retry with the
+[handshake probes](#measurements-open). Reject any stale or duplicate
+completion and verify a fresh access after recovery.
 
 ## Reproduction
 
@@ -640,7 +658,10 @@ matched the intended changes. Use the [routed commands](#rebuild-the-routed-tria
 ## Measurements open
 
 After first delivery, power up with JP2 alone and U4 inactive.
-Deskew active probes and account for their capacitance. Compare
+Deskew active probes and include their capacitance in the 15 pF XO
+load budget. Record cycle jitter and relative clock skew. Check that
+U188.1 and U188.13 stay at or below 0.8 V during the settled low phase
+relative to U188.8. Compare
 TP20 and both CLKIN pins, then TP21–24 at U1.E1, U171.11, U101.11
 and U136.11 with all other receivers, especially U135.11 and U144.11.
 Use alternating reads, writes and refresh, then repeat with U4 active.
