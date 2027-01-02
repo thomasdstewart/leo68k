@@ -17,8 +17,16 @@ class Links(HTMLParser):
     def __init__(self):
         super().__init__()
         self.targets = set()
+        self.navigation = set()
+        self.in_nav = False
+
+    def handle_endtag(self, tag):
+        if tag == "nav":
+            self.in_nav = False
 
     def handle_starttag(self, tag, attrs):
+        if tag == "nav":
+            self.in_nav = True
         for name, value in attrs:
             if name not in {"href", "src"} or not value:
                 continue
@@ -33,8 +41,11 @@ class Links(HTMLParser):
             if not target.is_file() or not target.stat().st_size:
                 raise SystemExit(f"{page}: broken link {value}")
             self.targets.add(target)
+            if self.in_nav and tag == "a":
+                self.navigation.add(target)
 
 
+downloads = root / "docs/build-files/index.html"
 pages = list(root.rglob("*.html"))
 if root / "index.html" not in pages:
     raise SystemExit("Missing home page")
@@ -42,9 +53,12 @@ for page in pages:
     page_url = urljoin(base, page.relative_to(root).as_posix())
     links = Links()
     links.feed(page.read_text())
-    missing = {root / name for name in exports} - links.targets
-    if missing and 'http-equiv="refresh"' not in page.read_text():
-        raise SystemExit(f"{page}: missing downloads {sorted(map(str, missing))}")
+    if downloads not in links.navigation and 'http-equiv="refresh"' not in page.read_text():
+        raise SystemExit(f"{page}: missing Build files menu link")
+    if page == downloads:
+        missing = {root / name for name in exports} - links.targets
+        if missing:
+            raise SystemExit(f"{page}: missing downloads {sorted(map(str, missing))}")
     if page == root / "docs/index.html":
         unlisted = set(root.glob("docs/*/index.html")) - links.targets
         if unlisted:

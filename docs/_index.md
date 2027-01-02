@@ -68,6 +68,7 @@ Whole-system simulation before any board exists.
 
 Supplier qualification, order files and release blockers.
 
+- [Design and build files, including estimated costs](build-files.md)
 - [Parts sourcing and PD programming](sourcing.md)
 - [Parts qualification](qualification.md)
 - [Fabrication review](fabrication.md)

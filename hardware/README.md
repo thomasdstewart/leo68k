@@ -184,15 +184,16 @@ and list them in docs/_index.md.
 Hugo mounts those sources directly. Keep private notes elsewhere.
 The site uses the Ananke theme as a Hugo module (see go.mod), so the first
 build needs network access to fetch it. The green palette is in
-assets/ananke/css/custom.css and the menu, including the draft files, in
-hugo.toml. Update the theme with `hugo mod get -u`.
+assets/ananke/css/custom.css and the menu is in hugo.toml.
+Edit [Design and build files](../docs/build-files.md) to update the download
+list and prototype budget. Update the theme with `hugo mod get -u`.
 The site uses the Mermaid bundle from the npm lockfile for diagrams.
 
 In GitHub Settings → Pages select **GitHub Actions** as the source.
 The Hardware workflow builds the site on pull requests and deploys only
 successful main builds. The site publishes the schematic, copper and
-assembly PDFs, XML netlist and CSV BOM from the same run. The XML and CSV
-exports stay out of Git.
+assembly PDFs, both 3D views, XML netlist, design BOM and test points from
+the same run. The netlist and test point list stay out of Git.
 
 The workflow also runs `make pico-sdk firmware`. The Makefile pins the
 Pico SDK revision and the SDK pins TinyUSB. Review both pins manually.

@@ -31,57 +31,9 @@ pageRef = "datasheets"
 weight = 4
 
 [[menu.main]]
-identifier = "drafts"
-name = "Draft files"
+name = "Build files"
+pageRef = "docs/build-files"
 weight = 5
-
-[[menu.main]]
-parent = "drafts"
-name = "Schematic PDF"
-url = "/hardware/leo68k.pdf"
-weight = 1
-
-[[menu.main]]
-parent = "drafts"
-name = "Copper layers PDF"
-url = "/hardware/leo68k-board.pdf"
-weight = 2
-
-[[menu.main]]
-parent = "drafts"
-name = "Assembly PDF"
-url = "/hardware/leo68k-assembly.pdf"
-weight = 3
-
-[[menu.main]]
-parent = "drafts"
-name = "3D front"
-url = "/hardware/leo68k-3d-front.png"
-weight = 4
-
-[[menu.main]]
-parent = "drafts"
-name = "3D back"
-url = "/hardware/leo68k-3d-back.png"
-weight = 5
-
-[[menu.main]]
-parent = "drafts"
-name = "Netlist XML"
-url = "/hardware/netlist.xml"
-weight = 6
-
-[[menu.main]]
-parent = "drafts"
-name = "BOM CSV"
-url = "/hardware/jlcpcb/design-bom.csv"
-weight = 7
-
-[[menu.main]]
-parent = "drafts"
-name = "Test points CSV"
-url = "/hardware/test-points.csv"
-weight = 8
 
 [[menu.main]]
 name = "GitHub ↗"
